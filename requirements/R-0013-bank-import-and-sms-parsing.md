@@ -1,6 +1,6 @@
 # R-0013 — Bank statement import and SMS parsing
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0010, R-0011, R-0012, R-0020; samples in `tests/Fixtures/` (anonymised)
 
@@ -26,6 +26,7 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 - **FR-10:** Withdrawals must get a suggested cost category from description patterns (water bill → Water, electricity bill → Electricity); the manager confirms.
 - **FR-11:** Templates are named by bank; the current building bank is Bank Mellat, so the first templates are `Mellat` SMS and `Mellat` statement.
 - **FR-12:** The counterparty column of statement rows must be matched against people's bank identifiers (R-0020) to suggest the person and tenure.
+- **FR-13:** A transfer withdrawal that includes a bank fee must be recorded as two lines: the transfer amount (to the chosen expense, reimbursement or refund) and the fee as a separate expense in Bank fees (5600). The fee is suggested from a per-bank fee table in configuration (for example card-to-card and account transfer fees) and the manager can correct it.
 
 ## Acceptance criteria
 
@@ -36,6 +37,7 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 - **AC-4 (FR-3, FR-8):** Given `tests/Fixtures/BankImport/mellat-statement-sample.csv`, when imported with the Mellat profile, then 55 transactions are read with correct direction, amount, balance, date and time, although the header spells رديف with ي.
 - **AC-5 (FR-4):** Given a deposit created from an SMS, when a statement containing the same account, amount, balance after and minute is imported, then the row is matched to the existing transaction, not duplicated.
 - **AC-6 (FR-9):** Given the sample statement (non-contiguous blocks), when imported, then exactly 6 continuity warnings appear, at rows 13, 19, 26, 27, 28 and 55.
+- **AC-8 (FR-13):** Given a withdrawal of 3,006,000 and a configured card-to-card fee of 6,000, when the draft expense opens, then it shows 3,000,000 for the transfer and 6,000 for Bank fees.
 - **AC-7 (FR-10):** Given the row `برداشت قبض آب(همراه بانک)شماره…`, when the draft expense opens, then the suggested category is Water.
 
 ## Non-functional requirements
@@ -57,12 +59,14 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 
 ## Open questions
 
-- [ ] Should the manager be offered to split a transfer withdrawal into the amount and a bank fee (account 5600) when the amount ends in a typical fee (for example 3,006,000 = 3,000,000 + 6,000)? — Project owner, before milestone 5.
+- None.
 
 ## Revision history
 
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | FR-13: transfer fees recorded separately | Owner decision | Project owner |
 | 2026-12-11 | Counterparty matching through R-0020; templates named by bank (Mellat) | Owner request | Project owner |
 | 2026-12-11 | Bank Mellat SMS and statement formats; dedupe without reference; FR-8 to FR-10; fixture-based criteria | Owner supplied samples | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

@@ -1,6 +1,6 @@
 # R-0019 — Quality attributes: security, audit, observability, performance, accessibility, operations
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** all requirements; ADRs 0006, 0007, 0010, 0011, 0013
 
@@ -59,3 +59,4 @@ Measurable quality targets that every milestone is checked against.
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

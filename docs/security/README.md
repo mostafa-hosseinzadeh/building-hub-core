@@ -45,7 +45,7 @@ Append-only `Audit.AuditEvent` with hash chain; records user, role acted as, act
 
 ## Bank identifiers (R-0020)
 
-Card numbers, account numbers and IBANs of people are personal financial data. Recommended (pending the owner's decision in R-0020): encrypt with ASP.NET Data Protection using a key ring on a separate mounted secret, look up by HMAC-SHA256 of the normalised value with a key from configuration, show full values only to the active manager and the auditor, mask to the last four characters elsewhere, never log them, and mask them in audit events.
+Card numbers, account numbers and IBANs of people are personal financial data. Full values are shown only to the active manager and the auditor, masked to the last four characters elsewhere, never logged, and masked in audit events. Encryption at rest is optional (`Security:BankIdentifiers:EncryptAtRest`, default `false`): when on, values are encrypted with ASP.NET Data Protection using a key ring on a separate mounted secret and looked up by HMAC-SHA256 of the normalised value.
 
 ## Privacy
 

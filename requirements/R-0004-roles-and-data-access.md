@@ -1,6 +1,6 @@
 # R-0004 — Roles and data access scopes
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0002, R-0003, R-0005, R-0014
 
@@ -55,3 +55,4 @@ Every read and every action is limited to what the user's roles and time scopes 
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

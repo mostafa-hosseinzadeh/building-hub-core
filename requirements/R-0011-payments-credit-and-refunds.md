@@ -1,6 +1,6 @@
 # R-0011 — Payments, allocation, credit and refunds
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0002, R-0007, R-0010, R-0012
 
@@ -53,3 +53,4 @@ Every rial received is either settling an obligation or held as credit on a tenu
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

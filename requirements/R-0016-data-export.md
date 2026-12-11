@@ -1,6 +1,6 @@
 # R-0016 — Export all data
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0017, R-0019, ADR 0011
 
@@ -50,3 +50,4 @@ The administrator can download a complete, documented export of all data.
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

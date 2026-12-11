@@ -1,6 +1,6 @@
 # R-0014 — Reports and shareable statements
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0004, R-0007, R-0008, ADR 0008
 
@@ -54,3 +54,4 @@ Clear statements anyone can read on a phone, and standard reports for any period
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

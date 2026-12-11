@@ -1,6 +1,6 @@
 # R-0009 — Charge estimates
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0006, R-0008
 
@@ -49,3 +49,4 @@ The manager can build an estimate from past actual expenses and turn it into a n
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

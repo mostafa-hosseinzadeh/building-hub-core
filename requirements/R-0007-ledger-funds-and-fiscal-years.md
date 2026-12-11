@@ -1,6 +1,6 @@
 # R-0007 — Chart of accounts, funds, ledger and fiscal years
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0008, R-0010, R-0011, R-0012, R-0018, ADR 0004, ADR 0009
 
@@ -58,3 +58,4 @@ A standard double-entry ledger where each fund always balances, nothing posted c
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

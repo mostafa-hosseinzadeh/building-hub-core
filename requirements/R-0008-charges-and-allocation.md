@@ -1,6 +1,6 @@
 # R-0008 — Charges and allocation
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0001, R-0002, R-0006, R-0007, R-0009, R-0012
 
@@ -62,3 +62,4 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

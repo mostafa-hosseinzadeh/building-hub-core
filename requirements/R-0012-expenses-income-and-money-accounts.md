@@ -1,6 +1,6 @@
 # R-0012 — Expenses, other income and money accounts
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0007, R-0008, R-0013, R-0017
 
@@ -52,3 +52,4 @@ Every expense and income item is categorised, linked to its evidence when availa
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

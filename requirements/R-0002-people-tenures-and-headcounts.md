@@ -1,6 +1,6 @@
 # R-0002 — People, tenures, headcounts and vacancy
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0001, R-0004, R-0008, R-0011, ADR 0005
 
@@ -56,3 +56,4 @@ Every debt and credit belongs to exactly one tenure, and charge calculations kno
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

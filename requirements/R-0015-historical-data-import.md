@@ -1,6 +1,6 @@
 # R-0015 — Historical data import
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0001, R-0002, R-0007, R-0008, R-0011, R-0012, R-0020, ADR 0014
 
@@ -60,3 +60,4 @@ Before launch, the manager imports past years from an Excel template, fixes ever
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

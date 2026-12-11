@@ -1,6 +1,6 @@
 # R-0006 — Building rules and decisions register
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0008, R-0017
 
@@ -53,3 +53,4 @@ Every rule in force is visible to users, and every financial calculation can poi
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

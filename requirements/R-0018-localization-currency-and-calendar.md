@@ -1,6 +1,6 @@
 # R-0018 — Localization, currency display and calendar
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0007, R-0014, ADR 0009
 
@@ -58,3 +58,4 @@ Persian-first, right-to-left interface with English available, correct official 
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | FR-5: use leap markers and derive 1 Farvardin; the date column is the equinox | Independent validation of the official table | Project owner |
 | 2026-12-11 | FR-5: corrected table with 1 Farvardin per year embedded; open question closed | Owner supplied the corrected table | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

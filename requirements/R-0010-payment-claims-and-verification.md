@@ -1,6 +1,6 @@
 # R-0010 — Payment claims and verification
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0011, R-0013, R-0017, ADR 0010
 
@@ -57,3 +57,4 @@ Every payment claim is reviewed once, with a recorded outcome, and an approved c
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

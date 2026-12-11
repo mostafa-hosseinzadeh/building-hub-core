@@ -34,6 +34,10 @@ Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker
 | `Alerting__Telegram__ChatId` | — | The `ops-alerts` channel |
 | `Alerting__Telegram__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
 | `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check |
+| `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts people's bank identifiers (R-0020); needs the two keys below |
+| `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
+| `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
+| `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
 | `Logging__File__Path` | `/data/logs` | Rolling files, 14 days |
 | `App__PublicBaseUrl` | — | Used for QR links and email links |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |

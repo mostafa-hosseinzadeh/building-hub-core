@@ -1,7 +1,7 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0020 · Task type: Design and planning · Status: draft, for acceptance
-Owner: Project owner · Accepted by: (pending)
+Requirements: R-0001 to R-0020 · Task type: Design and planning · Status: accepted
+Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
 
@@ -66,7 +66,8 @@ building-hub-core/
 - **[C]** Cash box, cash deposits, expenses paid by the manager personally (payable to manager), one active bank account.
 - **[C]** Bank SMS (income and expense) and statement import, always confirmed by the manager; templates in code, named by bank; the current bank is Bank Mellat.
 - **[C]** The manager keeps bank identifiers (card, account, IBAN, name alias) of people and the system uses them to suggest who a statement row belongs to (R-0020).
-- **[N]** How identifiers are protected at rest (R-0020 open question); recommended: Data Protection encryption with a separate key ring plus an HMAC lookup column.
+- **[C]** Each identifier belongs to one person; names differing only in Arabic/Persian letter forms are the same person. Encryption at rest is optional, off by default.
+- **[C]** Transfer fees are recorded as a separate Bank fees expense line, suggested from a per-bank fee table.
 - **[C]** Handover with snapshot, bank reconciliation, incoming manager acceptance, optional auditor note, forced handover by admin.
 - **[R]** Nightly consistency job (fund balance, paid amounts vs allocations, tenure balances vs ledger) with alerts.
 - Workflows and journal entries: [domain](../domain/README.md#standard-journal-entries).
@@ -247,8 +248,7 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 
 ## Open questions
 
-- [ ] Protection of people's bank identifiers at rest (R-0020) — Project owner, before M5.
-- [ ] Offer bank-fee split on transfer withdrawals (R-0013) — Project owner, before M5.
+- None.
 
 ## Progress
 
@@ -256,3 +256,4 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-11 Corrected Solar Hijri table (293 rows) added as the calendar data file and checked.
 - 2026-12-11 .NET 10.0.11 PersianCalendar compared with the table: 0 differences in 293 years; result kept in `src/BuildingHub.Domain/Calendar/`.
 - 2026-12-11 Bank Mellat SMS and statement structure captured in synthetic fixtures in `tests/Fixtures/` (no real values); R-0013 updated; R-0020 added for people's bank identifiers.
+- 2026-12-11 Owner decisions: one identifier per person, optional encryption at rest, transfer fees as separate lines. **Plan accepted by the owner**; requirements R-0001 to R-0020 moved to `agreed`.

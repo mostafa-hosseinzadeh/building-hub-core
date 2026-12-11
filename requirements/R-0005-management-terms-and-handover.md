@@ -1,6 +1,6 @@
 # R-0005 — Management terms and handover
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0004, R-0007, R-0010, R-0012
 
@@ -55,3 +55,4 @@ Every change of manager produces an immutable, accepted snapshot of all balances
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

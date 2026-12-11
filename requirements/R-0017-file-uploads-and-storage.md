@@ -1,6 +1,6 @@
 # R-0017 — File uploads and storage
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0006, R-0010, R-0012, R-0019
 
@@ -52,3 +52,4 @@ Uploaded evidence is safe to store and serve, visible only to those allowed to s
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

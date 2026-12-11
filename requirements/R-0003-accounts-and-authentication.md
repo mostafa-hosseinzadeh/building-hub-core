@@ -1,6 +1,6 @@
 # R-0003 — User accounts and authentication
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0004, R-0019, ADR 0013
 
@@ -54,3 +54,4 @@ Optional self-service accounts for owners and residents; strong authentication f
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |

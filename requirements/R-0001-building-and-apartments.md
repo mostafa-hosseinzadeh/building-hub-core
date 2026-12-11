@@ -1,6 +1,6 @@
 # R-0001 — Building and apartments
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0002, R-0008, R-0018, ADR 0001
 
@@ -53,3 +53,4 @@ The installation holds exactly one building with its apartments and the attribut
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
+| 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
