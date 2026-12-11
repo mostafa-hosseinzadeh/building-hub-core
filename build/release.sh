@@ -15,7 +15,8 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 git clone --quiet --no-hardlinks "$(pwd)" "$work/src"
 git -C "$work/src" checkout --quiet "$tag"
-git -C "$work/src" fetch --quiet origin main:refs/remotes/origin/main
+# The DCO check compares with the published main, not a possibly stale local branch.
+git -C "$work/src" fetch --quiet "$(git remote get-url origin)" main:refs/remotes/origin/main
 
 echo "== Full gate on a clean checkout of $tag"
 docker run --rm \
