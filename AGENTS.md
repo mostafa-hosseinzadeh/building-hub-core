@@ -24,7 +24,7 @@ A local checkout of the handbook at the pinned version may be used instead of th
 - Architecture document: [docs/architecture/README.md](docs/architecture/README.md)
 - Requirements: [requirements/README.md](requirements/README.md)
 
-(Commands become valid in milestone 0.)
+Build, test, format and `./build/ci.sh` work now; the Docker Compose files arrive later in milestone 0. Install the pre-push hook once per clone: `git config core.hooksPath build/hooks`.
 
 ## Project rules that are easy to miss
 

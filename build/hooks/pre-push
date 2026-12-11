@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Install once per clone: git config core.hooksPath build/hooks
+exec "$(git rev-parse --show-toplevel)/build/ci.sh" --fast

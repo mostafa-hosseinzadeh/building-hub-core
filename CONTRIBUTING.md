@@ -20,9 +20,10 @@ Never copy code from proprietary or incompatibly licensed sources into this repo
 
 1. Find or write the requirement in `requirements/`.
 2. Create a branch `<type>/<requirement>-<short-title>`, for example `feature/R-0010-claim-review`.
-3. Keep the branch short-lived (at most three days) and run `./build/ci.sh` before opening a pull request.
-4. Use [Conventional Commits](https://www.conventionalcommits.org/) for the pull request title; it becomes the squashed commit message. Add `Refs: R-xxxx` as a trailer.
-5. Paste the ci.sh summary and the commit SHA it ran on into the pull request description.
+3. Install the pre-push hook once per clone: `git config core.hooksPath build/hooks`. It runs `./build/ci.sh --fast`.
+4. Keep the branch short-lived (at most three days) and run `./build/ci.sh` before opening a pull request.
+5. Use [Conventional Commits](https://www.conventionalcommits.org/) for the pull request title; it becomes the squashed commit message. Add `Refs: R-xxxx` as a trailer.
+6. Paste the ci.sh summary and the commit SHA it ran on into the pull request description.
 
 ## Reporting security problems
 

@@ -257,3 +257,6 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-11 .NET 10.0.11 PersianCalendar compared with the table: 0 differences in 293 years; result kept in `src/BuildingHub.Domain/Calendar/`.
 - 2026-12-11 Bank Mellat SMS and statement structure captured in synthetic fixtures in `tests/Fixtures/` (no real values); R-0013 updated; R-0020 added for people's bank identifiers.
 - 2026-12-11 Owner decisions: one identifier per person, optional encryption at rest, transfer fees as separate lines. **Plan accepted by the owner**; requirements R-0001 to R-0020 moved to `agreed`.
+- 2026-12-11 M0 step 0.1: solution skeleton (seven projects, central package versions, analyzers as errors, .editorconfig) and architecture tests for layer directions and the PersianCalendar ban. Test projects for Application, Integration and Web.Client are added with their first tests (an empty xUnit project fails the run).
+- 2026-12-11 M0 step 0.4: `SolarHijriCalendar`, `SolarHijriDate`, `Money`, `DateRange` with the calendar tests from the reference document and the .NET comparison test.
+- 2026-12-11 M0 step 0.2 (part): `build/ci.sh` (DCO, format, build, tests, vulnerabilities, licences with THIRD-PARTY-NOTICES.md, calendar comparison), `--fast` pre-push hook. Still to do: `release.sh`, compose files, `.env.example`, nginx example.
