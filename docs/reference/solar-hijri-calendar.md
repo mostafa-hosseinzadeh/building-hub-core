@@ -15,31 +15,36 @@ Each of the 293 rows gives a Solar Hijri year (1206–1498), a Gregorian date in
 
 The column titled "1 Farvardin" is in fact the date of the March equinox in Tehran time (verified independently on 2026-12-11 for all 293 rows). When the equinox is after noon Tehran time, 1 Farvardin is the next day; this is the case in 144 rows, for example 1400 (equinox 2021-03-20 13:07, 1 Farvardin 2021-03-21). The leap markers are correct in all rows and agree with the astronomical calculation.
 
+## Corrected data
+
+The owner provided a corrected table on 2026-12-11. It keeps the official leap markers and adds, for each year, the real 1 Farvardin, the equinox date and the equinox time in Tehran (UTC+3:30), computed astronomically (PyEphem). In every row the source PDF's date equals the equinox date.
+
+Seven years have the equinox within 20 minutes of noon: 1210 (11:56), 1276 (11:46), 1309 (11:59), 1342 (11:49), 1371 (12:17), 1470 (12:11), 1474 (11:44). All agree with the official leap markers. The far-future ones (1470, 1474) are slightly less certain because the Earth's rotation cannot be predicted exactly.
+
 ## How the code uses it (ADR 0009)
 
-Data file: `src/BuildingHub.Domain/Calendar/SolarHijriYears.csv`, embedded resource, columns:
+Data file: [`src/BuildingHub.Domain/Calendar/SolarHijriYears.csv`](../../src/BuildingHub.Domain/Calendar/SolarHijriYears.csv), an embedded resource with 293 rows:
 
 ```text
-Year,Leap,EquinoxDate
-1206,,1827-03-21
-1210,quinquennial,1831-03-21
-1214,quadrennial,1835-03-21
-...
+Year,Leap,FirstDay,EquinoxDate,EquinoxTime
+1206,,1827-03-22,1827-03-21,12:37
+1210,quinquennial,1831-03-21,1831-03-21,11:56
+1400,,2021-03-21,2021-03-20,13:07
 ```
 
-- Year length = 366 if `Leap` is set, else 365.
-- 1 Farvardin 1400 = 2021-03-21 is the anchor; every other year's first day is derived by adding or subtracting year lengths.
+- `FirstDay` (the Gregorian date of 1 Farvardin) is the source for conversion.
+- `Leap` is empty, `quadrennial` (`*`) or `quinquennial` (`**`); Esfand has 30 days in leap years, 29 otherwise.
+- `EquinoxDate` and `EquinoxTime` are kept for checking only.
 - Months 1–6 have 31 days, 7–11 have 30, Esfand has 29 or 30.
-- Dates outside 1206/01/01 to the last day of 1498 are refused with `calendar.out_of_range`.
+- Supported range: 1206/01/01 (1827-03-22) to 1498/12/30 (2120-03-20). Other dates are refused with `calendar.out_of_range`.
 
 ## Tests
 
-1. The file has 293 rows, years 1206–1498, no gaps.
-2. For every year, derived 1 Farvardin is the equinox date or the day after.
-3. Anchors: 1399/01/01 = 2020-03-20; 1400/01/01 = 2021-03-21; 1403/12/30 = 2025-03-20; 1404/01/01 = 2025-03-21.
-4. Round trip: every day from 1206/01/01 to the end of 1498 converts to Gregorian and back unchanged.
-5. `System.Globalization.PersianCalendar` is not referenced anywhere (architecture test).
+1. 293 rows, years 1206–1498, no gaps.
+2. For every year except 1498: next `FirstDay` − `FirstDay` = 366 if leap, 365 otherwise.
+3. For every year: `FirstDay` = `EquinoxDate` if `EquinoxTime` is before 12:00, otherwise the next day.
+4. Anchors: 1399/01/01 = 2020-03-20; 1400/01/01 = 2021-03-21; 1403/12/30 = 2025-03-20; 1404/01/01 = 2025-03-21; 1405/01/01 = 2026-03-21.
+5. Round trip: every day in the range converts to Gregorian and back unchanged.
+6. `System.Globalization.PersianCalendar` is not referenced anywhere (architecture test).
 
-## Status
-
-The rows for 1206–1280 were provided in the planning conversation; the complete 293 rows are needed before milestone 0 step 0.4.
+Checks 1–4 were run on the data file on 2026-12-11 with no errors. For comparison, the 2820-year arithmetic rule disagrees with the official markers in 1209/1210, 1242/1243, 1403/1404, 1436/1437 and 1469/1470, which is why the code does not use an arithmetic calendar.

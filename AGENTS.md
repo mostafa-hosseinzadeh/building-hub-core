@@ -31,7 +31,7 @@ A local checkout of the handbook at the pinned version may be used instead of th
 - **Money moves only through the ledger.** Every financial use case builds one balanced journal entry and posts it through `LedgerPostingService` in the same transaction as the record that caused it. Never update balances directly.
 - **Posted journal entries and audit events are never updated or deleted.** Correct them with reversing entries.
 - **Amounts are whole rials (`long`)** wrapped in the `Money` type. Never use `double` or `decimal` for money in the domain.
-- **Dates:** business dates are `DateOnly` (Gregorian) in storage; moments are UTC `DateTimeOffset`. Convert to Jalali only through the `SolarHijriCalendar` helper, which uses the official table in `src/BuildingHub.Domain/Calendar/`. Never use `System.Globalization.PersianCalendar`.
+- **Dates:** business dates are `DateOnly` (Gregorian) in storage; moments are UTC `DateTimeOffset`. Convert to Jalali only through the `SolarHijriCalendar` helper, which uses the official table in `src/BuildingHub.Domain/Calendar/SolarHijriYears.csv` (never edit it without the owner's approval and a source). Never use `System.Globalization.PersianCalendar`.
 - **Database names are PascalCase.** Hand-written SQL quotes every identifier (`"Ledger"."JournalLine"`).
 - **API:** routes are `/api/buildinghub/v1/...`, only GET and POST, errors are RFC 9457 Problem Details with a stable `code`. Financial POSTs require an `Idempotency-Key` header.
 - **Read-only queries use `AsNoTracking()`.**

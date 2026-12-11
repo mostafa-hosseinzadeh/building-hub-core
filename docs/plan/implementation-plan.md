@@ -93,10 +93,9 @@ sequenceDiagram
 ## 8. Localization
 
 - **[C]** Persian (RTL, default) and English; Western digits by default, Persian digits optional; Jalali by default, Gregorian optional; IRR stored, IRR or IRT displayed with thousands separators.
-- **[C]** Official Solar Hijri table 1206–1498 embedded; leap markers define year lengths; 1 Farvardin derived from the anchor 1400/01/01 = 2021-03-21; the table's date column is the equinox and serves as a consistency check (ADR 0009, [reference](../reference/solar-hijri-calendar.md)).
+- **[C]** Official Solar Hijri table 1206–1498 embedded as `src/BuildingHub.Domain/Calendar/SolarHijriYears.csv` with official leap markers and corrected 1 Farvardin per year; the official PDF's date column is the equinox date (ADR 0009, [reference](../reference/solar-hijri-calendar.md)). The data file passed the consistency checks on 2026-12-11.
 - **[C]** User documentation in Persian and English, served in the app.
 - **[R]** Vazirmatn font bundled; `lang` and `dir` set on `html`; resource files per feature.
-- **[N]** The full table (293 rows) must be supplied: the source site blocks automated download, and the pasted text covers 1206–1280 only.
 
 ## 9. Security, logging and audit
 
@@ -142,7 +141,7 @@ Estimates in t-shirt sizes (`planning.estimationUnit`). Each step is one or a fe
 | 0.1 | Solution skeleton, central packages (versions verified for .NET 10), analyzers, .editorconfig, empty projects with references per architecture | `dotnet build`; architecture test for layer directions |
 | 0.2 | `build/ci.sh`, pre-push hook, DCO and licence checks, `release.sh`, `deploy/compose*.yaml`, `.env.example`, nginx example | ci.sh green on a clean clone; release.sh builds an image |
 | 0.3 | Api host: RFC 9457 handler, correlation IDs, Serilog console and file, health checks, rate limiter, security headers, OpenAPI in Development only | Integration tests for 404, 500 and validation error formats; health returns 503 when the database is down |
-| 0.4 | `SolarHijriCalendar` with the official table data file (needs the full table) and `Money`, `DateRange` value objects | Calendar tests listed in the reference document |
+| 0.4 | `SolarHijriCalendar` using the data file already in `src/BuildingHub.Domain/Calendar/`, and `Money`, `DateRange` value objects | Calendar tests listed in the reference document |
 | 0.5 | Spike: Fluent UI Blazor RTL with Vazirmatn, `JalaliDatePicker`, Persian-digit number input, WebAssembly size measurement | bUnit tests; size ≤ 5 MB compressed; findings recorded (supersede ADR 0002 if it fails) |
 | 0.6 | Spike: SkiaSharp + HarfBuzzSharp statement mock (PNG 1080 px, A4 PDF) in the Debian-based image | Golden images reviewed by the owner; findings recorded (supersede ADR 0008 if it fails) |
 | 0.7 | Database: DbContext, PascalCase naming, first migration with schemas, `migrate.sh`, Testcontainers fixture | Migration up and down test |
@@ -188,7 +187,7 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | # | Risk | Mitigation | Label |
 | --- | --- | --- | --- |
 | K1 | Allocation or posting bugs | Pure domain code, property tests, per-fund trial balance checks, nightly consistency job | [R] |
-| K2 | Calendar errors | Official table, derived first days, equinox consistency test; full table needed | [C] |
+| K2 | Calendar errors | Official table with corrected first days; leap, noon-rule and anchor tests | [C] |
 | K3 | Mixed-direction text in SkiaSharp | Separate cells, bidirectional run splitter, golden images, M0 spike | [R] |
 | K4 | Fluent UI gaps (.NET 10, RTL, no Jalali picker) | M0 spike, own date picker, wrapped components | [R] |
 | K5 | Large WebAssembly download | Trimming, lazy loading, Brotli, 5 MB budget in ci.sh | [R] |
@@ -246,9 +245,9 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 
 ## Open questions
 
-- [ ] Full official calendar table, 293 rows — Project owner, before M0 step 0.4.
 - [ ] First supported banks and anonymised SMS and statement samples — Project owner, before M5.
 
 ## Progress
 
 - 2026-12-11 Planning interview completed; plan, requirements, ADRs and documentation written on branch `docs/R-0000-implementation-plan`.
+- 2026-12-11 Corrected Solar Hijri table (293 rows) added as the calendar data file and checked.

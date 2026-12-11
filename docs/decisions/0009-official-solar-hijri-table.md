@@ -17,17 +17,12 @@ Fiscal years end on the last day of Esfand, which is the 29th or 30th depending 
 
 ## Decision
 
-Option 1: a `SolarHijriCalendar` helper in the Domain project, backed by an embedded data file of 293 rows (year, leap marker, equinox date).
+Option 1: a `SolarHijriCalendar` helper in the Domain project, backed by the embedded data file `src/BuildingHub.Domain/Calendar/SolarHijriYears.csv` with 293 rows (year, leap marker, 1 Farvardin, equinox date and time).
 
-An independent check of the table (2026-12-11) found that its date column is the date of the March equinox in Tehran time, not 1 Farvardin. When the equinox is after noon, 1 Farvardin is the next day. This happens in 144 of 293 rows, for example 1400: the equinox was 20 March 2021 and 1 Farvardin was 21 March 2021. The leap markers (* and **) were correct in all rows.
+An independent check of the official table (2026-12-11) found that its date column is the date of the March equinox in Tehran time, not 1 Farvardin. When the equinox is after noon, 1 Farvardin is the next day (144 of 293 rows; for example 1400: equinox 2021-03-20 13:07, 1 Farvardin 2021-03-21). The leap markers were correct in all rows. The owner supplied a corrected table with the real 1 Farvardin, the equinox date and time for every year.
 
-Therefore:
-- Year lengths come only from the leap markers: 366 days for marked years, 365 otherwise.
-- 1 Farvardin is derived from the anchor 1 Farvardin 1400 = 2021-03-21 by adding year lengths forward and backward.
-- The equinox date is kept only as a consistency check: each derived 1 Farvardin must be the equinox date or the day after.
-
-Dates outside the range are refused.
+Conversion uses the stored 1 Farvardin. Tests check that year lengths match the leap markers and that each 1 Farvardin follows the noon rule. Dates outside the range are refused.
 
 ## Consequences
 
-The data file must be completed from the official PDF (open question in R-0018). Tests check the 293 rows, the anchor years 1399–1405, and the equinox consistency rule. The table must be updated before 1498 (year 2119).
+Tests check the 293 rows, the anchor years 1399–1405, the leap markers and the noon rule. The 2820-year arithmetic rule disagrees with the official markers in five pairs of years, including 1403/1404, which confirms the choice. The table must be updated before 1498 (year 2119).

@@ -18,7 +18,7 @@ Persian-first, right-to-left interface with English available, correct official 
 - **FR-2:** Amounts must be stored in rials; each user must choose to see rials or tomans; amounts are shown with thousands separators.
 - **FR-3:** Digits must be Western by default, with Persian digits as a per-user option; input must accept both.
 - **FR-4:** Dates must be shown in Jalali by default, with Gregorian as a per-user option; business dates are stored as Gregorian dates.
-- **FR-5:** Jalali conversion must use the leap-year markers of the official Solar Hijri table published by the University of Tehran Calendar Center for years 1206–1498, embedded in the code. 1 Farvardin is derived from the anchor 1 Farvardin 1400 = 2021-03-21 and the year lengths. The table's date column is the equinox date and is used only as a consistency check. Dates outside 1206–1498 must be refused.
+- **FR-5:** Jalali conversion must use the embedded table for years 1206–1498: the official leap markers of the University of Tehran Calendar Center and the corrected 1 Farvardin for each year (the official PDF's date column is the equinox date). Dates outside 1206/01/01–1498/12/30 must be refused.
 - **FR-6:** Statements and reports must follow the user's (or, for shared images, the building's default) language, currency unit and calendar.
 - **FR-7:** User documentation must be available in Persian and English inside the app.
 
@@ -26,7 +26,7 @@ Persian-first, right-to-left interface with English available, correct official 
 
 - **AC-1 (FR-5):** Given the official table, when converting 1403/12/30, then the result is 2025-03-20; and 1404/01/01 is 2025-03-21.
 - **AC-2 (FR-5):** Given every year in the table, when the year length is computed, then it is 366 exactly for the years the table marks as leap, and 365 otherwise.
-- **AC-5 (FR-5):** Given every year in the table, when 1 Farvardin is derived, then it equals the table's equinox date or the day after.
+- **AC-5 (FR-5):** Given every year in the table, when 1 Farvardin is checked, then it equals the equinox date if the equinox is before 12:00 Tehran time, otherwise the day after.
 - **AC-6 (FR-5):** Given year 1400, when 1 Farvardin is converted, then it is 2021-03-21 (the table's date column says 2021-03-20, the equinox).
 - **AC-3 (FR-2):** Given 12,500,000 IRR and IRT display, when shown, then it reads "1,250,000" with the unit "toman".
 - **AC-4 (FR-3):** Given the input "۱۲۵۰۰۰۰", when parsed, then it is 1,250,000.
@@ -49,7 +49,7 @@ Persian-first, right-to-left interface with English available, correct official 
 
 ## Open questions
 
-- [ ] Full official table 1206–1498: the pasted text covers 1206–1280 only, and the source site blocks automated download — Project owner provides the PDF or the extracted 293 rows before milestone 0 step 0.4.
+- None.
 
 ## Revision history
 
@@ -57,3 +57,4 @@ Persian-first, right-to-left interface with English available, correct official 
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | FR-5: use leap markers and derive 1 Farvardin; the date column is the equinox | Independent validation of the official table | Project owner |
+| 2026-12-11 | FR-5: corrected table with 1 Farvardin per year embedded; open question closed | Owner supplied the corrected table | Project owner |
