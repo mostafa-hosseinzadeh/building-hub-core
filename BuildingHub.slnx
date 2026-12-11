@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BuildingHub.Domain/BuildingHub.Domain.csproj" />
+    <Project Path="src/BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
+    <Project Path="src/BuildingHub.Application/BuildingHub.Application.csproj" />
+    <Project Path="src/BuildingHub.Infrastructure/BuildingHub.Infrastructure.csproj" />
+    <Project Path="src/BuildingHub.Infrastructure.Migrations.PostgreSql/BuildingHub.Infrastructure.Migrations.PostgreSql.csproj" />
+    <Project Path="src/BuildingHub.Api/BuildingHub.Api.csproj" />
+    <Project Path="src/BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BuildingHub.Domain.Tests/BuildingHub.Domain.Tests.csproj" />
+    <Project Path="tests/BuildingHub.Architecture.Tests/BuildingHub.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,3 +1,4 @@
+#:property PublishAot=false
 // Compares System.Globalization.PersianCalendar with the official Solar Hijri table
 // (src/BuildingHub.Domain/Calendar/SolarHijriYears.csv) for every year in the table.
 // The result is kept in the repository as evidence for ADR 0009, so it is re-run
@@ -37,8 +38,15 @@ foreach (var line in lines)
 
     var firstDayMatches = dotNetFirstDay == officialFirstDay;
     var leapMatches = dotNetLeap == officialLeap;
-    if (!firstDayMatches) firstDayMismatches.Add(year);
-    if (!leapMatches) leapMismatches.Add(year);
+    if (!firstDayMatches)
+    {
+        firstDayMismatches.Add(year);
+    }
+
+    if (!leapMatches)
+    {
+        leapMismatches.Add(year);
+    }
 
     output.Append(CultureInfo.InvariantCulture,
         $"{year},{officialFirstDay:yyyy-MM-dd},{dotNetFirstDay:yyyy-MM-dd},{firstDayMatches},{officialLeap},{dotNetLeap},{leapMatches}\n");
