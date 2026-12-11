@@ -1,0 +1,254 @@
+# Plan: BuildingHub Core implementation
+
+Requirements: R-0001 to R-0019 · Task type: Design and planning · Status: draft, for acceptance
+Owner: Project owner · Accepted by: (pending)
+
+Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
+
+The design details live in the linked documents; this plan states the decisions, the order of work and how each step is verified. A coding agent implements milestone by milestone without redesigning; anything that does not fit is raised as a concern (AGT-01).
+
+## 1. Scope, boundaries and functional requirements
+
+- **[C]** Single-tenant: one installation = one building or community; no tenant concepts, no plugins, no abstractions for code sharing with the separate commercial product.
+- **[C]** In scope: R-0001 to R-0019 (index in [requirements](../../requirements/README.md)).
+- **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB.
+- **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
+
+## 2. Architecture and technology
+
+- **[C]** Layered monolith grouped by feature; projects and rules in [architecture](../architecture/README.md) (ADR 0001).
+- **[C]** Backend: .NET 10, ASP.NET Core 10 minimal APIs, EF Core 10, PostgreSQL (ADR 0003).
+- **[C]** Frontend: Blazor WebAssembly with Fluent UI, served by the same host, calling the JSON API; PWA without offline data entry; no external network resources (ADR 0002).
+- **[C]** Approved dependencies and exclusions: ADR 0016.
+- **[C]** Statement rendering: SkiaSharp + HarfBuzzSharp (ADR 0008).
+- **[R]** Every money movement goes through `LedgerPostingService` in the same transaction as its business record.
+- **[R]** In-process jobs with database leases; job history in the database for 30 days.
+
+## 3. Repository and solution structure
+
+**[C]** As in step 3 of planning:
+
+```text
+building-hub-core/
+├─ README.md AGENTS.md LICENSE NOTICE TRADEMARKS.md CONTRIBUTING.md SECURITY.md handbook.settings.json
+├─ BuildingHub.slnx Directory.Build.props Directory.Packages.props global.json .editorconfig
+├─ requirements/  docs/  user-docs/{fa,en}/  templates/import/  prototypes/
+├─ src/  BuildingHub.{Domain,Application,Contracts,Infrastructure,Infrastructure.Migrations.PostgreSql,Api,Web.Client}
+├─ tests/ BuildingHub.{Domain,Application,Integration,Architecture,Web.Client,E2E}.Tests  perf/
+├─ build/ ci.sh release.sh hooks/
+└─ deploy/ compose.yaml compose.dev.yaml .env.example nginx/ migrate.sh healthcheck-cron.sh
+```
+
+- **[R]** `TreatWarningsAsErrors`, nullable enabled, central package versions, .NET analyzers at `recommended`.
+
+## 4. Domain model, database and API
+
+- **[C]** Domain: [domain](../domain/README.md) — tenures own debts and credit (ADR 0005); four funds, no loans between them; whole rials (ADR 0004); rules and decisions register; fixed chart of accounts.
+- **[C]** Database: [database](../database/README.md) — PascalCase, one user, PostgreSQL safety nets (triggers, exclusion constraints).
+- **[C]** API: [api](../api/README.md) — `/api/buildinghub/v1/...`, GET and POST only, RFC 9457, idempotency keys (ADR 0010).
+- **[A]** Default due date: issue date + 10 days, configurable per batch.
+- **[A]** The fixed chart is a simplified building chart (domain document), not the full national chart.
+
+## 5. Authentication and authorization
+
+- **[C]** Optional accounts for owners and residents; ASP.NET Core Identity with same-site cookies; TOTP for admin, manager, incoming manager, auditor; reset by email or by a code from a manager or admin (ADR 0013).
+- **[C]** Roles and scopes: R-0004; admin cannot perform financial operations unless also manager; one active manager.
+- **[C]** Past managers see their term's financial data and calculation inputs, not contact details.
+- **[R]** Step-up TOTP for export, fiscal-year close or reopen, forced handover and bank account change.
+- Details: [security](../security/README.md).
+
+## 6. Financial transactions and payment verification
+
+- **[C]** Double-entry ledger, balanced per fund, immutable, reversals only; gap-free numbering per fiscal year.
+- **[C]** Fiscal year 1 Farvardin to end of Esfand by official calendar; months, seasons, years and gap-filler periods are reporting boundaries only; admin closes years.
+- **[C]** Charge batches with split methods, exemptions, vacancy treatment, day-based or period-end proration (from rule versions), largest-remainder allocation, optional rounding unit, optional 0–10% buffer to the shortfall coverage reserve.
+- **[C]** Claims: approve, approve with corrected amount, reject with reason; split across obligations fully or partly; oldest first by default; remainder to tenure credit; one transaction; idempotent.
+- **[C]** Cash box, cash deposits, expenses paid by the manager personally (payable to manager), one active bank account.
+- **[C]** Bank SMS (income and expense) and statement import, always confirmed by the manager; templates in code.
+- **[C]** Handover with snapshot, bank reconciliation, incoming manager acceptance, optional auditor note, forced handover by admin.
+- **[R]** Nightly consistency job (fund balance, paid amounts vs allocations, tenure balances vs ledger) with alerts.
+- Workflows and journal entries: [domain](../domain/README.md#standard-journal-entries).
+
+```mermaid
+sequenceDiagram
+  actor P as Resident
+  actor M as Manager
+  participant API
+  participant DB as PostgreSQL
+  P->>API: POST payments/claims (receipt, Idempotency-Key)
+  API->>DB: claim Submitted, file stored
+  M->>API: POST payments/claims/{id}/approve (amount, allocations, Idempotency-Key)
+  API->>DB: BEGIN
+  API->>DB: review + payment + allocations + obligations.PaidAmount + journal entry + audit
+  API->>DB: COMMIT (triggers check fund balance)
+  API-->>M: approved (entry number)
+```
+
+## 7. File storage
+
+- **[C]** Mounted volume or S3-compatible storage, chosen by configuration; never FTP; database and files outside containers.
+- **[C]** 5 MB; JPEG, PNG, WebP, PDF by signature; images re-encoded without metadata; never deleted when linked to financial records; ClamAV optional, off by default, built last.
+- **[R]** `IFileStore` with `LocalFileStore` and `S3FileStore`; random keys; access only through the owning record.
+
+## 8. Localization
+
+- **[C]** Persian (RTL, default) and English; Western digits by default, Persian digits optional; Jalali by default, Gregorian optional; IRR stored, IRR or IRT displayed with thousands separators.
+- **[C]** Official Solar Hijri table 1206–1498 embedded; leap markers define year lengths; 1 Farvardin derived from the anchor 1400/01/01 = 2021-03-21; the table's date column is the equinox and serves as a consistency check (ADR 0009, [reference](../reference/solar-hijri-calendar.md)).
+- **[C]** User documentation in Persian and English, served in the app.
+- **[R]** Vazirmatn font bundled; `lang` and `dir` set on `html`; resource files per feature.
+- **[N]** The full table (293 rows) must be supplied: the source site blocks automated download, and the pasted text covers 1206–1280 only.
+
+## 9. Security, logging and audit
+
+- **[C]** ASVS 5.0 level 2; details in [security](../security/README.md).
+- **[C]** Logs to console and rolling files; job statistics in the database; alerts by email and Telegram (optional proxy, off by default), with recoveries.
+- **[R]** Append-only audit log with hash chain, role acted as, verified nightly.
+- **[R]** Host cron health check for "app is down" alerts.
+- **[R]** Backup verification date recorded by the admin; dashboard warning after 30 days.
+
+## 10. Testing
+
+- **[C]** Backend pyramid, frontend trophy; tools in ADR 0016; details in [testing](../testing/README.md).
+- **[C]** Agents run the checks; test reports committed for minor releases only.
+- **[R]** Each acceptance criterion tagged in at least one test (REQ-09); golden-image tests for statements; calendar, import template and consistency tests.
+
+## 11. Deployment, configuration and CI/CD
+
+- **[C]** Docker Compose for development and production on the owner's server; host nginx; host PostgreSQL; optional registry and NuGet mirrors; no GitHub Actions (ADR 0006, 0007).
+- **[C]** Trunk-based on `main`; `main` is production; squash merges; conventional commits; one semver release for the whole app with the frontend build number on the About page; feature flags from configuration (ADR 0015).
+- **[R]** Release by `release.sh` (the unskippable gate), `migrate.sh`, then `docker compose up -d` (strategy `recreate`).
+- **[C]** Backups by the host; runbook in [deployment](../deployment/README.md#backup-and-restore-runbook-operator); the app exports data only.
+
+## 12. Licensing and dependency management
+
+- **[C]** AGPL-3.0-only (LICENSE replaced with the official AGPL text), DCO, TRADEMARKS.md (ADR 0012).
+- **[R]** AGPL obligations as the owner should understand them:
+  - Network use (section 13): anyone who runs a modified version for users over a network must offer those users its source. The footer "Source code" link points to the exact tag; operators who modify the code must point it at their own source.
+  - Distribution: images and archives carry LICENSE, NOTICE and THIRD-PARTY-NOTICES.md.
+  - Copyright: contributors keep their copyright; the notice says "The BuildingHub Core contributors"; DCO sign-off certifies the right to contribute.
+  - Splitting code across repositories does not avoid the obligations for any code derived from this project. The commercial product must be written independently and must not copy code from here.
+  - The trademark is separate from the licence; forks must rename.
+- **[R]** Dependency licences allowed: MIT, BSD-2/3, Apache-2.0, ISC, MPL-2.0 (file-level, used unmodified), OFL-1.1 (fonts), PostgreSQL. CsvHelper used under Apache-2.0. ci.sh fails on anything else and regenerates THIRD-PARTY-NOTICES.md.
+- **[C]** Package versions pinned centrally; new dependencies need approval.
+
+## 13. Phases and milestones
+
+Estimates in t-shirt sizes (`planning.estimationUnit`). Each step is one or a few pull requests, each leaving `main` working. Requirement IDs go in branch names and commit trailers.
+
+### M0 — Foundation and spike (L) **[R]**
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| 0.1 | Solution skeleton, central packages (versions verified for .NET 10), analyzers, .editorconfig, empty projects with references per architecture | `dotnet build`; architecture test for layer directions |
+| 0.2 | `build/ci.sh`, pre-push hook, DCO and licence checks, `release.sh`, `deploy/compose*.yaml`, `.env.example`, nginx example | ci.sh green on a clean clone; release.sh builds an image |
+| 0.3 | Api host: RFC 9457 handler, correlation IDs, Serilog console and file, health checks, rate limiter, security headers, OpenAPI in Development only | Integration tests for 404, 500 and validation error formats; health returns 503 when the database is down |
+| 0.4 | `SolarHijriCalendar` with the official table data file (needs the full table) and `Money`, `DateRange` value objects | Calendar tests listed in the reference document |
+| 0.5 | Spike: Fluent UI Blazor RTL with Vazirmatn, `JalaliDatePicker`, Persian-digit number input, WebAssembly size measurement | bUnit tests; size ≤ 5 MB compressed; findings recorded (supersede ADR 0002 if it fails) |
+| 0.6 | Spike: SkiaSharp + HarfBuzzSharp statement mock (PNG 1080 px, A4 PDF) in the Debian-based image | Golden images reviewed by the owner; findings recorded (supersede ADR 0008 if it fails) |
+| 0.7 | Database: DbContext, PascalCase naming, first migration with schemas, `migrate.sh`, Testcontainers fixture | Migration up and down test |
+
+### M1 — Building, people and access (L) **[R]** — R-0001, R-0002, R-0003, R-0004, R-0018
+
+Setup wizard; apartments with dated attributes; persons, tenures, co-owners, headcounts, vacancy; Identity, invitations, TOTP, resets; roles, terms (first manager assigned at setup), data scopes; client shell with language, digits, calendar and currency preferences; audit log foundation.
+Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages.
+
+### M2 — Ledger, rules and files (L) **[R]** — R-0006, R-0007, R-0017 (without ClamAV)
+
+Chart of accounts and funds seed; fiscal years; `LedgerPostingService`; triggers and constraints; manual adjusting entry; year close and reopen; decisions, rules, versions, active rules page; file storage local and S3, upload pipeline.
+Verified by: trial balance zero per fund; trigger tests with direct SQL; concurrency test for entry numbers; file signature and metadata tests.
+
+### M3 — Charges, expenses and money accounts (XL) **[R]** — R-0008, R-0012
+
+Cost categories; allocation engine; batches with preview, issue, reverse; recurring templates; buffer and rounding; expenses, other income, transfers, payable to manager, reimbursement; one active bank account.
+Verified by: allocation property tests; AC tests with worked examples; journal entries per the standard table.
+
+### M4 — Claims and payments (L) **[R]** — R-0010, R-0011
+
+Claims with receipt image or text; review actions; allocations; credit, credit application, transfer, refund, write-off; idempotency records; tenures-to-settle list.
+Verified by: concurrency and idempotency tests; consistency job.
+
+### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0009
+
+Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; SMS templates and statement import with matching; charge estimates.
+Verified by: golden images; report totals equal ledger totals; parser sample tests; performance targets.
+
+### M6 — Handover, historical import and export (L) **[R]** — R-0005, R-0015, R-0016
+
+Handover normal and forced, snapshot and PDF; import template generator, staging, validation, dry run, commit, discard, go-live switch; export job with manifest, CSVs and optional encryption.
+Verified by: snapshot equals ledger; import of a 5-year sample workbook; export manifest checks.
+
+### M7 — Hardening and 1.0 release (M) **[R]** — R-0017 (ClamAV), R-0019
+
+ClamAV option; consistency and audit-chain jobs with alerts; host cron script; backup verification screen; user documentation fa and en; ASVS checklist; performance run; manual accessibility pass; production deployment on the server; test report `docs/test-reports/v1.0.0.md`.
+
+Checkpoints (settings): plan acceptance now; unclear requirements as they arise; owner review before each merge to `main`.
+
+## 14. Risks and trade-offs
+
+| # | Risk | Mitigation | Label |
+| --- | --- | --- | --- |
+| K1 | Allocation or posting bugs | Pure domain code, property tests, per-fund trial balance checks, nightly consistency job | [R] |
+| K2 | Calendar errors | Official table, derived first days, equinox consistency test; full table needed | [C] |
+| K3 | Mixed-direction text in SkiaSharp | Separate cells, bidirectional run splitter, golden images, M0 spike | [R] |
+| K4 | Fluent UI gaps (.NET 10, RTL, no Jalali picker) | M0 spike, own date picker, wrapped components | [R] |
+| K5 | Large WebAssembly download | Trimming, lazy loading, Brotli, 5 MB budget in ci.sh | [R] |
+| K6 | No hosted CI | release.sh gate, PR evidence, ADR 0006 | [C] |
+| K7 | Backups never configured | Runbook, verification date, dashboard warning | [R] |
+| K8 | Shared server resources | Container CPU and memory limits, pool limits, disk check | [R] |
+| K9 | Bank format changes | Templates with sample tests, manual entry fallback, regex timeouts | [R] |
+| K10 | Telegram filtered | Email always on; optional proxy | [C] |
+| K11 | AGPL compliance by operators | Footer source link, NOTICE, licence check | [R] |
+| K12 | Large scope for one maintainer | Usable milestones, finance first | [R] |
+| K13 | Manager unreachable | Forced handover by admin | [C] |
+| K14 | Admin also manager | Role recorded per audit event; dashboard notice | [C] |
+| K15 | One database user can bypass triggers | Hash chain and nightly checks detect tampering | [C] |
+
+Trade-offs accepted: single instance with short downtime per release; PostgreSQL-specific safety nets; drawing statements in code; import only before go-live.
+
+## 15. Handbook compliance
+
+Handbook 0.30.0, read from the pinned local copy. Rules checked in this plan:
+
+| Rule | How it is met |
+| --- | --- |
+| WORK-03 | Settings, AGENTS.md, ADRs and checks (M0) exist before the first feature |
+| WORK-05 | This planning task changed no source; only documents, settings and the licence |
+| DES-01–03, PLAN-01, GEN-10, GEN-11 | Design reviewed step by step with the owner; small verifiable steps; privacy by design (resident counts, hidden contacts) |
+| ARCH-01, ARCH-02, MONO-01–04 | ADRs 0001–0016; simplest structure; layer tests; local transactions; stateless instance |
+| REQ-02, REQ-05, REQ-09 | One requirement file each with testable acceptance criteria; AC tags in tests |
+| BR-01–06 | Trunk-based, short-lived branches named `<type>/<requirement>-<title>`, squash merges, agents on own branches |
+| GATE-01–04 | ci.sh, hooks and release.sh; no bypassing; **gap:** no hosted CI (ADR 0006) |
+| API-01–08, ERR-03, REL-01–03 | Routes, methods, RFC 9457, sorting, docs in Development only, metadata tests, idempotency |
+| DATA-01–05, DBC-01–07 | Identities, change metadata, whole-day filters, one connection, no images in the database; migrations rules |
+| FE-03, FE-17–21 | Shared components over Fluent UI; semantic HTML; text in resources; locale formatting; RTL from the start |
+| AGT-01–03 | Concerns raised in the concern format; decisions followed and recorded |
+
+Settings overrides and their reasons (handbook.settings.json keeps only non-default values):
+
+| Setting | Value | Reason |
+| --- | --- | --- |
+| `project.stage` | greenfield | New repository |
+| `agents.autonomy`, `agents.topology` | deliver, author-reviewer | Owner's choice |
+| `delivery.backend.deployment.strategy` | recreate | One instance; rolling is impossible |
+| `delivery.*.deployment.environments` | development, production | No staging environment |
+| `delivery.frontend.versioning.scheme` | build-number | Embedded build number (ADR 0015) |
+| `delivery.frontend.deployment.featureFlags` | true | Owner's choice |
+| `operations.alerting.*` | email + Telegram `ops-alerts` | Owner's choice |
+| `backend.jobs.statistics` | database | Job history shown in the app |
+| `backend.caching.layers` | http | Owner's choice |
+| `backend.logging.sinks` | console, file | No log platform |
+| `stackNotes` | dotnet | .NET stack |
+| `api.urlStyle`, `api.maxUrlLength` | long, 255 | Owner's choice |
+| `api.errorFormat` | rfc9457 | New API without an existing contract (ERR-03) |
+| `userDocumentation.serveInApp`, `languages` | true; fa, en | Owner's choice |
+
+Settings removed because they equal the defaults: repositories, requirements, planning, workflow, the other agent settings, branching, backend versioning, architecture, frontend, testing, security, allowed methods, documentation, code comments.
+
+## Open questions
+
+- [ ] Full official calendar table, 293 rows — Project owner, before M0 step 0.4.
+- [ ] First supported banks and anonymised SMS and statement samples — Project owner, before M5.
+
+## Progress
+
+- 2026-12-11 Planning interview completed; plan, requirements, ADRs and documentation written on branch `docs/R-0000-implementation-plan`.

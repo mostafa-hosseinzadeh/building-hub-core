@@ -1,0 +1,64 @@
+# R-0008 — Charges and allocation
+
+- **Status:** draft
+- **Owner:** Project owner
+- **Related:** R-0001, R-0002, R-0006, R-0007, R-0009, R-0012
+
+## Problem
+
+The manager must split recurring and one-off costs fairly among apartments, using different methods for different costs (for example the fixed monthly charge per apartment, water by residents, gas by area), and must also add lists of debts per apartment marked as owner or resident costs. Doing this by hand causes errors and disputes. Source: planning interview, 2026-12-11.
+
+## Goal
+
+The manager prepares a charge batch, previews each apartment's share, and issues it; the shares always add up to the total and each one explains how it was calculated.
+
+## Functional requirements
+
+- **FR-1:** The manager must be able to create a charge batch for a period (month or custom dates) with one or more lines.
+- **FR-2:** Each line must have a cost category (which sets the payer role, owner or resident, the fund and the account), an amount (total or per apartment), a split method, and optionally a linked expense it recovers.
+- **FR-3:** Split methods must be: equal, by area, by resident count (resident-days when day-based proration is used), by custom ratio per apartment, fixed per apartment, and manual list (amount per apartment).
+- **FR-4:** Each line must support exemptions (apartments that do not pay) and a vacancy treatment (full, percentage, none) for vacant apartments.
+- **FR-5:** Proration must be either day-based or period-end, taken from the rule version in force (R-0006).
+- **FR-6:** Allocation must use the largest-remainder method so that shares add up exactly to the line total in whole rials; optional rounding up to a unit (for example 10,000 IRR) posts the difference to a rounding account.
+- **FR-7:** An optional collection buffer of 0–10% must create a separate obligation per apartment credited to the shortfall coverage reserve and shown as its own statement line.
+- **FR-8:** Preview must show each apartment's share and the inputs used (area, headcount, days, ratio, exemption, vacancy).
+- **FR-9:** Issuing must create obligations per tenure and post one journal entry in one transaction; a batch can be reversed only as a whole with a reason.
+- **FR-10:** Recurring charge templates must let the manager issue the monthly fixed charge with one action per period; no charge is issued automatically by a timer.
+- **FR-11:** Owner contributions for major expenses must be charged to ownership tenures in the Owner fund; the regular reserve contribution goes to the Reserve fund.
+- **FR-12:** A line that spans a tenure change must split the share between the tenures by days (day-based) or assign it to the tenure at period end (period-end).
+
+## Acceptance criteria
+
+- **AC-1 (FR-6):** Given a water bill of 1,000,000 IRR split equally among 3 apartments, when issued, then the shares are 333,334, 333,333 and 333,333 and add up to 1,000,000.
+- **AC-2 (FR-3):** Given gas 9,000,000 IRR by area for apartments of 60, 90 and 150 m², when previewed, then the shares are 1,800,000, 2,700,000 and 4,500,000.
+- **AC-3 (FR-4):** Given water by residents with vacancy treatment "none" and apartment 3 vacant all month, when issued, then apartment 3 has no water obligation.
+- **AC-4 (FR-7):** Given a 5% buffer on a 1,000,000 IRR line for one apartment, when issued, then the statement shows 1,000,000 for the cost and 50,000 for the buffer, credited to the shortfall reserve.
+- **AC-5 (FR-12):** Given day-based proration and a resident change on day 11 of a 30-day month, when issued, then the outgoing tenure gets 10/30 and the incoming 20/30 of the apartment's share.
+- **AC-6 (FR-9, error):** Given an issued batch with a payment allocated to one of its obligations, when the manager reverses the batch, then it is refused with `charges.batch_has_payments` until those allocations are reversed.
+
+## Non-functional requirements
+
+- **NFR-1 (correctness):** Allocation is covered by property tests: for random inputs, shares are non-negative and add up to the total.
+- **NFR-2 (performance):** Preview of a 200-apartment batch with 10 lines returns in under 1 second.
+
+## Constraints
+
+- No late fees or early-payment discounts in v1.
+
+## Assumptions
+
+- Due date defaults to the batch issue date plus a configurable number of days (default 10).
+
+## Out of scope
+
+- Metered consumption per apartment (sub-meters).
+
+## Open questions
+
+- None.
+
+## Revision history
+
+| Date | Change | Reason | Agreed by |
+| --- | --- | --- | --- |
+| 2026-12-11 | Created | Planning interview | Project owner |

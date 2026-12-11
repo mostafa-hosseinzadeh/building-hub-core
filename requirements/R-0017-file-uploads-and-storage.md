@@ -1,0 +1,54 @@
+# R-0017 — File uploads and storage
+
+- **Status:** draft
+- **Owner:** Project owner
+- **Related:** R-0006, R-0010, R-0012, R-0019
+
+## Problem
+
+Receipts, invoices and meeting minutes are evidence for financial records. They contain personal data and may be malicious files. Source: planning interview, 2026-12-11.
+
+## Goal
+
+Uploaded evidence is safe to store and serve, visible only to those allowed to see its record, and never lost.
+
+## Functional requirements
+
+- **FR-1:** Uploads must be limited to 5 MB and to JPEG, PNG, WebP and PDF, checked by file signature, not extension.
+- **FR-2:** Images must be re-encoded and stripped of metadata (EXIF, GPS) before storage; the original is not kept.
+- **FR-3:** Files must be stored on a mounted volume or S3-compatible storage, chosen by configuration, under random keys.
+- **FR-4:** A file must be served only after checking access to the record that owns it, with `Content-Disposition: attachment` for PDFs and `X-Content-Type-Options: nosniff`.
+- **FR-5:** Files linked to financial records must never be deleted.
+- **FR-6:** Optional ClamAV scanning, off by default, must scan each upload before it becomes visible.
+
+## Acceptance criteria
+
+- **AC-1 (FR-1):** Given a `.jpg` file that is really an HTML document, when uploaded, then it is refused with `files.type_not_allowed`.
+- **AC-2 (FR-2):** Given a phone photo with GPS metadata, when uploaded and downloaded, then the downloaded file has no EXIF data.
+- **AC-3 (FR-4):** Given a resident of apartment 5, when they request a receipt belonging to apartment 8's claim, then the response is 404.
+
+## Non-functional requirements
+
+- **NFR-1 (security):** ASVS 5.0 level 2 file handling requirements (V5).
+
+## Constraints
+
+- No FTP storage. No image content in the database (DATA-05).
+
+## Assumptions
+
+- None.
+
+## Out of scope
+
+- File versioning.
+
+## Open questions
+
+- None.
+
+## Revision history
+
+| Date | Change | Reason | Agreed by |
+| --- | --- | --- | --- |
+| 2026-12-11 | Created | Planning interview | Project owner |

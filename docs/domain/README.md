@@ -1,0 +1,210 @@
+# Domain model
+
+Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Building | The single building or community of this installation. |
+| Apartment | A unit with number, floor, area, parking spaces, storage. Attribute values have effective dates. |
+| Person | Someone known to the system; name required, contact optional. |
+| Tenure | One ownership or residency of one apartment for a date range. Debts and credit belong to tenures. |
+| Ownership tenure | A tenure with one or more co-owners and share percentages. |
+| Residency tenure | A tenure for the occupants, with an optional known contact person. |
+| Headcount | Number of residents of an apartment for a date range. |
+| Vacancy | A day on which an apartment has no active residency, or an explicit vacancy period. |
+| Fund | Owner, Resident operating, Reserve, Shortfall coverage reserve. Every journal line has one; entries balance per fund. |
+| Obligation | A debt of one tenure: amount, due date, paid amount. |
+| Charge batch | A set of charge lines for a period that, when issued, creates obligations and one journal entry. |
+| Split method | Equal, area, residents, custom ratio, fixed per apartment, manual list. |
+| Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |
+| Claim | A payer's statement that they paid; reviewed by the manager. |
+| Payment | An approved receipt of money, allocated to obligations; remainder is credit. |
+| Credit | Money held for a tenure in an advances account. |
+| Decision | A recorded building-meeting or manager decision with attachments. |
+| Rule version | A dated version of a building rule enacted by a decision. |
+| Management term | The period one manager is active. |
+| Handover | The accepted snapshot that ends one term and starts the next. |
+| Go-live date | The date from which the system is the book of record; history before it is imported. |
+| Fiscal year | Default 1 Farvardin to last day of Esfand; can be closed. Months, seasons and gap-filler periods are reporting boundaries only. |
+
+## Feature areas
+
+| Area | Records | Invariants |
+| --- | --- | --- |
+| Building | `Building` (single row), `Apartment`, `ApartmentAttributeValue` | One building; unique apartment numbers; area > 0. |
+| People | `Person`, `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
+| Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
+| Rules | `Decision`, `Rule`, `RuleVersion` | Versions of a rule do not overlap; versions used by issued charges are immutable. |
+| Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years. |
+| Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` | Shares add up to the line total; batch issue and reversal are atomic. |
+| Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
+| Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
+| Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
+| Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
+| Files | `StoredFile`, owner link columns on claim, expense, decision, other income | Access through the owner record only. |
+| Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Only before go-live; commit in one transaction. |
+| Audit and system | `AuditEvent`, `JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | Audit is append-only with a hash chain. |
+
+## Entity relationships
+
+```mermaid
+erDiagram
+  APARTMENT ||--o{ OWNERSHIP_TENURE : "owned via"
+  OWNERSHIP_TENURE ||--|{ CO_OWNER : has
+  PERSON ||--o{ CO_OWNER : is
+  APARTMENT ||--o{ RESIDENCY_TENURE : "occupied via"
+  PERSON |o--o{ RESIDENCY_TENURE : "known contact"
+  APARTMENT ||--o{ HEADCOUNT : "counted by"
+  APARTMENT ||--o{ VACANCY_PERIOD : has
+  PERSON |o--o| USER_ACCOUNT : "logs in as"
+  USER_ACCOUNT ||--o{ ROLE_ASSIGNMENT : holds
+  USER_ACCOUNT ||--o{ MANAGEMENT_TERM : serves
+  MANAGEMENT_TERM ||--o| HANDOVER : "ends with"
+  HANDOVER ||--|| HANDOVER_SNAPSHOT : freezes
+  DECISION ||--o{ RULE_VERSION : enacts
+  RULE ||--|{ RULE_VERSION : versions
+```
+
+```mermaid
+erDiagram
+  FISCAL_YEAR ||--o{ JOURNAL_ENTRY : contains
+  JOURNAL_ENTRY ||--|{ JOURNAL_LINE : "balanced per fund"
+  ACCOUNT ||--o{ JOURNAL_LINE : posts
+  FUND ||--o{ JOURNAL_LINE : tags
+  TENURE |o--o{ JOURNAL_LINE : "sub-ledger"
+  JOURNAL_ENTRY |o--o| JOURNAL_ENTRY : reverses
+  CHARGE_BATCH ||--|{ CHARGE_LINE : has
+  CHARGE_LINE }o--|| COST_CATEGORY : for
+  CHARGE_LINE }o--o| RULE_VERSION : follows
+  CHARGE_LINE }o--o| EXPENSE : recovers
+  CHARGE_LINE ||--|{ OBLIGATION : "allocates to"
+  OBLIGATION }o--|| TENURE : "owed by"
+  PAYMENT_CLAIM ||--o{ CLAIM_REVIEW : "reviewed by"
+  PAYMENT_CLAIM |o--o| PAYMENT : "approved into"
+  PAYMENT ||--o{ PAYMENT_ALLOCATION : splits
+  PAYMENT_ALLOCATION }o--|| OBLIGATION : settles
+  PAYMENT }o--|| MONEY_ACCOUNT : into
+  EXPENSE }o--|| MONEY_ACCOUNT : "paid from"
+  BANK_TRANSACTION |o--o| PAYMENT : matched
+  BANK_TRANSACTION |o--o| EXPENSE : matched
+```
+
+`TENURE` is either an ownership or a residency tenure; the database stores both in one `People.Tenure` table with a `Kind` column (see [database](../database/README.md)).
+
+## Fixed chart of accounts (seeded at setup)
+
+Codes are stable; names are seeded in Persian and English. The administrator may add accounts under any group.
+
+| Code | Account | Type |
+| --- | --- | --- |
+| 1100 | Bank account | Asset |
+| 1110 | Cash box | Asset |
+| 1200 | Receivables from residents (sub-ledger by tenure) | Asset |
+| 1210 | Receivables from owners (sub-ledger by tenure) | Asset |
+| 2100 | Advances from residents (credit, by tenure) | Liability |
+| 2110 | Advances from owners (credit, by tenure) | Liability |
+| 2200 | Payable to manager (by term) | Liability |
+| 2900 | Other payables | Liability |
+| 3100 | Owner fund balance | Fund balance |
+| 3200 | Resident operating fund balance | Fund balance |
+| 3300 | Reserve fund balance | Fund balance |
+| 3400 | Shortfall coverage reserve balance | Fund balance |
+| 3900 | Opening balances (import) | Fund balance |
+| 4100 | Fixed monthly charges | Income |
+| 4210 / 4220 / 4230 | Water / gas / electricity recovery | Income |
+| 4290 | Other shared-cost recovery | Income |
+| 4300 | Owner contributions for major works | Income |
+| 4400 | Reserve contributions | Income |
+| 4500 | Collection buffer contributions | Income |
+| 4600 | Other income | Income |
+| 4900 | Rounding differences | Income |
+| 5100 / 5110 / 5120 | Water / gas / electricity | Operational expense |
+| 5200 | Cleaning | Operational expense |
+| 5300 | Elevator maintenance | Operational expense |
+| 5400 | Minor repairs | Operational expense |
+| 5500 | Caretaker and staff | Operational expense |
+| 5600 | Bank fees | Operational expense |
+| 5900 | Other operational | Operational expense |
+| 6100 | Building improvements | Capital expense |
+| 6200 | Major repairs | Capital expense |
+| 6300 | Equipment | Capital expense |
+| 6900 | Write-offs of uncollectable debts | Exceptional expense |
+
+## Standard journal entries
+
+| Event | Fund | Debit | Credit |
+| --- | --- | --- | --- |
+| Charge issued (resident cost) | Resident operating | 1200 (tenure) | 41xx/42xx |
+| Collection buffer | Shortfall reserve | 1200 (tenure) | 4500 |
+| Owner contribution | Owner | 1210 (tenure) | 4300 |
+| Payment settling obligations | obligation's fund | 1100 or 1110 | 1200/1210 (tenure) |
+| Overpayment | payer's fund | 1100 or 1110 | 2100/2110 (tenure) |
+| Credit applied | same fund | 2100/2110 (tenure) | 1200/1210 (tenure) |
+| Refund | same fund | 2100/2110 (tenure) | 1100 or 1110 |
+| Expense from bank or cash | expense's fund | 5xxx/6xxx | 1100 or 1110 |
+| Expense paid by manager | expense's fund | 5xxx/6xxx | 2200 (term) |
+| Manager reimbursed | same fund | 2200 (term) | 1100 or 1110 |
+| Cash deposited to bank | same fund | 1100 | 1110 |
+| Write-off | Shortfall reserve and obligation's fund | 6900 / 1200 per fund rules | see below |
+| Fiscal-year close | each fund | income accounts / fund balance | fund balance / expense accounts |
+
+A write-off is two balanced fund parts in one entry: in the obligation's fund, debit 3200 transfer-in, credit 1200 (tenure); in the shortfall fund, debit 6900, credit 3400 transfer-out. The exact transfer accounts are finalised in milestone 2 with tests.
+
+Money is held per fund on paper; the bank and cash box are shared. The fund report shows each fund's share of 1100 and 1110.
+
+## Key workflows
+
+### Charge batch
+
+```mermaid
+sequenceDiagram
+  actor M as Manager
+  participant UI as Web.Client
+  participant API as Api
+  participant AE as AllocationEngine
+  participant LP as LedgerPostingService
+  M->>UI: Create batch, add lines
+  UI->>API: POST charges/batches/{id}/preview
+  API->>AE: inputs (areas, headcounts, days, rules)
+  AE-->>API: shares per tenure (sum = total)
+  API-->>UI: preview with inputs per apartment
+  M->>UI: Issue
+  UI->>API: POST charges/batches/{id}/issue (Idempotency-Key)
+  API->>LP: obligations + one balanced entry
+  LP-->>API: entry number
+  API-->>UI: issued
+```
+
+### Claim review
+
+```mermaid
+stateDiagram-v2
+  [*] --> Submitted
+  Submitted --> Withdrawn: submitter withdraws
+  Submitted --> Approved: approve / approve corrected (allocations, ledger entry, one transaction)
+  Submitted --> Rejected: reject with reason
+  Approved --> Reversed: reversing entry with reason
+```
+
+### Handover
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: outgoing manager starts / admin starts forced
+  Draft --> Submitted: no pending claims (unless forced), bank balance entered, snapshot hashed
+  Submitted --> Accepted: incoming manager accepts (terms switch, one transaction)
+  Submitted --> Rejected: incoming manager rejects with comments
+  Rejected --> Draft
+  Accepted --> [*]
+```
+
+## Allocation algorithm
+
+1. For each apartment, compute the weight for the line's method over the period: equal 1; area (value valid on each day); resident-days (headcount × days); custom ratio; fixed amounts bypass weights.
+2. Apply exemptions (weight 0) and vacancy treatment (full, percentage of weight, or 0) per day.
+3. Split each apartment's weight among tenures by days (day-based) or give it to the tenure at period end.
+4. Share = total × weight / total weight, floored to whole rials; distribute the remaining rials one by one to the largest fractional remainders, ties broken by apartment number (deterministic).
+5. Optional rounding up to the unit; the total difference goes to 4900.
+6. Optional buffer: separate share = round(share × buffer%) per tenure, to the shortfall fund.

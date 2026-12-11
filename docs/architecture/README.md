@@ -1,0 +1,82 @@
+# Architecture
+
+Status: accepted in planning, 2026-12-11. Decisions: ADR 0001, 0002, 0003, 0007, 0008, 0010, 0013.
+
+## Context
+
+```mermaid
+flowchart LR
+  OW[Owners and residents<br/>phones] -->|HTTPS| BH[BuildingHub Core]
+  MG[Manager] -->|HTTPS| BH
+  AD[Administrator, auditor] -->|HTTPS| BH
+  BH --> PG[(PostgreSQL on the host)]
+  BH --> FS[(Volume or S3-compatible storage)]
+  BH -.->|alerts| SMTP[SMTP server]
+  BH -.->|alerts, optional proxy| TG[Telegram Bot API]
+  CRON[Host cron health check] -->|/health/ready| BH
+```
+
+## Containers
+
+```mermaid
+flowchart TB
+  subgraph Browser
+    WASM["Web.Client<br/>Blazor WebAssembly + Fluent UI"]
+  end
+  subgraph Host["Docker host"]
+    NGX["nginx (host service)<br/>TLS, headers, 6 MB body limit"]
+    subgraph app["app container"]
+      API["BuildingHub.Api<br/>endpoints, Identity, jobs, static files"]
+    end
+    CLAM["clamav container<br/>optional, off by default"]
+  end
+  PG[("PostgreSQL")]
+  FS[("Files")]
+  WASM -->|same-site cookie| NGX --> API
+  API --> PG
+  API --> FS
+  API -.-> CLAM
+```
+
+## Layers and projects
+
+| Project | Responsibility | References |
+| --- | --- | --- |
+| `BuildingHub.Domain` | Entities, value objects (`Money`, `DateRange`), ledger posting rules, allocation engine, `SolarHijriCalendar`, rule settings. No I/O, no EF attributes. | — |
+| `BuildingHub.Application` | Use cases per feature (`Payments/ApproveClaim.cs`), authorization policies and data scopes, ports (`IFileStore`, `IStatementRenderer`, `IClock`, `IEmailSender`, `IAlertSink`). | Domain, Contracts |
+| `BuildingHub.Contracts` | Request and response records, error codes, enums shared with the client. | — |
+| `BuildingHub.Infrastructure` | `BuildingHubDbContext` and entity configurations, repositories where useful, file stores, SkiaSharp renderer, SMS and bank parsers, ClosedXML import and template builder, MailKit, Telegram client, export writer. | Application, Domain |
+| `BuildingHub.Infrastructure.Migrations.PostgreSql` | EF Core migrations, trigger SQL, seed data. | Infrastructure |
+| `BuildingHub.Api` | Composition root, minimal API endpoint groups per area, Identity, RFC 9457 error handling, idempotency filter, hosted job runner, health checks, static files for the client and user docs. | all above |
+| `BuildingHub.Web.Client` | Features per area, shared components wrapping Fluent UI, localization resources, typed API client, Jalali date picker. | Contracts |
+
+Rules (MONO-01, MONO-02): dependencies point down the table only; feature folders call each other only through their public use cases; enforced by `BuildingHub.Architecture.Tests`.
+
+## Use case shape
+
+Each command use case is a plain class with one public `ExecuteAsync` method:
+
+1. Load what it needs (tracked).
+2. Check authorization and data scope.
+3. Call domain methods, which enforce invariants and return a result or a domain error.
+4. Build the journal entry through `LedgerPostingService` when money moves.
+5. Write audit events.
+6. Save once inside one transaction, within the EF execution strategy so a transient retry repeats the whole unit (DATA-01).
+
+Queries are separate classes that project directly to Contracts types with `AsNoTracking()`.
+
+## Cross-cutting concerns
+
+| Concern | Approach |
+| --- | --- |
+| Transactions | One database transaction per command (MONO-03). No messaging between features. |
+| Concurrency | Optimistic concurrency with PostgreSQL `xmin` on claims, obligations, handovers, batches; conflicts return 409 `concurrency.conflict`. |
+| Idempotency | `Idempotency-Key` on financial POSTs, stored in `System.IdempotencyRecord` (ADR 0010). |
+| Errors | Expected failures are `Result` values with stable codes; unexpected exceptions handled only in the API exception handler; RFC 9457 everywhere, including 404 and model binding (ERR-01 to ERR-03). |
+| Jobs | In-process `BackgroundService` runner; each job claims a lease row in `System.JobLease`; run history in `System.JobRun`, 30 days (MONO-04, JOB-09). Jobs: statement batches, exports, nightly consistency check, audit chain check, cleanup of expired exports, idempotency records and job runs, alert delivery. |
+| Caching | HTTP only: immutable cache for hashed client assets; ETag on reports and statements. |
+| Logging | Serilog to console and rolling files (14 days, 50 MB per file); correlation ID on every log line and error response; no personal data or secrets in logs (LOG rules). |
+| Configuration | `appsettings.json` + environment variables; secrets only from environment or Docker secrets; options validated at start-up (CONF rules). |
+| Feature flags | `Microsoft.FeatureManagement` from configuration; flags listed in docs/deployment. |
+| Time | `IClock` (`TimeProvider`) everywhere; building time zone from settings. |
+| Localization | Resource files fa and en in client; server returns codes, not texts, except for rendered statements and emails. |

@@ -1,0 +1,56 @@
+# Security
+
+Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0012, 0013. Requirements: R-0003, R-0004, R-0017, R-0019.
+
+## Authentication
+
+- ASP.NET Core Identity; passwords hashed with Identity's PBKDF2 defaults; minimum 10 characters, checked against a bundled list of common passwords.
+- Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, 8-hour sliding expiry, 7-day absolute; session invalidated on password or role change.
+- Antiforgery: POSTs require the `X-CSRF` header carrying the antiforgery token issued at login.
+- TOTP required for administrator, manager, incoming manager and auditor; recovery codes issued at enrolment.
+- Step-up TOTP for export, fiscal-year close or reopen, forced handover, bank account change.
+- Lockout after 5 failures in 15 minutes; rate limiting on login, reset and invitation endpoints (ASP.NET Core rate limiter).
+- Reset by email link (when SMTP is configured) or one-time code issued by a manager or admin; codes single-use, 24-hour expiry, stored hashed.
+
+## Authorization
+
+- Policies per role; data scopes applied in queries: active manager (all current), past manager (term dates, no contact details), incoming manager (handover), auditor (all, read-only), admin (configuration only), owner and resident (own tenures within their dates).
+- Every endpoint declares a policy (API-08); default policy denies.
+- Objects are always loaded through scoped queries; an object outside the scope returns 404, not 403, to avoid revealing existence.
+- Integration tests cover each endpoint for each role (allow and deny).
+
+## Input and output
+
+- Contracts validated at the API boundary; domain re-checks invariants.
+- No raw SQL built from strings.
+- Blazor encodes output by default; no `MarkupString` from user input.
+- Content Security Policy without external sources: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'`; plus HSTS, `X-Content-Type-Options`, `Referrer-Policy: same-origin` (set in nginx and the app).
+- Regular expressions run with a 100 ms timeout.
+
+## Files
+
+- 5 MB limit (nginx 6 MB body limit, app 5 MB); allow-list by file signature: JPEG, PNG, WebP, PDF.
+- Images decoded and re-encoded with SkiaSharp (removes metadata and malformed payloads); PDFs stored as-is and always served as attachments.
+- Random storage keys; original names kept only as metadata.
+- Served only through `GET files/{id}` after checking access to the owning record; `X-Content-Type-Options: nosniff`.
+- Optional ClamAV scan (off by default) before a file becomes visible.
+
+## Secrets and configuration
+
+Secrets come from environment variables or Docker secrets only: database connection string, SMTP password, Telegram bot token, S3 keys, data protection key location. Data protection keys persist in the database. Nothing secret in the repository; ci.sh runs a secret scan.
+
+## Audit
+
+Append-only `Audit.AuditEvent` with hash chain; records user, role acted as, action, entity, changes (personal data masked where not needed), correlation ID. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
+
+## Privacy
+
+Only needed personal data is stored (DES-03): residents are counted, not listed; contact details hidden from past managers; no analytics or third-party calls from the client; images stripped of location data.
+
+## Dependencies
+
+ci.sh runs `dotnet list package --vulnerable --include-transitive` and fails on high or critical; licence check fails on non-allow-listed licences.
+
+## Verification
+
+An ASVS 5.0 level 2 checklist in this folder is walked through for each minor release and its result stored in the release's test report.

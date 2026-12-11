@@ -1,0 +1,54 @@
+# R-0012 — Expenses, other income and money accounts
+
+- **Status:** draft
+- **Owner:** Project owner
+- **Related:** R-0007, R-0008, R-0013, R-0017
+
+## Problem
+
+Managers pay building costs from the bank account, from a cash box or from their own pocket, and receive occasional income (for example rent for an antenna on the roof). Operational and capital costs must be reported separately. Source: planning interview, 2026-12-11.
+
+## Goal
+
+Every expense and income item is categorised, linked to its evidence when available, and posted to the right fund and money account.
+
+## Functional requirements
+
+- **FR-1:** The manager must be able to record an expense with date, cost category, fund, kind (operational or capital/exceptional), amount, payee, description, paid from (bank, cash box, manager personally) and optional attachments.
+- **FR-2:** An expense paid by the manager personally must be credited to "payable to manager" for the current term; the manager must be able to record reimbursement.
+- **FR-3:** The manager must be able to record other income with category, fund, amount and money account.
+- **FR-4:** The system must have exactly one active bank account at a time; the administrator may replace it, keeping the old one in history and moving its balance with a transfer.
+- **FR-5:** A warning must be shown when an expense has no attachment; the administrator must be able to turn the warning off.
+- **FR-6:** An expense must be creatable from a parsed bank SMS (R-0013); the raw SMS text is kept with the expense as evidence.
+
+## Acceptance criteria
+
+- **AC-1 (FR-2):** Given the manager paid a 2,000,000 IRR plumber personally, when recorded, then "payable to manager" is 2,000,000 and the bank is unchanged.
+- **AC-2 (FR-4, error):** Given an active bank account, when the administrator adds a second active one, then it is refused with `treasury.one_active_bank_account`.
+- **AC-3 (FR-1):** Given capital and operational expenses in 1404, when the income statement is viewed, then they appear in separate sections.
+
+## Non-functional requirements
+
+- No change from R-0019.
+
+## Constraints
+
+- Payable to manager must be zero or explicitly carried over before a handover (R-0005).
+
+## Assumptions
+
+- None.
+
+## Out of scope
+
+- Purchase orders, vendor management.
+
+## Open questions
+
+- None.
+
+## Revision history
+
+| Date | Change | Reason | Agreed by |
+| --- | --- | --- | --- |
+| 2026-12-11 | Created | Planning interview | Project owner |

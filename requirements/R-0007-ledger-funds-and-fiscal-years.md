@@ -1,0 +1,60 @@
+# R-0007 — Chart of accounts, funds, ledger and fiscal years
+
+- **Status:** draft
+- **Owner:** Project owner
+- **Related:** R-0008, R-0010, R-0011, R-0012, R-0018, ADR 0004, ADR 0009
+
+## Problem
+
+Building finances are often kept in spreadsheets that do not balance and cannot be audited. Owners' money, residents' money and reserves are mixed. Source: planning interview, 2026-12-11.
+
+## Goal
+
+A standard double-entry ledger where each fund always balances, nothing posted can be changed silently, and reports can be produced for any financial period, while data entry stays as simple as filling in a form.
+
+## Functional requirements
+
+- **FR-1:** The system must seed a fixed chart of accounts at setup; the administrator must be able to add accounts, rename them and deactivate unused ones, but not delete or change the type of a used account.
+- **FR-2:** The system must have four funds: Owner, Resident operating, Reserve, Shortfall coverage reserve.
+- **FR-3:** Every journal entry must balance within each fund; entries must be immutable after posting; corrections must be reversing entries with a reason.
+- **FR-4:** Journal entries must be numbered without gaps within a fiscal year.
+- **FR-5:** Fiscal years must default to 1 Farvardin to the last day of Esfand (29 or 30 per the official calendar); the administrator must be able to change the start day for future years, creating a gap-filler period.
+- **FR-6:** Months, seasons, fiscal years and gap-filler periods must be reporting boundaries only; the ledger is the single source of data.
+- **FR-7:** The administrator must be able to close a fiscal year (re-entering TOTP), which posts closing entries per fund and blocks further posting in it; reopening requires a reason and is audited.
+- **FR-8:** Moving money between funds must require a decision record (R-0006).
+- **FR-9:** Users never type debits and credits for normal work; forms (charge, payment, expense, transfer) generate entries. A manual adjusting entry form exists for the manager with a required reason.
+
+## Acceptance criteria
+
+- **AC-1 (FR-3):** Given an entry with Resident fund debit 100 and Owner fund credit 100, when posted, then it is refused with `ledger.fund_unbalanced`.
+- **AC-2 (FR-3):** Given a posted entry, when a correction is needed, then the manager posts a reversal; both entries remain visible and linked.
+- **AC-3 (FR-5):** Given fiscal year 1403 (a leap year in the official table), when it is created, then it ends on 1403/12/30.
+- **AC-4 (FR-7):** Given a closed fiscal year 1403, when an expense dated 1403/11/10 is posted, then it is refused with `ledger.period_closed`.
+- **AC-5 (FR-4):** Given 50 concurrent postings, when they complete, then entry numbers are 1..50 with no gaps or duplicates.
+
+## Non-functional requirements
+
+- **NFR-1 (integrity):** The trial balance per fund is zero after every integration test and in the nightly consistency job.
+- **NFR-2 (performance):** Trial balance for 5 years of a 100-apartment building returns in under 2 seconds.
+
+## Constraints
+
+- Amounts are whole rials stored as 64-bit integers (ADR 0004).
+
+## Assumptions
+
+- The fixed chart is a simplified building chart (see docs/domain), not the full national chart of accounts.
+
+## Out of scope
+
+- Tax reporting; payroll.
+
+## Open questions
+
+- None.
+
+## Revision history
+
+| Date | Change | Reason | Agreed by |
+| --- | --- | --- | --- |
+| 2026-12-11 | Created | Planning interview | Project owner |

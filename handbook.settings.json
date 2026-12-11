@@ -1,0 +1,58 @@
+{
+  "$schema": "https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/handbook.settings.schema.json",
+  "handbookVersion": "0.30.0",
+  "project": {
+    "stage": "greenfield"
+  },
+  "agents": {
+    "autonomy": "deliver",
+    "topology": "author-reviewer"
+  },
+  "delivery": {
+    "backend": {
+      "deployment": {
+        "strategy": "recreate",
+        "environments": ["development", "production"]
+      }
+    },
+    "frontend": {
+      "versioning": {
+        "scheme": "build-number"
+      },
+      "deployment": {
+        "environments": ["development", "production"],
+        "featureFlags": true
+      }
+    }
+  },
+  "operations": {
+    "alerting": {
+      "channels": ["email", "telegram"],
+      "messengerBot": {
+        "platform": "telegram",
+        "channel": "ops-alerts"
+      }
+    }
+  },
+  "backend": {
+    "jobs": {
+      "statistics": "database"
+    },
+    "caching": {
+      "layers": ["http"]
+    },
+    "logging": {
+      "sinks": ["console", "file"]
+    }
+  },
+  "stackNotes": ["dotnet"],
+  "api": {
+    "urlStyle": "long",
+    "maxUrlLength": 255,
+    "errorFormat": "rfc9457"
+  },
+  "userDocumentation": {
+    "serveInApp": true,
+    "languages": ["fa", "en"]
+  }
+}
