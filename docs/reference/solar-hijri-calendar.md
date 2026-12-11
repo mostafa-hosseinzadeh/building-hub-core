@@ -45,6 +45,11 @@ Year,Leap,FirstDay,EquinoxDate,EquinoxTime
 3. For every year: `FirstDay` = `EquinoxDate` if `EquinoxTime` is before 12:00, otherwise the next day.
 4. Anchors: 1399/01/01 = 2020-03-20; 1400/01/01 = 2021-03-21; 1403/12/30 = 2025-03-20; 1404/01/01 = 2025-03-21; 1405/01/01 = 2026-03-21.
 5. Round trip: every day in the range converts to Gregorian and back unchanged.
-6. `System.Globalization.PersianCalendar` is not referenced anywhere (architecture test).
+6. `System.Globalization.PersianCalendar` is used only by the comparison test and tool (architecture test).
+7. Comparison test: for every year, .NET's `PersianCalendar` gives the same 1 Farvardin and leap flag as the table; a failure after a runtime upgrade means the comparison file must be regenerated and the difference reviewed.
+
+## .NET PersianCalendar
+
+On 2026-12-11, .NET 10.0.11's `PersianCalendar` matched the table in all 293 years (1 Farvardin and leap years). The year-by-year result is kept in [`src/BuildingHub.Domain/Calendar/DotNetPersianCalendarComparison.csv`](../../src/BuildingHub.Domain/Calendar/DotNetPersianCalendarComparison.csv), produced by [`build/tools/CompareDotNetPersianCalendar.cs`](../../build/tools/CompareDotNetPersianCalendar.cs). The table stays the source of truth.
 
 Checks 1–4 were run on the data file on 2026-12-11 with no errors. For comparison, the 2820-year arithmetic rule disagrees with the official markers in 1209/1210, 1242/1243, 1403/1404, 1436/1437 and 1469/1470, which is why the code does not use an arithmetic calendar.

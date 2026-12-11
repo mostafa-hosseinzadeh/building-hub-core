@@ -12,7 +12,7 @@ Fiscal years end on the last day of Esfand, which is the 29th or 30th depending 
 ## Options considered
 
 1. **Embed the University of Tehran Calendar Center table for 1206–1498 and derive everything from its leap-year markers** — Good: matches the official calendar for past and future years. Bad: dates outside 1206–1498 are unsupported.
-2. **System.Globalization.PersianCalendar** — Bad: may not match the official calendar in all years.
+2. **System.Globalization.PersianCalendar** — Good: built in; on .NET 10.0.11 it matched the table in all 293 years (checked 2026-12-11). Bad: its algorithm can change with the runtime, and the owner wants the official table as the source.
 3. **Arithmetic 33-year cycle** — Bad: known to diverge from the astronomical calendar.
 
 ## Decision
@@ -25,4 +25,4 @@ Conversion uses the stored 1 Farvardin. Tests check that year lengths match the 
 
 ## Consequences
 
-Tests check the 293 rows, the anchor years 1399–1405, the leap markers and the noon rule. The 2820-year arithmetic rule disagrees with the official markers in five pairs of years, including 1403/1404, which confirms the choice. The table must be updated before 1498 (year 2119).
+Tests check the 293 rows, the anchor years 1399–1405, the leap markers, the noon rule, and that .NET's `PersianCalendar` still agrees (comparison kept in `src/BuildingHub.Domain/Calendar/`). The 2820-year arithmetic rule disagrees with the official markers in five pairs of years, including 1403/1404, which confirms the choice. The table must be updated before 1498 (year 2119).

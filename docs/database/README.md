@@ -34,6 +34,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0003, 0004, 0005.
 | `People.Person` | DisplayName, Phone, Email, UserAccountId (unique, nullable) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate, ContactPersonId, SettledAt |
 | `People.CoOwner` | TenureId, PersonId, SharePercent |
+| `People.PersonBankIdentifier` | PersonId, Kind (Card, Account, Iban, NameAlias), LookupHash (HMAC-SHA256 of the normalised value, indexed), ProtectedValue (encrypted), Last4, ValidFrom, ValidTo |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate |
 | `Access.RoleAssignment` | UserId, Role, FromDate, ToDate |

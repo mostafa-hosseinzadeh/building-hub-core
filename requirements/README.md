@@ -25,3 +25,4 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0017](R-0017-file-uploads-and-storage.md) | File uploads and storage | draft | M2 (ClamAV in M7) |
 | [R-0018](R-0018-localization-currency-and-calendar.md) | Localization, currency display and calendar | draft | M0–M1 |
 | [R-0019](R-0019-quality-attributes.md) | Quality attributes: security, audit, observability, performance, accessibility, operations | draft | all |
+| [R-0020](R-0020-person-bank-identifiers.md) | Bank identifiers of people | draft | M5 |

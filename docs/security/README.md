@@ -43,6 +43,10 @@ Secrets come from environment variables or Docker secrets only: database connect
 
 Append-only `Audit.AuditEvent` with hash chain; records user, role acted as, action, entity, changes (personal data masked where not needed), correlation ID. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
 
+## Bank identifiers (R-0020)
+
+Card numbers, account numbers and IBANs of people are personal financial data. Recommended (pending the owner's decision in R-0020): encrypt with ASP.NET Data Protection using a key ring on a separate mounted secret, look up by HMAC-SHA256 of the normalised value with a key from configuration, show full values only to the active manager and the auditor, mask to the last four characters elsewhere, never log them, and mask them in audit events.
+
 ## Privacy
 
 Only needed personal data is stored (DES-03): residents are counted, not listed; contact details hidden from past managers; no analytics or third-party calls from the client; images stripped of location data.

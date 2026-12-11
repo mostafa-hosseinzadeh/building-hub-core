@@ -8,7 +8,8 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | --- | --- |
 | Building | The single building or community of this installation. |
 | Apartment | A unit with number, floor, area, parking spaces, storage. Attribute values have effective dates. |
-| Person | Someone known to the system; name required, contact optional. |
+| Person | Someone known to the system (owner, resident, contractor, company); name required, contact optional. |
+| Bank identifier | A card number, account number, IBAN or name alias a person uses in bank transactions; used to suggest who a transaction belongs to. |
 | Tenure | One ownership or residency of one apartment for a date range. Debts and credit belong to tenures. |
 | Ownership tenure | A tenure with one or more co-owners and share percentages. |
 | Residency tenure | A tenure for the occupants, with an optional known contact person. |
@@ -34,7 +35,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Area | Records | Invariants |
 | --- | --- | --- |
 | Building | `Building` (single row), `Apartment`, `ApartmentAttributeValue` | One building; unique apartment numbers; area > 0. |
-| People | `Person`, `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
+| People | `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `Rule`, `RuleVersion` | Versions of a rule do not overlap; versions used by issued charges are immutable. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years. |

@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0019 · Task type: Design and planning · Status: draft, for acceptance
+Requirements: R-0001 to R-0020 · Task type: Design and planning · Status: draft, for acceptance
 Owner: Project owner · Accepted by: (pending)
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -10,7 +10,7 @@ The design details live in the linked documents; this plan states the decisions,
 ## 1. Scope, boundaries and functional requirements
 
 - **[C]** Single-tenant: one installation = one building or community; no tenant concepts, no plugins, no abstractions for code sharing with the separate commercial product.
-- **[C]** In scope: R-0001 to R-0019 (index in [requirements](../../requirements/README.md)).
+- **[C]** In scope: R-0001 to R-0020 (index in [requirements](../../requirements/README.md)).
 - **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
 
@@ -64,7 +64,9 @@ building-hub-core/
 - **[C]** Charge batches with split methods, exemptions, vacancy treatment, day-based or period-end proration (from rule versions), largest-remainder allocation, optional rounding unit, optional 0–10% buffer to the shortfall coverage reserve.
 - **[C]** Claims: approve, approve with corrected amount, reject with reason; split across obligations fully or partly; oldest first by default; remainder to tenure credit; one transaction; idempotent.
 - **[C]** Cash box, cash deposits, expenses paid by the manager personally (payable to manager), one active bank account.
-- **[C]** Bank SMS (income and expense) and statement import, always confirmed by the manager; templates in code.
+- **[C]** Bank SMS (income and expense) and statement import, always confirmed by the manager; templates in code, named by bank; the current bank is Bank Mellat.
+- **[C]** The manager keeps bank identifiers (card, account, IBAN, name alias) of people and the system uses them to suggest who a statement row belongs to (R-0020).
+- **[N]** How identifiers are protected at rest (R-0020 open question); recommended: Data Protection encryption with a separate key ring plus an HMAC lookup column.
 - **[C]** Handover with snapshot, bank reconciliation, incoming manager acceptance, optional auditor note, forced handover by admin.
 - **[R]** Nightly consistency job (fund balance, paid amounts vs allocations, tenure balances vs ledger) with alerts.
 - Workflows and journal entries: [domain](../domain/README.md#standard-journal-entries).
@@ -166,9 +168,9 @@ Verified by: allocation property tests; AC tests with worked examples; journal e
 Claims with receipt image or text; review actions; allocations; credit, credit application, transfer, refund, write-off; idempotency records; tenures-to-settle list.
 Verified by: concurrency and idempotency tests; consistency job.
 
-### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0009
+### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0020, R-0009
 
-Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; SMS templates and statement import with matching; charge estimates.
+Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; Mellat SMS and statement templates and import with matching; people's bank identifiers with bulk import and suggestions; charge estimates.
 Verified by: golden images; report totals equal ledger totals; parser sample tests; performance targets.
 
 ### M6 — Handover, historical import and export (L) **[R]** — R-0005, R-0015, R-0016
@@ -245,9 +247,12 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 
 ## Open questions
 
-- [ ] First supported banks and anonymised SMS and statement samples — Project owner, before M5.
+- [ ] Protection of people's bank identifiers at rest (R-0020) — Project owner, before M5.
+- [ ] Offer bank-fee split on transfer withdrawals (R-0013) — Project owner, before M5.
 
 ## Progress
 
 - 2026-12-11 Planning interview completed; plan, requirements, ADRs and documentation written on branch `docs/R-0000-implementation-plan`.
 - 2026-12-11 Corrected Solar Hijri table (293 rows) added as the calendar data file and checked.
+- 2026-12-11 .NET 10.0.11 PersianCalendar compared with the table: 0 differences in 293 years; result kept in `src/BuildingHub.Domain/Calendar/`.
+- 2026-12-11 Bank Mellat SMS and statement structure captured in synthetic fixtures in `tests/Fixtures/` (no real values); R-0013 updated; R-0020 added for people's bank identifiers.
