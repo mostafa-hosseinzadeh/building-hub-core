@@ -23,7 +23,19 @@ ASP.NET Core 10 and EF Core 10 on PostgreSQL; a Blazor WebAssembly client with F
 
 ## Getting started
 
-Development and deployment instructions will be in [docs/deployment](docs/deployment/README.md) once milestone 0 is done.
+The project is in milestone 0: the foundation runs, features start in milestone 1.
+
+Requirements: .NET SDK 10.0.400 or later in the 10.0 band, and Docker for integration tests.
+
+```sh
+git config core.hooksPath build/hooks        # pre-push runs ./build/ci.sh --fast
+dotnet build BuildingHub.slnx
+dotnet test BuildingHub.slnx                 # integration tests start PostgreSQL in Docker
+./build/ci.sh                                # every check, as the release gate runs it
+docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build   # http://127.0.0.1:8085
+```
+
+Production deployment and releases: [docs/deployment](docs/deployment/README.md).
 
 ## Documentation
 

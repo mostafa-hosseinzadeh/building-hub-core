@@ -38,7 +38,10 @@ Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker
 | `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
 | `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
-| `Logging__File__Path` | `/data/logs` | Rolling files, 14 days |
+| `Logging__File__Path` | empty (compose sets `/data/logs`) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
+| `RateLimiting__ApiPermitsPerMinute` | `300` | Per client address, API routes only |
+| `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
+| `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
 | `App__PublicBaseUrl` | — | Used for QR links and email links |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |
 | `FeatureManagement__*` | per flag | Feature flags |
