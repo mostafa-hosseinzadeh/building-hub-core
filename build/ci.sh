@@ -29,13 +29,17 @@ dotnet format BuildingHub.slnx --verify-no-changes
 step "Build (Release, warnings are errors)"
 dotnet build BuildingHub.slnx -c Release
 
-step "Unit and architecture tests"
-dotnet test --solution BuildingHub.slnx -c Release --no-build
-
 if $fast; then
+  step "Unit and architecture tests"
+  for project in tests/BuildingHub.Domain.Tests tests/BuildingHub.Architecture.Tests; do
+    dotnet test --project "$project" -c Release --no-build
+  done
   echo; echo "Fast gate passed."
   exit 0
 fi
+
+step "All tests (integration tests need Docker)"
+dotnet test --solution BuildingHub.slnx -c Release --no-build
 
 step "Known vulnerabilities (direct and transitive)"
 report="$(dotnet list BuildingHub.slnx package --vulnerable --include-transitive 2>&1)"
@@ -49,6 +53,15 @@ packages="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
 mapfile -t assets < <(find src tests -path '*/obj/project.assets.json' | sort)
 dotnet run build/tools/CheckLicenses.cs -- "$packages" THIRD-PARTY-NOTICES.md "${assets[@]}"
 git diff --quiet -- THIRD-PARTY-NOTICES.md || { echo "THIRD-PARTY-NOTICES.md changed: review and commit it."; exit 1; }
+
+step "WebAssembly download size budget (5 MB compressed)"
+rm -rf artifacts/publish
+dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -o artifacts/publish >/dev/null
+framework=artifacts/publish/wwwroot/_framework
+bytes="$(find "$framework" -name '*.br' -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
+echo "Brotli-compressed _framework: $((bytes / 1024)) KiB"
+[[ "$bytes" -gt 0 ]] || { echo "No compressed client files found in $framework."; exit 1; }
+[[ "$bytes" -le $((5 * 1024 * 1024)) ]] || { echo "Over the 5 MB budget (R-0019)."; exit 1; }
 
 step "Calendar comparison is up to date"
 tmp="$(mktemp)"

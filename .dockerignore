@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+.idea/
+artifacts/
+tests/
+docs/
+deploy/.env

@@ -1,0 +1,32 @@
+# Production (ADR 0007). PostgreSQL and the host nginx run outside Docker; files and logs are host folders.
+# Usage: cd deploy && docker compose up -d     (settings in deploy/.env, see .env.example)
+name: buildinghub
+
+services:
+  app:
+    image: ${BUILDINGHUB_IMAGE:-buildinghub}:${BUILDINGHUB_VERSION:?set BUILDINGHUB_VERSION in .env}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      Logging__File__Path: /data/logs
+      FileStorage__LocalPath: /data/files
+    ports:
+      - "127.0.0.1:${BUILDINGHUB_PORT:-8085}:8080"
+    volumes:
+      - ${BUILDINGHUB_FILES_DIR:?set BUILDINGHUB_FILES_DIR in .env}:/data/files
+      - ${BUILDINGHUB_LOGS_DIR:?set BUILDINGHUB_LOGS_DIR in .env}:/data/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional virus scanning (R-0017), off unless started with --profile clamav.
+  clamav:
+    profiles: [clamav]
+    image: ${CLAMAV_IMAGE:-clamav/clamav-debian:stable}
+    restart: unless-stopped
