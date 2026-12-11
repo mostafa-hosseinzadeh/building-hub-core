@@ -1,5 +1,23 @@
 @page "/"
+@using System.Globalization
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
 
-<PageTitle>BuildingHub</PageTitle>
+@* Milestone 0 spike page (plan step 0.5): checks Fluent UI in right-to-left Persian with the custom inputs.
+   Replaced by the dashboard in milestone 1. *@
+<PageTitle>@L["AppTitle"]</PageTitle>
 
-<h1>BuildingHub</h1>
+<h1>@L["SpikeHeading"]</h1>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+  <JalaliDatePicker Label="@L["DateLabel"]" @bind-Value="_date" />
+  <MoneyInput Label="@L["AmountLabel"]" @bind-Value="_amount" />
+  <output aria-label="@L["SelectedValue"]">
+    @(_date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) · @_amount
+  </output>
+</FluentStack>
+
+@code {
+    private DateOnly? _date;
+    private long? _amount;
+}

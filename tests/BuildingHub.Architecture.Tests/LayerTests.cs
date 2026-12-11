@@ -41,16 +41,13 @@ public sealed class LayerTests
     [MemberData(nameof(Allowed))]
     public void Projects_depend_only_on_lower_layers(string project, string[] allowed)
     {
+        // Using a type from another project needs a compiled reference to its assembly, so the references are
+        // the complete list of project dependencies. (A type-level ArchUnit rule cannot be used here: the client
+        // compiles the calendar source files too, so the same type names exist in two assemblies.)
         var forbidden = Layers.Where(l => l != project && !allowed.Contains(l)).ToArray();
-
-        // Compiled references catch dependencies even before a project has types.
         var referenced = Assemblies[project].GetReferencedAssemblies().Select(a => a.Name);
-        Assert.DoesNotContain(referenced, forbidden.Contains);
 
-        var rule = Types().That().ResideInAssembly(Assemblies[project])
-            .Should().NotDependOnAny(Types().That().ResideInAssembly(Assemblies[forbidden[0]], [.. forbidden.Skip(1).Select(f => Assemblies[f])]))
-            .WithoutRequiringPositiveResults();
-        AssertRule(rule);
+        Assert.DoesNotContain(referenced, forbidden.Contains);
     }
 
     [Fact]

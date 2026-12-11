@@ -1,0 +1,23 @@
+/* Vazirmatn is served from this site (OFL-1.1, fonts/vazirmatn/OFL.txt); no external fonts (FE rules). */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fontFamilyBase: "Vazirmatn", system-ui, sans-serif !important;
+}
+
+body {
+  font-family: var(--fontFamilyBase);
+  margin: 0;
+}
+
+.page {
+  padding: 1rem;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}

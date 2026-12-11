@@ -1,0 +1,51 @@
+.month {
+  margin-block-start: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
+  border-radius: 0.5rem;
+  inline-size: max-content;
+}
+
+.month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.month-title {
+  font-weight: 600;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 400;
+  padding: 0.25rem;
+  text-align: center;
+}
+
+.day {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.day:hover {
+  background: var(--colorNeutralBackground1Hover, #f5f5f5);
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2, #000);
+}
+
+.day.selected {
+  background: var(--colorBrandBackground, #0f6cbd);
+  color: var(--colorNeutralForegroundOnBrand, #fff);
+}

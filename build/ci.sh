@@ -57,10 +57,14 @@ git diff --quiet -- THIRD-PARTY-NOTICES.md || { echo "THIRD-PARTY-NOTICES.md cha
 step "WebAssembly download size budget (5 MB compressed)"
 rm -rf artifacts/publish
 dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -o artifacts/publish >/dev/null
-framework=artifacts/publish/wwwroot/_framework
-bytes="$(find "$framework" -name '*.br' -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
-echo "Brotli-compressed _framework: $((bytes / 1024)) KiB"
-[[ "$bytes" -gt 0 ]] || { echo "No compressed client files found in $framework."; exit 1; }
+wwwroot=artifacts/publish/wwwroot
+# Everything the browser downloads: compressed copies where they exist, otherwise the file itself (fonts, images).
+bytes="$(find "$wwwroot" -type f ! -name '*.gz' -printf '%p\n' | while read -r file; do
+  if [[ "$file" == *.br ]]; then stat -c %s "$file";
+  elif [[ ! -f "$file.br" ]]; then stat -c %s "$file"; fi
+done | awk '{s+=$1} END {print s+0}')"
+echo "Client download (Brotli where available): $((bytes / 1024)) KiB"
+[[ "$bytes" -gt 0 ]] || { echo "No client files found in $wwwroot."; exit 1; }
 [[ "$bytes" -le $((5 * 1024 * 1024)) ]] || { echo "Over the 5 MB budget (R-0019)."; exit 1; }
 
 step "Calendar comparison is up to date"

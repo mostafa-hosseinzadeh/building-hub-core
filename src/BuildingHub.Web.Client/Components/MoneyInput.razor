@@ -1,0 +1,66 @@
+@using System.Globalization
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* An amount in whole rials. Accepts Persian, Arabic-Indic and Western digits and common separators; shows the
+   value grouped with the digits of the current language (R-0018). *@
+<FluentTextInput Id="@InputId" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
+                 InputMode="TextInputMode.Numeric" AutoComplete="off"
+                 Message="@(_invalid ? L["InvalidAmount"].Value : null)"
+                 MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)" />
+
+@code {
+    private string _text = string.Empty;
+    private bool _invalid;
+    private long? _lastValue;
+    private bool _initialised;
+
+    [Parameter] public long? Value { get; set; }
+
+    [Parameter] public EventCallback<long?> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public string InputId { get; set; } = "amount-" + Guid.NewGuid().ToString("N")[..8];
+
+    private static bool UsePersianDigits => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    protected override void OnParametersSet()
+    {
+        if (_initialised && Value == _lastValue)
+        {
+            return;
+        }
+
+        _initialised = true;
+        _lastValue = Value;
+        _text = Value is { } v ? MoneyText.Format(v, UsePersianDigits) : string.Empty;
+        _invalid = false;
+    }
+
+    private async Task OnTextChangedAsync(string? text)
+    {
+        _text = text ?? string.Empty;
+        long? value;
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            value = null;
+        }
+        else if (MoneyText.TryParse(_text, out var rials))
+        {
+            value = rials;
+            _text = MoneyText.Format(rials, UsePersianDigits);
+        }
+        else
+        {
+            _invalid = true;
+            return;
+        }
+
+        _invalid = false;
+        _lastValue = value;
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

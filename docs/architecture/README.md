@@ -48,9 +48,11 @@ flowchart TB
 | `BuildingHub.Infrastructure` | `BuildingHubDbContext` and entity configurations, repositories where useful, file stores, SkiaSharp renderer, SMS and bank parsers, ClosedXML import and template builder, MailKit, Telegram client, export writer. | Application, Domain |
 | `BuildingHub.Infrastructure.Migrations.PostgreSql` | EF Core migrations, trigger SQL, seed data. | Infrastructure |
 | `BuildingHub.Api` | Composition root, minimal API endpoint groups per area, Identity, RFC 9457 error handling, idempotency filter, hosted job runner, health checks, static files for the client and user docs. | all above |
-| `BuildingHub.Web.Client` | Features per area, shared components wrapping Fluent UI, localization resources, typed API client, Jalali date picker. | Contracts |
+| `BuildingHub.Web.Client` | Features per area, shared components wrapping Fluent UI, localization resources, typed API client, Jalali date picker. Compiles the calendar source files from Domain (linked, not referenced) so both sides use one implementation. | Contracts |
 
 Rules (MONO-01, MONO-02): dependencies point down the table only; feature folders call each other only through their public use cases; enforced by `BuildingHub.Architecture.Tests`.
+
+Client rule from the M0 spike ([findings](../plan/spikes/m0-5-fluent-ui-rtl.md)): do not use Fluent UI features that load libraries from a CDN (sortable lists, drag and drop, `MaskPattern`).
 
 ## Use case shape
 

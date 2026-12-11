@@ -1,0 +1,189 @@
+@using System.Globalization
+@using BuildingHub.Domain.Calendar
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A Solar Hijri date input: type the date (any digits) or pick it from a month grid. The bound value is a Gregorian
+   DateOnly, as stored everywhere else (R-0018); conversion uses the official table only. *@
+<div class="jalali-date-picker">
+  <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="4">
+    <FluentTextInput Id="@InputId" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
+                     Placeholder="@Show("1404/02/11")" InputMode="TextInputMode.Numeric"
+                     Message="@(_invalid ? L["InvalidDate"].Value : L["DateHint"].Value)"
+                     MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)" />
+    <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="ToggleGrid"
+                  Title="@(_open ? L["CloseCalendar"] : L["OpenCalendar"])"
+                  aria-expanded="@(_open ? "true" : "false")" aria-controls="@GridId">📅</FluentButton>
+  </FluentStack>
+
+  @if (_open)
+  {
+    <div class="month" id="@GridId" role="group" aria-label="@MonthTitle">
+      <div class="month-header">
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="PreviousMonth" Title="@L["PreviousMonth"]" Disabled="@(!CanMove(-1))">›</FluentButton>
+        <span class="month-title" aria-live="polite">@MonthTitle</span>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="NextMonth" Title="@L["NextMonth"]" Disabled="@(!CanMove(1))">‹</FluentButton>
+      </div>
+      <table role="grid">
+        <thead>
+          <tr>
+            @for (var column = 0; column < 7; column++)
+            {
+              <th scope="col" abbr="@L[$"Weekday{column}"]">@L[$"WeekdayShort{column}"]</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var week in Weeks())
+          {
+            <tr>
+              @foreach (var day in week)
+              {
+                <td>
+                  @if (day is int d)
+                  {
+                    var date = SolarHijriDate.Create(_viewYear, _viewMonth, d);
+                    var selected = _selected == date;
+                    <button type="button" class="day @(selected ? "selected" : null)" aria-pressed="@(selected ? "true" : "false")"
+                            aria-label="@Long(date)" @onclick="() => SelectAsync(date)">@Show(d.ToString(CultureInfo.InvariantCulture))</button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@code {
+    private string _text = string.Empty;
+    private bool _invalid;
+    private bool _open;
+    private int _viewYear;
+    private int _viewMonth;
+    private SolarHijriDate? _selected;
+    private DateOnly? _lastValue;
+
+    [Parameter] public DateOnly? Value { get; set; }
+
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>The date shown first in the grid when there is no value, normally today in the building's time zone.</summary>
+    [Parameter] public DateOnly? Today { get; set; }
+
+    [Parameter] public string InputId { get; set; } = "date-" + Guid.NewGuid().ToString("N")[..8];
+
+    private string GridId => InputId + "-grid";
+
+    private static bool UsePersianDigits => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    private string MonthTitle => $"{L[$"Month{_viewMonth}"]} {Show(_viewYear.ToString(CultureInfo.InvariantCulture))}";
+
+    protected override void OnParametersSet()
+    {
+        if (Value == _lastValue && (_text.Length > 0 || Value is null))
+        {
+            return;
+        }
+
+        _lastValue = Value;
+        _selected = Value is { } v && SolarHijriCalendar.TryFromGregorian(v, out var solar) ? solar : null;
+        _text = _selected is { } s ? Show(s.ToString()) : string.Empty;
+        _invalid = false;
+        var view = _selected ?? (SolarHijriCalendar.TryFromGregorian(Today ?? DateOnly.FromDateTime(DateTime.UtcNow), out var t) ? t : SolarHijriDate.Create(1404, 1, 1));
+        (_viewYear, _viewMonth) = (view.Year, view.Month);
+    }
+
+    private async Task OnTextChangedAsync(string? text)
+    {
+        _text = text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            _invalid = false;
+            await SetValueAsync(null);
+            return;
+        }
+
+        if (!SolarHijriDate.TryParse(_text, out var date))
+        {
+            _invalid = true;
+            return;
+        }
+
+        _invalid = false;
+        _text = Show(date.ToString());
+        (_viewYear, _viewMonth) = (date.Year, date.Month);
+        await SetValueAsync(date);
+    }
+
+    private async Task SelectAsync(SolarHijriDate date)
+    {
+        _text = Show(date.ToString());
+        _invalid = false;
+        _open = false;
+        await SetValueAsync(date);
+    }
+
+    private async Task SetValueAsync(SolarHijriDate? date)
+    {
+        _selected = date;
+        _lastValue = date is { } d ? SolarHijriCalendar.ToGregorian(d) : null;
+        Value = _lastValue;
+        await ValueChanged.InvokeAsync(_lastValue);
+    }
+
+    private void ToggleGrid() => _open = !_open;
+
+    private bool CanMove(int months)
+    {
+        var (year, month) = Move(months);
+        return year is >= SolarHijriCalendar.MinYear and <= SolarHijriCalendar.MaxYear;
+    }
+
+    private void PreviousMonth() => (_viewYear, _viewMonth) = Move(-1);
+
+    private void NextMonth() => (_viewYear, _viewMonth) = Move(1);
+
+    private (int Year, int Month) Move(int months)
+    {
+        var index = (_viewYear * 12) + (_viewMonth - 1) + months;
+        return (index / 12, (index % 12) + 1);
+    }
+
+    /// <summary>Weeks of the viewed month; columns start on Saturday, the first day of the Iranian week.</summary>
+    private IEnumerable<int?[]> Weeks()
+    {
+        var first = SolarHijriCalendar.ToGregorian(SolarHijriDate.Create(_viewYear, _viewMonth, 1));
+        var column = ((int)first.DayOfWeek + 1) % 7;
+        var days = SolarHijriCalendar.DaysInMonth(_viewYear, _viewMonth);
+        var week = new int?[7];
+        for (var day = 1; day <= days; day++)
+        {
+            week[column] = day;
+            if (++column == 7)
+            {
+                yield return week;
+                week = new int?[7];
+                column = 0;
+            }
+        }
+
+        if (column > 0)
+        {
+            yield return week;
+        }
+    }
+
+    private string Long(SolarHijriDate date)
+    {
+        var weekday = ((int)SolarHijriCalendar.ToGregorian(date).DayOfWeek + 1) % 7;
+        return $"{L[$"Weekday{weekday}"]} {Show(date.Day.ToString(CultureInfo.InvariantCulture))} {L[$"Month{date.Month}"]} {Show(date.Year.ToString(CultureInfo.InvariantCulture))}";
+    }
+
+    private static string Show(string text) => UsePersianDigits ? PersianDigits.ToPersian(text) : text;
+}
