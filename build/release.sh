@@ -19,15 +19,22 @@ git -C "$work/src" checkout --quiet "$tag"
 git -C "$work/src" fetch --quiet "$(git remote get-url origin)" main:refs/remotes/origin/main
 
 echo "== Full gate on a clean checkout of $tag"
+# Run as the calling user so no root-owned files are left behind; the socket's group allows Testcontainers.
+nuget_cache="${XDG_CACHE_HOME:-$HOME/.cache}/buildinghub/nuget"
+mkdir -p "$nuget_cache"
 docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --group-add "$(stat -c %g /var/run/docker.sock)" \
+  -e HOME=/tmp/home \
+  -e NUGET_PACKAGES=/nuget \
+  -v "$nuget_cache:/nuget" \
   -v /var/run/docker.sock:/var/run/docker.sock \
   --add-host=host.docker.internal:host-gateway \
   -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
   -e CI_BASE=origin/main \
   -v "$work/src:/src" -w /src \
-  -v buildinghub-nuget:/root/.nuget/packages \
   "$registry/dotnet/sdk:10.0-noble" \
-  bash -c 'git config --global --add safe.directory /src && ./build/ci.sh'
+  bash -c 'mkdir -p "$HOME" && git config --global --add safe.directory /src && ./build/ci.sh'
 
 echo "== Image buildinghub:$version"
 docker build "$work/src" -t "buildinghub:$version" \

@@ -52,7 +52,7 @@ step "Dependency licences"
 packages="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
 mapfile -t assets < <(find src tests -path '*/obj/project.assets.json' | sort)
 dotnet run build/tools/CheckLicenses.cs -- "$packages" THIRD-PARTY-NOTICES.md "${assets[@]}"
-git diff --quiet -- THIRD-PARTY-NOTICES.md || { echo "THIRD-PARTY-NOTICES.md changed: review and commit it."; exit 1; }
+git diff --quiet -- THIRD-PARTY-NOTICES.md || { git --no-pager diff -- THIRD-PARTY-NOTICES.md; echo "THIRD-PARTY-NOTICES.md changed: review and commit it."; exit 1; }
 
 step "WebAssembly download size budget (5 MB compressed)"
 rm -rf artifacts/publish
