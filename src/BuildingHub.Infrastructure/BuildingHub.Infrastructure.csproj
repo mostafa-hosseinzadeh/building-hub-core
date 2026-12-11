@@ -2,6 +2,15 @@
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Statements/Fonts/*.ttf" LogicalName="BuildingHub.Infrastructure.Statements.Fonts.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="BuildingHub.Infrastructure.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../BuildingHub.Application/BuildingHub.Application.csproj" />

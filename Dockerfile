@@ -1,11 +1,12 @@
-# BuildingHub Core image (ADR 0007). Debian-based so SkiaSharp and HarfBuzzSharp native libraries work (ADR 0008).
+# BuildingHub Core image (ADR 0007). The official .NET 10 images are Ubuntu 24.04 (glibc), which the SkiaSharp and
+# HarfBuzzSharp native libraries need (ADR 0008); tags are pinned to the distribution so it never changes silently.
 # Build arguments:
 #   REGISTRY      base image registry or mirror (default mcr.microsoft.com)
 #   NUGET_SOURCE  optional NuGet mirror used instead of nuget.org
 #   VERSION       release version shown on the About page
 ARG REGISTRY=mcr.microsoft.com
 
-FROM ${REGISTRY}/dotnet/sdk:10.0 AS build
+FROM ${REGISTRY}/dotnet/sdk:10.0-noble AS build
 ARG NUGET_SOURCE=
 ARG VERSION=0.0.0-dev
 WORKDIR /src
@@ -17,7 +18,7 @@ RUN if [ -n "$NUGET_SOURCE" ]; then \
  && dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -o /app \
       -p:Version="$VERSION" -p:InformationalVersion="$VERSION"
 
-FROM ${REGISTRY}/dotnet/aspnet:10.0 AS runtime
+FROM ${REGISTRY}/dotnet/aspnet:10.0-noble AS runtime
 WORKDIR /app
 COPY --from=build /app ./
 COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md ./

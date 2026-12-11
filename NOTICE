@@ -17,6 +17,7 @@ the table published by the Calendar Center of the Institute of Geophysics,
 University of Tehran, with 1 Farvardin dates corrected from astronomically
 computed equinox times. Only facts (dates) are reproduced, not the document.
 
-The Vazirmatn font (src/BuildingHub.Web.Client/wwwroot/fonts/vazirmatn/) is
+The Vazirmatn font (src/BuildingHub.Web.Client/wwwroot/fonts/vazirmatn/ and
+src/BuildingHub.Infrastructure/Statements/Fonts/) is
 Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
-and is licensed under the SIL Open Font License 1.1 (OFL.txt in the same folder).
+and is licensed under the SIL Open Font License 1.1 (OFL.txt in each folder).

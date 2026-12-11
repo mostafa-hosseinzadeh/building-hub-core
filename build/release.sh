@@ -25,7 +25,7 @@ docker run --rm \
   -e CI_BASE=origin/main \
   -v "$work/src:/src" -w /src \
   -v buildinghub-nuget:/root/.nuget/packages \
-  "$registry/dotnet/sdk:10.0" \
+  "$registry/dotnet/sdk:10.0-noble" \
   bash -c 'git config --global --add safe.directory /src && ./build/ci.sh'
 
 echo "== Image buildinghub:$version"

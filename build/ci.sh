@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The full local gate (no hosted CI). See docs/testing/README.md, "Gates".
 #   ./build/ci.sh          everything
-#   ./build/ci.sh --fast   the pre-push subset: DCO, format, build, unit and architecture tests
+#   ./build/ci.sh --fast   the pre-push subset: DCO, format, build, and every test that needs no Docker
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,7 +31,7 @@ dotnet build BuildingHub.slnx -c Release
 
 if $fast; then
   step "Unit and architecture tests"
-  for project in tests/BuildingHub.Domain.Tests tests/BuildingHub.Architecture.Tests; do
+  for project in tests/BuildingHub.Domain.Tests tests/BuildingHub.Infrastructure.Tests tests/BuildingHub.Web.Client.Tests tests/BuildingHub.Architecture.Tests; do
     dotnet test --project "$project" -c Release --no-build
   done
   echo; echo "Fast gate passed."
