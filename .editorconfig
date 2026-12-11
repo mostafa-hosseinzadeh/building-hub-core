@@ -59,3 +59,7 @@ dotnet_naming_style.underscore_camel.required_prefix = _
 # Calendar comparison tool and its test are the only places allowed to use PersianCalendar (ADR 0009).
 [build/tools/**.cs]
 dotnet_diagnostic.IDE0005.severity = none
+
+# EF Core migrations are generated; keep the tool's layout so regenerated files do not fight the formatter.
+[src/BuildingHub.Infrastructure.Migrations.PostgreSql/Migrations/**.cs]
+generated_code = true

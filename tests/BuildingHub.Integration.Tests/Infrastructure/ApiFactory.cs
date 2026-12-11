@@ -1,0 +1,58 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BuildingHub.Integration.Tests.Infrastructure;
+
+/// <summary>
+/// The real API host in the <c>Testing</c> environment. <see cref="TestOnlyPaths"/> are served by a middleware placed
+/// after the endpoints, so they exercise the real error pipeline without adding endpoints to the product.
+/// </summary>
+public sealed class ApiFactory(string connectionString, IReadOnlyDictionary<string, string?>? settings = null)
+    : WebApplicationFactory<Program>
+{
+    /// <summary>A database address that refuses connections at once.</summary>
+    public const string UnreachableDatabase = "Host=127.0.0.1;Port=1;Database=None;Username=none;Password=none;Timeout=2";
+
+    public static class TestOnlyPaths
+    {
+        public const string Throw = "/api/buildinghub/v1/test-only/throw";
+        public const string BadRequest = "/api/buildinghub/v1/test-only/bad-request";
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:BuildingHub", connectionString);
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+        {
+            builder.UseSetting(key, value);
+        }
+
+        builder.ConfigureServices(services => services.AddTransient<IStartupFilter, TestOnlyEndpointsFilter>());
+    }
+
+    private sealed class TestOnlyEndpointsFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            next(app);
+            app.Use(async (context, nextMiddleware) =>
+            {
+                if (context.Request.Path == TestOnlyPaths.Throw)
+                {
+                    throw new InvalidOperationException("secret internal detail");
+                }
+
+                if (context.Request.Path == TestOnlyPaths.BadRequest)
+                {
+                    context.Response.StatusCode = 400;
+                    return;
+                }
+
+                await nextMiddleware(context);
+            });
+        };
+    }
+}

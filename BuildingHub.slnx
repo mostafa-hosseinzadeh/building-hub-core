@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BuildingHub.Domain.Tests/BuildingHub.Domain.Tests.csproj" />
+    <Project Path="tests/BuildingHub.Integration.Tests/BuildingHub.Integration.Tests.csproj" />
     <Project Path="tests/BuildingHub.Architecture.Tests/BuildingHub.Architecture.Tests.csproj" />
   </Folder>
 </Solution>
