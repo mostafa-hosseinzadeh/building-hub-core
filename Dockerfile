@@ -9,13 +9,16 @@ ARG REGISTRY=mcr.microsoft.com
 FROM ${REGISTRY}/dotnet/sdk:10.0-noble AS build
 ARG NUGET_SOURCE=
 ARG VERSION=0.0.0-dev
+# Set by BuildKit (amd64 or arm64); publishing for one runtime keeps only that platform's native libraries.
+ARG TARGETARCH
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig BuildingHub.slnx ./
 COPY src/ src/
 RUN if [ -n "$NUGET_SOURCE" ]; then \
       dotnet nuget disable source nuget.org && dotnet nuget add source "$NUGET_SOURCE" --name mirror; \
     fi \
- && dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -o /app \
+ && case "${TARGETARCH:-amd64}" in amd64) rid=linux-x64 ;; arm64) rid=linux-arm64 ;; *) echo "unsupported architecture $TARGETARCH"; exit 1 ;; esac \
+ && dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -o /app -r "$rid" --self-contained false \
       -p:Version="$VERSION" -p:InformationalVersion="$VERSION"
 
 FROM ${REGISTRY}/dotnet/aspnet:10.0-noble AS runtime
