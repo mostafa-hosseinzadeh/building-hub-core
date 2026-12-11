@@ -25,7 +25,7 @@ ASP.NET Core 10 and EF Core 10 on PostgreSQL; a Blazor WebAssembly client with F
 
 The project is in milestone 0: the foundation runs, features start in milestone 1.
 
-Requirements: .NET SDK 10.0.400 or later in the 10.0 band, and Docker for integration tests.
+Requirements: .NET SDK 10.0.405 or later in the 10.0 band, and Docker for integration tests.
 
 ```sh
 git config core.hooksPath build/hooks        # pre-push runs ./build/ci.sh --fast

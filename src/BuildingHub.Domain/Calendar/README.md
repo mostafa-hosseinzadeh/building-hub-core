@@ -7,7 +7,7 @@
 
 ## .NET PersianCalendar comparison
 
-Produced by `build/tools/CompareDotNetPersianCalendar.cs` on 2026-12-11 with .NET 10.0.11 (SDK 10.0.400, Linux x64):
+Produced by `build/tools/CompareDotNetPersianCalendar.cs` on 2026-12-11 with .NET 10.0.16 (SDK 10.0.405, Linux x64); unchanged from 10.0.11:
 
 - Years compared: 293 (1206–1498)
 - 1 Farvardin mismatches: 0
