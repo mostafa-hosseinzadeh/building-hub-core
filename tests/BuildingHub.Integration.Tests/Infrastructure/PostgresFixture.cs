@@ -1,4 +1,6 @@
+using BuildingHub.Infrastructure.Persistence;
 using BuildingHub.Integration.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
@@ -27,5 +29,15 @@ public sealed class PostgresFixture : IAsyncLifetime
         await using var command = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", connection);
         await command.ExecuteNonQueryAsync();
         return new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = name }.ConnectionString;
+    }
+
+    /// <summary>Creates a database with every migration applied.</summary>
+    public async Task<string> CreateMigratedDatabaseAsync()
+    {
+        var connectionString = await CreateDatabaseAsync();
+        await using var db = new BuildingHubDbContext(
+            new DbContextOptionsBuilder<BuildingHubDbContext>().UseBuildingHubDatabase(connectionString).Options);
+        await db.Database.MigrateAsync();
+        return connectionString;
     }
 }

@@ -9,6 +9,8 @@ internal static class ApiRoutes
     {
         var api = app.MapGroup(Prefix);
         api.MapSystemEndpoints();
+        api.MapAccessEndpoints();
+        api.MapBuildingEndpoints();
         return app;
     }
 }

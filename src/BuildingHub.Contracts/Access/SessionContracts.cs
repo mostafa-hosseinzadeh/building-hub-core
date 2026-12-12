@@ -1,0 +1,45 @@
+using System.Text.Json.Serialization;
+
+namespace BuildingHub.Contracts.Access;
+
+/// <summary>The first login step. <c>Login</c> is the user name or the phone number.</summary>
+public sealed record LoginRequest(string Login, string Password);
+
+[JsonConverter(typeof(JsonStringEnumConverter<LoginOutcome>))]
+public enum LoginOutcome
+{
+    /// <summary>Signed in; the session is complete.</summary>
+    SignedIn,
+
+    /// <summary>The password was right; the TOTP code must follow (<c>POST access/session/totp</c>).</summary>
+    TotpRequired,
+
+    /// <summary>Signed in, but a privileged user must enrol TOTP before anything else (R-0003 AC-1).</summary>
+    TotpEnrolmentRequired,
+}
+
+public sealed record LoginResponse(LoginOutcome Outcome);
+
+/// <summary>The second login step: either the current authenticator code or one unused recovery code.</summary>
+public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
+
+/// <summary>The current session. <paramref name="AntiforgeryToken"/> goes in the <c>X-CSRF</c> header of every POST;
+/// it changes when the user signs in or out, so the client reads the session again after both.</summary>
+public sealed record SessionResponse(
+    bool IsAuthenticated,
+    long? UserId,
+    string? DisplayName,
+    IReadOnlyList<Role> Roles,
+    bool TotpEnrolmentRequired,
+    bool SetupRequired,
+    string AntiforgeryToken);
+
+/// <summary>TOTP enrolment data. <c>SharedKey</c> is the secret in groups of four, for typing into an authenticator app
+/// by hand; <c>AuthenticatorUri</c> is the <c>otpauth://</c> link, which on a phone opens the authenticator app
+/// directly; <c>QrCodeSvg</c> is the same link as an SVG QR code, for scanning from another screen.</summary>
+public sealed record TotpSetupResponse(string SharedKey, string AuthenticatorUri, string QrCodeSvg);
+
+public sealed record TotpEnableRequest(string Code);
+
+/// <summary>One-time recovery codes, shown once; each replaces one TOTP code if the phone is lost.</summary>
+public sealed record TotpEnableResponse(IReadOnlyList<string> RecoveryCodes);

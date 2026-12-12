@@ -1,5 +1,7 @@
+using BuildingHub.Api.Access;
 using BuildingHub.Api.Endpoints;
 using BuildingHub.Api.Hosting;
+using BuildingHub.Application;
 using BuildingHub.Infrastructure;
 using BuildingHub.Infrastructure.Persistence;
 using Serilog;
@@ -8,11 +10,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddBuildingHubLogging();
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 6 * 1024 * 1024);
+builder.Services.AddBuildingHubApplication();
 builder.Services.AddBuildingHubInfrastructure();
+builder.Services.AddBuildingHubAccess();
 builder.Services.AddBuildingHubProblemDetails();
 builder.Services.AddBuildingHubRateLimiting();
 builder.Services.AddBuildingHubForwardedHeaders();
-builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<BuildingHubDbContext>("database", tags: ["ready"]);
@@ -20,7 +23,7 @@ builder.Services.AddHealthChecks()
 var app = builder.Build();
 
 // Fail at start-up, not on the first request, when required configuration is missing.
-DependencyInjection.GetConnectionString(app.Configuration);
+BuildingHub.Infrastructure.DependencyInjection.GetConnectionString(app.Configuration);
 
 if (args.Contains("--migrate"))
 {
@@ -37,6 +40,8 @@ app.UseStatusCodePages();
 app.UseRateLimiter();
 app.UseBlazorFrameworkFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseMiddleware<AntiforgeryMiddleware>();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

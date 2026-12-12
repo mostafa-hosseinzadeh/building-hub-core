@@ -1,0 +1,323 @@
+using System.Globalization;
+using System.Security.Claims;
+using System.Text;
+using BuildingHub.Api.Access;
+using BuildingHub.Api.Hosting;
+using BuildingHub.Application.Audit;
+using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Access;
+using BuildingHub.Contracts.Errors;
+using BuildingHub.Domain.Access;
+using BuildingHub.Infrastructure.Access;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using QRCoder;
+
+namespace BuildingHub.Api.Endpoints;
+
+/// <summary>Login, logout, the session and TOTP enrolment (R-0003).</summary>
+internal static class AccessEndpoints
+{
+    private const int RecoveryCodeCount = 10;
+
+    public static RouteGroupBuilder MapAccessEndpoints(this RouteGroupBuilder api)
+    {
+        var access = api.MapGroup("/access").WithTags("Access");
+
+        access.MapGet("/session", GetSessionAsync)
+            .AllowAnonymous()
+            .WithName("GetSession")
+            .Produces<SessionResponse>();
+
+        access.MapPost("/session/login", LoginAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("Login")
+            .Produces<LoginResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status423Locked);
+
+        access.MapPost("/session/totp", TotpLoginAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("LoginWithTotp")
+            .Produces<LoginResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status423Locked);
+
+        access.MapPost("/session/logout", async (SignInManager<UserAccount> signIn, AuditLog audit, IAppDb db, CancellationToken cancellationToken) =>
+            {
+                audit.Record("access.logout", nameof(UserAccount), signIn.Context.User.FindFirstValue(ClaimTypes.NameIdentifier));
+                await db.SaveAsync(cancellationToken);
+                await signIn.SignOutAsync();
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization(Policies.SignedIn)
+            .WithName("Logout")
+            .Produces(StatusCodes.Status204NoContent);
+
+        access.MapPost("/account/totp/setup", SetUpTotpAsync)
+            .RequireAuthorization(Policies.SignedIn)
+            .WithName("SetUpTotp")
+            .Produces<TotpSetupResponse>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        access.MapPost("/account/totp/enable", EnableTotpAsync)
+            .RequireAuthorization(Policies.SignedIn)
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("EnableTotp")
+            .Produces<TotpEnableResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        return access;
+    }
+
+    private static async Task<IResult> GetSessionAsync(HttpContext context, IAntiforgery antiforgery, IAppDb db, CancellationToken cancellationToken)
+    {
+        var user = context.User;
+        var token = antiforgery.GetAndStoreTokens(context).RequestToken ?? "";
+        var setupRequired = !await db.Buildings.AnyAsync(cancellationToken);
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            return TypedResults.Ok(new SessionResponse(false, null, null, [], false, setupRequired, token));
+        }
+
+        var roles = user.FindAll(ClaimTypes.Role)
+            .Select(c => Enum.TryParse<Contracts.Access.Role>(c.Value, out var role) ? role : (Contracts.Access.Role?)null)
+            .OfType<Contracts.Access.Role>()
+            .ToList();
+        return TypedResults.Ok(new SessionResponse(
+            true,
+            long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture),
+            user.FindFirstValue(AccessClaims.DisplayName),
+            roles,
+            user.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired),
+            setupRequired,
+            token));
+    }
+
+    private static async Task<IResult> LoginAsync(
+        LoginRequest request,
+        UserManager<UserAccount> users,
+        SignInManager<UserAccount> signIn,
+        AuditLog audit,
+        IAppDb db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var user = await FindByLoginAsync(users, request.Login);
+        if (user is null || string.IsNullOrEmpty(request.Password))
+        {
+            audit.Record("access.login_failed", nameof(UserAccount), user?.Id, new { Reason = user is null ? "unknown_login" : "empty_password" }, user?.Id);
+            await db.SaveAsync(cancellationToken);
+            return Problems.Of(ErrorCodes.InvalidCredentials, "The login or password is wrong.");
+        }
+
+        await ForgetStaleFailuresAsync(users, user, clock);
+        var result = await signIn.PasswordSignInAsync(user, request.Password, isPersistent: false, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            var outcome = await NeedsTotpEnrolmentAsync(signIn, user) ? LoginOutcome.TotpEnrolmentRequired : LoginOutcome.SignedIn;
+            audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Outcome = outcome.ToString() }, user.Id);
+            await db.SaveAsync(cancellationToken);
+            return TypedResults.Ok(new LoginResponse(outcome));
+        }
+
+        if (result.RequiresTwoFactor)
+        {
+            audit.Record("access.login_password_accepted", nameof(UserAccount), user.Id, null, user.Id);
+            await db.SaveAsync(cancellationToken);
+            return TypedResults.Ok(new LoginResponse(LoginOutcome.TotpRequired));
+        }
+
+        return await RecordFailureAsync(users, user, result, "password", audit, db, clock, cancellationToken);
+    }
+
+    private static async Task<IResult> TotpLoginAsync(
+        TotpLoginRequest request,
+        UserManager<UserAccount> users,
+        SignInManager<UserAccount> signIn,
+        AuditLog audit,
+        IAppDb db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var user = await signIn.GetTwoFactorAuthenticationUserAsync();
+        if (user is null)
+        {
+            return Problems.Of(ErrorCodes.TotpLoginExpired, "Enter the password again.");
+        }
+
+        await ForgetStaleFailuresAsync(users, user, clock);
+        SignInResult result;
+        string method;
+        if (!string.IsNullOrWhiteSpace(request.RecoveryCode))
+        {
+            method = "recovery_code";
+            result = await signIn.TwoFactorRecoveryCodeSignInAsync(request.RecoveryCode.Replace(" ", "", StringComparison.Ordinal).Trim());
+        }
+        else
+        {
+            method = "totp";
+            result = await signIn.TwoFactorAuthenticatorSignInAsync(NormalizeCode(request.Code), isPersistent: false, rememberClient: false);
+        }
+
+        if (result.Succeeded)
+        {
+            audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Method = method }, user.Id);
+            await db.SaveAsync(cancellationToken);
+            return TypedResults.Ok(new LoginResponse(LoginOutcome.SignedIn));
+        }
+
+        return await RecordFailureAsync(users, user, result, method, audit, db, clock, cancellationToken);
+    }
+
+    private static async Task<IResult> SetUpTotpAsync(
+        HttpContext context,
+        UserManager<UserAccount> users,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        var user = await users.GetUserAsync(context.User);
+        if (user is null)
+        {
+            return Problems.Of(ErrorCodes.Unauthorized);
+        }
+
+        if (user.TwoFactorEnabled)
+        {
+            return Problems.Of(ErrorCodes.TotpAlreadyEnabled, "TOTP is already enabled.");
+        }
+
+        var key = await users.GetAuthenticatorKeyAsync(user);
+        if (string.IsNullOrEmpty(key))
+        {
+            await users.ResetAuthenticatorKeyAsync(user);
+            key = await users.GetAuthenticatorKeyAsync(user) ?? throw new InvalidOperationException("No authenticator key was created.");
+        }
+
+        var issuer = configuration["App:TotpIssuer"] is { Length: > 0 } configured ? configured : "BuildingHub";
+        var uri = string.Create(
+            CultureInfo.InvariantCulture,
+            $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(user.UserName ?? "")}?secret={key}&issuer={Uri.EscapeDataString(issuer)}&digits=6");
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(uri, QRCodeGenerator.ECCLevel.M);
+        var svg = new SvgQRCode(data).GetGraphic(4);
+        return TypedResults.Ok(new TotpSetupResponse(FormatKey(key), uri, svg));
+    }
+
+    private static async Task<IResult> EnableTotpAsync(
+        TotpEnableRequest request,
+        HttpContext context,
+        UserManager<UserAccount> users,
+        SignInManager<UserAccount> signIn,
+        AuditLog audit,
+        IAppDb db,
+        CancellationToken cancellationToken)
+    {
+        var user = await users.GetUserAsync(context.User);
+        if (user is null)
+        {
+            return Problems.Of(ErrorCodes.Unauthorized);
+        }
+
+        if (user.TwoFactorEnabled)
+        {
+            return Problems.Of(ErrorCodes.TotpAlreadyEnabled, "TOTP is already enabled.");
+        }
+
+        var valid = await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, NormalizeCode(request.Code));
+        if (!valid)
+        {
+            return Problems.Of(ErrorCodes.TotpInvalid, "The code is wrong. Check the time on the phone.");
+        }
+
+        await users.SetTwoFactorEnabledAsync(user, true);
+        var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
+        audit.Record("access.totp_enabled", nameof(UserAccount), user.Id);
+        await db.SaveAsync(cancellationToken);
+        // Re-issue the session without the enrolment claim.
+        await signIn.RefreshSignInAsync(user);
+        return TypedResults.Ok(new TotpEnableResponse([.. codes]));
+    }
+
+    private static async Task<UserAccount?> FindByLoginAsync(UserManager<UserAccount> users, string? login)
+    {
+        var text = login?.Trim() ?? "";
+        if (text.Length == 0)
+        {
+            return null;
+        }
+
+        var phone = AccountRules.NormalizePhone(text);
+        if (phone is not null && !text.Any(char.IsAsciiLetter))
+        {
+            return await users.Users.SingleOrDefaultAsync(u => u.PhoneNumber == phone);
+        }
+
+        return await users.FindByNameAsync(text.ToLowerInvariant());
+    }
+
+    /// <summary>Failures count towards lockout only within the lockout window (R-0003 AC-4: 5 failures in 15 minutes).</summary>
+    private static async Task ForgetStaleFailuresAsync(UserManager<UserAccount> users, UserAccount user, TimeProvider clock)
+    {
+        if (user.AccessFailedCount > 0 && user.LastFailedLoginAt < clock.GetUtcNow() - AccessSetup.LockoutWindow)
+        {
+            await users.ResetAccessFailedCountAsync(user);
+        }
+    }
+
+    private static async Task<bool> NeedsTotpEnrolmentAsync(SignInManager<UserAccount> signIn, UserAccount user)
+    {
+        var principal = await signIn.CreateUserPrincipalAsync(user);
+        return principal.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired);
+    }
+
+    private static async Task<IResult> RecordFailureAsync(
+        UserManager<UserAccount> users,
+        UserAccount user,
+        SignInResult result,
+        string method,
+        AuditLog audit,
+        IAppDb db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        user.LastFailedLoginAt = clock.GetUtcNow();
+        await users.UpdateAsync(user);
+
+        if (result.IsLockedOut)
+        {
+            audit.Record("access.locked_out", nameof(UserAccount), user.Id, new { Method = method }, user.Id);
+            await db.SaveAsync(cancellationToken);
+            return Problems.Of(ErrorCodes.LockedOut, "Too many failed attempts. Try again in 15 minutes.");
+        }
+
+        audit.Record("access.login_failed", nameof(UserAccount), user.Id, new { Method = method, user.AccessFailedCount }, user.Id);
+        await db.SaveAsync(cancellationToken);
+        return method == "password"
+            ? Problems.Of(ErrorCodes.InvalidCredentials, "The login or password is wrong.")
+            : Problems.Of(ErrorCodes.TotpInvalid, "The code is wrong.");
+    }
+
+    private static string NormalizeCode(string? code) =>
+        new([.. (code ?? "").Where(c => c is not (' ' or '-')).Select(c => c switch
+        {
+            >= '۰' and <= '۹' => (char)('0' + (c - '۰')),
+            >= '٠' and <= '٩' => (char)('0' + (c - '٠')),
+            _ => c,
+        })]);
+
+    private static string FormatKey(string key)
+    {
+        var text = new StringBuilder();
+        for (var i = 0; i < key.Length; i += 4)
+        {
+            text.Append(key.AsSpan(i, Math.Min(4, key.Length - i))).Append(' ');
+        }
+
+        return text.ToString().TrimEnd().ToLowerInvariant();
+    }
+}

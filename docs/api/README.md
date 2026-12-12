@@ -25,6 +25,10 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 | `POST importing/batches/{id}/validate` | Validate an import |
 | `POST handover/handovers/{id}/accept` | Accept a handover |
 
+## Session
+
+The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`.
+
 ## Errors
 
 RFC 9457 Problem Details (`application/problem+json`) for every error, including 404, 405, model binding and unhandled exceptions (ERR-03, API-04):
