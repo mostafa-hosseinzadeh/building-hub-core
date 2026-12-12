@@ -32,7 +32,7 @@ git config core.hooksPath build/hooks        # pre-push runs ./build/ci.sh --fas
 dotnet build BuildingHub.slnx
 dotnet test BuildingHub.slnx                 # integration tests start PostgreSQL in Docker
 ./build/ci.sh                                # every check, as the release gate runs it
-docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build   # http://127.0.0.1:8085
+docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build   # http://127.0.0.1:8085
 ```
 
 Production deployment and releases: [docs/deployment](docs/deployment/README.md).

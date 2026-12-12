@@ -1,6 +1,6 @@
 # Development overrides: builds the image and starts PostgreSQL and Mailpit in containers.
 # Usage (from the repository root):
-#   docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
+#   docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
 services:
   app:
     build:
@@ -36,7 +36,7 @@ services:
     volumes:
       - dev-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "buildinghub"]
+      test: ["CMD", "pg_isready", "-U", "buildinghub", "-d", "buildinghub_dev"]
       interval: 2s
       retries: 30
 

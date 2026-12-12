@@ -69,4 +69,4 @@ Backups are the operator's responsibility (ADR 0011).
 
 ## Development
 
-`docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up` starts the app, PostgreSQL, MinIO and Mailpit. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.
+`docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build` builds the image and starts the app (http://127.0.0.1:8085), PostgreSQL (127.0.0.1:5442) and Mailpit (http://127.0.0.1:8025); MinIO joins when file storage arrives. `deploy/dev.env` holds the development values that `compose.yaml` requires; it contains no secrets. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.

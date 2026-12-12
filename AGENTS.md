@@ -20,7 +20,7 @@ A local checkout of the handbook at the pinned version may be used instead of th
 - Run tests: `dotnet test BuildingHub.slnx` (integration tests need Docker for Testcontainers)
 - Lint and format: `dotnet format BuildingHub.slnx --verify-no-changes`
 - Every check, as the release gate runs it: `./build/ci.sh`
-- Run locally: `docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up`
+- Run locally: `docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up`
 - Architecture document: [docs/architecture/README.md](docs/architecture/README.md)
 - Requirements: [requirements/README.md](requirements/README.md)
 
