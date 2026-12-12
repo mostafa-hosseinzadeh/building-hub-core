@@ -24,3 +24,5 @@ Added 2026-12-12, approved by the owner for milestone 1: Microsoft.AspNetCore.Id
 ## Consequences
 
 Exact versions are verified for .NET 10 and pinned centrally in Directory.Packages.props in milestone 0. Any further dependency needs a new approval.
+
+Added 2026-12-12, approved by the owner for Windows shared hosting (ADR 0017, all MIT): Microsoft.EntityFrameworkCore.SqlServer; Testcontainers.MsSql (tests); SkiaSharp.NativeAssets.Win32 and HarfBuzzSharp.NativeAssets.Win32. The messenger bots add none (ADR 0018).

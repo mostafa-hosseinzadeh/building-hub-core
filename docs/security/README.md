@@ -1,6 +1,6 @@
 # Security
 
-Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0012, 0013. Requirements: R-0003, R-0004, R-0017, R-0019.
+Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0012, 0013, 0017, 0018. Requirements: R-0003, R-0004, R-0017, R-0019, R-0021, R-0022.
 
 ## Authentication
 
@@ -39,7 +39,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 ## Secrets and configuration
 
-Secrets come from environment variables or Docker secrets only: database connection string, SMTP password, Telegram bot token, S3 keys, data protection key location. Data protection keys persist in the database. Nothing secret in the repository; ci.sh runs a secret scan.
+Secrets come from environment variables or Docker secrets only (on Windows shared hosting, the panel's environment variables or `appsettings.Production.json`, which in-process hosting never serves): database connection string, SMTP password, bot tokens and webhook secrets, job trigger token, S3 keys, data protection key location. Data protection keys persist in the database. Nothing secret in the repository; ci.sh runs a secret scan.
 
 ## Audit
 
@@ -60,3 +60,18 @@ ci.sh runs `dotnet list package --vulnerable --include-transitive` and fails on 
 ## Verification
 
 An ASVS 5.0 level 2 checklist in this folder is walked through for each minor release and its result stored in the release's test report.
+
+## Messenger bots (R-0021, ADR 0018)
+
+- Identity is the account phone number. Linking needs the messenger's own-contact share (the contact's user ID must equal the sender's) matching the account phone, or a single-use link code (15 minutes, stored hashed). Handles are never used to identify anyone.
+- Administrator, manager, incoming manager and auditor links also need a TOTP code; bot financial actions ask again when the last TOTP is older than the step-up period, set by the administrator in the building settings (0 = every action, at most 60 minutes, default 15; changes audited). The bot deletes the message with the code where the provider allows it. TOTP enrolment stays on the site.
+- A phone number change suspends links verified with the old number. Links and unlinks are audited and listed for the user on the site, where they can revoke them.
+- Webhook updates are accepted only with the provider's secret; unknown or disabled providers return 404; updates are de-duplicated and rate limited per chat.
+- Bots answer only in private chats with linked accounts; group messages are ignored except the alerts channel. Phone numbers and full bank identifiers are never sent to chats.
+- Every bot action uses the API's use cases, policies, data scopes and idempotency; audit events record the channel.
+
+## Shared hosting (R-0022, ADR 0017)
+
+- The job trigger endpoint needs a bearer token compared in constant time and is rate limited.
+- `App_Data` holds files and logs and is never served.
+- The maintenance page during migrate-at-start shows no details.

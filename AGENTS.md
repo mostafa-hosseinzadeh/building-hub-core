@@ -33,6 +33,8 @@ Build, test, format and `./build/ci.sh` work now; the Docker Compose files arriv
 - **Amounts are whole rials (`long`)** wrapped in the `Money` type. Never use `double` or `decimal` for money in the domain.
 - **Dates:** business dates are `DateOnly` (Gregorian) in storage; moments are UTC `DateTimeOffset`. Convert to Jalali only through the `SolarHijriCalendar` helper, which uses the official table in `src/BuildingHub.Domain/Calendar/SolarHijriYears.csv` (never edit it without the owner's approval and a source). Never use `System.Globalization.PersianCalendar` outside the calendar comparison test and `build/tools/CompareDotNetPersianCalendar.cs`; re-run that tool when the .NET runtime changes.
 - **Database names are PascalCase.** Hand-written SQL quotes every identifier (`"Ledger"."JournalLine"`).
+- **Two database engines** (from M1 step 1.6, ADR 0017): every migration, trigger and constraint exists for PostgreSQL and SQL Server, and integration tests run on both. No engine-specific code outside Infrastructure and the migrations projects.
+- **Phone number is the account identity** (R-0003 FR-8). Messenger handles never identify anyone (ADR 0018).
 - **API:** routes are `/api/buildinghub/v1/...`, only GET and POST, errors are RFC 9457 Problem Details with a stable `code`. Financial POSTs require an `Idempotency-Key` header.
 - **Read-only queries use `AsNoTracking()`.**
 - **No external network resources in the client:** no CDNs, web fonts or analytics.
