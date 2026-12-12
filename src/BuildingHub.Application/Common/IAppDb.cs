@@ -1,0 +1,32 @@
+using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Audit;
+using BuildingHub.Domain.Buildings;
+using BuildingHub.Domain.Common;
+using Microsoft.EntityFrameworkCore;
+
+namespace BuildingHub.Application.Common;
+
+/// <summary>The database as use cases see it. Implemented by the DbContext in Infrastructure.</summary>
+public interface IAppDb
+{
+    DbSet<Building> Buildings { get; }
+
+    DbSet<RoleAssignment> RoleAssignments { get; }
+
+    DbSet<ManagementTerm> ManagementTerms { get; }
+
+    DbSet<AuditEvent> AuditEvents { get; }
+
+    /// <summary>Saves tracked changes and fills in change metadata; the database chains new audit events.</summary>
+    Task SaveAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Runs <paramref name="work"/> in one transaction inside the retrying execution strategy (DATA-01, MONO-03).
+    /// Commits when it succeeds and rolls back when it returns errors or throws. A transient failure repeats the whole
+    /// unit with an empty change tracker, so <paramref name="work"/> must load and create everything it uses itself.
+    /// </summary>
+    Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken cancellationToken);
+
+    /// <summary>True when <paramref name="exception"/> is a unique violation of the named index or constraint.</summary>
+    bool IsUniqueViolation(DbUpdateException exception, string constraintName);
+}

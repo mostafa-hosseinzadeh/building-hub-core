@@ -9,7 +9,10 @@ namespace BuildingHub.Integration.Tests.Infrastructure;
 /// The real API host in the <c>Testing</c> environment. <see cref="TestOnlyPaths"/> are served by a middleware placed
 /// after the endpoints, so they exercise the real error pipeline without adding endpoints to the product.
 /// </summary>
-public sealed class ApiFactory(string connectionString, IReadOnlyDictionary<string, string?>? settings = null)
+public sealed class ApiFactory(
+    string connectionString,
+    IReadOnlyDictionary<string, string?>? settings = null,
+    Action<IServiceCollection>? services = null)
     : WebApplicationFactory<Program>
 {
     /// <summary>A database address that refuses connections at once.</summary>
@@ -30,7 +33,11 @@ public sealed class ApiFactory(string connectionString, IReadOnlyDictionary<stri
             builder.UseSetting(key, value);
         }
 
-        builder.ConfigureServices(services => services.AddTransient<IStartupFilter, TestOnlyEndpointsFilter>());
+        builder.ConfigureServices(collection =>
+        {
+            collection.AddTransient<IStartupFilter, TestOnlyEndpointsFilter>();
+            services?.Invoke(collection);
+        });
     }
 
     private sealed class TestOnlyEndpointsFilter : IStartupFilter

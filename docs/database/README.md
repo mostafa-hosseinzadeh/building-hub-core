@@ -22,7 +22,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0003, 0004, 0005.
 | Concurrency | `xmin` mapped as row version on mutable aggregates |
 | Enums | `text` with `CHECK` constraint listing allowed values |
 | Files | Metadata only in `Files.StoredFile`; content in file storage (DATA-05) |
-| Identity tables | ASP.NET Core Identity tables in schema `Access` |
+| Identity tables | ASP.NET Core Identity user tables in schema `Access`: `UserAccount`, `UserClaim`, `UserLogin`, `UserToken`. Identity role tables are not used; roles come from `RoleAssignment`, `ManagementTerm` and tenures. Phone numbers are unique. |
 
 ## Main tables
 
@@ -58,9 +58,10 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0003, 0004, 0005.
 | `BankImport.BankImportProfile` / `BankStatementImport` / `BankTransaction` | column mapping / file, account / date, amount, direction, reference, DedupeHash, Status, PaymentId, ExpenseId |
 | `Handover.Handover` / `HandoverSnapshot` | from term, incoming user, cut-off, status, forced, reason, bank balance / Data (jsonb), Sha256 |
 | `Files.StoredFile` | StorageKey, OriginalName, ContentType, Size, Sha256, ScanStatus |
-| `Audit.AuditEvent` | OccurredAt, UserId, ActingRole, Action, EntityType, EntityId, Changes (jsonb), CorrelationId, PreviousHash, Hash |
+| `Audit.AuditEvent` | OccurredAt, UserId, ActingRole, Action, EntityType, EntityId, Changes (`json`, not `jsonb`, so the hashed text is kept exactly), CorrelationId, PreviousHash, Hash |
 | `Importing.ImportBatch` / `ImportSheet` / `ImportRow` / `ImportIssue` | status, auditor approval / sheet name / raw values (jsonb) / severity, code, column |
 | `System.JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | as named |
+| `System.DataProtectionKey` | FriendlyName, Xml (the ASP.NET Core Data Protection key ring for cookies and tokens) |
 
 ## Integrity enforced in the database
 
@@ -68,12 +69,14 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0003, 0004, 0005.
 | --- | --- |
 | Each fund balances in every entry | Deferred constraint trigger on `Ledger.JournalLine` |
 | Posted entries and lines never change | Trigger rejects UPDATE and DELETE on `JournalEntry` and `JournalLine` |
-| Audit events never change | Trigger rejects UPDATE and DELETE on `Audit.AuditEvent` |
+| Audit events never change | Trigger rejects UPDATE, DELETE and TRUNCATE on `Audit.AuditEvent` |
+| Audit hash chain | Insert trigger, under an advisory lock, takes the next `Id` and computes `PreviousHash` and `Hash` (same formula as `AuditEvent.Verify`), so the chain follows `Id` order whoever inserts |
+| One building | Unique index `IX_Building_Single` on `(true)` |
 | Debit xor credit | `CHECK (("Debit" > 0 AND "Credit" = 0) OR ("Credit" > 0 AND "Debit" = 0))` |
 | No posting to closed years | Trigger checks `FiscalYear.Status` and date range on insert |
 | Gap-free numbers | Counter row locked `FOR UPDATE` in the posting transaction; `UNIQUE ("FiscalYearId", "Number")` |
 | No overlapping tenures, headcounts, rule versions | `EXCLUDE USING gist` on `daterange` (btree_gist extension) |
-| One open management term | Partial unique index `WHERE "EndedAt" IS NULL` |
+| One open management term | Unique index `IX_ManagementTerm_Open` on `(true)` `WHERE "EndedAt" IS NULL` |
 | One active bank account | Partial unique index on `Kind = 'Bank' AND "ActiveTo" IS NULL` |
 | Paid ≤ amount | `CHECK ("PaidAmount" <= "Amount")` |
 | Bank transaction dedupe | `UNIQUE ("MoneyAccountId", "DedupeHash")` |

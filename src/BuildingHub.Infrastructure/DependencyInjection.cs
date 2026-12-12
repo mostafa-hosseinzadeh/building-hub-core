@@ -1,4 +1,9 @@
+using BuildingHub.Application.Access;
+using BuildingHub.Application.Common;
+using BuildingHub.Infrastructure.Access;
 using BuildingHub.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +15,12 @@ public static class DependencyInjection
     {
         services.AddDbContext<BuildingHubDbContext>((provider, options) =>
             options.UseBuildingHubDatabase(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
+        services.AddScoped<IAppDb>(provider => provider.GetRequiredService<BuildingHubDbContext>());
+        services.AddScoped<IUserAccounts, UserAccountService>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddDataProtection().SetApplicationName("BuildingHub");
+        services.AddSingleton<DataProtectionKeyStore>();
+        services.AddOptions<KeyManagementOptions>().Configure<DataProtectionKeyStore>((options, store) => options.XmlRepository = store);
         return services;
     }
 

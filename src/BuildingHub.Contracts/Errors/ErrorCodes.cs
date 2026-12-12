@@ -18,6 +18,33 @@ public static class ErrorCodes
     public const string ServerError = "server.error";
     public const string Unavailable = "server.unavailable";
 
+    // Access (R-0003, R-0004)
+    public const string InvalidCredentials = "access.invalid_credentials";
+    public const string LockedOut = "access.locked_out";
+    public const string TotpInvalid = "access.totp_invalid";
+    public const string TotpEnrolmentRequired = "access.totp_enrolment_required";
+    public const string ForbiddenRole = "access.forbidden_role";
+    public const string AntiforgeryFailed = "access.antiforgery_failed";
+    public const string SetupCodeInvalid = "access.setup_code_invalid";
+    public const string UserNameTaken = "access.user_name_taken";
+    public const string PhoneTaken = "access.phone_taken";
+    public const string UseHandover = "access.use_handover";
+    public const string RoleNotAssignable = "access.role_not_assignable";
+    public const string TotpAlreadyEnabled = "access.totp_already_enabled";
+    public const string TotpLoginExpired = "access.totp_login_expired";
+
+    // Building (R-0001)
+    public const string BuildingAlreadyExists = "building.already_exists";
+    public const string BuildingNotSetUp = "building.not_set_up";
+
+    // Field errors, in the errors array of a 400 response
+    public const string Required = "validation.required";
+    public const string TooLong = "validation.too_long";
+    public const string InvalidFormat = "validation.invalid_format";
+    public const string InvalidTimeZone = "validation.invalid_time_zone";
+    public const string PasswordTooShort = "validation.password_too_short";
+    public const string PasswordTooCommon = "validation.password_too_common";
+
     /// <summary>The generic code for a status when the endpoint did not give a more specific one.</summary>
     public static string ForStatus(int status) => status switch
     {
