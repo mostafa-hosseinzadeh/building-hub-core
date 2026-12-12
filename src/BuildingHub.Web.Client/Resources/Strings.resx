@@ -28,7 +28,7 @@
   <data name="PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="Rial" xml:space="preserve"><value>rials</value></data>
   <data name="SelectedValue" xml:space="preserve"><value>Selected value</value></data>
-  <data name="SpikeHeading" xml:space="preserve"><value>Component check</value></data>
+  <data name="SpikeHeading" xml:space="preserve"><value>Payments</value></data>
   <data name="Weekday0" xml:space="preserve"><value>Saturday</value></data>
   <data name="Weekday1" xml:space="preserve"><value>Sunday</value></data>
   <data name="Weekday2" xml:space="preserve"><value>Monday</value></data>
@@ -43,4 +43,23 @@
   <data name="WeekdayShort4" xml:space="preserve"><value>We</value></data>
   <data name="WeekdayShort5" xml:space="preserve"><value>Th</value></data>
   <data name="WeekdayShort6" xml:space="preserve"><value>Fr</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>فارسی</value></data>
+  <data name="SpikeNotice" xml:space="preserve"><value>Milestone 0 test page: all data is synthetic and nothing is saved.</value></data>
+  <data name="RecordPayment" xml:space="preserve"><value>Record a payment</value></data>
+  <data name="UnitLabel" xml:space="preserve"><value>Unit</value></data>
+  <data name="UnitNumber" xml:space="preserve"><value>Unit {0}</value></data>
+  <data name="ChooseUnit" xml:space="preserve"><value>Choose a unit</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>Description</value></data>
+  <data name="DescriptionPlaceholder" xml:space="preserve"><value>For example: fixed charge, Ordibehesht</value></data>
+  <data name="AddPayment" xml:space="preserve"><value>Add to the list</value></data>
+  <data name="ClearForm" xml:space="preserve"><value>Clear</value></data>
+  <data name="FormIncomplete" xml:space="preserve"><value>Choose a unit and enter a date and an amount.</value></data>
+  <data name="PaymentAdded" xml:space="preserve"><value>Payment added to the list below.</value></data>
+  <data name="Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="StoredDate" xml:space="preserve"><value>Stored date (Gregorian)</value></data>
+  <data name="NoPayments" xml:space="preserve"><value>No payments yet.</value></data>
+  <data name="SamplePayment1" xml:space="preserve"><value>Fixed charge, Farvardin</value></data>
+  <data name="SamplePayment2" xml:space="preserve"><value>Share of the water bill</value></data>
+  <data name="SamplePayment3" xml:space="preserve"><value>Elevator repair</value></data>
 </root>

@@ -5,7 +5,7 @@
 
 @* An amount in whole rials. Accepts Persian, Arabic-Indic and Western digits and common separators; shows the
    value grouped with the digits of the current language (R-0018). *@
-<FluentTextInput Id="@InputId" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
+<FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
                  InputMode="TextInputMode.Numeric" AutoComplete="off"
                  Message="@(_invalid ? L["InvalidAmount"].Value : null)"
                  MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)" />
@@ -24,7 +24,7 @@
 
     [Parameter] public string InputId { get; set; } = "amount-" + Guid.NewGuid().ToString("N")[..8];
 
-    private static bool UsePersianDigits => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+    private static bool UsePersianDigits => UiLanguage.IsPersian;
 
     protected override void OnParametersSet()
     {

@@ -1,7 +1,29 @@
 @inherits LayoutComponentBase
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
 
-<main class="page">
-  @Body
-</main>
+@* The document is right-to-left Persian (index.html); English pages set their own language and direction here. *@
+<div class="shell" lang="@Language" dir="@(RightToLeft ? "rtl" : "ltr")">
+  <header class="top-bar">
+    <span class="app-title">@L["AppTitle"]</span>
+    <a class="language" href="@OtherLanguageUrl" lang="@(RightToLeft ? "en" : "fa")" @onclick="SwitchLanguage" @onclick:preventDefault>@L["SwitchLanguage"]</a>
+  </header>
+  <main class="page">
+    @Body
+  </main>
+</div>
 
 <FluentProviders />
+
+@code {
+    private static string Language => UiLanguage.Code;
+
+    private static bool RightToLeft => UiLanguage.IsPersian;
+
+    private string OtherLanguageUrl => Navigation.GetUriWithQueryParameter("lang", RightToLeft ? "en" : "fa");
+
+    // The language is chosen at startup, so switching reloads the page instead of navigating inside it.
+    private void SwitchLanguage() => Navigation.NavigateTo(OtherLanguageUrl, forceLoad: true);
+}

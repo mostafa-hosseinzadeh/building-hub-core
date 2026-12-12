@@ -28,7 +28,7 @@
   <data name="PreviousMonth" xml:space="preserve"><value>ماه قبل</value></data>
   <data name="Rial" xml:space="preserve"><value>ریال</value></data>
   <data name="SelectedValue" xml:space="preserve"><value>مقدار انتخاب‌شده</value></data>
-  <data name="SpikeHeading" xml:space="preserve"><value>بررسی اجزای رابط</value></data>
+  <data name="SpikeHeading" xml:space="preserve"><value>پرداخت‌ها</value></data>
   <data name="Weekday0" xml:space="preserve"><value>شنبه</value></data>
   <data name="Weekday1" xml:space="preserve"><value>یکشنبه</value></data>
   <data name="Weekday2" xml:space="preserve"><value>دوشنبه</value></data>
@@ -43,4 +43,23 @@
   <data name="WeekdayShort4" xml:space="preserve"><value>چ</value></data>
   <data name="WeekdayShort5" xml:space="preserve"><value>پ</value></data>
   <data name="WeekdayShort6" xml:space="preserve"><value>ج</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>English</value></data>
+  <data name="SpikeNotice" xml:space="preserve"><value>صفحهٔ آزمایشی مرحلهٔ صفر: همهٔ داده‌ها ساختگی‌اند و چیزی ذخیره نمی‌شود.</value></data>
+  <data name="RecordPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
+  <data name="UnitLabel" xml:space="preserve"><value>واحد</value></data>
+  <data name="UnitNumber" xml:space="preserve"><value>واحد {0}</value></data>
+  <data name="ChooseUnit" xml:space="preserve"><value>یک واحد انتخاب کنید</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>شرح</value></data>
+  <data name="DescriptionPlaceholder" xml:space="preserve"><value>مثلاً: شارژ ثابت اردیبهشت</value></data>
+  <data name="AddPayment" xml:space="preserve"><value>افزودن به فهرست</value></data>
+  <data name="ClearForm" xml:space="preserve"><value>پاک کردن</value></data>
+  <data name="FormIncomplete" xml:space="preserve"><value>واحد، تاریخ و مبلغ را وارد کنید.</value></data>
+  <data name="PaymentAdded" xml:space="preserve"><value>پرداخت به فهرست زیر اضافه شد.</value></data>
+  <data name="Payments" xml:space="preserve"><value>پرداخت‌ها</value></data>
+  <data name="Total" xml:space="preserve"><value>جمع</value></data>
+  <data name="StoredDate" xml:space="preserve"><value>تاریخ ذخیره‌شده (میلادی)</value></data>
+  <data name="NoPayments" xml:space="preserve"><value>هنوز پرداختی ثبت نشده است.</value></data>
+  <data name="SamplePayment1" xml:space="preserve"><value>شارژ ثابت فروردین</value></data>
+  <data name="SamplePayment2" xml:space="preserve"><value>سهم قبض آب</value></data>
+  <data name="SamplePayment3" xml:space="preserve"><value>تعمیر آسانسور</value></data>
 </root>

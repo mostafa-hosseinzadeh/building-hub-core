@@ -30,6 +30,19 @@
 ## How to look at it
 
 ```sh
-docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
+docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
 # open http://127.0.0.1:8085/
 ```
+
+## Owner check, 2026-12-12
+
+The owner ran the page and found the date picker did nothing and the page too simple. Fixed:
+
+- With no value, the picker's first render did not set the month to show, and the grid crashed. Regression tests added.
+- Persian digits never appeared in the browser: with invariant globalization `TwoLetterISOLanguageName` is not "fa". All language checks now go through `UiLanguage`, which uses the culture name. The bUnit tests now run with invariant globalization, as the browser does, so this kind of bug fails a test.
+- The scoped stylesheet link pointed to the client's bundle name; in the hosted app the bundle is `BuildingHub.Api.styles.css`.
+- The calendar button used an emoji, which depends on system fonts; it is now an inline SVG inside the input.
+- The page is now a realistic screen: a payment form (unit, date, amount, description, validation) and a payment list with a total, with a fa/en switch (`?lang=en`, reloads the page) to check both directions.
+- The dev command needs `--env-file deploy/dev.env`: `compose.yaml` requires production variables even when the dev overlay replaces them. The PostgreSQL health check now names the database.
+
+Checked in headless Chromium against the dev compose stack: choosing a unit, picking a day from the grid, typing an amount, adding the payment, and switching language all work, with no console errors.

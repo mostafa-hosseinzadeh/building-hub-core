@@ -93,4 +93,28 @@ public sealed class JalaliDatePickerTests : ClientTestContext
         Assert.Equal(new DateOnly(2025, 3, 30), bound);
         Assert.Empty(picker.FindAll("button.day"));
     }
+
+    [Fact]
+    public async Task Empty_picker_opens_on_the_month_of_today()
+    {
+        // Regression: with no value the first render did not set the viewed month and the grid crashed.
+        var picker = Render<JalaliDatePicker>(p => p
+            .Add(x => x.Label, "Date")
+            .Add(x => x.Today, new DateOnly(2025, 5, 1)));
+
+        await picker.InvokeAsync(() => picker.FindAll("fluent-button")[0].Click());
+
+        Assert.Equal(31, picker.FindAll("button.day").Count);
+        Assert.Contains("اردیبهشت", picker.Find(".month-title").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Empty_picker_without_today_opens_on_the_current_month()
+    {
+        var picker = Render<JalaliDatePicker>(p => p.Add(x => x.Label, "Date"));
+
+        await picker.InvokeAsync(() => picker.FindAll("fluent-button")[0].Click());
+
+        Assert.InRange(picker.FindAll("button.day").Count, 29, 31);
+    }
 }

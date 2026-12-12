@@ -1,9 +1,15 @@
+.jalali-date-picker {
+  inline-size: 100%;
+}
+
 .month {
   margin-block-start: 0.5rem;
   padding: 0.5rem;
   border: 1px solid var(--colorNeutralStroke1, #d1d1d1);
   border-radius: 0.5rem;
-  inline-size: max-content;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 22rem;
 }
 
 .month-header {
@@ -18,7 +24,12 @@
 }
 
 table {
+  inline-size: 100%;
   border-collapse: collapse;
+}
+
+td {
+  text-align: center;
 }
 
 th {
