@@ -1,0 +1,56 @@
+/* Vazirmatn is served from this site (OFL-1.1, fonts/vazirmatn/OFL.txt); no external fonts (FE rules). */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fontFamilyBase: "Vazirmatn", system-ui, sans-serif !important;
+}
+
+body {
+  font-family: var(--fontFamilyBase);
+  margin: 0;
+  background: var(--colorNeutralBackground2);
+  color: var(--colorNeutralForeground1);
+  min-block-size: 100vh;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: var(--colorBrandBackground, #5b5fc7);
+  color: var(--colorNeutralForegroundOnBrand, #fff);
+}
+
+.top-bar .app-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.top-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.top-link {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.page {
+  padding: 1rem;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}

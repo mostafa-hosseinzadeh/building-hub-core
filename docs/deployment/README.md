@@ -38,7 +38,10 @@ Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker
 | `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
 | `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
-| `Logging__File__Path` | `/data/logs` | Rolling files, 14 days |
+| `Logging__File__Path` | empty (compose sets `/data/logs`) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
+| `RateLimiting__ApiPermitsPerMinute` | `300` | Per client address, API routes only |
+| `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
+| `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
 | `App__PublicBaseUrl` | — | Used for QR links and email links |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |
 | `FeatureManagement__*` | per flag | Feature flags |
@@ -66,4 +69,4 @@ Backups are the operator's responsibility (ADR 0011).
 
 ## Development
 
-`docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up` starts the app, PostgreSQL, MinIO and Mailpit. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.
+`docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build` builds the image and starts the app (http://127.0.0.1:8085), PostgreSQL (127.0.0.1:5442) and Mailpit (http://127.0.0.1:8025); MinIO joins when file storage arrives. `deploy/dev.env` holds the development values that `compose.yaml` requires; it contains no secrets. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.

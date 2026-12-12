@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../BuildingHub.Domain/BuildingHub.Domain.csproj" />
+    <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
+  </ItemGroup>
+</Project>

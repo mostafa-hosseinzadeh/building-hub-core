@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <!-- Numbers and dates are formatted by our own code (Persian digits, the official Solar Hijri table), so the
+         client needs no ICU data: smaller download and the same output in every browser. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <SatelliteResourceLanguages>fa;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup Label="Calendar shared with the server">
+    <!-- One implementation on both sides: the calendar source files are compiled in, not referenced (Web.Client
+         may depend only on Contracts, docs/architecture/README.md). -->
+    <Compile Include="../BuildingHub.Domain/Calendar/*.cs" LinkBase="Calendar" />
+    <EmbeddedResource Include="../BuildingHub.Domain/Calendar/SolarHijriYears.csv" LogicalName="BuildingHub.Domain.Calendar.SolarHijriYears.csv" LinkBase="Calendar" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BuildingHub.Web.Client.Tests" />
+  </ItemGroup>
+</Project>

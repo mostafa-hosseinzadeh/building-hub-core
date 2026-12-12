@@ -22,3 +22,5 @@ Option 1, with layouts that keep numbers, dates and references in separate cells
 ## Consequences
 
 Milestone 0 spike must prove Persian shaping and Linux native libraries in the Debian-based image. Revisit (option 2) if mixed-direction text cannot be made reliable.
+
+Spike result, 2026-12-11: passed ([findings](../plan/spikes/m0-6-statement-rendering.md)). The official .NET 10 images are Ubuntu 24.04, not Debian; the glibc requirement holds and the tags are pinned to `10.0-noble`.

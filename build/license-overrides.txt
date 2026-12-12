@@ -1,0 +1,2 @@
+# Packages whose nuspec has no SPDX licence expression.
+# Format: <package id> <SPDX licence> <where the licence was checked>

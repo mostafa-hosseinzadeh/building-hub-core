@@ -1,0 +1,243 @@
+/* Styled after the Fluent UI DatePicker (compat) with theme tokens, so the Teams light and dark themes apply. */
+.jalali-date-picker {
+  position: relative;
+  inline-size: 100%;
+}
+
+.icon {
+  display: block;
+}
+
+/* Closes the calendar on a click outside it. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+
+.popup {
+  position: absolute;
+  z-index: 1000;
+  /* Under the input, over the hint text below it. */
+  inset-block-start: calc(100% - 2.1rem);
+  inset-inline-start: 0;
+  display: flex;
+  max-inline-size: calc(100vw - 2rem);
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  border: 1px solid var(--colorTransparentStroke, transparent);
+  border-radius: var(--borderRadiusMedium, 4px);
+  box-shadow: var(--shadow16, 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14));
+  font-size: var(--fontSizeBase200, 12px);
+}
+
+.pane {
+  box-sizing: border-box;
+  padding: 0.75rem;
+  inline-size: 15.5rem;
+}
+
+.months-pane {
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid var(--colorNeutralStroke2);
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 2rem;
+  margin-block-end: 0.25rem;
+}
+
+.title {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fontSizeBase300, 14px);
+  font-weight: var(--fontWeightSemibold, 600);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--borderRadiusMedium, 4px);
+  cursor: pointer;
+}
+
+.title.static {
+  cursor: default;
+}
+
+.title:not(.static):hover {
+  background: var(--colorSubtleBackgroundHover);
+}
+
+.nav {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.nav-button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: none;
+  border-radius: var(--borderRadiusMedium, 4px);
+  background: transparent;
+  color: var(--colorNeutralForeground2);
+  cursor: pointer;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: var(--colorSubtleBackgroundHover);
+  color: var(--colorNeutralForeground2Hover);
+}
+
+.nav-button:disabled {
+  color: var(--colorNeutralForegroundDisabled);
+  cursor: default;
+}
+
+.days {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.days th {
+  block-size: 1.75rem;
+  padding: 0;
+  font-weight: var(--fontWeightSemibold, 600);
+  text-align: center;
+  color: var(--colorNeutralForeground1);
+}
+
+.days td {
+  padding: 1px;
+  text-align: center;
+}
+
+.day {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadiusMedium, 4px);
+  background: transparent;
+  color: var(--colorNeutralForeground1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.day:hover {
+  background: var(--colorSubtleBackgroundHover);
+}
+
+.day.other-month {
+  color: var(--colorNeutralForeground3);
+}
+
+.day.selected {
+  background: var(--colorBrandBackground2);
+  color: var(--colorBrandForeground2);
+  font-weight: var(--fontWeightSemibold, 600);
+}
+
+/* Today: a filled brand circle, also inside the selected square. */
+.day.today .day-number {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--borderRadiusCircular, 50%);
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+}
+
+.day:focus-visible,
+.choice:focus-visible,
+.nav-button:focus-visible,
+.title:focus-visible,
+.go-today:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: -2px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  flex: 1;
+  align-content: start;
+}
+
+.choice {
+  block-size: 2.5rem;
+  border: none;
+  border-radius: var(--borderRadiusMedium, 4px);
+  background: transparent;
+  color: var(--colorNeutralForeground1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--colorSubtleBackgroundHover);
+}
+
+.choice.contains-today {
+  color: var(--colorBrandForeground1);
+  font-weight: var(--fontWeightSemibold, 600);
+}
+
+.choice.current {
+  background: var(--colorBrandBackground2);
+  color: var(--colorBrandForeground2);
+}
+
+.choice:disabled {
+  color: var(--colorNeutralForegroundDisabled);
+  cursor: default;
+}
+
+.pane-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 0.5rem;
+}
+
+.go-today {
+  border: none;
+  background: transparent;
+  color: var(--colorBrandForeground1);
+  font: inherit;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+.go-today:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.go-today:disabled {
+  color: var(--colorNeutralForegroundDisabled);
+  cursor: default;
+}
+
+/* Narrow screens: one pane at a time; the month title opens the month pane. */
+@media (max-width: 34rem) {
+  .popup .months-pane {
+    display: none;
+    border-inline-start: none;
+  }
+
+  .popup.compact-months .months-pane {
+    display: flex;
+  }
+
+  .popup.compact-months .days-pane {
+    display: none;
+  }
+}

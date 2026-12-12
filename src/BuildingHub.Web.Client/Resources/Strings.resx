@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AmountLabel" xml:space="preserve"><value>Amount (rials)</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>BuildingHub</value></data>
+  <data name="CloseCalendar" xml:space="preserve"><value>Close calendar</value></data>
+  <data name="DateHint" xml:space="preserve"><value>Year/month/day, for example 1404/02/11</value></data>
+  <data name="DateLabel" xml:space="preserve"><value>Date</value></data>
+  <data name="InvalidAmount" xml:space="preserve"><value>Enter a whole number of rials.</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>Enter a valid date between 1206/01/01 and 1498/12/29.</value></data>
+  <data name="Month1" xml:space="preserve"><value>Farvardin</value></data>
+  <data name="Month10" xml:space="preserve"><value>Dey</value></data>
+  <data name="Month11" xml:space="preserve"><value>Bahman</value></data>
+  <data name="Month12" xml:space="preserve"><value>Esfand</value></data>
+  <data name="Month2" xml:space="preserve"><value>Ordibehesht</value></data>
+  <data name="Month3" xml:space="preserve"><value>Khordad</value></data>
+  <data name="Month4" xml:space="preserve"><value>Tir</value></data>
+  <data name="Month5" xml:space="preserve"><value>Mordad</value></data>
+  <data name="Month6" xml:space="preserve"><value>Shahrivar</value></data>
+  <data name="Month7" xml:space="preserve"><value>Mehr</value></data>
+  <data name="Month8" xml:space="preserve"><value>Aban</value></data>
+  <data name="Month9" xml:space="preserve"><value>Azar</value></data>
+  <data name="NextMonth" xml:space="preserve"><value>Next month</value></data>
+  <data name="OpenCalendar" xml:space="preserve"><value>Open calendar</value></data>
+  <data name="PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
+  <data name="Rial" xml:space="preserve"><value>rials</value></data>
+  <data name="SelectedValue" xml:space="preserve"><value>Selected value</value></data>
+  <data name="SpikeHeading" xml:space="preserve"><value>Payments</value></data>
+  <data name="Weekday0" xml:space="preserve"><value>Saturday</value></data>
+  <data name="Weekday1" xml:space="preserve"><value>Sunday</value></data>
+  <data name="Weekday2" xml:space="preserve"><value>Monday</value></data>
+  <data name="Weekday3" xml:space="preserve"><value>Tuesday</value></data>
+  <data name="Weekday4" xml:space="preserve"><value>Wednesday</value></data>
+  <data name="Weekday5" xml:space="preserve"><value>Thursday</value></data>
+  <data name="Weekday6" xml:space="preserve"><value>Friday</value></data>
+  <data name="WeekdayShort0" xml:space="preserve"><value>Sa</value></data>
+  <data name="WeekdayShort1" xml:space="preserve"><value>Su</value></data>
+  <data name="WeekdayShort2" xml:space="preserve"><value>Mo</value></data>
+  <data name="WeekdayShort3" xml:space="preserve"><value>Tu</value></data>
+  <data name="WeekdayShort4" xml:space="preserve"><value>We</value></data>
+  <data name="WeekdayShort5" xml:space="preserve"><value>Th</value></data>
+  <data name="WeekdayShort6" xml:space="preserve"><value>Fr</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>فارسی</value></data>
+  <data name="SpikeNotice" xml:space="preserve"><value>Milestone 0 test page: all data is synthetic and nothing is saved.</value></data>
+  <data name="RecordPayment" xml:space="preserve"><value>Record a payment</value></data>
+  <data name="UnitLabel" xml:space="preserve"><value>Unit</value></data>
+  <data name="UnitNumber" xml:space="preserve"><value>Unit {0}</value></data>
+  <data name="ChooseUnit" xml:space="preserve"><value>Choose a unit</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>Description</value></data>
+  <data name="DescriptionPlaceholder" xml:space="preserve"><value>For example: fixed charge, Ordibehesht</value></data>
+  <data name="AddPayment" xml:space="preserve"><value>Add to the list</value></data>
+  <data name="ClearForm" xml:space="preserve"><value>Clear</value></data>
+  <data name="FormIncomplete" xml:space="preserve"><value>Choose a unit and enter a date and an amount.</value></data>
+  <data name="PaymentAdded" xml:space="preserve"><value>Payment added to the list below.</value></data>
+  <data name="Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="StoredDate" xml:space="preserve"><value>Stored date (Gregorian)</value></data>
+  <data name="NoPayments" xml:space="preserve"><value>No payments yet.</value></data>
+  <data name="SamplePayment1" xml:space="preserve"><value>Fixed charge, Farvardin</value></data>
+  <data name="SamplePayment2" xml:space="preserve"><value>Share of the water bill</value></data>
+  <data name="SamplePayment3" xml:space="preserve"><value>Elevator repair</value></data>
+  <data name="MonthShort1" xml:space="preserve"><value>Far</value></data>
+  <data name="MonthShort2" xml:space="preserve"><value>Ord</value></data>
+  <data name="MonthShort3" xml:space="preserve"><value>Kho</value></data>
+  <data name="MonthShort4" xml:space="preserve"><value>Tir</value></data>
+  <data name="MonthShort5" xml:space="preserve"><value>Mor</value></data>
+  <data name="MonthShort6" xml:space="preserve"><value>Sha</value></data>
+  <data name="MonthShort7" xml:space="preserve"><value>Meh</value></data>
+  <data name="MonthShort8" xml:space="preserve"><value>Aba</value></data>
+  <data name="MonthShort9" xml:space="preserve"><value>Aza</value></data>
+  <data name="MonthShort10" xml:space="preserve"><value>Dey</value></data>
+  <data name="MonthShort11" xml:space="preserve"><value>Bah</value></data>
+  <data name="MonthShort12" xml:space="preserve"><value>Esf</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="GoToToday" xml:space="preserve"><value>Go to today</value></data>
+  <data name="PreviousYear" xml:space="preserve"><value>Previous year</value></data>
+  <data name="NextYear" xml:space="preserve"><value>Next year</value></data>
+  <data name="PreviousYears" xml:space="preserve"><value>Previous years</value></data>
+  <data name="NextYears" xml:space="preserve"><value>Next years</value></data>
+  <data name="ChooseYear" xml:space="preserve"><value>Choose a year</value></data>
+  <data name="ChooseMonth" xml:space="preserve"><value>Choose a month</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="LightMode" xml:space="preserve"><value>Light mode</value></data>
+</root>

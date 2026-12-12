@@ -1,0 +1,127 @@
+@page "/"
+@using System.Globalization
+@using BuildingHub.Domain.Calendar
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Milestone 0 spike page (plan step 0.5): a realistic form and list in Fluent UI, right-to-left in Persian and
+   left-to-right in English, with the custom date and amount inputs. Synthetic data only; nothing is saved.
+   Replaced by the dashboard in milestone 1. *@
+<PageTitle>@L["AppTitle"]</PageTitle>
+
+<FluentMessageBar Intent="MessageBarIntent.Info" StyleValue="margin-block-end: 1rem">@L["SpikeNotice"]</FluentMessageBar>
+
+<div class="spike-grid">
+  <FluentCard>
+    <h2>@L["RecordPayment"]</h2>
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+      <FluentSelect TOption="int" TValue="int" Label="@L["UnitLabel"]" Items="Units" @bind-Value="_unit"
+                    OptionText="@(u => UnitName(u))" Placeholder="@L["ChooseUnit"]" Width="100%" />
+      <div class="field-block">
+        <JalaliDatePicker Label="@L["DateLabel"]" @bind-Value="_date" />
+        <FluentText Size="TextSize.Size200" Class="stored-date">
+          @L["StoredDate"]: <bdi>@(_date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "—")</bdi>
+        </FluentText>
+      </div>
+      <MoneyInput Label="@L["AmountLabel"]" @bind-Value="_amount" />
+      <FluentTextArea Label="@L["DescriptionLabel"]" @bind-Value="_description" Placeholder="@L["DescriptionPlaceholder"]" Width="100%" />
+
+      @if (_message is not null)
+      {
+        <FluentMessageBar Intent="@_messageIntent">@_message</FluentMessageBar>
+      }
+
+      <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Add">@L["AddPayment"]</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Default" OnClick="Clear">@L["ClearForm"]</FluentButton>
+      </FluentStack>
+    </FluentStack>
+  </FluentCard>
+
+  <FluentCard>
+    <h2>@L["Payments"]</h2>
+    @if (_payments.Count == 0)
+    {
+      <p>@L["NoPayments"]</p>
+    }
+    else
+    {
+      <table class="payments">
+        <thead>
+          <tr>
+            <th scope="col">@L["DateLabel"]</th>
+            <th scope="col">@L["UnitLabel"]</th>
+            <th scope="col">@L["DescriptionLabel"]</th>
+            <th scope="col" class="amount">@L["AmountLabel"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var payment in _payments)
+          {
+            <tr>
+              <td><bdi>@JalaliText(payment.Date)</bdi></td>
+              <td>@UnitName(payment.Unit)</td>
+              <td>@payment.Description</td>
+              <td class="amount"><bdi>@MoneyText.Format(payment.Amount, PersianDigitsOn)</bdi></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">@L["Total"]</th>
+            <td class="amount"><bdi>@MoneyText.Format(_payments.Sum(p => p.Amount), PersianDigitsOn)</bdi></td>
+          </tr>
+        </tfoot>
+      </table>
+    }
+  </FluentCard>
+</div>
+
+@code {
+    private static readonly int[] Units = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    private readonly List<Payment> _payments = [];
+    private int _unit;
+    private DateOnly? _date;
+    private long? _amount;
+    private string? _description;
+    private string? _message;
+    private MessageBarIntent _messageIntent;
+
+    private static bool PersianDigitsOn => UiLanguage.IsPersian;
+
+    protected override void OnInitialized()
+    {
+        // Synthetic sample rows (no real building, person or amount).
+        _payments.Add(new(new DateOnly(2025, 3, 25), 3, L["SamplePayment1"], 1_500_000));
+        _payments.Add(new(new DateOnly(2025, 4, 8), 7, L["SamplePayment2"], 380_000));
+        _payments.Add(new(new DateOnly(2025, 4, 20), 5, L["SamplePayment3"], 2_250_000));
+    }
+
+    private void Add()
+    {
+        if (_unit == 0 || _date is null || _amount is null or <= 0)
+        {
+            (_message, _messageIntent) = (L["FormIncomplete"], MessageBarIntent.Error);
+            return;
+        }
+
+        _payments.Add(new(_date.Value, _unit, string.IsNullOrWhiteSpace(_description) ? "—" : _description.Trim(), _amount.Value));
+        _payments.Sort((a, b) => a.Date.CompareTo(b.Date));
+        (_message, _messageIntent) = (L["PaymentAdded"], MessageBarIntent.Success);
+        (_unit, _date, _amount, _description) = (0, null, null, null);
+    }
+
+    private void Clear() => (_unit, _date, _amount, _description, _message) = (0, null, null, null, null);
+
+    private string UnitName(int unit) =>
+        unit == 0 ? string.Empty : string.Format(CultureInfo.InvariantCulture, L["UnitNumber"], Digits(unit.ToString(CultureInfo.InvariantCulture)));
+
+    private static string JalaliText(DateOnly date) =>
+        SolarHijriCalendar.TryFromGregorian(date, out var solar) ? Digits(solar.ToString()) : date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Digits(string text) => UiLanguage.Digits(text);
+
+    private sealed record Payment(DateOnly Date, int Unit, string Description, long Amount);
+}

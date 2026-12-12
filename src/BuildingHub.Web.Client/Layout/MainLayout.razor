@@ -1,0 +1,57 @@
+@inherits LayoutComponentBase
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+@inject BuildingHub.Web.Client.Theming.TeamsTheme Theme
+
+@* The document is right-to-left Persian (index.html); English pages set their own language and direction here. *@
+<div class="shell" lang="@Language" dir="@(RightToLeft ? "rtl" : "ltr")">
+  <header class="top-bar">
+    <span class="app-title">@L["AppTitle"]</span>
+    <span class="top-actions">
+      <button type="button" class="top-link" aria-pressed="@(_dark ? "true" : "false")" @onclick="ToggleDarkModeAsync">
+        @(_dark ? L["LightMode"] : L["DarkMode"])
+      </button>
+      <a class="top-link" href="@OtherLanguageUrl" lang="@(RightToLeft ? "en" : "fa")" @onclick="SwitchLanguage" @onclick:preventDefault>@L["SwitchLanguage"]</a>
+    </span>
+  </header>
+  <main class="page">
+    @Body
+  </main>
+</div>
+
+<FluentProviders />
+
+@code {
+    private bool _dark;
+
+    private static string Language => UiLanguage.Code;
+
+    private static bool RightToLeft => UiLanguage.IsPersian;
+
+    private string OtherLanguageUrl => Navigation.GetUriWithQueryParameter("lang", RightToLeft ? "en" : "fa");
+
+    // The Teams theme in light or dark; the system setting until the user chooses (stored by Fluent UI in this
+    // browser only). The per-user preference arrives in milestone 1.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await Theme.ApplyAsync();
+        _dark = await Theme.IsDarkAsync();
+        StateHasChanged();
+    }
+
+    private async Task ToggleDarkModeAsync()
+    {
+        _dark = !_dark;
+        await Theme.SetDarkAsync(_dark);
+    }
+
+    // The language is chosen at startup, so switching reloads the page instead of navigating inside it.
+    private void SwitchLanguage() => Navigation.NavigateTo(OtherLanguageUrl, forceLoad: true);
+}

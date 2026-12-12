@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BuildingHub.Application/BuildingHub.Application.csproj" />
+    <ProjectReference Include="../BuildingHub.Infrastructure/BuildingHub.Infrastructure.csproj" />
+    <ProjectReference Include="../BuildingHub.Infrastructure.Migrations.PostgreSql/BuildingHub.Infrastructure.Migrations.PostgreSql.csproj" />
+    <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
+    <ProjectReference Include="../BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BuildingHub.Integration.Tests" />
+    <InternalsVisibleTo Include="BuildingHub.Architecture.Tests" />
+  </ItemGroup>
+</Project>

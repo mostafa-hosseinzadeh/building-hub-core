@@ -1,0 +1,51 @@
+# Development overrides: builds the image and starts PostgreSQL and Mailpit in containers.
+# Usage (from the repository root):
+#   docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
+services:
+  app:
+    build:
+      context: ..
+      args:
+        REGISTRY: ${REGISTRY_MIRROR:-mcr.microsoft.com}
+        NUGET_SOURCE: ${NUGET_MIRROR:-}
+        VERSION: 0.0.0-dev
+    image: buildinghub:dev
+    env_file: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__BuildingHub: Host=postgres;Database=buildinghub_dev;Username=buildinghub;Password=buildinghub-dev-only
+      Alerting__Email__Host: mailpit
+      Alerting__Email__Port: "1025"
+    ports: !override
+      - "127.0.0.1:8085:8080"
+    volumes: !override
+      - dev-files:/data/files
+      - dev-logs:/data/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: buildinghub_dev
+      POSTGRES_USER: buildinghub
+      POSTGRES_PASSWORD: buildinghub-dev-only
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - dev-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "buildinghub", "-d", "buildinghub_dev"]
+      interval: 2s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  dev-files:
+  dev-logs:
+  dev-postgres:

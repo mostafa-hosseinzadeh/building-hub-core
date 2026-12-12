@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Calendar/SolarHijriYears.csv" LogicalName="BuildingHub.Domain.Calendar.SolarHijriYears.csv" />
+    <None Include="Calendar/*.md;Calendar/DotNetPersianCalendarComparison.csv" />
+    <InternalsVisibleTo Include="BuildingHub.Domain.Tests" />
+  </ItemGroup>
+</Project>

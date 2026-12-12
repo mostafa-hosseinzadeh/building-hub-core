@@ -1,0 +1,51 @@
+.spike-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.field-block {
+  inline-size: 100%;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-block: 0 0.75rem;
+}
+
+::deep .stored-date {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--colorNeutralForeground3);
+}
+
+.payments {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.payments th,
+.payments td {
+  padding: 0.4rem 0.5rem;
+  text-align: start;
+  border-block-end: 1px solid var(--colorNeutralStroke2);
+}
+
+.payments thead th {
+  background: var(--colorNeutralBackground3);
+  font-weight: 600;
+}
+
+.payments tfoot th,
+.payments tfoot td {
+  font-weight: 700;
+  border-block-end: none;
+}
+
+/* Amounts line up on the end edge: left in Persian, right in English. */
+.payments .amount {
+  text-align: end;
+  white-space: nowrap;
+}

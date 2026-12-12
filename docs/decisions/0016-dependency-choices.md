@@ -17,6 +17,8 @@ Each need was matched with a library or the platform. MediatR and AutoMapper mov
 
 Approved: EF Core 10 and Npgsql provider; Microsoft.FluentUI.AspNetCore.Components; Microsoft.FeatureManagement; Serilog with Serilog.Sinks.File; ClosedXML; CsvHelper (Apache-2.0); AWSSDK.S3; MailKit; SkiaSharp and HarfBuzzSharp; tests: xUnit, bUnit, Testcontainers, Playwright for .NET, Deque.AxeCore.Playwright, ArchUnitNET. Fonts: Vazirmatn (OFL-1.1). Excluded: MediatR, AutoMapper, QuestPDF, EPPlus.
 
+Added 2026-12-11, approved by the owner (Microsoft .NET platform packages, MIT): Microsoft.AspNetCore.OpenApi; Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore; Microsoft.AspNetCore.Mvc.Testing (tests); Microsoft.Extensions.Localization; Microsoft.EntityFrameworkCore.Design and Microsoft.EntityFrameworkCore.Relational; Microsoft.AspNetCore.Components.WebAssembly and Microsoft.AspNetCore.Components.WebAssembly.Server; the SkiaSharp and HarfBuzzSharp Linux native asset packages.
+
 ## Consequences
 
 Exact versions are verified for .NET 10 and pinned centrally in Directory.Packages.props in milestone 0. Any further dependency needs a new approval.
