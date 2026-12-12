@@ -62,4 +62,27 @@
   <data name="SamplePayment1" xml:space="preserve"><value>شارژ ثابت فروردین</value></data>
   <data name="SamplePayment2" xml:space="preserve"><value>سهم قبض آب</value></data>
   <data name="SamplePayment3" xml:space="preserve"><value>تعمیر آسانسور</value></data>
+  <data name="MonthShort1" xml:space="preserve"><value>فروردین</value></data>
+  <data name="MonthShort2" xml:space="preserve"><value>اردیبهشت</value></data>
+  <data name="MonthShort3" xml:space="preserve"><value>خرداد</value></data>
+  <data name="MonthShort4" xml:space="preserve"><value>تیر</value></data>
+  <data name="MonthShort5" xml:space="preserve"><value>مرداد</value></data>
+  <data name="MonthShort6" xml:space="preserve"><value>شهریور</value></data>
+  <data name="MonthShort7" xml:space="preserve"><value>مهر</value></data>
+  <data name="MonthShort8" xml:space="preserve"><value>آبان</value></data>
+  <data name="MonthShort9" xml:space="preserve"><value>آذر</value></data>
+  <data name="MonthShort10" xml:space="preserve"><value>دی</value></data>
+  <data name="MonthShort11" xml:space="preserve"><value>بهمن</value></data>
+  <data name="MonthShort12" xml:space="preserve"><value>اسفند</value></data>
+  <data name="Calendar" xml:space="preserve"><value>تقویم</value></data>
+  <data name="GoToToday" xml:space="preserve"><value>برو به امروز</value></data>
+  <data name="PreviousYear" xml:space="preserve"><value>سال قبل</value></data>
+  <data name="NextYear" xml:space="preserve"><value>سال بعد</value></data>
+  <data name="PreviousYears" xml:space="preserve"><value>سال‌های قبل</value></data>
+  <data name="NextYears" xml:space="preserve"><value>سال‌های بعد</value></data>
+  <data name="ChooseYear" xml:space="preserve"><value>انتخاب سال</value></data>
+  <data name="ChooseMonth" xml:space="preserve"><value>انتخاب ماه</value></data>
+  <data name="Today" xml:space="preserve"><value>امروز</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>حالت تیره</value></data>
+  <data name="LightMode" xml:space="preserve"><value>حالت روشن</value></data>
 </root>

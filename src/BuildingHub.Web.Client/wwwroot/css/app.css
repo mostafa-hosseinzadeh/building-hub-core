@@ -14,6 +14,9 @@
 body {
   font-family: var(--fontFamilyBase);
   margin: 0;
+  background: var(--colorNeutralBackground2);
+  color: var(--colorNeutralForeground1);
+  min-block-size: 100vh;
 }
 
 .top-bar {
@@ -21,7 +24,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 0.6rem 1rem;
-  background: var(--colorBrandBackground, #0f6cbd);
+  background: var(--colorBrandBackground, #5b5fc7);
   color: var(--colorNeutralForegroundOnBrand, #fff);
 }
 
@@ -30,8 +33,20 @@ body {
   font-size: 1.1rem;
 }
 
-.top-bar .language {
+.top-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.top-link {
+  border: none;
+  background: transparent;
   color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
 }
 
 .page {

@@ -46,3 +46,16 @@ The owner ran the page and found the date picker did nothing and the page too si
 - The dev command needs `--env-file deploy/dev.env`: `compose.yaml` requires production variables even when the dev overlay replaces them. The PostgreSQL health check now names the database.
 
 Checked in headless Chromium against the dev compose stack: choosing a unit, picking a day from the grid, typing an amount, adding the payment, and switching language all work, with no console errors.
+
+## Teams theme and calendar, 2026-12-12
+
+The owner asked for the date picker in the style of the Fluent UI React DatePicker (compat) with the Teams theme, light and dark, keeping Vazirmatn and Persian Jalali month names.
+
+- The app uses the built-in Teams theme of Fluent UI Blazor, following the system's light or dark setting, with a light/dark switch in the top bar (stored by Fluent UI in the browser; the per-user preference comes in milestone 1).
+- **Fluent UI Blazor 5.1.0 bug:** `IThemeService.SetThemeAsync(ThemeColorVariant.Teams, mode)` calls a script function (`setTeamsThemeMode`) that the package's script does not define, and rendering fails. `Theming/TeamsTheme` calls the functions the script does define (`setTeamsTheme`, `setThemeMode`, `isDarkMode`); replace it with `IThemeService` when the package is fixed.
+- The calendar now opens as a floating panel: six weeks with the neighbouring months' days dimmed, today as a filled brand circle, the selected day in the light brand colour, month and year arrows, a month pane (three months a row, one season per row), a twelve-year pane, and "go to today". It closes on Escape or a click outside. Arrow keys move by day and week (the left arrow is the next day in right-to-left pages), Page Up and Page Down by month. On narrow screens one pane shows at a time.
+- Persian pages show Persian month names and digits; English pages show the Jalali calendar with English month names (short names in the month pane).
+- Colours come only from theme tokens, so light and dark need no separate styles.
+
+Checked in headless Chromium in Persian and English, light and dark, at desktop and phone widths, including the keyboard.
+

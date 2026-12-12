@@ -62,4 +62,27 @@
   <data name="SamplePayment1" xml:space="preserve"><value>Fixed charge, Farvardin</value></data>
   <data name="SamplePayment2" xml:space="preserve"><value>Share of the water bill</value></data>
   <data name="SamplePayment3" xml:space="preserve"><value>Elevator repair</value></data>
+  <data name="MonthShort1" xml:space="preserve"><value>Far</value></data>
+  <data name="MonthShort2" xml:space="preserve"><value>Ord</value></data>
+  <data name="MonthShort3" xml:space="preserve"><value>Kho</value></data>
+  <data name="MonthShort4" xml:space="preserve"><value>Tir</value></data>
+  <data name="MonthShort5" xml:space="preserve"><value>Mor</value></data>
+  <data name="MonthShort6" xml:space="preserve"><value>Sha</value></data>
+  <data name="MonthShort7" xml:space="preserve"><value>Meh</value></data>
+  <data name="MonthShort8" xml:space="preserve"><value>Aba</value></data>
+  <data name="MonthShort9" xml:space="preserve"><value>Aza</value></data>
+  <data name="MonthShort10" xml:space="preserve"><value>Dey</value></data>
+  <data name="MonthShort11" xml:space="preserve"><value>Bah</value></data>
+  <data name="MonthShort12" xml:space="preserve"><value>Esf</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="GoToToday" xml:space="preserve"><value>Go to today</value></data>
+  <data name="PreviousYear" xml:space="preserve"><value>Previous year</value></data>
+  <data name="NextYear" xml:space="preserve"><value>Next year</value></data>
+  <data name="PreviousYears" xml:space="preserve"><value>Previous years</value></data>
+  <data name="NextYears" xml:space="preserve"><value>Next years</value></data>
+  <data name="ChooseYear" xml:space="preserve"><value>Choose a year</value></data>
+  <data name="ChooseMonth" xml:space="preserve"><value>Choose a month</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="LightMode" xml:space="preserve"><value>Light mode</value></data>
 </root>

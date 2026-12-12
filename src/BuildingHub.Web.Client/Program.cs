@@ -11,6 +11,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddFluentUIComponents();
 builder.Services.AddLocalization();
+builder.Services.AddScoped<BuildingHub.Web.Client.Theming.TeamsTheme>();
 
 var host = builder.Build();
 

@@ -4,19 +4,20 @@
 @using BuildingHub.Web.Client.Resources
 @inject IStringLocalizer<Strings> L
 
-@* A Solar Hijri date input: type the date (any digits) or pick it from a month grid. The bound value is a Gregorian
-   DateOnly, as stored everywhere else (R-0018); conversion uses the official table only. *@
-<div class="jalali-date-picker">
+@* A Solar Hijri date input: type the date (any digits) or pick it from a calendar styled after the Fluent UI
+   DatePicker (day grid with the neighbouring months' days, month and year panes, "go to today"). The bound value
+   is a Gregorian DateOnly, as stored everywhere else (R-0018); conversion uses the official table only. *@
+<div class="jalali-date-picker" @onkeydown="OnKeyDown">
   <FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
                    Placeholder="@Show("1404/02/11")" InputMode="TextInputMode.Numeric"
                    Message="@(_invalid ? L["InvalidDate"].Value : L["DateHint"].Value)"
                    MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)">
     <EndTemplate>
-      <FluentButton Appearance="ButtonAppearance.Transparent" IconOnly="true" OnClick="ToggleGrid"
+      <FluentButton Appearance="ButtonAppearance.Transparent" IconOnly="true" OnClick="ToggleCalendar"
                     Title="@(_open ? L["CloseCalendar"] : L["OpenCalendar"])"
-                    aria-expanded="@(_open ? "true" : "false")" aria-controls="@GridId">
-        @* Inline icon: an emoji depends on the system's fonts, and icon packages would be a new dependency. *@
-        <svg class="calendar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+                    aria-haspopup="dialog" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PopupId">
+        @* Inline icons: an emoji depends on the system's fonts, and icon packages would be a new dependency. *@
+        <svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M6 2.5a.5.5 0 0 1 1 0V4h6V2.5a.5.5 0 0 1 1 0V4h1.5A2.5 2.5 0 0 1 18 6.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 15.5v-9A2.5 2.5 0 0 1 4.5 4H6V2.5ZM3 8v7.5c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5V8H3Zm1.5-3C3.67 5 3 5.67 3 6.5V7h14v-.5c0-.83-.67-1.5-1.5-1.5h-11ZM6 10.5a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Zm4 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Zm4 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5ZM6 13.5a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Zm4 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z" />
         </svg>
       </FluentButton>
@@ -25,52 +26,126 @@
 
   @if (_open)
   {
-    <div class="month" id="@GridId" role="group" aria-label="@MonthTitle">
-      <div class="month-header">
-        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="PreviousMonth" Title="@L["PreviousMonth"]" Disabled="@(!CanMove(-1))">›</FluentButton>
-        <span class="month-title" aria-live="polite">@MonthTitle</span>
-        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="NextMonth" Title="@L["NextMonth"]" Disabled="@(!CanMove(1))">‹</FluentButton>
-      </div>
-      <table role="grid">
-        <thead>
-          <tr>
-            @for (var column = 0; column < 7; column++)
-            {
-              <th scope="col" abbr="@L[$"Weekday{column}"]">@L[$"WeekdayShort{column}"]</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @foreach (var week in Weeks())
-          {
+    <div class="backdrop" @onclick="Close"></div>
+    <div class="popup @(_compactShowsMonths ? "compact-months" : null)" id="@PopupId" role="dialog" aria-label="@L["Calendar"]">
+      <div class="pane days-pane">
+        <div class="pane-header">
+          <button type="button" class="title" @onclick="ShowMonthsInCompactLayout" aria-live="polite">@MonthTitle</button>
+          <span class="nav">
+            <button type="button" class="nav-button" title="@L["PreviousMonth"]" aria-label="@L["PreviousMonth"]"
+                    disabled="@(!CanShowMonth(-1))" @onclick="() => MoveMonth(-1)">@ArrowUp</button>
+            <button type="button" class="nav-button" title="@L["NextMonth"]" aria-label="@L["NextMonth"]"
+                    disabled="@(!CanShowMonth(1))" @onclick="() => MoveMonth(1)">@ArrowDown</button>
+          </span>
+        </div>
+        <table class="days" role="grid" aria-label="@MonthTitle">
+          <thead>
             <tr>
-              @foreach (var day in week)
+              @for (var column = 0; column < 7; column++)
               {
-                <td>
-                  @if (day is int d)
-                  {
-                    var date = SolarHijriDate.Create(_viewYear, _viewMonth, d);
-                    var selected = _selected == date;
-                    <button type="button" class="day @(selected ? "selected" : null)" aria-pressed="@(selected ? "true" : "false")"
-                            aria-label="@Long(date)" @onclick="() => SelectAsync(date)">@Show(d.ToString(CultureInfo.InvariantCulture))</button>
-                  }
-                </td>
+                <th scope="col" abbr="@L[$"Weekday{column}"]">@L[$"WeekdayShort{column}"]</th>
               }
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @foreach (var week in Weeks())
+            {
+              <tr>
+                @foreach (var cell in week)
+                {
+                  <td role="gridcell" aria-selected="@(cell is { } c && c.Date == _selected ? "true" : "false")">
+                    @if (cell is { } day)
+                    {
+                      var date = day.Date;
+                      <button type="button" class="@DayClass(day)" tabindex="@(date == _focused ? 0 : -1)"
+                              aria-label="@Long(date)" aria-current="@(date == _today ? "date" : null)"
+                              @ref="_dayButtons[day.Position]" @onclick="() => SelectAsync(date)" @onkeydown="e => OnDayKeyDown(e, date)">
+                        <span class="day-number">@Show(date.Day.ToString(CultureInfo.InvariantCulture))</span>
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pane months-pane">
+        @if (_showYears)
+        {
+          <div class="pane-header">
+            <span class="title static" aria-live="polite">@YearRangeTitle</span>
+            <span class="nav">
+              <button type="button" class="nav-button" title="@L["PreviousYears"]" aria-label="@L["PreviousYears"]"
+                      disabled="@(_yearRangeStart - 12 < SolarHijriCalendar.MinYear)" @onclick="() => _yearRangeStart -= 12">@ArrowUp</button>
+              <button type="button" class="nav-button" title="@L["NextYears"]" aria-label="@L["NextYears"]"
+                      disabled="@(_yearRangeStart + 12 > SolarHijriCalendar.MaxYear)" @onclick="() => _yearRangeStart += 12">@ArrowDown</button>
+            </span>
+          </div>
+          <div class="choices" role="group" aria-label="@L["ChooseYear"]">
+            @for (var year = _yearRangeStart; year < _yearRangeStart + 12; year++)
+            {
+              var y = year;
+              <button type="button" class="@ChoiceClass(y == _viewYear, y == _today?.Year)" disabled="@(y < SolarHijriCalendar.MinYear || y > SolarHijriCalendar.MaxYear)"
+                      @onclick="() => ChooseYear(y)">@Show(y.ToString(CultureInfo.InvariantCulture))</button>
+            }
+          </div>
+        }
+        else
+        {
+          <div class="pane-header">
+            <button type="button" class="title" title="@L["ChooseYear"]" @onclick="ShowYears" aria-live="polite">@Show(_viewYear.ToString(CultureInfo.InvariantCulture))</button>
+            <span class="nav">
+              <button type="button" class="nav-button" title="@L["PreviousYear"]" aria-label="@L["PreviousYear"]"
+                      disabled="@(_viewYear <= SolarHijriCalendar.MinYear)" @onclick="() => MoveMonth(-12)">@ArrowUp</button>
+              <button type="button" class="nav-button" title="@L["NextYear"]" aria-label="@L["NextYear"]"
+                      disabled="@(_viewYear >= SolarHijriCalendar.MaxYear)" @onclick="() => MoveMonth(12)">@ArrowDown</button>
+            </span>
+          </div>
+          @* Three months a row: each row is a season. *@
+          <div class="choices" role="group" aria-label="@L["ChooseMonth"]">
+            @for (var month = 1; month <= 12; month++)
+            {
+              var m = month;
+              <button type="button" class="@ChoiceClass(m == _viewMonth, _today is { } t && t.Year == _viewYear && t.Month == m)"
+                      aria-label="@($"{L[$"Month{m}"]} {Show(_viewYear.ToString(CultureInfo.InvariantCulture))}")"
+                      @onclick="() => ChooseMonth(m)">@L[$"MonthShort{m}"]</button>
+            }
+          </div>
+        }
+        <div class="pane-footer">
+          <button type="button" class="go-today" disabled="@(_today is null || (_today.Value.Year == _viewYear && _today.Value.Month == _viewMonth && !_showYears))"
+                  @onclick="GoToToday">@L["GoToToday"]</button>
+        </div>
+      </div>
     </div>
   }
 </div>
 
 @code {
+    private static readonly RenderFragment ArrowUp =
+        @<svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.15 8.65a.5.5 0 0 0 .7.7L9.5 3.71V16.5a.5.5 0 0 0 1 0V3.7l5.65 5.65a.5.5 0 0 0 .7-.7l-6.5-6.5a.5.5 0 0 0-.7 0l-6.5 6.5Z" /></svg>;
+
+    private static readonly RenderFragment ArrowDown =
+        @<svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.85 11.35a.5.5 0 0 0-.7-.7l-5.65 5.64V3.5a.5.5 0 0 0-1 0v12.8l-5.65-5.65a.5.5 0 0 0-.7.7l6.5 6.5a.5.5 0 0 0 .7 0l6.5-6.5Z" /></svg>;
+
+    // By grid position, not by date: Blazor keeps the 42 day buttons between renders and only fills a reference
+    // when it creates the element.
+    private readonly ElementReference[] _dayButtons = new ElementReference[42];
+    private DateOnly _gridStart;
     private string _text = string.Empty;
     private bool _invalid;
     private bool _open;
+    private bool _showYears;
+    private bool _compactShowsMonths;
+    private bool _focusPending;
     private int _viewYear;
     private int _viewMonth;
+    private int _yearRangeStart;
     private SolarHijriDate? _selected;
+    private SolarHijriDate? _focused;
+    private SolarHijriDate? _today;
     private DateOnly? _lastValue;
     private bool _initialized;
 
@@ -80,19 +155,24 @@
 
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
 
-    /// <summary>The date shown first in the grid when there is no value, normally today in the building's time zone.</summary>
+    /// <summary>Today in the building's time zone; highlighted in the grid and shown first when there is no value.</summary>
     [Parameter] public DateOnly? Today { get; set; }
 
     [Parameter] public string InputId { get; set; } = "date-" + Guid.NewGuid().ToString("N")[..8];
 
-    private string GridId => InputId + "-grid";
+    private string PopupId => InputId + "-calendar";
 
     private static bool UsePersianDigits => UiLanguage.IsPersian;
 
     private string MonthTitle => $"{L[$"Month{_viewMonth}"]} {Show(_viewYear.ToString(CultureInfo.InvariantCulture))}";
 
+    private string YearRangeTitle =>
+        $"{Show(_yearRangeStart.ToString(CultureInfo.InvariantCulture))} – {Show((_yearRangeStart + 11).ToString(CultureInfo.InvariantCulture))}";
+
     protected override void OnParametersSet()
     {
+        _today = SolarHijriCalendar.TryFromGregorian(Today ?? DateOnly.FromDateTime(DateTime.UtcNow), out var today) ? today : null;
+
         // Skip only when the parent passes back the value this component set; the first call always initializes
         // the viewed month, also when there is no value.
         if (_initialized && Value == _lastValue)
@@ -105,8 +185,20 @@
         _selected = Value is { } v && SolarHijriCalendar.TryFromGregorian(v, out var solar) ? solar : null;
         _text = _selected is { } s ? Show(s.ToString()) : string.Empty;
         _invalid = false;
-        var view = _selected ?? (SolarHijriCalendar.TryFromGregorian(Today ?? DateOnly.FromDateTime(DateTime.UtcNow), out var t) ? t : SolarHijriDate.Create(1404, 1, 1));
-        (_viewYear, _viewMonth) = (view.Year, view.Month);
+        ShowMonthOf(_selected ?? _today ?? SolarHijriDate.Create(1404, 1, 1));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_open && _focusPending && _focused is { } date)
+        {
+            _focusPending = false;
+            var position = SolarHijriCalendar.ToGregorian(date).DayNumber - _gridStart.DayNumber;
+            if (position is >= 0 and < 42 && _dayButtons[position].Context is not null)
+            {
+                await _dayButtons[position].FocusAsync();
+            }
+        }
     }
 
     private async Task OnTextChangedAsync(string? text)
@@ -127,7 +219,7 @@
 
         _invalid = false;
         _text = Show(date.ToString());
-        (_viewYear, _viewMonth) = (date.Year, date.Month);
+        ShowMonthOf(date);
         await SetValueAsync(date);
     }
 
@@ -147,17 +239,111 @@
         await ValueChanged.InvokeAsync(_lastValue);
     }
 
-    private void ToggleGrid() => _open = !_open;
-
-    private bool CanMove(int months)
+    private void ToggleCalendar()
     {
-        var (year, month) = Move(months);
-        return year is >= SolarHijriCalendar.MinYear and <= SolarHijriCalendar.MaxYear;
+        if (_open)
+        {
+            Close();
+            return;
+        }
+
+        _open = true;
+        _showYears = false;
+        _compactShowsMonths = false;
+        ShowMonthOf(_selected ?? _today ?? SolarHijriDate.Create(_viewYear, _viewMonth, 1));
+        _focusPending = true;
     }
 
-    private void PreviousMonth() => (_viewYear, _viewMonth) = Move(-1);
+    private void Close() => _open = false;
 
-    private void NextMonth() => (_viewYear, _viewMonth) = Move(1);
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && _open)
+        {
+            Close();
+        }
+    }
+
+    /// <summary>Arrow keys move by a day or a week; in right-to-left pages the left arrow is the next day.</summary>
+    private void OnDayKeyDown(KeyboardEventArgs e, SolarHijriDate date)
+    {
+        var forward = UiLanguage.IsPersian ? "ArrowLeft" : "ArrowRight";
+        var backward = UiLanguage.IsPersian ? "ArrowRight" : "ArrowLeft";
+        var days = e.Key switch
+        {
+            _ when e.Key == forward => 1,
+            _ when e.Key == backward => -1,
+            "ArrowDown" => 7,
+            "ArrowUp" => -7,
+            _ => 0,
+        };
+        SolarHijriDate? target = days != 0
+            ? AddDays(date, days)
+            : e.Key switch
+            {
+                "PageDown" => ClampedMonthMove(date, 1),
+                "PageUp" => ClampedMonthMove(date, -1),
+                _ => null,
+            };
+
+        if (target is { } t)
+        {
+            ShowMonthOf(t);
+            _focusPending = true;
+        }
+    }
+
+    private void ShowMonthOf(SolarHijriDate date)
+    {
+        (_viewYear, _viewMonth) = (date.Year, date.Month);
+        _focused = date;
+        _yearRangeStart = YearRangeStart(date.Year);
+    }
+
+    private void MoveMonth(int months)
+    {
+        var (year, month) = Move(months);
+        if (year is < SolarHijriCalendar.MinYear or > SolarHijriCalendar.MaxYear)
+        {
+            return;
+        }
+
+        var day = Math.Min(_focused?.Day ?? 1, SolarHijriCalendar.DaysInMonth(year, month));
+        ShowMonthOf(SolarHijriDate.Create(year, month, day));
+    }
+
+    private void ChooseMonth(int month)
+    {
+        MoveMonth(month - _viewMonth);
+        _compactShowsMonths = false;
+    }
+
+    private void ShowYears()
+    {
+        _yearRangeStart = YearRangeStart(_viewYear);
+        _showYears = true;
+    }
+
+    private void ChooseYear(int year)
+    {
+        MoveMonth((year - _viewYear) * 12);
+        _showYears = false;
+    }
+
+    private void ShowMonthsInCompactLayout() => _compactShowsMonths = true;
+
+    private void GoToToday()
+    {
+        if (_today is { } today)
+        {
+            ShowMonthOf(today);
+            _showYears = false;
+            _compactShowsMonths = false;
+            _focusPending = true;
+        }
+    }
+
+    private bool CanShowMonth(int months) => Move(months).Year is >= SolarHijriCalendar.MinYear and <= SolarHijriCalendar.MaxYear;
 
     private (int Year, int Month) Move(int months)
     {
@@ -165,29 +351,70 @@
         return (index / 12, (index % 12) + 1);
     }
 
-    /// <summary>Weeks of the viewed month; columns start on Saturday, the first day of the Iranian week.</summary>
-    private IEnumerable<int?[]> Weeks()
+    private static int YearRangeStart(int year) => year - ((year - SolarHijriCalendar.MinYear) % 12);
+
+    private static SolarHijriDate? AddDays(SolarHijriDate date, int days)
+    {
+        var target = SolarHijriCalendar.ToGregorian(date).DayNumber + days;
+        return target >= SolarHijriCalendar.MinDate.DayNumber && target <= SolarHijriCalendar.MaxDate.DayNumber
+            && SolarHijriCalendar.TryFromGregorian(DateOnly.FromDayNumber(target), out var result) ? result : null;
+    }
+
+    private static SolarHijriDate? ClampedMonthMove(SolarHijriDate date, int months)
+    {
+        var index = (date.Year * 12) + (date.Month - 1) + months;
+        var (year, month) = (index / 12, (index % 12) + 1);
+        return year is < SolarHijriCalendar.MinYear or > SolarHijriCalendar.MaxYear
+            ? null
+            : SolarHijriDate.Create(year, month, Math.Min(date.Day, SolarHijriCalendar.DaysInMonth(year, month)));
+    }
+
+    private readonly record struct DayCell(SolarHijriDate Date, bool InViewedMonth, int Position);
+
+    /// <summary>Six weeks around the viewed month, starting on Saturday, the first day of the Iranian week.</summary>
+    private IEnumerable<DayCell?[]> Weeks()
     {
         var first = SolarHijriCalendar.ToGregorian(SolarHijriDate.Create(_viewYear, _viewMonth, 1));
-        var column = ((int)first.DayOfWeek + 1) % 7;
-        var days = SolarHijriCalendar.DaysInMonth(_viewYear, _viewMonth);
-        var week = new int?[7];
-        for (var day = 1; day <= days; day++)
+        var start = first.AddDays(-(((int)first.DayOfWeek + 1) % 7));
+        _gridStart = start;
+        for (var week = 0; week < 6; week++)
         {
-            week[column] = day;
-            if (++column == 7)
+            var cells = new DayCell?[7];
+            for (var column = 0; column < 7; column++)
             {
-                yield return week;
-                week = new int?[7];
-                column = 0;
+                if (SolarHijriCalendar.TryFromGregorian(start.AddDays((week * 7) + column), out var date))
+                {
+                    cells[column] = new DayCell(date, date.Year == _viewYear && date.Month == _viewMonth, (week * 7) + column);
+                }
             }
-        }
 
-        if (column > 0)
-        {
-            yield return week;
+            yield return cells;
         }
     }
+
+    private string DayClass(DayCell day)
+    {
+        var classes = "day";
+        if (!day.InViewedMonth)
+        {
+            classes += " other-month";
+        }
+
+        if (day.Date == _today)
+        {
+            classes += " today";
+        }
+
+        if (day.Date == _selected)
+        {
+            classes += " selected";
+        }
+
+        return classes;
+    }
+
+    private static string ChoiceClass(bool current, bool containsToday) =>
+        "choice" + (current ? " current" : null) + (containsToday ? " contains-today" : null);
 
     private string Long(SolarHijriDate date)
     {
