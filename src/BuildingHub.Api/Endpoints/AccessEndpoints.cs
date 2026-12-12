@@ -21,6 +21,9 @@ internal static class AccessEndpoints
 {
     private const int RecoveryCodeCount = 10;
 
+    /// <summary>A hash checked when the login is unknown, so the answer takes as long as for a real account.</summary>
+    private static readonly Lazy<string> DummyHash = new(() => new PasswordHasher<UserAccount>().HashPassword(new UserAccount(), Guid.NewGuid().ToString()));
+
     public static RouteGroupBuilder MapAccessEndpoints(this RouteGroupBuilder api)
     {
         var access = api.MapGroup("/access").WithTags("Access");
@@ -108,6 +111,11 @@ internal static class AccessEndpoints
         CancellationToken cancellationToken)
     {
         var user = await FindByLoginAsync(users, request.Login);
+        if (user is null)
+        {
+            users.PasswordHasher.VerifyHashedPassword(new UserAccount(), DummyHash.Value, request.Password ?? "");
+        }
+
         if (user is null || string.IsNullOrEmpty(request.Password))
         {
             audit.Record("access.login_failed", nameof(UserAccount), user?.Id, new { Reason = user is null ? "unknown_login" : "empty_password" }, user?.Id);
