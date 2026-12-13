@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0022 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted
+Requirements: R-0001 to R-0022 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted
 Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -12,6 +12,7 @@ The design details live in the linked documents; this plan states the decisions,
 - **[C]** Single-tenant: one installation = one building or community; no tenant concepts, no plugins, no abstractions for code sharing with the separate commercial product.
 - **[C]** In scope: R-0001 to R-0022 (index in [requirements](../../requirements/README.md)).
 - **[C]** Added 2026-12-12: Telegram and Bale bots, each optional, doing most of what the site does for managers and users, designed so more messengers can be added (R-0021, ADR 0018); deployment of the full application on a single Windows shared hosting site, with fewer capabilities or jobs run by hand where the host requires it (R-0022, ADR 0017).
+- **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
 - **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB and MySQL, Linux shared hosting.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
 
@@ -39,6 +40,7 @@ building-hub-core/
 ├─ src/  BuildingHub.{Domain,Application,Contracts,Infrastructure,Infrastructure.Migrations.PostgreSql,Infrastructure.Migrations.SqlServer,Api,Web.Client}
 ├─ tests/ BuildingHub.{Domain,Application,Integration,Architecture,Web.Client,E2E}.Tests  perf/
 ├─ build/ ci.sh release.sh hooks/
+├─ tools/ BuildingHub.Deploy/   (shared-hosting deploy tool, R-0022 FR-9; tests in tests/BuildingHub.Deploy.Tests)
 └─ deploy/ compose.yaml compose.dev.yaml .env.example nginx/ migrate.sh healthcheck-cron.sh windows/{web.config,appsettings.Production.json.example,README}
 ```
 
@@ -128,6 +130,7 @@ sequenceDiagram
 - **[C]** Docker Compose for development and production on the owner's server; host nginx; host PostgreSQL; optional registry and NuGet mirrors; no GitHub Actions (ADR 0006, 0007).
 - **[C]** Windows shared hosting: one IIS site, SQL Server, the self-contained package uploaded with `app_offline.htm` (strategy `recreate`); jobs triggered or manual; ClamAV, polling bots and the host cron check off (ADR 0017, [deployment](../deployment/README.md#windows-shared-hosting)).
 - **[C]** Migrations on shared hosting: `Database:MigrateOnStartup` behind a maintenance page, or the shipped idempotent SQL script; containers keep `migrate.sh`. This relaxes "the app never migrates at start-up" for that profile only.
+- **[C]** Deploy tool for shared hosting (R-0022 FR-9): `tools/BuildingHub.Deploy`, a .NET console app that `release.sh` also publishes as single-file `linux-x64` and `win-x64` binaries next to the Windows package. Command `deploy --package <zip> --site <site.json> [--dry-run]`; the site file (host, port, user, remote root, optional certificate fingerprint for hosts with a self-signed certificate) lives outside the repository; the password comes from `BUILDINGHUB_DEPLOY_PASSWORD` or a prompt. Steps: compare the package with the deploy manifest kept in `App_Data/deploy/manifest.json` (SHA-256 per file), upload `app_offline.htm`, upload changed files to temporary names and rename them, delete files no longer in the package, write the manifest, remove `app_offline.htm`, then wait for `/health/ready` and the expected version from `GET system/info`. Never touches the rest of `App_Data` or `appsettings.Production.json`; on failure it leaves `app_offline.htm` in place and a re-run continues. Rollback is deploying the previous package. Transport: FTPS with explicit TLS (offered by almost every Windows host); plain FTP refused. The transport sits behind a small interface so Web Deploy can be added later. This is the operator's deploy channel, unrelated to file storage, where FTP stays excluded (section 7).
 - **[C]** Trunk-based on `main`; `main` is production; squash merges; conventional commits; one semver release for the whole app with the frontend build number on the About page; feature flags from configuration (ADR 0015).
 - **[R]** Release by `release.sh` (the unskippable gate), `migrate.sh`, then `docker compose up -d` (strategy `recreate`).
 - **[C]** Backups by the host; runbook in [deployment](../deployment/README.md#backup-and-restore-runbook-operator); the app exports data only.
@@ -144,6 +147,7 @@ sequenceDiagram
 - **[R]** Dependency licences allowed: MIT, BSD-2/3, Apache-2.0, ISC, MPL-2.0 (file-level, used unmodified), OFL-1.1 (fonts), PostgreSQL. CsvHelper used under Apache-2.0. ci.sh fails on anything else and regenerates THIRD-PARTY-NOTICES.md.
 - **[C]** Package versions pinned centrally; new dependencies need approval.
 - **[C]** New dependencies for R-0022 (approved 2026-12-12, ADR 0016): `Microsoft.EntityFrameworkCore.SqlServer`, `Testcontainers.MsSql`, `SkiaSharp.NativeAssets.Win32`, `HarfBuzzSharp.NativeAssets.Win32` (all MIT). The bots need none (own thin client over `HttpClient`).
+- **[C]** New dependency for the deploy tool (R-0022 FR-9, approved 2026-12-13, ADR 0016): `FluentFTP` (MIT) for FTPS, because .NET's own `FtpWebRequest` is obsolete (SYSLIB0014). Tests use an FTPS server image through the existing Testcontainers package.
 
 ## 13. Phases and milestones
 
@@ -164,7 +168,7 @@ Estimates in t-shirt sizes (`planning.estimationUnit`). Each step is one or a fe
 ### M1 — Building, people and access (L) **[R]** — R-0001, R-0002, R-0003, R-0004, R-0018
 
 Setup wizard; apartments with dated attributes; persons, tenures, co-owners, headcounts, vacancy; Identity, invitations, TOTP, resets; roles, terms (first manager assigned at setup), data scopes; client shell with language, digits, calendar and currency preferences; audit log foundation.
-Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages; steps 1.6 and 1.7 add the second engine and the Windows package (R-0022) before M2.
+Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages; steps 1.6 to 1.8 add the second engine, the Windows package and its deploy tool (R-0022) before M2.
 
 From M2 on, every milestone writes its database safety nets for both engines and runs its integration tests on both (R-0022 FR-2), and every long job is chunked and resumable (FR-5).
 
@@ -179,6 +183,7 @@ Steps (agreed with the owner 2026-12-12; one pull request each; dependency, sche
 | 1.5 | Client pages from the reviewed HTML prototypes (`prototypes/m1/`, UX-01): setup wizard, login, TOTP enrolment, apartments, people and tenures, preferences | bUnit tests; axe on all M1 pages |
 | 1.6 | SQL Server engine (R-0022 FR-2): `Infrastructure.Migrations.SqlServer`, `Database:Provider`, `rowversion`, T-SQL versions of every safety net so far (audit chain with `sp_getapplock`, immutability, single building, open term, overlap triggers), SQL Server Testcontainers fixture, integration tests run on both engines, ci.sh runs both | Whole integration suite and direct-SQL trigger tests green on both engines; architecture test keeps provider types in Infrastructure |
 | 1.7 | Hosting profile and job runner (R-0022 FR-3 to FR-7): `Hosting:Profile`, job modes with leases, due times, checkpoints and wake-up catch-up, trigger endpoint, job list and "Run now" API, migrate-at-start with maintenance page, `App_Data` paths, Windows package in `release.sh` (`web.config`, self-contained `win-x64`, idempotent SQL scripts, Windows native assets), `deploy/windows/` guide | R-0022 AC-2, AC-3; package builds in release.sh; manual IIS smoke test of the package (R-0022 AC-1 up to login) recorded |
+| 1.8 | Deploy tool (R-0022 FR-9): `tools/BuildingHub.Deploy` with dry run, manifest diff, `app_offline.htm`, temporary-name uploads, stale-file deletion, health and version check; single-file binaries in `release.sh`; upgrade section of the guide rewritten around the tool, with the manual steps kept as a fallback | R-0022 AC-6, AC-7 against an FTPS server in Testcontainers and a stub site; deploy of the package to the IIS used for the 1.7 smoke test recorded |
 
 ### M2 — Ledger, rules and files (L) **[R]** — R-0006, R-0007, R-0017 (without ClamAV)
 
@@ -249,6 +254,7 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K19 | Phone number recycled or SIM swapped gives bot access | Manager keeps phones current; TOTP for privileged roles; links audited and visible to the user | [R] |
 | K20 | Bale API differs from Telegram's or Bale is unreachable from abroad | B.1 spike; per-provider quirks and proxy; both bots optional | [R] |
 | K21 | Financial data in third-party chats | Private chats only, no phone numbers, user chooses messengers | [R] |
+| K22 | Host credentials leak from the deploy tool, or a failed upload leaves a half-updated site | FTPS only with certificate validation; password from the environment or a prompt, never in arguments or logs; site stays behind `app_offline.htm` until a re-run finishes | [R] |
 
 Trade-offs accepted: single instance with short downtime per release; database safety nets written for two engines; drawing statements in code; import only before go-live; on shared hosting, some jobs run only when triggered or by hand.
 
@@ -315,3 +321,5 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-12 M1 step 1.1: Identity (`Access.UserAccount`), cookie session with antiforgery header, lockout window, TOTP enrolment and login with recovery codes, role claims refreshed every minute, audit log with database-computed hash chain, setup wizard behind a one-time setup code, Data Protection keys in the database. The fallback authorization policy is not used (it would turn unknown routes into 401); the endpoint architecture test enforces a policy on every API endpoint.
 - 2026-12-12 Owner asked to add Windows shared hosting and Telegram and Bale bots. Decisions: SQL Server as the Windows engine, work before M2 (steps 1.6 and 1.7), phone as every account's main identity with bot-only accounts. Added R-0021, R-0022, ADR 0017, ADR 0018, milestone M4B; R-0003 and R-0019 revised.
 - 2026-12-12 Owner approved the amendment: R-0021 and R-0022 agreed, ADRs 0017 and 0018 accepted, migrate-at-start on shared hosting and the four Windows and SQL Server packages approved. The bot step-up period is set by the administrator (0–60 minutes, default 15).
+- 2026-12-13 Owner asked for a deploy tool in the source that deploys to the shared host. Added R-0022 FR-9, AC-6, AC-7, step 1.8, risk K22; transport, dependency and scope change await approval.
+- 2026-12-13 Owner approved the deploy tool: scope change (step 1.8), FTPS as the transport and the `FluentFTP` dependency (ADR 0016); R-0022 FR-9, AC-6 and AC-7 agreed.

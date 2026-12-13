@@ -26,3 +26,5 @@ Added 2026-12-12, approved by the owner for milestone 1: Microsoft.AspNetCore.Id
 Exact versions are verified for .NET 10 and pinned centrally in Directory.Packages.props in milestone 0. Any further dependency needs a new approval.
 
 Added 2026-12-12, approved by the owner for Windows shared hosting (ADR 0017, all MIT): Microsoft.EntityFrameworkCore.SqlServer; Testcontainers.MsSql (tests); SkiaSharp.NativeAssets.Win32 and HarfBuzzSharp.NativeAssets.Win32. The messenger bots add none (ADR 0018).
+
+Added 2026-12-13, approved by the owner for the shared-hosting deploy tool (R-0022 FR-9): FluentFTP (MIT) for FTPS, because .NET's `FtpWebRequest` is obsolete (SYSLIB0014). Tests use an FTPS server image through the existing Testcontainers package.

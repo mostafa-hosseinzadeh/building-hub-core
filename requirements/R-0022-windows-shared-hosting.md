@@ -22,6 +22,7 @@ The whole application (API, WebAssembly client, user documentation) can be insta
 - **FR-6:** The administrator must be warned on the dashboard when a job is overdue by more than its period.
 - **FR-7:** Database migrations must be possible without a shell: either applied at start-up behind a maintenance page (opt-in), or with the idempotent SQL script shipped in the package.
 - **FR-8:** The deployment documentation must explain the Windows install, upgrade (with `app_offline.htm`), rollback, backups through the host panel, and which features are off.
+- **FR-9:** The source must include a deploy tool, run from the operator's computer (Linux or Windows), that installs or upgrades a Windows package on the shared host without copying files by hand: it uploads `app_offline.htm`, uploads only the files that changed, deletes files the new release no longer has, never touches `App_Data` or `appsettings.Production.json`, removes `app_offline.htm`, then checks `/health/ready` and the version reported by `GET system/info`. It must offer a dry run that lists the changes, keep the host password out of command-line arguments and logs, and roll back by deploying an earlier package.
 
 ## Acceptance criteria
 
@@ -29,6 +30,8 @@ The whole application (API, WebAssembly client, user documentation) can be insta
 - **AC-2 (FR-4):** Given `Jobs:Mode=Manual` and a nightly consistency check overdue by one day, when the administrator presses "Run now", then the job runs and its result is listed in the job history.
 - **AC-3 (FR-4, security):** Given `Jobs:Mode=Triggered`, when the trigger URL is called without the trigger token, then it returns 401 and runs nothing.
 - **AC-4 (FR-5):** Given an export job stopped halfway by an application pool recycle, when jobs run again, then it continues from its last checkpoint and the finished export passes the manifest check.
+- **AC-6 (FR-9):** Given a site running version N with files in `App_Data` and an `appsettings.Production.json`, when the deploy tool deploys package N+1, then `app_offline.htm` is present while files are copied, `App_Data` and the settings file are unchanged, files removed in N+1 are gone, and the tool exits with success only after `system/info` reports N+1 and `/health/ready` passes.
+- **AC-7 (FR-9, security):** Given wrong credentials, a host certificate that fails validation, or a connection lost halfway, when the deploy tool runs, then it stops with a non-zero exit code and a clear message, sends no password in plain text, and running it again completes the deployment.
 - **AC-5 (FR-2):** Given each database integrity test, when it runs on PostgreSQL and on SQL Server, then both pass.
 
 ## Non-functional requirements
@@ -60,3 +63,4 @@ The whole application (API, WebAssembly client, user documentation) can be insta
 | --- | --- | --- | --- |
 | 2026-12-12 | Created as draft; SQL Server chosen for the Windows target, work starts before M2 | Owner's request | — |
 | 2026-12-12 | Status agreed | Owner's review | Project owner, 2026-12-12 |
+| 2026-12-13 | FR-9, AC-6, AC-7 added: deploy tool for the shared host | Owner's request | Project owner, 2026-12-13 |

@@ -113,11 +113,11 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebA
 ### Install
 
 1. Create the site and the SQL Server database in the host panel.
-2. Upload the contents of `buildinghub-<version>-win-x64.zip` to the site root.
+2. Deploy `buildinghub-<version>-win-x64.zip` with the deploy tool (`buildinghub-deploy --package <zip> --site <site.json>`, step 1.8 of the plan; FTPS), or upload its contents to the site root by hand.
 3. Set the settings as environment variables in the panel, or copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill in the connection string and secrets; restrict its permissions. Set `Hosting__Profile=SharedHosting`, `Database__Provider=SqlServer` and either `Database__MigrateOnStartup=true` or run `migrations-sqlserver.sql` from the package.
 4. Open the site; complete the setup wizard with the setup code from `App_Data/logs`.
 5. Optional: a scheduled task in the panel that calls `POST /api/buildinghub/v1/system/jobs/run-due` every 15 minutes with the trigger token (`Jobs__Mode=Triggered`); an external uptime monitor on `/health/ready`.
 
 ### Upgrade and rollback
 
-Upload `app_offline.htm` (stops the site), replace the files except `App_Data` and `appsettings.Production.json`, remove `app_offline.htm`; with migrate-at-start the first request applies the migrations. Rollback: upload the previous package; migrations are backward compatible (expand, then contract).
+Run the deploy tool with the new package; it does the steps below and checks the health and version afterwards. By hand: upload `app_offline.htm` (stops the site), replace the files except `App_Data` and `appsettings.Production.json`, remove `app_offline.htm`; with migrate-at-start the first request applies the migrations. Rollback: upload the previous package; migrations are backward compatible (expand, then contract).
