@@ -1,6 +1,6 @@
 # Requirements
 
-One file per requirement (REQ-02). IDs are never reused. All requirements below were gathered in the planning interview of 2026-12-11 and were agreed when the implementation plan was accepted on 2026-12-11 (REQ-07).
+One file per requirement (REQ-02). IDs are never reused. All requirements below were gathered in the planning interview of 2026-12-11 and were agreed when the implementation plan was accepted on 2026-12-11 (REQ-07). R-0021 and R-0022 were added on 2026-12-12 at the owner's request and agreed the same day.
 
 Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 
@@ -26,3 +26,5 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0018](R-0018-localization-currency-and-calendar.md) | Localization, currency display and calendar | agreed | M0–M1 |
 | [R-0019](R-0019-quality-attributes.md) | Quality attributes: security, audit, observability, performance, accessibility, operations | agreed | all |
 | [R-0020](R-0020-person-bank-identifiers.md) | Bank identifiers of people | agreed | M5 |
+| [R-0021](R-0021-messenger-bots.md) | Messenger bots (Telegram and Bale) | agreed | M4B (statements and SMS in M5) |
+| [R-0022](R-0022-windows-shared-hosting.md) | Deployment on Windows shared hosting | agreed | M1 (1.6, 1.7), every later milestone, M7 |

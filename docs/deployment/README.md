@@ -1,6 +1,6 @@
 # Deployment
 
-Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker Compose) and `production` (the owner's server).
+Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (local Docker Compose) and `production`. Production targets: the owner's server with Docker Compose, or a single Windows shared hosting site ([below](#windows-shared-hosting)).
 
 ## Production layout
 
@@ -26,13 +26,24 @@ Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker
 | Key | Default | Notes |
 | --- | --- | --- |
 | `ConnectionStrings__BuildingHub` | — | Required, secret |
+| `Database__Provider` | `PostgreSql` | `PostgreSql` or `SqlServer` (ADR 0017) |
+| `Database__MigrateOnStartup` | `false` | Shared hosting only: apply migrations at start-up behind a maintenance page |
+| `Hosting__Profile` | `Container` | `Container` or `SharedHosting`; sets the defaults below |
+| `Jobs__Mode` | `InProcess` (`Manual` on shared hosting) | `InProcess`, `Triggered` or `Manual` |
+| `Jobs__TriggerToken` | — | Secret; required for `Triggered` |
 | `FileStorage__Provider` | `Local` | `Local` or `S3` |
 | `FileStorage__LocalPath` | `/data/files` | Mounted volume |
 | `FileStorage__S3__*` | — | Endpoint, bucket, keys (secret) |
 | `Alerting__Email__*` | — | SMTP host, port, user, password (secret), recipients |
-| `Alerting__Telegram__BotToken` | — | Secret; empty disables Telegram |
-| `Alerting__Telegram__ChatId` | — | The `ops-alerts` channel |
-| `Alerting__Telegram__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
+| `Alerting__Messenger__Provider` | empty | `Telegram` or `Bale`: which bot posts operations alerts; empty disables messenger alerts |
+| `Alerting__Messenger__ChatId` | — | The `ops-alerts` channel |
+| `Messengers__Telegram__Enabled`, `Messengers__Bale__Enabled` | `false` | Each bot on or off (R-0021 FR-1) |
+| `Messengers__<Provider>__BotToken` | — | Secret |
+| `Messengers__<Provider>__BotUsername` | — | For deep links and the site's "open the bot" button |
+| `Messengers__<Provider>__ApiBaseUrl` | provider's | `https://api.telegram.org`, `https://tapi.bale.ai` |
+| `Messengers__<Provider>__Delivery` | `Webhook` | `Webhook` or `Polling` (container profile only) |
+| `Messengers__<Provider>__WebhookSecret` | — | Secret; checked on every update |
+| `Messengers__<Provider>__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
 | `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check |
 | `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts people's bank identifiers (R-0020); needs the two keys below |
 | `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
@@ -73,3 +84,40 @@ Backups are the operator's responsibility (ADR 0011).
 ## Development
 
 `docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build` builds the image and starts the app (http://127.0.0.1:8085), PostgreSQL (127.0.0.1:5442) and Mailpit (http://127.0.0.1:8025); MinIO joins when file storage arrives. `deploy/dev.env` holds the development values that `compose.yaml` requires; it contains no secrets. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.
+
+## Windows shared hosting
+
+Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebAssembly client, user documentation) against SQL Server.
+
+### Host requirements
+
+- IIS 10 with the ASP.NET Core Module (the .NET hosting bundle) installed; the package is self-contained, so no particular .NET runtime is needed.
+- SQL Server 2019 or later (Express is enough), one database and one login.
+- HTTPS for the site (needed for cookies and bot webhooks), at least 512 MB of memory for the application pool.
+
+### Capabilities by profile
+
+| Capability | Container | Shared hosting |
+| --- | --- | --- |
+| Database | PostgreSQL (or SQL Server) | SQL Server |
+| Jobs | In-process timers | Triggered by the host panel's scheduled task or an external scheduler, or manual from the System page; overdue jobs also start on wake-up |
+| Migrations | `migrate.sh` | At start-up behind a maintenance page, or the idempotent SQL script |
+| Files | Volume or S3 | `App_Data/files` or S3 |
+| Logs | Console and files | Files in `App_Data/logs` |
+| ClamAV | Optional | Off |
+| Bot updates | Webhook or polling | Webhook only |
+| Messenger proxy | Optional | Only if the host allows outbound proxies |
+| "App is down" alert | Host cron script | External uptime monitor |
+| Backups | Host (ADR 0011) | Host panel's database and file backups |
+
+### Install
+
+1. Create the site and the SQL Server database in the host panel.
+2. Deploy `buildinghub-<version>-win-x64.zip` with the deploy tool (`buildinghub-deploy --package <zip> --site <site.json>`, step 1.8 of the plan; FTPS), or upload its contents to the site root by hand.
+3. Set the settings as environment variables in the panel, or copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill in the connection string and secrets; restrict its permissions. Set `Hosting__Profile=SharedHosting`, `Database__Provider=SqlServer` and either `Database__MigrateOnStartup=true` or run `migrations-sqlserver.sql` from the package.
+4. Open the site; complete the setup wizard with the setup code from `App_Data/logs`.
+5. Optional: a scheduled task in the panel that calls `POST /api/buildinghub/v1/system/jobs/run-due` every 15 minutes with the trigger token (`Jobs__Mode=Triggered`); an external uptime monitor on `/health/ready`.
+
+### Upgrade and rollback
+
+Run the deploy tool with the new package; it does the steps below and checks the health and version afterwards. By hand: upload `app_offline.htm` (stops the site), replace the files except `App_Data` and `appsettings.Production.json`, remove `app_offline.htm`; with migrate-at-start the first request applies the migrations. Rollback: upload the previous package; migrations are backward compatible (expand, then contract).

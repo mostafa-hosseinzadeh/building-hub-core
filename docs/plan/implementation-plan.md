@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0020 · Task type: Design and planning · Status: accepted
+Requirements: R-0001 to R-0022 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted
 Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -10,19 +10,23 @@ The design details live in the linked documents; this plan states the decisions,
 ## 1. Scope, boundaries and functional requirements
 
 - **[C]** Single-tenant: one installation = one building or community; no tenant concepts, no plugins, no abstractions for code sharing with the separate commercial product.
-- **[C]** In scope: R-0001 to R-0020 (index in [requirements](../../requirements/README.md)).
-- **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB.
+- **[C]** In scope: R-0001 to R-0022 (index in [requirements](../../requirements/README.md)).
+- **[C]** Added 2026-12-12: Telegram and Bale bots, each optional, doing most of what the site does for managers and users, designed so more messengers can be added (R-0021, ADR 0018); deployment of the full application on a single Windows shared hosting site, with fewer capabilities or jobs run by hand where the host requires it (R-0022, ADR 0017).
+- **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
+- **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB and MySQL, Linux shared hosting.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
 
 ## 2. Architecture and technology
 
 - **[C]** Layered monolith grouped by feature; projects and rules in [architecture](../architecture/README.md) (ADR 0001).
-- **[C]** Backend: .NET 10, ASP.NET Core 10 minimal APIs, EF Core 10, PostgreSQL (ADR 0003).
+- **[C]** Backend: .NET 10, ASP.NET Core 10 minimal APIs, EF Core 10, PostgreSQL or SQL Server, one per installation (ADR 0003, ADR 0017).
+- **[C]** Two deployment targets: Docker Compose on the owner's server (ADR 0007) and one Windows shared hosting site (IIS, SQL Server) from a self-contained Windows package (ADR 0017). A hosting profile sets what is on, off or manual.
 - **[C]** Frontend: Blazor WebAssembly with Fluent UI, served by the same host, calling the JSON API; PWA without offline data entry; no external network resources (ADR 0002).
 - **[C]** Approved dependencies and exclusions: ADR 0016.
 - **[C]** Statement rendering: SkiaSharp + HarfBuzzSharp (ADR 0008).
 - **[R]** Every money movement goes through `LedgerPostingService` in the same transaction as its business record.
-- **[R]** In-process jobs with database leases; job history in the database for 30 days.
+- **[R]** Jobs with database leases, due times and checkpoints; three modes: in-process, triggered by a protected URL, manual from the System page; overdue jobs also start on wake-up (ADR 0017). Job history in the database for 30 days.
+- **[R]** Messenger bots: a provider-neutral `Messaging` feature (flows, notification outbox) calling the same use cases as the API, and one Telegram-shaped Bot API client registered for Telegram and Bale; webhooks by default (ADR 0018).
 
 ## 3. Repository and solution structure
 
@@ -33,10 +37,11 @@ building-hub-core/
 ├─ README.md AGENTS.md LICENSE NOTICE TRADEMARKS.md CONTRIBUTING.md SECURITY.md handbook.settings.json
 ├─ BuildingHub.slnx Directory.Build.props Directory.Packages.props global.json .editorconfig
 ├─ requirements/  docs/  user-docs/{fa,en}/  templates/import/  prototypes/
-├─ src/  BuildingHub.{Domain,Application,Contracts,Infrastructure,Infrastructure.Migrations.PostgreSql,Api,Web.Client}
+├─ src/  BuildingHub.{Domain,Application,Contracts,Infrastructure,Infrastructure.Migrations.PostgreSql,Infrastructure.Migrations.SqlServer,Api,Web.Client}
 ├─ tests/ BuildingHub.{Domain,Application,Integration,Architecture,Web.Client,E2E}.Tests  perf/
 ├─ build/ ci.sh release.sh hooks/
-└─ deploy/ compose.yaml compose.dev.yaml .env.example nginx/ migrate.sh healthcheck-cron.sh
+├─ tools/ BuildingHub.Deploy/   (shared-hosting deploy tool, R-0022 FR-9; tests in tests/BuildingHub.Deploy.Tests)
+└─ deploy/ compose.yaml compose.dev.yaml .env.example nginx/ migrate.sh healthcheck-cron.sh windows/{web.config,appsettings.Production.json.example,README}
 ```
 
 - **[R]** `TreatWarningsAsErrors`, nullable enabled, central package versions, .NET analyzers at `recommended`.
@@ -44,7 +49,8 @@ building-hub-core/
 ## 4. Domain model, database and API
 
 - **[C]** Domain: [domain](../domain/README.md) — tenures own debts and credit (ADR 0005); four funds, no loans between them; whole rials (ADR 0004); rules and decisions register; fixed chart of accounts.
-- **[C]** Database: [database](../database/README.md) — PascalCase, one user, PostgreSQL safety nets (triggers, exclusion constraints).
+- **[C]** Database: [database](../database/README.md) — PascalCase, one user, safety nets (triggers, exclusion constraints or their T-SQL equivalents) on both engines.
+- **[R]** New schema `Messaging`: messenger links, recorded handles, link codes, conversation state, inbound update de-duplication, outbound messages, notification preferences (ADR 0018).
 - **[C]** API: [api](../api/README.md) — `/api/buildinghub/v1/...`, GET and POST only, RFC 9457, idempotency keys (ADR 0010).
 - **[A]** Default due date: issue date + 10 days, configurable per batch.
 - **[A]** The fixed chart is a simplified building chart (domain document), not the full national chart.
@@ -52,6 +58,8 @@ building-hub-core/
 ## 5. Authentication and authorization
 
 - **[C]** Optional accounts for owners and residents; ASP.NET Core Identity with same-site cookies; TOTP for admin, manager, incoming manager, auditor; reset by email or by a code from a manager or admin (ADR 0013).
+- **[C]** The phone number is every account's main identity (required, unique, international form); email and username optional. The manager can change a person's phone and recorded messenger handles; bot-only accounts have a phone and no password (R-0003 FR-8 to FR-10, 2026-12-12).
+- **[R]** Bots link by the messenger's own-contact share matched to the account phone; link codes as fallback; TOTP to link a privileged account and again for bot financial actions after the step-up period, which the administrator sets (0–60 minutes, default 15); a phone change suspends old links (ADR 0018).
 - **[C]** Roles and scopes: R-0004; admin cannot perform financial operations unless also manager; one active manager.
 - **[C]** Past managers see their term's financial data and calculation inputs, not contact details.
 - **[R]** Step-up TOTP for export, fiscal-year close or reopen, forced handover and bank account change.
@@ -89,7 +97,7 @@ sequenceDiagram
 
 ## 7. File storage
 
-- **[C]** Mounted volume or S3-compatible storage, chosen by configuration; never FTP; database and files outside containers.
+- **[C]** Mounted volume or S3-compatible storage, chosen by configuration; never FTP; database and files outside containers. On shared hosting: `App_Data/files` (never served directly) or S3.
 - **[C]** 5 MB; JPEG, PNG, WebP, PDF by signature; images re-encoded without metadata; never deleted when linked to financial records; ClamAV optional, off by default, built last.
 - **[R]** `IFileStore` with `LocalFileStore` and `S3FileStore`; random keys; access only through the owning record.
 
@@ -103,9 +111,10 @@ sequenceDiagram
 ## 9. Security, logging and audit
 
 - **[C]** ASVS 5.0 level 2; details in [security](../security/README.md).
-- **[C]** Logs to console and rolling files; job statistics in the database; alerts by email and Telegram (optional proxy, off by default), with recoveries.
+- **[C]** Logs to console and rolling files; job statistics in the database; alerts by email and a Telegram or Bale channel (optional proxy, off by default), with recoveries.
 - **[R]** Append-only audit log with hash chain, role acted as, verified nightly.
-- **[R]** Host cron health check for "app is down" alerts.
+- **[R]** Host cron health check for "app is down" alerts; on shared hosting an external uptime monitor instead.
+- **[R]** Bots: per-provider webhook secret, private chats only, no phone numbers in chats, every action audited with its channel.
 - **[R]** Backup verification date recorded by the admin; dashboard warning after 30 days.
 
 ## 10. Testing
@@ -113,10 +122,15 @@ sequenceDiagram
 - **[C]** Backend pyramid, frontend trophy; tools in ADR 0016; details in [testing](../testing/README.md).
 - **[C]** Agents run the checks; test reports committed for minor releases only.
 - **[R]** Each acceptance criterion tagged in at least one test (REQ-09); golden-image tests for statements; calendar, import template and consistency tests.
+- **[R]** Integration and database tests run on PostgreSQL and SQL Server in the full gate; the pre-push hook runs PostgreSQL only. Bot flows are tested against a fake `IMessengerChannel`; a recorded-update test per provider checks parsing.
+- **[R]** No Windows machine in the gate: the Windows package is smoke-tested by hand on IIS (a Windows VM or the target host) before each minor release, with the result in the test report.
 
 ## 11. Deployment, configuration and CI/CD
 
 - **[C]** Docker Compose for development and production on the owner's server; host nginx; host PostgreSQL; optional registry and NuGet mirrors; no GitHub Actions (ADR 0006, 0007).
+- **[C]** Windows shared hosting: one IIS site, SQL Server, the self-contained package uploaded with `app_offline.htm` (strategy `recreate`); jobs triggered or manual; ClamAV, polling bots and the host cron check off (ADR 0017, [deployment](../deployment/README.md#windows-shared-hosting)).
+- **[C]** Migrations on shared hosting: `Database:MigrateOnStartup` behind a maintenance page, or the shipped idempotent SQL script; containers keep `migrate.sh`. This relaxes "the app never migrates at start-up" for that profile only.
+- **[C]** Deploy tool for shared hosting (R-0022 FR-9): `tools/BuildingHub.Deploy`, a .NET console app that `release.sh` also publishes as single-file `linux-x64` and `win-x64` binaries next to the Windows package. Command `deploy --package <zip> --site <site.json> [--dry-run]`; the site file (host, port, user, remote root, optional certificate fingerprint for hosts with a self-signed certificate) lives outside the repository; the password comes from `BUILDINGHUB_DEPLOY_PASSWORD` or a prompt. Steps: compare the package with the deploy manifest kept in `App_Data/deploy/manifest.json` (SHA-256 per file), upload `app_offline.htm`, upload changed files to temporary names and rename them, delete files no longer in the package, write the manifest, remove `app_offline.htm`, then wait for `/health/ready` and the expected version from `GET system/info`. Never touches the rest of `App_Data` or `appsettings.Production.json`; on failure it leaves `app_offline.htm` in place and a re-run continues. Rollback is deploying the previous package. Transport: FTPS with explicit TLS (offered by almost every Windows host); plain FTP refused. The transport sits behind a small interface so Web Deploy can be added later. This is the operator's deploy channel, unrelated to file storage, where FTP stays excluded (section 7).
 - **[C]** Trunk-based on `main`; `main` is production; squash merges; conventional commits; one semver release for the whole app with the frontend build number on the About page; feature flags from configuration (ADR 0015).
 - **[R]** Release by `release.sh` (the unskippable gate), `migrate.sh`, then `docker compose up -d` (strategy `recreate`).
 - **[C]** Backups by the host; runbook in [deployment](../deployment/README.md#backup-and-restore-runbook-operator); the app exports data only.
@@ -132,6 +146,8 @@ sequenceDiagram
   - The trademark is separate from the licence; forks must rename.
 - **[R]** Dependency licences allowed: MIT, BSD-2/3, Apache-2.0, ISC, MPL-2.0 (file-level, used unmodified), OFL-1.1 (fonts), PostgreSQL. CsvHelper used under Apache-2.0. ci.sh fails on anything else and regenerates THIRD-PARTY-NOTICES.md.
 - **[C]** Package versions pinned centrally; new dependencies need approval.
+- **[C]** New dependencies for R-0022 (approved 2026-12-12, ADR 0016): `Microsoft.EntityFrameworkCore.SqlServer`, `Testcontainers.MsSql`, `SkiaSharp.NativeAssets.Win32`, `HarfBuzzSharp.NativeAssets.Win32` (all MIT). The bots need none (own thin client over `HttpClient`).
+- **[C]** New dependency for the deploy tool (R-0022 FR-9, approved 2026-12-13, ADR 0016): `FluentFTP` (MIT) for FTPS, because .NET's own `FtpWebRequest` is obsolete (SYSLIB0014). Tests use an FTPS server image through the existing Testcontainers package.
 
 ## 13. Phases and milestones
 
@@ -152,7 +168,9 @@ Estimates in t-shirt sizes (`planning.estimationUnit`). Each step is one or a fe
 ### M1 — Building, people and access (L) **[R]** — R-0001, R-0002, R-0003, R-0004, R-0018
 
 Setup wizard; apartments with dated attributes; persons, tenures, co-owners, headcounts, vacancy; Identity, invitations, TOTP, resets; roles, terms (first manager assigned at setup), data scopes; client shell with language, digits, calendar and currency preferences; audit log foundation.
-Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages.
+Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages; steps 1.6 to 1.8 add the second engine, the Windows package and its deploy tool (R-0022) before M2.
+
+From M2 on, every milestone writes its database safety nets for both engines and runs its integration tests on both (R-0022 FR-2), and every long job is chunked and resumable (FR-5).
 
 Steps (agreed with the owner 2026-12-12; one pull request each; dependency, schema, API and security changes of M1 approved the same day):
 
@@ -161,8 +179,11 @@ Steps (agreed with the owner 2026-12-12; one pull request each; dependency, sche
 | 1.1 | Identity in `Access`, cookie login with antiforgery, lockout, TOTP enrolment (key text, `otpauth://` link and QR) and recovery codes, session endpoint, role claims from assignments and terms, append-only audit log with hash chain, setup wizard (building, first administrator, first management term; chart and funds join in M2) | Integration tests for R-0001 AC-1, R-0003 AC-1 and AC-4, audit trigger and chain tests |
 | 1.2 | Building settings, apartments with dated attributes, role-based endpoint policies | R-0001 AC-2 to AC-4; per-role endpoint tests |
 | 1.3 | People, tenures, co-owners, headcounts, vacancy, exclusion constraints; owner and resident roles from tenures | R-0002 AC-1, AC-2, AC-4, AC-5 (AC-3 needs balances: M4) |
-| 1.4 | Invitations, reset codes and email reset, change password and preferences, role assignment, past-manager and tenure data scopes | R-0003 AC-2, AC-3; R-0004 AC-2 to AC-4 |
+| 1.4 | Invitations, reset codes and email reset, change password and preferences, role assignment, past-manager and tenure data scopes; phone required as the main identity, phone change by manager or admin, `Channel` column in audit events (R-0003 FR-8, FR-9) | R-0003 AC-2, AC-3; R-0004 AC-2 to AC-4; phone change audit test |
 | 1.5 | Client pages from the reviewed HTML prototypes (`prototypes/m1/`, UX-01): setup wizard, login, TOTP enrolment, apartments, people and tenures, preferences | bUnit tests; axe on all M1 pages |
+| 1.6 | SQL Server engine (R-0022 FR-2): `Infrastructure.Migrations.SqlServer`, `Database:Provider`, `rowversion`, T-SQL versions of every safety net so far (audit chain with `sp_getapplock`, immutability, single building, open term, overlap triggers), SQL Server Testcontainers fixture, integration tests run on both engines, ci.sh runs both | Whole integration suite and direct-SQL trigger tests green on both engines; architecture test keeps provider types in Infrastructure |
+| 1.7 | Hosting profile and job runner (R-0022 FR-3 to FR-7): `Hosting:Profile`, job modes with leases, due times, checkpoints and wake-up catch-up, trigger endpoint, job list and "Run now" API, migrate-at-start with maintenance page, `App_Data` paths, Windows package in `release.sh` (`web.config`, self-contained `win-x64`, idempotent SQL scripts, Windows native assets), `deploy/windows/` guide | R-0022 AC-2, AC-3; package builds in release.sh; manual IIS smoke test of the package (R-0022 AC-1 up to login) recorded |
+| 1.8 | Deploy tool (R-0022 FR-9): `tools/BuildingHub.Deploy` with dry run, manifest diff, `app_offline.htm`, temporary-name uploads, stale-file deletion, health and version check; single-file binaries in `release.sh`; upgrade section of the guide rewritten around the tool, with the manual steps kept as a fallback | R-0022 AC-6, AC-7 against an FTPS server in Testcontainers and a stub site; deploy of the package to the IIS used for the 1.7 smoke test recorded |
 
 ### M2 — Ledger, rules and files (L) **[R]** — R-0006, R-0007, R-0017 (without ClamAV)
 
@@ -179,9 +200,22 @@ Verified by: allocation property tests; AC tests with worked examples; journal e
 Claims with receipt image or text; review actions; allocations; credit, credit application, transfer, refund, write-off; idempotency records; tenures-to-settle list.
 Verified by: concurrency and idempotency tests; consistency job.
 
-### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0020, R-0009
+### M4B — Messenger bots (L) **[R]** — R-0021, R-0019 FR-3
+
+Comes after M4, because claims and balances are most of the bots' value. Telegram and Bale are each off until configured.
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| B.1 | Spike with test bots: Bale and Telegram Bot API differences (webhook secret header, deep-link `start` parameter, contact sharing and its user ID, button callbacks, edit and delete message, file download size, rate limits); findings recorded | Findings in `docs/plan/spikes/`; ADR 0018 confirmed or superseded |
+| B.2 | `Messaging` core: neutral update and message model, `IMessengerChannel` with capabilities, Telegram-shaped client registered as Telegram and Bale, webhook endpoint per provider and polling (container profile only), update de-duplication, conversation state, outbox with retries and rate limits; operations alerts moved onto it | R-0021 AC-6; parsing tests on recorded updates; outbox retry tests |
+| B.3 | Identity: bot-only accounts, contact-share linking, link codes, TOTP for privileged links and step-up with the administrator's step-up period setting, link suspension on phone change, recorded handles; site pages for one's own links and for the manager on the person page | R-0021 AC-1, AC-2, AC-4, AC-7, AC-8, AC-9; audit tests |
+| B.4 | Owner and resident flows: apartments, balance and open debts, claims with receipt photo, PDF or text, claim status, active rules, building totals, language, notification choices and notifications | Flow tests against a fake channel; data-scope tests per role |
+| B.5 | Manager, auditor and past-manager flows: pending claims with approve, corrected amount and reject (oldest first; custom split links to the site), expenses with receipt, cash receipts, other income, fund balances, unpaid list; new-claim notifications | R-0021 AC-3, AC-5; per-role tests; R-0021 NFR-3 timing under load |
+
+### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0020, R-0009, R-0021 (bot parts)
 
 Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; Mellat SMS and statement templates and import with matching; people's bank identifiers with bulk import and suggestions; charge estimates.
+Bots: statements as image and PDF, and bank SMS text forwarded to the bot for parsing and confirmation (R-0021 FR-8, FR-9).
 Verified by: golden images; report totals equal ledger totals; parser sample tests; performance targets.
 
 ### M6 — Handover, historical import and export (L) **[R]** — R-0005, R-0015, R-0016
@@ -191,7 +225,7 @@ Verified by: snapshot equals ledger; import of a 5-year sample workbook; export 
 
 ### M7 — Hardening and 1.0 release (M) **[R]** — R-0017 (ClamAV), R-0019
 
-ClamAV option; consistency and audit-chain jobs with alerts; host cron script; backup verification screen; user documentation fa and en; ASVS checklist; performance run; manual accessibility pass; production deployment on the server; test report `docs/test-reports/v1.0.0.md`.
+ClamAV option; consistency and audit-chain jobs with alerts; host cron script; backup verification screen; System page with capabilities and overdue-job warning (R-0022 FR-3, FR-6); user documentation fa and en, including bot use and the Windows install guide; ASVS checklist including the bots; performance run on both targets (R-0022 NFR-1, NFR-2); manual accessibility pass; production deployment on the server; full R-0022 AC-1 on a Windows shared host; test report `docs/test-reports/v1.0.0.md`.
 
 Checkpoints (settings): plan acceptance now; unclear requirements as they arise; owner review before each merge to `main`.
 
@@ -214,8 +248,15 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K13 | Manager unreachable | Forced handover by admin | [C] |
 | K14 | Admin also manager | Role recorded per audit event; dashboard notice | [C] |
 | K15 | One database user can bypass triggers | Hash chain and nightly checks detect tampering | [C] |
+| K16 | The two engines behave differently (locking, triggers, collation) | Same integration and trigger tests on both; engine-specific code only in migrations projects | [R] |
+| K17 | Shared host stops the app pool; jobs do not run | Wake-up catch-up, trigger URL, manual run, overdue warning, chunked jobs | [R] |
+| K18 | Shared host limits (memory, outbound network, no ASP.NET Core Module) | Requirements listed in the guide; 512 MB target; smoke test before each minor release | [R] |
+| K19 | Phone number recycled or SIM swapped gives bot access | Manager keeps phones current; TOTP for privileged roles; links audited and visible to the user | [R] |
+| K20 | Bale API differs from Telegram's or Bale is unreachable from abroad | B.1 spike; per-provider quirks and proxy; both bots optional | [R] |
+| K21 | Financial data in third-party chats | Private chats only, no phone numbers, user chooses messengers | [R] |
+| K22 | Host credentials leak from the deploy tool, or a failed upload leaves a half-updated site | FTPS only with certificate validation; password from the environment or a prompt, never in arguments or logs; site stays behind `app_offline.htm` until a re-run finishes | [R] |
 
-Trade-offs accepted: single instance with short downtime per release; PostgreSQL-specific safety nets; drawing statements in code; import only before go-live.
+Trade-offs accepted: single instance with short downtime per release; database safety nets written for two engines; drawing statements in code; import only before go-live; on shared hosting, some jobs run only when triggered or by hand.
 
 ## 15. Handbook compliance
 
@@ -278,3 +319,7 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-11 M0 release check: `release.sh` with a temporary local tag passed the full gate in the SDK container and built the image (431 MB after publishing for one architecture); the image migrated a fresh database and served the client, health and API. SDK raised to 10.0.405 (runtime 10.0.16, the current security release); calendar comparison unchanged. **M0 done in code**; waiting for the owner: golden-image review (0.6), the visual RTL check of the spike page (0.5), and approval of the Microsoft platform packages added in M0 (approved 2026-12-11, recorded in ADR 0016).
 - 2026-12-12 M1 split into steps 1.1–1.5 with the owner; approvals for Identity EF Core stores and QRCoder (ADR 0016) and for M1's schema, API and security changes. TOTP enrolment offers the key as text and as an `otpauth://` link besides the QR code, because a phone cannot scan its own screen. HTML prototypes of the M1 screens come before step 1.5.
 - 2026-12-12 M1 step 1.1: Identity (`Access.UserAccount`), cookie session with antiforgery header, lockout window, TOTP enrolment and login with recovery codes, role claims refreshed every minute, audit log with database-computed hash chain, setup wizard behind a one-time setup code, Data Protection keys in the database. The fallback authorization policy is not used (it would turn unknown routes into 401); the endpoint architecture test enforces a policy on every API endpoint.
+- 2026-12-12 Owner asked to add Windows shared hosting and Telegram and Bale bots. Decisions: SQL Server as the Windows engine, work before M2 (steps 1.6 and 1.7), phone as every account's main identity with bot-only accounts. Added R-0021, R-0022, ADR 0017, ADR 0018, milestone M4B; R-0003 and R-0019 revised.
+- 2026-12-12 Owner approved the amendment: R-0021 and R-0022 agreed, ADRs 0017 and 0018 accepted, migrate-at-start on shared hosting and the four Windows and SQL Server packages approved. The bot step-up period is set by the administrator (0–60 minutes, default 15).
+- 2026-12-13 Owner asked for a deploy tool in the source that deploys to the shared host. Added R-0022 FR-9, AC-6, AC-7, step 1.8, risk K22; transport, dependency and scope change await approval.
+- 2026-12-13 Owner approved the deploy tool: scope change (step 1.8), FTPS as the transport and the `FluentFTP` dependency (ADR 0016); R-0022 FR-9, AC-6 and AC-7 agreed.

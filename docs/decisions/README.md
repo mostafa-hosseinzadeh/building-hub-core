@@ -6,11 +6,11 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | --- | --- | --- |
 | [0001](0001-single-tenant-layered-monolith.md) | Single-tenant layered monolith, grouped by feature | accepted |
 | [0002](0002-blazor-webassembly-fluent-ui.md) | Blazor WebAssembly client with Fluent UI, calling a JSON API | accepted |
-| [0003](0003-postgresql-pascalcase-one-user.md) | PostgreSQL first, PascalCase names, one database user | accepted |
+| [0003](0003-postgresql-pascalcase-one-user.md) | PostgreSQL first, PascalCase names, one database user | accepted; engines amended by 0017 |
 | [0004](0004-double-entry-ledger-funds-whole-rials.md) | Double-entry ledger with funds, whole rials, immutable entries | accepted |
 | [0005](0005-debts-attach-to-tenures.md) | Debts and credit attach to tenures | accepted |
 | [0006](0006-trunk-based-local-release-gate.md) | Trunk-based on main with a local release gate, no hosted CI | accepted |
-| [0007](0007-docker-compose-host-nginx.md) | Docker Compose on the host, existing nginx, database and files outside containers | accepted |
+| [0007](0007-docker-compose-host-nginx.md) | Docker Compose on the host, existing nginx, database and files outside containers | accepted; second target added by 0017 |
 | [0008](0008-skiasharp-statement-rendering.md) | Render statements with SkiaSharp and HarfBuzzSharp | accepted |
 | [0009](0009-official-solar-hijri-table.md) | Use the official Solar Hijri table, not PersianCalendar | accepted |
 | [0010](0010-api-conventions.md) | API conventions: GET and POST, RFC 9457 errors, idempotency keys | accepted |
@@ -20,3 +20,5 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0014](0014-historical-import-by-manager.md) | Historical import by the manager, before go-live | accepted |
 | [0015](0015-single-release-version.md) | One release version for the whole application | accepted |
 | [0016](0016-dependency-choices.md) | Approved dependencies and excluded libraries | accepted |
+| [0017](0017-windows-shared-hosting-sql-server.md) | Windows shared hosting as a second target, with SQL Server and job modes | accepted |
+| [0018](0018-messenger-bots-phone-identity.md) | Messenger bots through provider adapters, with the phone number as identity | accepted |
