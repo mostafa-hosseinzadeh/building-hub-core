@@ -1,0 +1,43 @@
+using BuildingHub.Contracts.Errors;
+using BuildingHub.Domain.Common;
+
+namespace BuildingHub.Api.Endpoints;
+
+/// <summary>Turns expected failures into RFC 9457 problems with stable codes (docs/api/README.md).</summary>
+internal static class Problems
+{
+    private static readonly Dictionary<string, int> StatusByCode = new(StringComparer.Ordinal)
+    {
+        [ErrorCodes.BuildingAlreadyExists] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BuildingNotSetUp] = StatusCodes.Status409Conflict,
+        [ErrorCodes.UseHandover] = StatusCodes.Status409Conflict,
+        [ErrorCodes.TotpAlreadyEnabled] = StatusCodes.Status409Conflict,
+        [ErrorCodes.InvalidCredentials] = StatusCodes.Status401Unauthorized,
+        [ErrorCodes.TotpInvalid] = StatusCodes.Status401Unauthorized,
+        [ErrorCodes.TotpLoginExpired] = StatusCodes.Status401Unauthorized,
+        [ErrorCodes.LockedOut] = StatusCodes.Status423Locked,
+        [ErrorCodes.SetupCodeInvalid] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.ForbiddenRole] = StatusCodes.Status403Forbidden,
+    };
+
+    /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>
+    public static IResult From(IReadOnlyList<DomainError> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        var fieldErrors = errors.Where(e => e.Field is not null).Select(e => new FieldError(e.Field!, e.Code)).ToList();
+        if (fieldErrors.Count > 0)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Some fields are not valid.",
+                extensions: new Dictionary<string, object?> { ["code"] = ErrorCodes.InvalidRequest, ["errors"] = fieldErrors });
+        }
+
+        return Of(errors[0].Code);
+    }
+
+    public static IResult Of(string code, string? title = null) => TypedResults.Problem(
+        statusCode: StatusByCode.GetValueOrDefault(code, StatusCodes.Status400BadRequest),
+        title: title ?? "The request was refused.",
+        extensions: new Dictionary<string, object?> { ["code"] = code });
+}

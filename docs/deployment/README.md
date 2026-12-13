@@ -40,6 +40,9 @@ Decisions: ADR 0006, 0007, 0011, 0015. Environments: `development` (local Docker
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
 | `Logging__File__Path` | empty (compose sets `/data/logs`) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
 | `RateLimiting__ApiPermitsPerMinute` | `300` | Per client address, API routes only |
+| `RateLimiting__SensitivePermitsPerMinute` | `10` | Per client address, for login, TOTP and setup |
+| `Setup__Code` | random per start | One-time code the setup wizard asks for. When unset, the app writes a random code to its log (warning level) while the building is not set up; read it with `docker compose logs app`. |
+| `App__TotpIssuer` | `BuildingHub` | Name shown in authenticator apps |
 | `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
 | `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
 | `App__PublicBaseUrl` | — | Used for QR links and email links |

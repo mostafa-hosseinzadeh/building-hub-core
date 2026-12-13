@@ -6,16 +6,18 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 - ASP.NET Core Identity; passwords hashed with Identity's PBKDF2 defaults; minimum 10 characters, checked against a bundled list of common passwords.
 - Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, 8-hour sliding expiry, 7-day absolute; session invalidated on password or role change.
-- Antiforgery: POSTs require the `X-CSRF` header carrying the antiforgery token issued at login.
-- TOTP required for administrator, manager, incoming manager and auditor; recovery codes issued at enrolment.
+- Antiforgery: POSTs require the `X-CSRF` header carrying the antiforgery token from `GET access/session`. The token is bound to the signed-in user, so the client reads the session again after login, TOTP login and logout.
+- Setup: the setup wizard needs a one-time setup code (`Setup:Code`, or a random code written to the log at start-up while the building is not set up), so reaching a fresh installation first is not enough to claim it.
+- TOTP required for administrator, manager, incoming manager and auditor; until enrolled, such a user's session reaches only the session and enrolment endpoints (403 `access.totp_enrolment_required`). Enrolment shows the key as text, as an `otpauth://` link (opens the authenticator app on the same phone) and as a QR code (for another screen); 10 recovery codes are issued.
 - Step-up TOTP for export, fiscal-year close or reopen, forced handover, bank account change.
-- Lockout after 5 failures in 15 minutes; rate limiting on login, reset and invitation endpoints (ASP.NET Core rate limiter).
+- Lockout for 15 minutes after 5 failures in 15 minutes (password and TOTP failures count; failures older than 15 minutes are forgotten); lockouts and failures are audited; rate limiting on login, TOTP, setup, reset and invitation endpoints (ASP.NET Core rate limiter).
+- Roles in the session are refreshed from the database every minute (security stamp validation), and a role change updates the security stamp.
 - Reset by email link (when SMTP is configured) or one-time code issued by a manager or admin; codes single-use, 24-hour expiry, stored hashed.
 
 ## Authorization
 
 - Policies per role; data scopes applied in queries: active manager (all current), past manager (term dates, no contact details), incoming manager (handover), auditor (all, read-only), admin (configuration only), owner and resident (own tenures within their dates).
-- Every endpoint declares a policy (API-08); default policy denies.
+- Every endpoint declares a policy (API-08), checked by an architecture test. There is no fallback policy, because it would also apply to static files and turn unknown API routes into 401 instead of 404. Failures are RFC 9457 problems: 401 `access.unauthenticated`, 403 `access.forbidden_role` or `access.totp_enrolment_required`.
 - Objects are always loaded through scoped queries; an object outside the scope returns 404, not 403, to avoid revealing existence.
 - Integration tests cover each endpoint for each role (allow and deny).
 

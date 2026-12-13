@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Use cases and queries are written against EF Core's LINQ API through IAppDb; the provider stays in Infrastructure. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../BuildingHub.Domain/BuildingHub.Domain.csproj" />
     <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
   </ItemGroup>

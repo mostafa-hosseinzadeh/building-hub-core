@@ -1,0 +1,83 @@
+using BuildingHub.Domain.Common;
+
+namespace BuildingHub.Domain.Buildings;
+
+/// <summary>The one building of this installation (R-0001 FR-1). The database allows a single row.</summary>
+public sealed class Building : TrackedEntity
+{
+    public const string DefaultTimeZone = "Asia/Tehran";
+    public const int NameMaxLength = 200;
+    public const int AddressMaxLength = 500;
+
+    private Building()
+    {
+        Name = "";
+        TimeZone = DefaultTimeZone;
+    }
+
+    public string Name { get; private set; }
+
+    public string? Address { get; private set; }
+
+    /// <summary>IANA time zone used to turn moments into business dates.</summary>
+    public string TimeZone { get; private set; }
+
+    /// <summary>Month of the Solar Hijri year the fiscal year starts in (1 = Farvardin).</summary>
+    public int FiscalYearStartMonth { get; private set; } = 1;
+
+    public int FiscalYearStartDay { get; private set; } = 1;
+
+    /// <summary>The date from which the system is the book of record; earlier history is imported (ADR 0014).</summary>
+    public DateOnly GoLiveDate { get; private set; }
+
+    public CurrencyUnit DefaultCurrencyUnit { get; private set; }
+
+    public DigitStyle DefaultDigits { get; private set; }
+
+    /// <summary>False until the go-live switch after historical import (R-0015).</summary>
+    public bool IsLive { get; private set; }
+
+    public static Result<Building> Create(
+        string? name,
+        string? address,
+        string? timeZone,
+        DateOnly goLiveDate,
+        CurrencyUnit defaultCurrencyUnit,
+        DigitStyle defaultDigits)
+    {
+        var errors = new List<DomainError>();
+        var building = new Building
+        {
+            Name = TextRules.RequiredText(name, NameMaxLength, "name", errors),
+            Address = TextRules.OptionalText(address, AddressMaxLength, "address", errors),
+            TimeZone = string.IsNullOrWhiteSpace(timeZone) ? DefaultTimeZone : timeZone.Trim(),
+            GoLiveDate = goLiveDate,
+            DefaultCurrencyUnit = defaultCurrencyUnit,
+            DefaultDigits = defaultDigits,
+        };
+
+        if (!IsKnownTimeZone(building.TimeZone))
+        {
+            errors.Add(new DomainError(BuildingErrors.InvalidTimeZone, "timeZone"));
+        }
+
+        if (!Enum.IsDefined(defaultCurrencyUnit))
+        {
+            errors.Add(new DomainError(TextRules.Required, "defaultCurrencyUnit"));
+        }
+
+        if (!Enum.IsDefined(defaultDigits))
+        {
+            errors.Add(new DomainError(TextRules.Required, "defaultDigits"));
+        }
+
+        return errors.Count == 0 ? building : Result.Failure<Building>(errors);
+    }
+
+    /// <summary>The business date of <paramref name="moment"/> in the building's time zone.</summary>
+    public DateOnly DateOf(DateTimeOffset moment) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, TimeZoneInfo.FindSystemTimeZoneById(TimeZone)).DateTime);
+
+    private static bool IsKnownTimeZone(string id) =>
+        id.Contains('/', StringComparison.Ordinal) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _);
+}

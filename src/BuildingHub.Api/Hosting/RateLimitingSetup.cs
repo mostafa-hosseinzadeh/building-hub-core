@@ -5,6 +5,12 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace BuildingHub.Api.Hosting;
 
+internal static class RateLimitingPolicies
+{
+    /// <summary>A tighter per-client limit for login, TOTP and setup (docs/security/README.md).</summary>
+    public const string Sensitive = "sensitive";
+}
+
 /// <summary>A per-client limit on API requests; static files and health checks are not limited.</summary>
 internal static class RateLimitingSetup
 {
@@ -14,7 +20,11 @@ internal static class RateLimitingSetup
         services.AddOptions<RateLimiterOptions>().Configure<IConfiguration>((options, configuration) =>
         {
             var permitsPerMinute = configuration.GetValue("RateLimiting:ApiPermitsPerMinute", 300);
+            var sensitivePerMinute = configuration.GetValue("RateLimiting:SensitivePermitsPerMinute", 10);
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(RateLimitingPolicies.Sensitive, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = sensitivePerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 context.Request.Path.StartsWithSegments(ApiRoutes.Prefix, StringComparison.OrdinalIgnoreCase)
                     ? RateLimitPartition.GetFixedWindowLimiter(

@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- ASP.NET Core Identity stores and user manager (ADR 0013). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="SkiaSharp" />
@@ -10,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Statements/Fonts/*.ttf" LogicalName="BuildingHub.Infrastructure.Statements.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Access/common-passwords.txt" LogicalName="BuildingHub.Infrastructure.Access.common-passwords.txt" />
     <InternalsVisibleTo Include="BuildingHub.Infrastructure.Tests" />
   </ItemGroup>
   <ItemGroup>

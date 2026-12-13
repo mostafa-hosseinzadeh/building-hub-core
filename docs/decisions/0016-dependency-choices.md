@@ -19,6 +19,8 @@ Approved: EF Core 10 and Npgsql provider; Microsoft.FluentUI.AspNetCore.Componen
 
 Added 2026-12-11, approved by the owner (Microsoft .NET platform packages, MIT): Microsoft.AspNetCore.OpenApi; Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore; Microsoft.AspNetCore.Mvc.Testing (tests); Microsoft.Extensions.Localization; Microsoft.EntityFrameworkCore.Design and Microsoft.EntityFrameworkCore.Relational; Microsoft.AspNetCore.Components.WebAssembly and Microsoft.AspNetCore.Components.WebAssembly.Server; the SkiaSharp and HarfBuzzSharp Linux native asset packages.
 
+Added 2026-12-12, approved by the owner for milestone 1: Microsoft.AspNetCore.Identity.EntityFrameworkCore (MIT, the Identity stores chosen in ADR 0013); QRCoder (MIT, no dependencies) for the TOTP enrolment QR code and, later, the statement QR link.
+
 ## Consequences
 
 Exact versions are verified for .NET 10 and pinned centrally in Directory.Packages.props in milestone 0. Any further dependency needs a new approval.

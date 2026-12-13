@@ -154,6 +154,16 @@ Estimates in t-shirt sizes (`planning.estimationUnit`). Each step is one or a fe
 Setup wizard; apartments with dated attributes; persons, tenures, co-owners, headcounts, vacancy; Identity, invitations, TOTP, resets; roles, terms (first manager assigned at setup), data scopes; client shell with language, digits, calendar and currency preferences; audit log foundation.
 Verified by: acceptance criteria tests; per-role endpoint tests; axe on all M1 pages.
 
+Steps (agreed with the owner 2026-12-12; one pull request each; dependency, schema, API and security changes of M1 approved the same day):
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| 1.1 | Identity in `Access`, cookie login with antiforgery, lockout, TOTP enrolment (key text, `otpauth://` link and QR) and recovery codes, session endpoint, role claims from assignments and terms, append-only audit log with hash chain, setup wizard (building, first administrator, first management term; chart and funds join in M2) | Integration tests for R-0001 AC-1, R-0003 AC-1 and AC-4, audit trigger and chain tests |
+| 1.2 | Building settings, apartments with dated attributes, role-based endpoint policies | R-0001 AC-2 to AC-4; per-role endpoint tests |
+| 1.3 | People, tenures, co-owners, headcounts, vacancy, exclusion constraints; owner and resident roles from tenures | R-0002 AC-1, AC-2, AC-4, AC-5 (AC-3 needs balances: M4) |
+| 1.4 | Invitations, reset codes and email reset, change password and preferences, role assignment, past-manager and tenure data scopes | R-0003 AC-2, AC-3; R-0004 AC-2 to AC-4 |
+| 1.5 | Client pages from the reviewed HTML prototypes (`prototypes/m1/`, UX-01): setup wizard, login, TOTP enrolment, apartments, people and tenures, preferences | bUnit tests; axe on all M1 pages |
+
 ### M2 — Ledger, rules and files (L) **[R]** — R-0006, R-0007, R-0017 (without ClamAV)
 
 Chart of accounts and funds seed; fiscal years; `LedgerPostingService`; triggers and constraints; manual adjusting entry; year close and reopen; decisions, rules, versions, active rules page; file storage local and S3, upload pipeline.
@@ -266,3 +276,5 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-11 M0 step 0.5 spike passed: Fluent UI 5.1.0 RTL with Vazirmatn, `JalaliDatePicker`, `MoneyInput`; client download 2,678 KiB; findings in [spikes/m0-5-fluent-ui-rtl.md](spikes/m0-5-fluent-ui-rtl.md). Visual check in a browser is left to the owner.
 - 2026-12-11 M0 step 0.6 spike passed: SkiaSharp 4.159 + HarfBuzzSharp 15 statement renderer with a reduced bidi algorithm; Persian and English golden PNGs and an A4 PDF; tests pass inside the runtime image. The .NET 10 images are Ubuntu 24.04 (pinned `10.0-noble`), not Debian. Findings in [spikes/m0-6-statement-rendering.md](spikes/m0-6-statement-rendering.md); golden images await the owner's review.
 - 2026-12-11 M0 release check: `release.sh` with a temporary local tag passed the full gate in the SDK container and built the image (431 MB after publishing for one architecture); the image migrated a fresh database and served the client, health and API. SDK raised to 10.0.405 (runtime 10.0.16, the current security release); calendar comparison unchanged. **M0 done in code**; waiting for the owner: golden-image review (0.6), the visual RTL check of the spike page (0.5), and approval of the Microsoft platform packages added in M0 (approved 2026-12-11, recorded in ADR 0016).
+- 2026-12-12 M1 split into steps 1.1–1.5 with the owner; approvals for Identity EF Core stores and QRCoder (ADR 0016) and for M1's schema, API and security changes. TOTP enrolment offers the key as text and as an `otpauth://` link besides the QR code, because a phone cannot scan its own screen. HTML prototypes of the M1 screens come before step 1.5.
+- 2026-12-12 M1 step 1.1: Identity (`Access.UserAccount`), cookie session with antiforgery header, lockout window, TOTP enrolment and login with recovery codes, role claims refreshed every minute, audit log with database-computed hash chain, setup wizard behind a one-time setup code, Data Protection keys in the database. The fallback authorization policy is not used (it would turn unknown routes into 401); the endpoint architecture test enforces a policy on every API endpoint.
