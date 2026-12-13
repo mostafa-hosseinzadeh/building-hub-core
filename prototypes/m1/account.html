@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنظیمات من — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="prefs saved password wrong" data-label-prefs="نمایش" data-label-saved="ذخیره شد" data-label-password="گذرواژه" data-label-wrong="گذرواژهٔ کنونی نادرست"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مم</span> مدیر نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">کار روزانه</div>
+  <a href="people.html">اشخاص</a>
+  <a href="apartment.html">سکونت و مالکیت</a>
+  <div class="group">ساختمان</div>
+  <a href="apartments.html">واحدها</a>
+  <div class="group">حساب من</div>
+  <a href="account.html" aria-current="page">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0003 FR-6. «پیش‌فرض ساختمان» یعنی تنظیم کاربر خالی است و هر وقت مدیر سامانه پیش‌فرض را عوض کند، از آن پیروی می‌کند.</div>
+<h1>تنظیمات من</h1>
+<div class="message success" role="status" data-state="saved">تنظیمات ذخیره شد و در همهٔ صفحه‌ها به کار می‌رود.</div>
+<section class="card" aria-labelledby="prefs-title">
+  <h2 id="prefs-title" style="margin-block-start: 0">نمایش</h2>
+  <div class="row">
+    <div class="field"><label for="p-lang">زبان</label><select id="p-lang"><option>پیش‌فرض ساختمان (فارسی)</option><option>فارسی</option><option lang="en">English</option></select></div>
+    <div class="field"><label for="p-cal">تقویم</label><select id="p-cal"><option>پیش‌فرض ساختمان (خورشیدی)</option><option>خورشیدی (1405/02/14)</option><option>میلادی (2026-05-04)</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="p-cur">واحد مبلغ</label><select id="p-cur"><option>پیش‌فرض ساختمان (تومان)</option><option>تومان (125,000 تومان)</option><option>ریال (1,250,000 ریال)</option></select></div>
+    <div class="field"><label for="p-dig">ارقام</label><select id="p-dig"><option>پیش‌فرض ساختمان (لاتین)</option><option>لاتین (1234)</option><option>فارسی (۱۲۳۴)</option></select></div>
+  </div>
+  <p class="small muted">حالت روشن یا تیره در همین مرورگر نگه داشته می‌شود و از منوی بالا عوض می‌شود.</p>
+  <div class="actions"><button class="primary" type="button" data-go="saved">ذخیره</button></div>
+</section>
+<section class="card" aria-labelledby="pw-title">
+  <h2 id="pw-title" style="margin-block-start: 0">تغییر گذرواژه</h2>
+  <div class="field"><label for="pw-current">گذرواژهٔ کنونی</label><input id="pw-current" type="password" autocomplete="current-password" aria-describedby="pw-current-error"><div class="error-text" id="pw-current-error" data-state="wrong">گذرواژهٔ کنونی درست نیست.</div></div>
+  <div class="field"><label for="pw-new">گذرواژهٔ تازه</label><input id="pw-new" type="password" autocomplete="new-password"><div class="hint">دست‌کم ۱۰ نویسه.</div></div>
+  <p class="small muted">پس از تغییر، نشست‌های دیگر شما (مرورگرها و دستگاه‌های دیگر) بسته می‌شوند.</p>
+  <div class="actions"><button class="primary" type="button" data-go="wrong">تغییر گذرواژه</button></div>
+</section>
+</main>
+</div>
+</body>
+</html>

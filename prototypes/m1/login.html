@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورود — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar"
+     data-states="login wrong locked totp forgot-email forgot-sent forgot-no-email redeem redeem-weak redeem-expired redeem-done"
+     data-label-login="ورود" data-label-wrong="رمز نادرست" data-label-locked="قفل" data-label-totp="کد دومرحله‌ای"
+     data-label-forgot-email="فراموشی (با ایمیل)" data-label-forgot-sent="ایمیل فرستاده شد"
+     data-label-forgot-no-email="فراموشی (بی ایمیل)" data-label-redeem="کد دعوت یا بازنشانی"
+     data-label-redeem-weak="گذرواژهٔ ضعیف" data-label-redeem-expired="کد منقضی" data-label-redeem-done="گذرواژه ثبت شد"></div>
+
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <a href="#" lang="en">English</a>
+</header>
+
+<main class="narrow">
+  <div class="proto-note">R-0003 FR-3, FR-4, FR-5, FR-10; AC-2, AC-3, AC-4. ورود با شمارهٔ تلفن یا نام کاربری. همهٔ نام‌ها و شماره‌ها ساختگی‌اند.</div>
+
+  <!-- Login -->
+  <section class="card" data-state="login wrong locked">
+    <h1>ورود</h1>
+    <div class="message error" role="alert" data-state="wrong">شمارهٔ تلفن، نام کاربری یا گذرواژه نادرست است.</div>
+    <div class="message error" role="alert" data-state="locked">به دلیل چند تلاش نادرست، حساب ۱۵ دقیقه قفل شد. پس از آن دوباره امتحان کنید یا گذرواژه را بازنشانی کنید.</div>
+    <form>
+      <div class="field">
+        <label for="login">شمارهٔ تلفن یا نام کاربری</label>
+        <input id="login" class="ltr" autocomplete="username" value="0912 000 0102" inputmode="text">
+      </div>
+      <div class="field">
+        <label for="password">گذرواژه</label>
+        <input id="password" type="password" autocomplete="current-password" value="secret-pass">
+      </div>
+      <div class="actions" style="justify-content: space-between">
+        <a href="#" data-go="forgot-email">گذرواژه را فراموش کرده‌ام</a>
+        <button class="primary" type="submit" data-go="totp">ورود</button>
+      </div>
+    </form>
+    <p class="small muted">کد دعوت یا کد بازنشانی دارید؟ <a href="#" data-go="redeem">گذرواژه بگذارید</a>.</p>
+  </section>
+
+  <!-- TOTP step (privileged roles) -->
+  <section class="card" data-state="totp">
+    <h1>کد تأیید دومرحله‌ای</h1>
+    <p>کد شش‌رقمی برنامهٔ احراز هویت (مثل Google Authenticator) را وارد کنید.</p>
+    <form>
+      <div class="field">
+        <label for="code">کد</label>
+        <input id="code" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" style="font-size: 20px; letter-spacing: 0.2em; text-align: center">
+        <div class="hint">ارقام فارسی هم پذیرفته می‌شود.</div>
+      </div>
+      <details>
+        <summary>به گوشی دسترسی ندارم</summary>
+        <div class="field" style="margin-block-start: 0.5rem">
+          <label for="recovery">یکی از کدهای بازیابی</label>
+          <input id="recovery" class="ltr" placeholder="ABCDE-12345">
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-go="login">بازگشت</button>
+        <a class="button primary" href="totp-enrolment.html">تأیید</a>
+      </div>
+      <p class="small muted">پنج دقیقه برای وارد کردن کد فرصت دارید؛ پس از آن گذرواژه را دوباره بخواهید.</p>
+    </form>
+  </section>
+
+  <!-- Forgot password, email configured -->
+  <section class="card" data-state="forgot-email">
+    <h1>فراموشی گذرواژه</h1>
+    <p>اگر برای حساب شما ایمیل ثبت شده باشد، پیوند بازنشانی به آن فرستاده می‌شود. پیوند ۲۴ ساعت اعتبار دارد.</p>
+    <div class="field">
+      <label for="forgot-login">شمارهٔ تلفن یا نام کاربری</label>
+      <input id="forgot-login" class="ltr" value="manager">
+    </div>
+    <div class="actions">
+      <button type="button" data-go="login">بازگشت</button>
+      <button class="primary" type="button" data-go="forgot-sent">فرستادن پیوند</button>
+    </div>
+    <p class="small muted">ایمیل ندارید؟ از مدیر ساختمان یا مدیر سامانه کد بازنشانی بخواهید و <a href="#" data-go="redeem">آن را این‌جا وارد کنید</a>.</p>
+  </section>
+
+  <section class="card" data-state="forgot-sent">
+    <h1>درخواست ثبت شد</h1>
+    <div class="message success" role="status">اگر این حساب ایمیل داشته باشد، پیوند بازنشانی تا چند دقیقهٔ دیگر می‌رسد. پوشهٔ هرزنامه را هم ببینید.</div>
+    <p class="small muted">برای حفظ حریم خصوصی، این صفحه نمی‌گوید آیا چنین حسابی وجود دارد یا نه.</p>
+    <div class="actions"><button type="button" data-go="login">بازگشت به ورود</button></div>
+  </section>
+
+  <!-- Forgot password, no SMTP: AC-2 -->
+  <section class="card" data-state="forgot-no-email">
+    <h1>فراموشی گذرواژه</h1>
+    <div class="message info">در این ساختمان بازنشانی با ایمیل فعال نیست. از <strong>مدیر ساختمان</strong> یا <strong>مدیر سامانه</strong> بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد ۲۴ ساعت اعتبار دارد.</div>
+    <div class="actions">
+      <button type="button" data-go="login">بازگشت</button>
+      <button class="primary" type="button" data-go="redeem">کد بازنشانی دارم</button>
+    </div>
+  </section>
+
+  <!-- Redeem an invitation or reset code -->
+  <section class="card" data-state="redeem redeem-weak redeem-expired">
+    <h1>گذاشتن گذرواژه با کد</h1>
+    <p>کد دعوت (برای حساب تازه) یا کد بازنشانی را که مدیر به شما داده است وارد کنید.</p>
+    <div class="message error" role="alert" data-state="redeem-expired">این کد بازنشانی بیش از ۲۴ ساعت پیش ساخته شده و دیگر کار نمی‌کند. کد تازه بخواهید.</div>
+    <form>
+      <div class="field">
+        <label for="r-login">شمارهٔ تلفن یا نام کاربری</label>
+        <input id="r-login" class="ltr" value="0912 000 0102">
+      </div>
+      <div class="field">
+        <label for="r-code">کد</label>
+        <input id="r-code" class="ltr" value="7KQ2-MX4P-91TD" style="letter-spacing: 0.1em">
+        <div class="hint">خط تیره و بزرگی و کوچکی حروف مهم نیست.</div>
+      </div>
+      <div class="field">
+        <label for="r-password">گذرواژهٔ تازه</label>
+        <input id="r-password" type="password" autocomplete="new-password" aria-describedby="r-password-hint r-password-error" value="12345678">
+        <div class="hint" id="r-password-hint">دست‌کم ۱۰ نویسه. عبارتی بلند و به‌یادماندنی بهتر از رمز پیچیده و کوتاه است.</div>
+        <div class="error-text" id="r-password-error" data-state="redeem-weak">این گذرواژه بسیار رایج است؛ گذرواژهٔ دیگری انتخاب کنید.</div>
+      </div>
+      <div class="actions">
+        <button type="button" data-go="login">بازگشت</button>
+        <button class="primary" type="button" data-go="redeem-done">ثبت گذرواژه</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" data-state="redeem-done">
+    <h1>گذرواژه ثبت شد</h1>
+    <div class="message success" role="status">اکنون با شمارهٔ تلفن و گذرواژهٔ تازه وارد شوید. نشست‌های باز دیگر این حساب بسته شدند.</div>
+    <div class="actions"><button class="primary" type="button" data-go="login">ورود</button></div>
+  </section>
+</main>
+</body>
+</html>

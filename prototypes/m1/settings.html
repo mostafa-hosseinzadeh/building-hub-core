@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنظیمات ساختمان — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="form saved live" data-label-form="پیش از شروع" data-label-saved="ذخیره شد" data-label-live="پس از شروع کار"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="users.html">کاربران و نقش‌ها</a>
+  <a href="apartments.html">واحدها</a>
+  <a href="settings.html" aria-current="page">تنظیمات ساختمان</a>
+  <div class="group">حساب من</div>
+  <a href="account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0001 FR-1. تاریخ شروع کار فقط تا پیش از شروع کار سامانه تغییر می‌کند.</div>
+<h1>تنظیمات ساختمان</h1>
+<div class="message success" role="status" data-state="saved">تنظیمات ذخیره شد.</div>
+<div class="card">
+  <div class="field"><label for="s-name">نام ساختمان</label><input id="s-name" value="برج نمونه"></div>
+  <div class="field"><label for="s-address">نشانی</label><input id="s-address" value="خیابان نمونه، پلاک ۱"></div>
+  <div class="row">
+    <div class="field"><label for="s-golive">تاریخ شروع کار</label><input id="s-golive" class="ltr" value="1405/01/01"><div class="hint" data-state="live">ساختمان از این تاریخ کار می‌کند و تاریخ دیگر عوض نمی‌شود.</div></div>
+    <div class="field"><label for="s-tz">منطقهٔ زمانی</label><select id="s-tz"><option>Asia/Tehran</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="s-currency">واحد پیش‌فرض نمایش مبلغ</label><select id="s-currency"><option>تومان</option><option>ریال</option></select></div>
+    <div class="field"><label for="s-digits">ارقام پیش‌فرض</label><select id="s-digits"><option>لاتین</option><option>فارسی</option></select></div>
+  </div>
+  <div class="actions"><button class="primary" type="button" data-go="saved">ذخیره</button></div>
+</div>
+</main>
+</div>
+</body>
+</html>

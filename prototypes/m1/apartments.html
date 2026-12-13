@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واحدها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="list empty loading create duplicate area detail" data-label-list="فهرست" data-label-empty="خالی" data-label-loading="در حال بارگیری" data-label-create="واحد تازه" data-label-duplicate="شمارهٔ تکراری" data-label-area="مساحت نادرست" data-label-detail="تاریخچهٔ ویژگی‌ها"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="users.html">کاربران و نقش‌ها</a>
+  <a href="apartments.html" aria-current="page">واحدها</a>
+  <a href="settings.html">تنظیمات ساختمان</a>
+  <div class="group">حساب من</div>
+  <a href="account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0001 FR-2, FR-3, AC-2, AC-3, AC-4. مدیر سامانه واحدها را می‌سازد و ویرایش می‌کند؛ دیگران فقط می‌بینند. مساحت، پارکینگ و انباری تاریخچه دارند: مقدار تازه از تاریخی معین اعتبار می‌گیرد و شارژ هر دوره با مقدار همان دوره حساب می‌شود.</div>
+
+<div data-state="list empty loading create duplicate area">
+  <h1>واحدها</h1>
+  <div class="toolbar">
+    <div class="grow"><label for="search">جست‌وجو</label><input id="search" placeholder="شمارهٔ واحد"></div>
+    <div><label for="active">وضعیت</label><select id="active"><option>فعال</option><option>غیرفعال</option><option>همه</option></select></div>
+    <button class="primary" type="button" data-go="create">افزودن واحد</button>
+  </div>
+
+  <p data-state="loading" role="status" class="muted">در حال بارگیری واحدها…</p>
+
+  <div class="card" data-state="empty">
+    <p><strong>هنوز واحدی ثبت نشده است.</strong></p>
+    <p class="muted">واحدها را یکی‌یکی بیفزایید. برای ساختمان‌های بزرگ، ورود از فایل در M6 می‌آید.</p>
+    <button class="primary" type="button" data-go="create">افزودن نخستین واحد</button>
+  </div>
+
+  <table class="responsive" data-state="list create duplicate area">
+    <caption class="muted small" style="caption-side: bottom; text-align: start; padding-block-start: 0.5rem">مقدارهای امروز. ۶ واحد، ۱ غیرفعال.</caption>
+    <thead><tr><th>واحد</th><th class="num">طبقه</th><th class="num">مساحت (متر مربع)</th><th class="num">پارکینگ</th><th class="num">انباری</th><th>وضعیت</th><th><span class="sr-only">کارها</span></th></tr></thead>
+    <tbody>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">1</a></td><td class="num" data-label="طبقه">1</td><td class="num" data-label="مساحت">82.50</td><td class="num" data-label="پارکینگ">1</td><td class="num" data-label="انباری">1</td><td data-label="وضعیت"><span class="badge ok">فعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">2</a></td><td class="num" data-label="طبقه">1</td><td class="num" data-label="مساحت">76.00</td><td class="num" data-label="پارکینگ">1</td><td class="num" data-label="انباری">0</td><td data-label="وضعیت"><span class="badge ok">فعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">5</a></td><td class="num" data-label="طبقه">3</td><td class="num" data-label="مساحت">95.00</td><td class="num" data-label="پارکینگ">2</td><td class="num" data-label="انباری">1</td><td data-label="وضعیت"><span class="badge ok">فعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">6</a></td><td class="num" data-label="طبقه">3</td><td class="num" data-label="مساحت">80.00</td><td class="num" data-label="پارکینگ">1</td><td class="num" data-label="انباری">1</td><td data-label="وضعیت"><span class="badge ok">فعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">8</a></td><td class="num" data-label="طبقه">4</td><td class="num" data-label="مساحت">110.20</td><td class="num" data-label="پارکینگ">2</td><td class="num" data-label="انباری">1</td><td data-label="وضعیت"><span class="badge ok">فعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+      <tr><td data-label="واحد"><a href="#" data-go="detail">L1</a></td><td class="num" data-label="طبقه">0</td><td class="num" data-label="مساحت">30.00</td><td class="num" data-label="پارکینگ">0</td><td class="num" data-label="انباری">0</td><td data-label="وضعیت"><span class="badge off">غیرفعال</span></td><td><a href="#" data-go="detail">جزئیات</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dialog-backdrop" data-state="create duplicate area">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <h2 id="create-title" style="margin-block-start: 0">افزودن واحد</h2>
+    <div class="row">
+      <div class="field"><label for="n-number">شمارهٔ واحد</label><input id="n-number" value="5" aria-invalid="false" aria-describedby="n-number-error"><div class="error-text" id="n-number-error" data-state="duplicate">واحد 5 از قبل وجود دارد.</div></div>
+      <div class="field"><label for="n-floor">طبقه <span class="hint">(اختیاری)</span></label><input id="n-floor" inputmode="numeric" value="3"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="n-area">مساحت (متر مربع)</label><input id="n-area" inputmode="decimal" value="0" aria-describedby="n-area-error"><div class="error-text" id="n-area-error" data-state="area">مساحت باید بیشتر از صفر باشد.</div></div>
+      <div class="field"><label for="n-parking">پارکینگ</label><input id="n-parking" inputmode="numeric" value="1"></div>
+      <div class="field"><label for="n-storage">انباری</label><input id="n-storage" inputmode="numeric" value="1"></div>
+    </div>
+    <div class="field"><label for="n-from">این مقدارها معتبر از</label><input id="n-from" class="ltr" value="1405/01/01"><div class="hint">معمولاً تاریخ شروع کار با سامانه.</div></div>
+    <div class="field"><label for="n-note">یادداشت <span class="hint">(اختیاری)</span></label><textarea id="n-note" rows="2"></textarea></div>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="duplicate">ذخیره</button></div>
+  </div>
+</div>
+
+<div data-state="detail">
+  <p><a href="#" data-go="list">→ همهٔ واحدها</a></p>
+  <h1>واحد 5 <span class="badge ok">فعال</span></h1>
+  <div class="card">
+    <div class="row">
+      <div class="field"><label for="e-number">شمارهٔ واحد</label><input id="e-number" value="5"></div>
+      <div class="field"><label for="e-floor">طبقه</label><input id="e-floor" value="3"></div>
+    </div>
+    <div class="field"><label for="e-note">یادداشت</label><textarea id="e-note" rows="2">رو به حیاط</textarea></div>
+    <div class="actions" style="justify-content: space-between">
+      <button type="button" class="danger">غیرفعال کردن واحد</button>
+      <button class="primary" type="button">ذخیرهٔ تغییرها</button>
+    </div>
+  </div>
+
+  <h2>مساحت، پارکینگ و انباری</h2>
+  <p class="muted small">تاریخچه بازنویسی نمی‌شود: مقدار تازه از تاریخ اعتبارش جای مقدار پیشین را می‌گیرد. مثال R-0001 AC-4: شارژ شهریور 1404 با 80 و شارژ مهر 1404 با 95 متر حساب می‌شود.</p>
+  <table class="responsive">
+    <thead><tr><th>از</th><th>تا</th><th class="num">مساحت</th><th class="num">پارکینگ</th><th class="num">انباری</th></tr></thead>
+    <tbody>
+      <tr><td data-label="از">1403/01/01</td><td data-label="تا">1404/06/31</td><td class="num" data-label="مساحت">80.00</td><td class="num" data-label="پارکینگ">1</td><td class="num" data-label="انباری">1</td></tr>
+      <tr><td data-label="از">1404/07/01</td><td data-label="تا">—</td><td class="num" data-label="مساحت">95.00</td><td class="num" data-label="پارکینگ">2</td><td class="num" data-label="انباری">1</td></tr>
+    </tbody>
+  </table>
+  <div class="card" style="margin-block-start: 1rem">
+    <h3 style="margin-block-start: 0">ثبت مقدار تازه</h3>
+    <div class="row">
+      <div class="field"><label for="h-area">مساحت</label><input id="h-area" value="95.00"></div>
+      <div class="field"><label for="h-parking">پارکینگ</label><input id="h-parking" value="2"></div>
+      <div class="field"><label for="h-storage">انباری</label><input id="h-storage" value="1"></div>
+      <div class="field"><label for="h-from">معتبر از</label><input id="h-from" class="ltr" value="1405/01/01"></div>
+    </div>
+    <p class="small muted">تاریخ اعتبار نمی‌تواند پیش از آخرین تاریخ ثبت‌شده باشد.</p>
+    <div class="actions"><button class="primary" type="button">ثبت</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>
