@@ -10,6 +10,8 @@ internal static class Problems
     {
         [ErrorCodes.BuildingAlreadyExists] = StatusCodes.Status409Conflict,
         [ErrorCodes.BuildingNotSetUp] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ApartmentNumberTaken] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.UseHandover] = StatusCodes.Status409Conflict,
         [ErrorCodes.TotpAlreadyEnabled] = StatusCodes.Status409Conflict,
         [ErrorCodes.InvalidCredentials] = StatusCodes.Status401Unauthorized,
@@ -34,6 +36,12 @@ internal static class Problems
         }
 
         return Of(errors[0].Code);
+    }
+
+    public static IResult From<T>(Result<T> result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : From(result.Errors);
     }
 
     public static IResult Of(string code, string? title = null) => TypedResults.Problem(

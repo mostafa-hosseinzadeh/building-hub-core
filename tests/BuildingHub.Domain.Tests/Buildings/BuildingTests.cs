@@ -56,4 +56,27 @@ public sealed class BuildingTests
         Assert.Equal(new DateOnly(2026, 6, 2), building.DateOf(new DateTimeOffset(2026, 6, 1, 21, 0, 0, TimeSpan.Zero)));
         Assert.Equal(new DateOnly(2026, 6, 1), building.DateOf(new DateTimeOffset(2026, 6, 1, 20, 0, 0, TimeSpan.Zero)));
     }
+
+    [Fact]
+    public void Settings_change_while_not_live()
+    {
+        var building = Building.Create("Sample Tower", null, null, GoLive, CurrencyUnit.Irt, DigitStyle.Western).Value;
+
+        var errors = building.ChangeSettings(" New Name ", "Addr", "Asia/Tehran", GoLive.AddDays(10), CurrencyUnit.Irr, DigitStyle.Persian);
+
+        Assert.Empty(errors);
+        Assert.Equal(("New Name", GoLive.AddDays(10), CurrencyUnit.Irr, DigitStyle.Persian), (building.Name, building.GoLiveDate, building.DefaultCurrencyUnit, building.DefaultDigits));
+    }
+
+    [Fact]
+    public void Invalid_settings_leave_the_building_unchanged()
+    {
+        var building = Building.Create("Sample Tower", null, null, GoLive, CurrencyUnit.Irt, DigitStyle.Western).Value;
+
+        var errors = building.ChangeSettings("", null, "Nowhere/Zone", GoLive, CurrencyUnit.Irt, DigitStyle.Western);
+
+        Assert.Contains(errors, e => e.Field == "name");
+        Assert.Contains(errors, e => e.Field == "timeZone");
+        Assert.Equal(("Sample Tower", "Asia/Tehran"), (building.Name, building.TimeZone));
+    }
 }

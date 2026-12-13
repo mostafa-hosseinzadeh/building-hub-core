@@ -29,8 +29,8 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | Schema.Table | Key columns |
 | --- | --- |
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, BotStepUpMinutes (0–60, default 15) |
-| `Building.Apartment` | Number (unique), Floor, IsActive |
-| `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, Parking, Storage, Ratio), Value, EffectiveFrom, EffectiveTo |
+| `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
+| `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.Person` | DisplayName, Phone, Email, UserAccountId (unique, nullable) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate, ContactPersonId, SettledAt |
 | `People.CoOwner` | TenureId, PersonId, SharePercent |
@@ -82,7 +82,7 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | Debit xor credit | `CHECK (("Debit" > 0 AND "Credit" = 0) OR ("Credit" > 0 AND "Debit" = 0))` |
 | No posting to closed years | Trigger checks `FiscalYear.Status` and date range on insert |
 | Gap-free numbers | Counter row locked `FOR UPDATE` in the posting transaction; `UNIQUE ("FiscalYearId", "Number")` |
-| No overlapping tenures, headcounts, rule versions | `EXCLUDE USING gist` on `daterange` (btree_gist extension) |
+| No overlapping tenures, headcounts, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension) |
 | One open management term | Unique index `IX_ManagementTerm_Open` on `(true)` `WHERE "EndedAt" IS NULL` |
 | One active bank account | Partial unique index on `Kind = 'Bank' AND "ActiveTo" IS NULL` |
 | Paid ≤ amount | `CHECK ("PaidAmount" <= "Amount")` |

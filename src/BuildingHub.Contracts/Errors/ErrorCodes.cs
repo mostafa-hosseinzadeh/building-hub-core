@@ -36,6 +36,9 @@ public static class ErrorCodes
     // Building (R-0001)
     public const string BuildingAlreadyExists = "building.already_exists";
     public const string BuildingNotSetUp = "building.not_set_up";
+    public const string BuildingAlreadyLive = "building.already_live";
+    public const string ApartmentNumberTaken = "building.apartment_number_taken";
+    public const string EffectiveDateTooEarly = "building.effective_date_too_early";
 
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
@@ -44,6 +47,8 @@ public static class ErrorCodes
     public const string InvalidTimeZone = "validation.invalid_time_zone";
     public const string PasswordTooShort = "validation.password_too_short";
     public const string PasswordTooCommon = "validation.password_too_common";
+    public const string MustBePositive = "validation.must_be_positive";
+    public const string OutOfRange = "validation.out_of_range";
 
     /// <summary>The generic code for a status when the endpoint did not give a more specific one.</summary>
     public static string ForStatus(int status) => status switch

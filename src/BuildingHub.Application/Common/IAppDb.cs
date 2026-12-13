@@ -11,6 +11,8 @@ public interface IAppDb
 {
     DbSet<Building> Buildings { get; }
 
+    DbSet<Apartment> Apartments { get; }
+
     DbSet<RoleAssignment> RoleAssignments { get; }
 
     DbSet<ManagementTerm> ManagementTerms { get; }

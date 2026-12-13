@@ -1,0 +1,53 @@
+using System.Text.Json.Serialization;
+
+namespace BuildingHub.Contracts.Building;
+
+/// <summary>A dated apartment attribute (R-0001 FR-3).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ApartmentMeasure>))]
+public enum ApartmentMeasure
+{
+    Area,
+    ParkingSpaces,
+    StorageUnits,
+}
+
+/// <summary>An apartment with the attribute values valid on the requested date; a value is null when the apartment had
+/// none yet.</summary>
+public sealed record ApartmentSummary(
+    long Id,
+    string Number,
+    int? Floor,
+    string? Note,
+    bool IsActive,
+    decimal? Area,
+    int? ParkingSpaces,
+    int? StorageUnits);
+
+public sealed record ApartmentAttributeHistoryItem(ApartmentMeasure Measure, decimal Value, DateOnly EffectiveFrom, DateOnly? EffectiveTo);
+
+public sealed record ApartmentDetails(ApartmentSummary Apartment, IReadOnlyList<ApartmentAttributeHistoryItem> History);
+
+/// <summary>Creates an apartment whose attributes apply from <c>EffectiveFrom</c> (R-0001 FR-2).</summary>
+public sealed record CreateApartmentRequest(
+    string Number,
+    int? Floor,
+    string? Note,
+    decimal Area,
+    int ParkingSpaces,
+    int StorageUnits,
+    DateOnly EffectiveFrom);
+
+/// <summary>Changes the plain fields of an apartment.</summary>
+public sealed record UpdateApartmentRequest(string Number, int? Floor, string? Note);
+
+/// <summary>New attribute values from <c>EffectiveFrom</c> on; unchanged values keep their history (R-0001 FR-3).</summary>
+public sealed record SetApartmentAttributesRequest(decimal Area, int ParkingSpaces, int StorageUnits, DateOnly EffectiveFrom);
+
+/// <summary>The building settings the administrator edits. The fiscal-year start changes with the ledger (R-0007 FR-5).</summary>
+public sealed record UpdateBuildingSettingsRequest(
+    string Name,
+    string? Address,
+    string? TimeZone,
+    DateOnly GoLiveDate,
+    CurrencyUnit DefaultCurrencyUnit,
+    DigitStyle DefaultDigits);

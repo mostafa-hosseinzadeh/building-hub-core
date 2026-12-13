@@ -29,6 +29,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Building> Buildings => Set<Building>();
 
+    public DbSet<Apartment> Apartments => Set<Apartment>();
+
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
 
     public DbSet<ManagementTerm> ManagementTerms => Set<ManagementTerm>();

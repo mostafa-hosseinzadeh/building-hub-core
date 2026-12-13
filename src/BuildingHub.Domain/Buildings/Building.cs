@@ -45,18 +45,53 @@ public sealed class Building : TrackedEntity
         CurrencyUnit defaultCurrencyUnit,
         DigitStyle defaultDigits)
     {
-        var errors = new List<DomainError>();
-        var building = new Building
-        {
-            Name = TextRules.RequiredText(name, NameMaxLength, "name", errors),
-            Address = TextRules.OptionalText(address, AddressMaxLength, "address", errors),
-            TimeZone = string.IsNullOrWhiteSpace(timeZone) ? DefaultTimeZone : timeZone.Trim(),
-            GoLiveDate = goLiveDate,
-            DefaultCurrencyUnit = defaultCurrencyUnit,
-            DefaultDigits = defaultDigits,
-        };
+        var building = new Building();
+        var errors = building.Apply(name, address, timeZone, goLiveDate, defaultCurrencyUnit, defaultDigits);
+        return errors.Count == 0 ? building : Result.Failure<Building>(errors);
+    }
 
-        if (!IsKnownTimeZone(building.TimeZone))
+    /// <summary>Changes the settings the administrator edits (R-0001 FR-1). The go-live date is fixed once the building
+    /// is live; the fiscal-year start changes through the ledger feature (R-0007 FR-5).</summary>
+    public IReadOnlyList<DomainError> ChangeSettings(
+        string? name,
+        string? address,
+        string? timeZone,
+        DateOnly goLiveDate,
+        CurrencyUnit defaultCurrencyUnit,
+        DigitStyle defaultDigits)
+    {
+        if (IsLive && goLiveDate != GoLiveDate)
+        {
+            return [new DomainError(BuildingErrors.AlreadyLive, "goLiveDate")];
+        }
+
+        var candidate = Create(name, address, timeZone, goLiveDate, defaultCurrencyUnit, defaultDigits);
+        if (!candidate.IsSuccess)
+        {
+            return candidate.Errors;
+        }
+
+        Apply(name, address, timeZone, goLiveDate, defaultCurrencyUnit, defaultDigits);
+        return [];
+    }
+
+    private List<DomainError> Apply(
+        string? name,
+        string? address,
+        string? timeZone,
+        DateOnly goLiveDate,
+        CurrencyUnit defaultCurrencyUnit,
+        DigitStyle defaultDigits)
+    {
+        var errors = new List<DomainError>();
+        Name = TextRules.RequiredText(name, NameMaxLength, "name", errors);
+        Address = TextRules.OptionalText(address, AddressMaxLength, "address", errors);
+        TimeZone = string.IsNullOrWhiteSpace(timeZone) ? DefaultTimeZone : timeZone.Trim();
+        GoLiveDate = goLiveDate;
+        DefaultCurrencyUnit = defaultCurrencyUnit;
+        DefaultDigits = defaultDigits;
+
+        if (!IsKnownTimeZone(TimeZone))
         {
             errors.Add(new DomainError(BuildingErrors.InvalidTimeZone, "timeZone"));
         }
@@ -71,7 +106,7 @@ public sealed class Building : TrackedEntity
             errors.Add(new DomainError(TextRules.Required, "defaultDigits"));
         }
 
-        return errors.Count == 0 ? building : Result.Failure<Building>(errors);
+        return errors;
     }
 
     /// <summary>The business date of <paramref name="moment"/> in the building's time zone.</summary>
