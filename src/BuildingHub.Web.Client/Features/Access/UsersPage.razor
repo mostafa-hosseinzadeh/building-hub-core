@@ -1,0 +1,164 @@
+@page "/users"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+@* Users and roles (R-0003 FR-2, FR-9; R-0004 FR-3), from prototypes/m1/users.html. Owners and residents get their
+   account from the people page so that it links to their person; this page is for auditors and administrators. *@
+<PageTitle>@L["NavUsers"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavUsers"]</h1>
+  <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+    <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["UsersSearchHint"]" /></div>
+    <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["NewUser"]</FluentButton>
+  </form>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty><div class="card"><p>@L["NoSearchResults"]</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Name"]</th>
+            <th scope="col">@L["Phone"]</th>
+            <th scope="col">@L["RolesToday"]</th>
+            <th scope="col">@L["SignIn"]</th>
+            <th scope="col">@L["TwoStep"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var user in _list!.Items)
+          {
+            <tr>
+              <td data-label="@L["Name"]"><a href="@($"users/{user.Id}")">@user.DisplayName</a></td>
+              <td data-label="@L["Phone"]"><span class="ltr">@user.Phone</span></td>
+              <td data-label="@L["RolesToday"]">
+                @foreach (var role in user.Roles)
+                {
+                  <span class="badge brand">@L["Role." + role]</span>
+                  @(" ")
+                }
+              </td>
+              <td data-label="@L["SignIn"]"><UserStateBadge User="user" /></td>
+              <td data-label="@L["TwoStep"]">@(user.TotpEnabled ? L["On"] : DateText.Missing)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_createOpen" Title="@L["NewUser"]" OnClose="() => _createOpen = false" Busy="_busy">
+    <ChildContent>
+      <p class="small muted">@L["NewUserIntro"]</p>
+      <ProblemBar Problem="_problem" />
+      <TextField Label="@L["DisplayName"]" @bind-Value="_name" Required="true"
+                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "displayName", L))" />
+      <TextField Label="@L["MobilePhone"]" @bind-Value="_phone" Ltr="true" Type="TextInputType.Telephone" Required="true" Hint="@L["PhoneIsLoginHint"]"
+                 Error="@(ProblemText.Required(_tried, _phone, L) ?? ProblemText.ForField(_problem, "phone", L))" />
+      <div class="row">
+        <TextField Label="@L["UserNameOptional"]" @bind-Value="_userName" Ltr="true" AutoComplete="off" Error="@ProblemText.ForField(_problem, "userName", L)" />
+        <TextField Label="@L["EmailOptional"]" @bind-Value="_email" Ltr="true" Type="TextInputType.Email" Error="@ProblemText.ForField(_problem, "email", L)" />
+      </div>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _createOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CreateAsync" Loading="_busy" Disabled="_busy">@L["CreateAndGetCode"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_code is not null)" Title="@L["InvitationCodeFor", _createdName ?? string.Empty]" OnClose="GoToUser">
+    <ChildContent>
+      <IssuedCodePanel Code="_code!" Name="@(_createdName ?? string.Empty)" />
+      <p class="small muted">@L["AssignRoleAfterInvite"]</p>
+    </ChildContent>
+    <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToUser">@L["GoToUser"]</FluentButton></Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+
+    private PagedList<UserSummary>? _list;
+    private string? _search;
+    private string? _searched;
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+    private bool _createOpen;
+    private string? _name;
+    private string? _phone;
+    private string? _userName;
+    private string? _email;
+    private string? _createdName;
+    private IssuedCodeResponse? _code;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListUsersAsync(string.IsNullOrWhiteSpace(_searched) ? null : _searched.Trim(), _page, PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task SearchAsync()
+    {
+        _searched = _search;
+        _page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+
+    private void OpenCreate()
+    {
+        (_name, _phone, _userName, _email) = (null, null, null, null);
+        (_problem, _tried, _createOpen) = (null, false, true);
+    }
+
+    private async Task CreateAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_name) || string.IsNullOrWhiteSpace(_phone))
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.CreateUserAsync(new CreateUserRequest(
+            _name.Trim(), _phone.Trim(), string.IsNullOrWhiteSpace(_email) ? null : _email.Trim(), string.IsNullOrWhiteSpace(_userName) ? null : _userName.Trim()));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } code)
+        {
+            _createOpen = false;
+            _createdName = _name.Trim();
+            _code = code;
+        }
+    }
+
+    private void GoToUser()
+    {
+        var id = _code!.UserId;
+        _code = null;
+        Navigation.NavigateTo($"users/{id}");
+    }
+}

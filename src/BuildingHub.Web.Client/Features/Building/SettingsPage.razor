@@ -1,0 +1,117 @@
+@page "/settings"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* Building settings (R-0001 FR-1; R-0018 FR-3; ADR 0019), from prototypes/m1/settings.html. The start date is fixed
+   once the building is live; the fiscal-year start changes with the ledger (R-0007). *@
+<PageTitle>@L["NavSettings"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavSettings"]</h1>
+  <UnsavedChangesGuard Dirty="IsDirty" />
+  @if (Saved && !IsDirty)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["Saved"]</FluentMessageBar></div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    <div class="card">
+      <ProblemBar Problem="_problem" />
+      <TextField Label="@L["BuildingName"]" @bind-Value="_name" Required="true"
+                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+      <TextField Label="@L["AddressOptional"]" @bind-Value="_address" Error="@ProblemText.ForField(_problem, "address", L)" />
+      <div class="row">
+        <DateField Label="@L["GoLiveDate"]" @bind-Value="_goLive" Required="true" Disabled="@(_saved?.IsLive == true)"
+                   Hint="@(_saved?.IsLive == true ? L["GoLiveFixed"].Value : L["GoLiveHint"].Value)"
+                   Error="@(ProblemText.Required(_tried, _goLive, L) ?? ProblemText.ForField(_problem, "goLiveDate", L))" />
+        <TextField Label="@L["TimeZone"]" @bind-Value="_timeZone" Ltr="true" Hint="@L["TimeZoneHint"]" Error="@ProblemText.ForField(_problem, "timeZone", L)" />
+      </div>
+      <div class="row">
+        <ChoiceField TValue="CurrencyUnit" Label="@L["DefaultCurrencyUnit"]" @bind-Value="_currency" Items="Enum.GetValues<CurrencyUnit>()"
+                     Text="@(c => L["CurrencyUnit." + c])" Hint="@L["DefaultCurrencyHint"]" />
+        <ChoiceField TValue="DigitStyle" Label="@L["DefaultDigits"]" @bind-Value="_digits" Items="Enum.GetValues<DigitStyle>()"
+                     Text="@(d => L["DigitStyle." + d])" Hint="@L["DefaultDigitsHint"]" />
+      </div>
+      <p class="small muted">@L["FiscalYearNote"]</p>
+      <div class="actions">
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+      </div>
+    </div>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private BuildingResponse? _saved;
+    private string? _name;
+    private string? _address;
+    private DateOnly? _goLive;
+    private string? _timeZone;
+    private CurrencyUnit _currency;
+    private DigitStyle _digits;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [SupplyParameterFromQuery(Name = "saved")] public bool Saved { get; set; }
+
+    private bool IsDirty => _saved is { } s && (
+        (_name ?? string.Empty) != s.Name || (_address ?? string.Empty) != (s.Address ?? string.Empty) || _goLive != s.GoLiveDate
+        || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetBuildingAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        if (result.Value is { } building)
+        {
+            Show(building);
+        }
+    }
+
+    private void Show(BuildingResponse building)
+    {
+        _saved = building;
+        (_name, _address, _goLive, _timeZone, _currency, _digits) =
+            (building.Name, building.Address, building.GoLiveDate, building.TimeZone, building.DefaultCurrencyUnit, building.DefaultDigits);
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_name) || _goLive is null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.SaveBuildingSettingsAsync(new UpdateBuildingSettingsRequest(
+            _name.Trim(), string.IsNullOrWhiteSpace(_address) ? null : _address.Trim(), string.IsNullOrWhiteSpace(_timeZone) ? null : _timeZone.Trim(),
+            _goLive.Value, _currency, _digits));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is not { } building)
+        {
+            return;
+        }
+
+        var defaultsChanged = building.DefaultDigits != _saved!.DefaultDigits || building.DefaultCurrencyUnit != _saved.DefaultCurrencyUnit;
+        Show(building);
+        _tried = false;
+        Session.Update(building);
+        // The digit style and currency unit are chosen at startup; a reload applies new defaults.
+        Navigation.NavigateTo("settings?saved=true", forceLoad: defaultsChanged);
+    }
+}

@@ -12,6 +12,9 @@ public sealed partial class ApiClient
             "people/persons" + Query(("search", string.IsNullOrWhiteSpace(search) ? null : search.Trim()), ("sort", "name"), ("page", page), ("pageSize", pageSize)),
             cancellationToken);
 
+    public Task<ApiResult<PersonSummary>> GetPersonAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<PersonSummary>($"people/persons/{id}", cancellationToken);
+
     public Task<ApiResult<PersonSummary>> CreatePersonAsync(SavePersonRequest request) => PostAsync<PersonSummary>("people/persons", request);
 
     public Task<ApiResult<PersonSummary>> UpdatePersonAsync(long id, SavePersonRequest request) =>

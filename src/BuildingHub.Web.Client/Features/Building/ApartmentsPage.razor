@@ -1,0 +1,163 @@
+@page "/apartments"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* Apartments (R-0001 FR-2, FR-3, AC-2 to AC-4), from prototypes/m1/apartments.html. The administrator creates and
+   edits them; the manager and the auditor read them. Values shown are today's. *@
+<PageTitle>@L["NavApartments"]</PageTitle>
+<RequireRole Roles="[Role.Administrator, Role.Manager, Role.Auditor, Role.PastManager]">
+  <h1>@L["NavApartments"]</h1>
+  <div class="toolbar">
+    <div>
+      <ChoiceField TValue="string" Label="@L["Status"]" Value="_filter" ValueChanged="FilterChangedAsync" Items="Filters" Text="@(f => L["ApartmentFilter." + f])" />
+    </div>
+    <div class="grow"></div>
+    @if (CanEdit)
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["AddApartment"]</FluentButton>
+    }
+  </div>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)" LoadingText="@L["LoadingApartments"]">
+    <Empty>
+      <div class="card">
+        <p><strong>@L["NoApartments"]</strong></p>
+        <p class="muted">@L["NoApartmentsHint"]</p>
+        @if (CanEdit && _filter == "Active")
+        {
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["AddFirstApartment"]</FluentButton>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <caption>@L["TodaysValues", _list!.Total]</caption>
+        <thead>
+          <tr>
+            <th scope="col">@L["Apartment"]</th>
+            <th scope="col" class="num">@L["Floor"]</th>
+            <th scope="col" class="num">@L["AreaM2"]</th>
+            <th scope="col" class="num">@L["ParkingSpaces"]</th>
+            <th scope="col" class="num">@L["StorageUnits"]</th>
+            <th scope="col">@L["Status"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var apartment in _list.Items)
+          {
+            <tr>
+              <td data-label="@L["Apartment"]"><a href="@($"apartments/{apartment.Id}")">@apartment.Number</a></td>
+              <td class="num" data-label="@L["Floor"]">@NumberText.Format(apartment.Floor)</td>
+              <td class="num" data-label="@L["AreaM2"]">@NumberText.Format(apartment.Area)</td>
+              <td class="num" data-label="@L["ParkingSpaces"]">@NumberText.Format(apartment.ParkingSpaces)</td>
+              <td class="num" data-label="@L["StorageUnits"]">@NumberText.Format(apartment.StorageUnits)</td>
+              <td data-label="@L["Status"]"><span class="badge @(apartment.IsActive ? "ok" : "off")">@(apartment.IsActive ? L["Active"] : L["Inactive"])</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_createOpen" Title="@L["AddApartment"]" OnClose="CloseCreate" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <div class="row">
+        <TextField Label="@L["ApartmentNumber"]" @bind-Value="_draft.Number" Required="true"
+                   Error="@(ProblemText.Required(_tried, _draft.Number, L) ?? (_problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", _draft.Number ?? string.Empty].Value : Field("number")))" />
+        <TextField Label="@L["FloorOptional"]" @bind-Value="_draft.Floor" InputMode="TextInputMode.Numeric" Error="@(_draft.FloorError(L) ?? Field("floor"))" />
+      </div>
+      <ApartmentMeasureFields Draft="_draft" Problem="_problem" Tried="_tried" />
+      <DateField Label="@L["ValuesValidFrom"]" @bind-Value="_draft.EffectiveFrom" Required="true" Hint="@L["ValuesValidFromHint"]"
+                 Error="@(ProblemText.Required(_tried, _draft.EffectiveFrom, L) ?? Field("effectiveFrom"))" />
+      <FluentTextArea Label="@L["NoteOptional"]" @bind-Value="_draft.Note" Width="100%" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="CloseCreate" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CreateAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private static readonly string[] Filters = ["Active", "Inactive", "All"];
+
+    private PagedList<ApartmentSummary>? _list;
+    private string _filter = "Active";
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+    private bool _createOpen;
+    private ApartmentDraft _draft = new();
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    private bool CanEdit => Session.Has(Role.Administrator);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        bool? active = _filter switch { "Active" => true, "Inactive" => false, _ => null };
+        var result = await Api.ListApartmentsAsync(active, _page, PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task FilterChangedAsync(string? filter)
+    {
+        _filter = filter ?? "Active";
+        _page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+
+    private string? Field(string name) => ProblemText.ForField(_problem, name, L);
+
+    private void OpenCreate()
+    {
+        _draft = new ApartmentDraft { EffectiveFrom = Session.Building?.GoLiveDate };
+        (_problem, _tried, _createOpen) = (null, false, true);
+    }
+
+    private void CloseCreate() => _createOpen = false;
+
+    private async Task CreateAsync()
+    {
+        _tried = true;
+        if (_busy || !_draft.IsValid)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.CreateApartmentAsync(_draft.ToCreateRequest());
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } created)
+        {
+            _createOpen = false;
+            Navigation.NavigateTo($"apartments/{created.Apartment.Id}");
+        }
+    }
+}

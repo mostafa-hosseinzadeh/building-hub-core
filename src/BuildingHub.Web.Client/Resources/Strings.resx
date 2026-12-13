@@ -177,7 +177,7 @@
   <data name="Field.validation.duplicate" xml:space="preserve"><value>Listed twice.</value></data>
   <data name="Field.validation.not_applicable" xml:space="preserve"><value>Does not apply here.</value></data>
   <data name="Field.validation.unknown_reference" xml:space="preserve"><value>Not found; it may have been removed.</value></data>
-  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign-in</value></data>
   <data name="Back" xml:space="preserve"><value>Back</value></data>
   <data name="Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="Steps" xml:space="preserve"><value>Steps</value></data>
@@ -298,4 +298,180 @@
   <data name="Field.access.role_not_assignable" xml:space="preserve"><value>Only administrator and auditor are assigned here.</value></data>
   <data name="Field.building.already_live" xml:space="preserve"><value>Cannot change once the building has started work.</value></data>
   <data name="Field.building.effective_date_too_early" xml:space="preserve"><value>Cannot be before the latest recorded value.</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="ApartmentFilter.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ApartmentFilter.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="ApartmentFilter.All" xml:space="preserve"><value>All</value></data>
+  <data name="AddApartment" xml:space="preserve"><value>Add apartment</value></data>
+  <data name="AddFirstApartment" xml:space="preserve"><value>Add the first apartment</value></data>
+  <data name="LoadingApartments" xml:space="preserve"><value>Loading apartments…</value></data>
+  <data name="NoApartments" xml:space="preserve"><value>No apartments here yet.</value></data>
+  <data name="NoApartmentsHint" xml:space="preserve"><value>Add each apartment with its area, parking spaces and storage units; charges are shared on these values.</value></data>
+  <data name="TodaysValues" xml:space="preserve"><value>{0} apartments; values valid today.</value></data>
+  <data name="Apartment" xml:space="preserve"><value>Apartment</value></data>
+  <data name="ApartmentTitle" xml:space="preserve"><value>Apartment {0}</value></data>
+  <data name="ApartmentNumber" xml:space="preserve"><value>Apartment number</value></data>
+  <data name="ApartmentNumberTaken" xml:space="preserve"><value>Apartment {0} already exists.</value></data>
+  <data name="Floor" xml:space="preserve"><value>Floor</value></data>
+  <data name="FloorOptional" xml:space="preserve"><value>Floor (optional)</value></data>
+  <data name="AreaM2" xml:space="preserve"><value>Area (m²)</value></data>
+  <data name="ParkingSpaces" xml:space="preserve"><value>Parking spaces</value></data>
+  <data name="StorageUnits" xml:space="preserve"><value>Storage units</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Not a number.</value></data>
+  <data name="NotAWholeNumber" xml:space="preserve"><value>Not a whole number.</value></data>
+  <data name="Note" xml:space="preserve"><value>Note</value></data>
+  <data name="NoteOptional" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="ValuesValidFrom" xml:space="preserve"><value>Values valid from</value></data>
+  <data name="ValuesValidFromHint" xml:space="preserve"><value>Usually the building's start date.</value></data>
+  <data name="AllApartments" xml:space="preserve"><value>All apartments</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="ConfirmDeactivate" xml:space="preserve"><value>Deactivate apartment {0}? It keeps its history and no longer receives new charges.</value></data>
+  <data name="ApartmentActivated" xml:space="preserve"><value>The apartment is active again.</value></data>
+  <data name="ApartmentDeactivated" xml:space="preserve"><value>The apartment is deactivated.</value></data>
+  <data name="AreaParkingStorage" xml:space="preserve"><value>Area, parking and storage</value></data>
+  <data name="HistoryNotRewritten" xml:space="preserve"><value>A new value applies from its date on; earlier periods stay as they were.</value></data>
+  <data name="NewValues" xml:space="preserve"><value>New values</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid from</value></data>
+  <data name="ValidFromNotBeforeLatest" xml:space="preserve"><value>Not before the latest change.</value></data>
+  <data name="Record" xml:space="preserve"><value>Record</value></data>
+  <data name="ValuesRecorded" xml:space="preserve"><value>The new values are recorded.</value></data>
+  <data name="GoLiveFixed" xml:space="preserve"><value>The building is live from this date; it no longer changes.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="NoSearchResults" xml:space="preserve"><value>Nothing matches this search.</value></data>
+  <data name="PeopleSearchHint" xml:space="preserve"><value>Name, phone or email</value></data>
+  <data name="UsersSearchHint" xml:space="preserve"><value>Name, user name or phone</value></data>
+  <data name="AddPerson" xml:space="preserve"><value>Add person</value></data>
+  <data name="NoPeople" xml:space="preserve"><value>No one is recorded yet.</value></data>
+  <data name="NoPeopleHint" xml:space="preserve"><value>First add the owners and residents, then link them to apartments under Occupancy.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="UserName" xml:space="preserve"><value>User name</value></data>
+  <data name="UserAccount" xml:space="preserve"><value>User account</value></data>
+  <data name="HasAccount" xml:space="preserve"><value>Has one</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>None</value></data>
+  <data name="MobilePhoneOptional" xml:space="preserve"><value>Mobile phone (optional; needed for an account)</value></data>
+  <data name="PersonPhoneHint" xml:space="preserve"><value>The phone number is the account's sign-in name.</value></data>
+  <data name="AllPeople" xml:space="preserve"><value>All people</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="NoAccountExplained" xml:space="preserve"><value>This person has no account. With one they see their own shares and payments and send payment receipts. An account is optional: the manager can do everything without it.</value></data>
+  <data name="CreateAccountAndCode" xml:space="preserve"><value>Create account and invitation code</value></data>
+  <data name="ResetCode" xml:space="preserve"><value>Password reset code</value></data>
+  <data name="NewInvitationCode" xml:space="preserve"><value>New invitation code</value></data>
+  <data name="ChangeAccountPhone" xml:space="preserve"><value>Change account phone</value></data>
+  <data name="ChangePhone" xml:space="preserve"><value>Change phone</value></data>
+  <data name="CurrentPhone" xml:space="preserve"><value>Current phone</value></data>
+  <data name="NewPhone" xml:space="preserve"><value>New phone</value></data>
+  <data name="PhoneChangeIntro" xml:space="preserve"><value>The phone number is the account's sign-in name and identity. Messenger links made with the old number are suspended.</value></data>
+  <data name="PhoneChangeAudit" xml:space="preserve"><value>The change is logged with the last four digits only. Only an administrator changes the phone of an administrator, manager or auditor.</value></data>
+  <data name="PhoneChanged" xml:space="preserve"><value>The phone number is changed.</value></data>
+  <data name="InvitationCodeFor" xml:space="preserve"><value>Invitation code for {0}</value></data>
+  <data name="ResetCodeFor" xml:space="preserve"><value>Password reset code for {0}</value></data>
+  <data name="NoTenuresForPerson" xml:space="preserve"><value>Not linked to any apartment yet.</value></data>
+  <data name="Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="TenureKind.Ownership" xml:space="preserve"><value>Ownership</value></data>
+  <data name="TenureKind.Residency" xml:space="preserve"><value>Residency</value></data>
+  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="NewUserIntro" xml:space="preserve"><value>For owners and residents, create the account from the People page so it links to their person. This is for an auditor or another administrator.</value></data>
+  <data name="CreateAndGetCode" xml:space="preserve"><value>Create and get invitation code</value></data>
+  <data name="AssignRoleAfterInvite" xml:space="preserve"><value>After creating the account, give the role on the user's page.</value></data>
+  <data name="GoToUser" xml:space="preserve"><value>Go to the user's page</value></data>
+  <data name="RolesToday" xml:space="preserve"><value>Roles today</value></data>
+  <data name="TwoStep" xml:space="preserve"><value>Two-step verification</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Invited" xml:space="preserve"><value>Invited</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Locked for now</value></data>
+  <data name="AllUsers" xml:space="preserve"><value>All users</value></data>
+  <data name="OpenPerson" xml:space="preserve"><value>Open their person record</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="NoRoleAssignments" xml:space="preserve"><value>No administrator or auditor roles.</value></data>
+  <data name="RoleChangeRefresh" xml:space="preserve"><value>A role change refreshes the user's open sessions within a minute.</value></data>
+  <data name="ManagerByHandover" xml:space="preserve"><value>The building manager changes only through the handover.</value></data>
+  <data name="ToOptional" xml:space="preserve"><value>To (optional)</value></data>
+  <data name="AssignRole" xml:space="preserve"><value>Give role</value></data>
+  <data name="AddRole" xml:space="preserve"><value>+ Give a role</value></data>
+  <data name="RoleAssigned" xml:space="preserve"><value>The role is given.</value></data>
+  <data name="End" xml:space="preserve"><value>End</value></data>
+  <data name="EndRole" xml:space="preserve"><value>End role</value></data>
+  <data name="EndRoleIntro" xml:space="preserve"><value>End the {0} role of {1}.</value></data>
+  <data name="LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="ConfirmEndOwnAdministrator" xml:space="preserve"><value>You are ending your own administrator role. Continue?</value></data>
+  <data name="RoleEnded" xml:space="preserve"><value>The role is ended.</value></data>
+  <data name="NewOwnership" xml:space="preserve"><value>New ownership</value></data>
+  <data name="NewResidency" xml:space="preserve"><value>New residency</value></data>
+  <data name="AddHeadcount" xml:space="preserve"><value>Headcount</value></data>
+  <data name="AddVacancy" xml:space="preserve"><value>Vacant period</value></data>
+  <data name="NoApartmentsForOccupancy" xml:space="preserve"><value>Add apartments first (administrator).</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="TimelineLabel" xml:space="preserve"><value>Timeline from {0} to {1}; the tables below list the same periods.</value></data>
+  <data name="TimelineLegend" xml:space="preserve"><value>A day without an active residency, or inside a vacant period, counts as vacant. Striped means vacant; a dashed edge means open-ended.</value></data>
+  <data name="Range" xml:space="preserve"><value>Range</value></data>
+  <data name="RangeAll" xml:space="preserve"><value>All years</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>Year {0}</value></data>
+  <data name="Ownership" xml:space="preserve"><value>Ownership</value></data>
+  <data name="Residency" xml:space="preserve"><value>Residency</value></data>
+  <data name="Headcount" xml:space="preserve"><value>Headcount</value></data>
+  <data name="Vacant" xml:space="preserve"><value>Vacant</value></data>
+  <data name="VacantPeriods" xml:space="preserve"><value>Vacant periods</value></data>
+  <data name="NoOwnership" xml:space="preserve"><value>No ownership recorded.</value></data>
+  <data name="NoResidency" xml:space="preserve"><value>No residency recorded.</value></data>
+  <data name="NoHeadcount" xml:space="preserve"><value>No headcount recorded.</value></data>
+  <data name="NoVacancy" xml:space="preserve"><value>No vacant periods recorded.</value></data>
+  <data name="PersonCount" xml:space="preserve"><value>Persons</value></data>
+  <data name="PersonsN" xml:space="preserve"><value>{0} persons</value></data>
+  <data name="Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Owners" xml:space="preserve"><value>Owners</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="NameShare" xml:space="preserve"><value>{0} {1}%</value></data>
+  <data name="NoContactBadge" xml:space="preserve"><value>no contact</value></data>
+  <data name="NewOwnershipTitle" xml:space="preserve"><value>New ownership of apartment {0}</value></data>
+  <data name="NewResidencyTitle" xml:space="preserve"><value>New residency of apartment {0}</value></data>
+  <data name="CorrectOwnershipTitle" xml:space="preserve"><value>Correct ownership of apartment {0}</value></data>
+  <data name="CorrectResidencyTitle" xml:space="preserve"><value>Correct residency of apartment {0}</value></data>
+  <data name="EndOwnershipTitle" xml:space="preserve"><value>End ownership: {0}</value></data>
+  <data name="EndResidencyTitle" xml:space="preserve"><value>End residency: {0}</value></data>
+  <data name="LastDayIncluded" xml:space="preserve"><value>The last day is part of the period.</value></data>
+  <data name="EndTenureNote" xml:space="preserve"><value>Any balance left is listed among unsettled tenures (with balances in M4).</value></data>
+  <data name="EmptyMeansOpen" xml:space="preserve"><value>Empty: open-ended.</value></data>
+  <data name="OwnersAndShares" xml:space="preserve"><value>Owners and shares</value></data>
+  <data name="SharePercent" xml:space="preserve"><value>Share (%)</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveOwnerN" xml:space="preserve"><value>Remove owner {0}</value></data>
+  <data name="AddCoOwner" xml:space="preserve"><value>+ Another owner</value></data>
+  <data name="ShareTotal" xml:space="preserve"><value>Total: {0}%</value></data>
+  <data name="SharesTotalNow" xml:space="preserve"><value>The shares must total 100%; now they total {0}%.</value></data>
+  <data name="ChoosePerson" xml:space="preserve"><value>Choose…</value></data>
+  <data name="OwnerOccupied" xml:space="preserve"><value>The owner lives there (owner-occupied)</value></data>
+  <data name="OwnerOccupiedHint" xml:space="preserve"><value>The residency for the same period is recorded too, with the largest owner as its contact.</value></data>
+  <data name="ContactOptional" xml:space="preserve"><value>Contact person (optional)</value></data>
+  <data name="ContactHint" xml:space="preserve"><value>Without a contact this residency is called "Resident of apartment {0}". Residents are not listed; only their number, under Headcount.</value></data>
+  <data name="NoContact" xml:space="preserve"><value>— unknown —</value></data>
+  <data name="HeadcountTitle" xml:space="preserve"><value>Headcount of apartment {0}</value></data>
+  <data name="VacancyTitle" xml:space="preserve"><value>Vacant period of apartment {0}</value></data>
+  <data name="ZeroAllowedHint" xml:space="preserve"><value>Zero is allowed: the per-person share of this period is then zero.</value></data>
+  <data name="VacancyHint" xml:space="preserve"><value>Days without a residency are vacant anyway; record here a vacancy despite a residency, such as a long trip.</value></data>
+  <data name="ConfirmDeleteHeadcount" xml:space="preserve"><value>Delete this headcount period?</value></data>
+  <data name="ConfirmDeleteVacancy" xml:space="preserve"><value>Delete this vacant period?</value></data>
+  <data name="OwnershipSaved" xml:space="preserve"><value>The ownership is saved.</value></data>
+  <data name="ResidencySaved" xml:space="preserve"><value>The residency is saved.</value></data>
+  <data name="HeadcountSaved" xml:space="preserve"><value>The headcount is saved.</value></data>
+  <data name="VacancySaved" xml:space="preserve"><value>The vacant period is saved.</value></data>
+  <data name="TenureEnded" xml:space="preserve"><value>The period is ended.</value></data>
+  <data name="NoHomes" xml:space="preserve"><value>No apartment is linked to your account yet. Ask the building manager.</value></data>
+  <data name="Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Past" xml:space="preserve"><value>Past</value></data>
+  <data name="NothingShownAfter" xml:space="preserve"><value>Nothing of this apartment is shown after {0}.</value></data>
+  <data name="MyDetails" xml:space="preserve"><value>My details</value></data>
+  <data name="AskManagerToChange" xml:space="preserve"><value>To change your name or phone, ask the building manager.</value></data>
+  <data name="OwnerWithShare" xml:space="preserve"><value>Owner ({0}%)</value></data>
+  <data name="KindFrom" xml:space="preserve"><value>{0} from {1}</value></data>
+  <data name="KindFromTo" xml:space="preserve"><value>{0} from {1} to {2}</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
 </root>

@@ -47,6 +47,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<PagedList<UserSummary>>> ListUsersAsync(string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
         GetAsync<PagedList<UserSummary>>("access/users" + Query(("search", search), ("page", page), ("pageSize", pageSize)), cancellationToken);
 
+    public Task<ApiResult<UserSummary>> GetUserAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<UserSummary>($"access/users/{id}", cancellationToken);
+
     public Task<ApiResult<IssuedCodeResponse>> CreateUserAsync(CreateUserRequest request) =>
         PostAsync<IssuedCodeResponse>("access/users", request);
 

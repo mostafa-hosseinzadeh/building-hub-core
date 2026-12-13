@@ -1,0 +1,39 @@
+@using System.Globalization
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The lanes of one apartment's timeline (prototypes/m1/apartment.html). It is a picture of the tables below it, which
+   carry the same periods for screen readers, so the picture itself has a short label only. *@
+<div class="timeline" role="img" aria-label="@L["TimelineLabel", DateText.Format(Range.From), DateText.Format(Range.To)]">
+  <div class="axis">
+    <div></div>
+    <div class="track">
+      @foreach (var year in Range.Years())
+      {
+        <span style="@Position(year.Start, year.Width)">@year.Label</span>
+      }
+    </div>
+  </div>
+  @foreach (var lane in Lanes)
+  {
+    <div class="lane">
+      <div>@lane.Name</div>
+      <div class="track">
+        @foreach (var bar in lane.Bars)
+        {
+          <div class="bar @(bar.Vacant ? "vacant" : null) @(bar.Open ? "open" : null)" style="@Position(bar.Start, bar.Width)" title="@bar.Title">@bar.Label</div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Timeline Range { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<TimelineLane> Lanes { get; set; } = [];
+
+    private static string Position(double start, double width) =>
+        string.Create(CultureInfo.InvariantCulture, $"inset-inline-start: {start}%; inline-size: {width}%");
+}

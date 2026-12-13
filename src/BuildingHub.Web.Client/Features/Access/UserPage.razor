@@ -1,0 +1,299 @@
+@page "/users/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject BrowserPage Browser
+
+@* One user (R-0003 FR-2, FR-5, FR-9; R-0004 FR-3), from prototypes/m1/users.html, user state. The administrator gives
+   and ends administrator and auditor roles; the manager changes only through the handover (R-0005). *@
+<PageTitle>@(_user?.DisplayName ?? L["NavUsers"])</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <p><a href="users">@L["AllUsers"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_user is { } user)
+    {
+      <h1>@user.DisplayName</h1>
+      @if (_message is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+      }
+      <div class="row">
+        <section class="card" aria-labelledby="account-title">
+          <h2 id="account-title" class="dialog-title">@L["UserAccount"]</h2>
+          <dl class="facts">
+            <dt>@L["Phone"]</dt><dd><span class="ltr">@user.Phone</span></dd>
+            <dt>@L["UserName"]</dt><dd>@if (user.UserName is { } name) { <span class="ltr">@name</span> } else { @DateText.Missing }</dd>
+            <dt>@L["Email"]</dt><dd>@if (user.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</dd>
+            <dt>@L["SignIn"]</dt><dd><UserStateBadge User="user" /></dd>
+            <dt>@L["TwoStep"]</dt><dd>@(user.TotpEnabled ? L["On"] : DateText.Missing)</dd>
+          </dl>
+          @if (user.PersonId is { } personId && Session.Has(Role.Manager))
+          {
+            <p><a href="@($"people/{personId}")">@L["OpenPerson"]</a></p>
+          }
+          <ProblemBar Problem="_accountProblem" />
+          <div class="actions" style="justify-content: start; flex-wrap: wrap">
+            @if (!user.HasPassword)
+            {
+              <FluentButton OnClick="() => IssueAsync(Api.IssueInvitationAsync)" Disabled="_busy">@L["NewInvitationCode"]</FluentButton>
+            }
+            else
+            {
+              <FluentButton OnClick="() => IssueAsync(Api.IssueResetCodeAsync)" Disabled="_busy">@L["ResetCode"]</FluentButton>
+            }
+            <FluentButton OnClick="OpenPhone" Disabled="_busy">@L["ChangePhone"]</FluentButton>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="roles-title">
+          <h2 id="roles-title" class="dialog-title">@L["Roles"]</h2>
+          <ProblemBar Problem="_rolesProblem" />
+          <LoadView Loading="_rolesLoading" Problem="_rolesLoadProblem" OnRetry="LoadRolesAsync" IsEmpty="@(_assignments.Count == 0)">
+            <Empty><p class="muted">@L["NoRoleAssignments"]</p></Empty>
+            <ChildContent>
+              <table class="data responsive">
+                <thead>
+                  <tr>
+                    <th scope="col">@L["Role"]</th>
+                    <th scope="col">@L["From"]</th>
+                    <th scope="col">@L["To"]</th>
+                    <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var assignment in _assignments)
+                  {
+                    var past = assignment.ToDate is { } to && to < Today;
+                    <tr class="@(past ? "muted" : null)">
+                      <td data-label="@L["Role"]">@L["Role." + assignment.Role]</td>
+                      <td data-label="@L["From"]">@DateText.Format(assignment.FromDate)</td>
+                      <td data-label="@L["To"]">@DateText.Format(assignment.ToDate)</td>
+                      <td>
+                        @if (!past)
+                        {
+                          <button type="button" class="link-button danger" disabled="@_busy" @onclick="() => OpenEnd(assignment)">@L["End"]</button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </ChildContent>
+          </LoadView>
+          <p class="small muted">@L["RoleChangeRefresh"]</p>
+          @if (_assignOpen)
+          {
+            <div class="row">
+              <ChoiceField TValue="Role" Label="@L["Role"]" @bind-Value="_role" Items="AssignableRoles" Text="@(r => L["Role." + r])"
+                           Hint="@L["ManagerByHandover"]" Error="@ProblemText.ForField(_rolesProblem, "role", L)" />
+              <DateField Label="@L["From"]" @bind-Value="_from" Required="true"
+                         Error="@(ProblemText.Required(_assignTried, _from, L) ?? ProblemText.ForField(_rolesProblem, "fromDate", L))" />
+              <DateField Label="@L["ToOptional"]" @bind-Value="_to" Error="@ProblemText.ForField(_rolesProblem, "toDate", L)" />
+            </div>
+            <div class="actions">
+              <FluentButton OnClick="() => _assignOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AssignAsync" Loading="_busy" Disabled="_busy">@L["AssignRole"]</FluentButton>
+            </div>
+          }
+          else
+          {
+            <FluentButton OnClick="OpenAssign" Disabled="_busy">@L["AddRole"]</FluentButton>
+          }
+        </section>
+      </div>
+
+      <ModalDialog Open="@(_code is not null)" Title="@CodeTitle" OnClose="() => _code = null">
+        <ChildContent><IssuedCodePanel Code="_code!" Name="@user.DisplayName" /></ChildContent>
+        <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _code = null">@L["Close"]</FluentButton></Actions>
+      </ModalDialog>
+
+      <ModalDialog Open="_phoneOpen" Title="@L["ChangeAccountPhone"]" OnClose="() => _phoneOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["PhoneChangeIntro"]</p>
+          <ProblemBar Problem="_phoneProblem" />
+          <p>@L["CurrentPhone"]: <span class="ltr">@user.Phone</span></p>
+          <TextField Label="@L["NewPhone"]" @bind-Value="_newPhone" Ltr="true" Type="TextInputType.Telephone" Required="true"
+                     Error="@(ProblemText.Required(_phoneTried, _newPhone, L) ?? ProblemText.ForField(_phoneProblem, "phone", L))" />
+          <p class="small muted">@L["PhoneChangeAudit"]</p>
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _phoneOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangePhoneAsync" Loading="_busy" Disabled="_busy">@L["ChangePhone"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+
+      <ModalDialog Open="@(_ending is not null)" Title="@L["EndRole"]" OnClose="() => _ending = null" Busy="_busy">
+        <ChildContent>
+          <ProblemBar Problem="_endProblem" />
+          <p>@(_ending is { } ending ? L["EndRoleIntro", L["Role." + ending.Role].Value, user.DisplayName].Value : null)</p>
+          <DateField Label="@L["LastDay"]" @bind-Value="_endDate" Required="true"
+                     Error="@(ProblemText.Required(_endTried, _endDate, L) ?? ProblemText.ForField(_endProblem, "toDate", L))" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _ending = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="EndAsync" Loading="_busy" Disabled="_busy">@L["End"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private static readonly Role[] AssignableRoles = [Role.Auditor, Role.Administrator];
+
+    private UserSummary? _user;
+    private IReadOnlyList<RoleAssignmentItem> _assignments = [];
+    private IssuedCodeResponse? _code;
+    private RoleAssignmentItem? _ending;
+    private DateOnly? _endDate;
+    private Role _role = Role.Auditor;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private string? _newPhone;
+    private string? _message;
+    private bool _loading = true;
+    private bool _rolesLoading = true;
+    private bool _busy;
+    private bool _assignOpen;
+    private bool _assignTried;
+    private bool _endTried;
+    private bool _phoneOpen;
+    private bool _phoneTried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _rolesLoadProblem;
+    private ApiProblem? _accountProblem;
+    private ApiProblem? _rolesProblem;
+    private ApiProblem? _endProblem;
+    private ApiProblem? _phoneProblem;
+
+    [Parameter] public long Id { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private string CodeTitle => _code?.Purpose == AccessCodePurpose.Invitation
+        ? L["InvitationCodeFor", _user?.DisplayName ?? string.Empty]
+        : L["ResetCodeFor", _user?.DisplayName ?? string.Empty];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        await LoadRolesAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetUserAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _user = result.Value ?? _user;
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        _rolesLoading = true;
+        var result = await Api.ListRoleAssignmentsAsync(Id);
+        _rolesLoading = false;
+        _rolesLoadProblem = result.Problem;
+        _assignments = (result.Value ?? []).OrderByDescending(a => a.FromDate).ToList();
+    }
+
+    private async Task IssueAsync(Func<long, Task<ApiResult<IssuedCodeResponse>>> call)
+    {
+        _busy = true;
+        (_message, _accountProblem) = (null, null);
+        var result = await call(Id);
+        _busy = false;
+        _accountProblem = result.Problem;
+        _code = result.Value;
+    }
+
+    private void OpenPhone() => (_newPhone, _phoneProblem, _phoneTried, _phoneOpen) = (null, null, false, true);
+
+    private async Task ChangePhoneAsync()
+    {
+        _phoneTried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_newPhone))
+        {
+            return;
+        }
+
+        _busy = true;
+        _phoneProblem = null;
+        var result = await Api.ChangePhoneAsync(Id, new ChangePhoneRequest(_newPhone.Trim()));
+        _busy = false;
+        _phoneProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _phoneOpen = false;
+            _message = L["PhoneChanged"];
+            await LoadAsync();
+        }
+    }
+
+    private void OpenAssign()
+    {
+        (_role, _from, _to) = (Role.Auditor, Today, null);
+        (_rolesProblem, _assignTried, _assignOpen, _message) = (null, false, true, null);
+    }
+
+    private async Task AssignAsync()
+    {
+        _assignTried = true;
+        if (_busy || _from is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _rolesProblem = null;
+        var result = await Api.AssignRoleAsync(new AssignRoleRequest(Id, _role, _from.Value, _to));
+        _busy = false;
+        _rolesProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _assignOpen = false;
+            _message = L["RoleAssigned"];
+            await LoadRolesAsync();
+            await LoadAsync();
+        }
+    }
+
+    private void OpenEnd(RoleAssignmentItem assignment)
+    {
+        (_ending, _endDate, _endProblem, _endTried, _message) = (assignment, Today, null, false, null);
+    }
+
+    private async Task EndAsync()
+    {
+        _endTried = true;
+        if (_busy || _endDate is null || _ending is null)
+        {
+            return;
+        }
+
+        if (_ending.Role == Role.Administrator && Id == Session.Session?.UserId && !await Browser.ConfirmAsync(L["ConfirmEndOwnAdministrator"]))
+        {
+            return;
+        }
+
+        _busy = true;
+        _endProblem = null;
+        var result = await Api.EndRoleAssignmentAsync(_ending.Id, new EndRoleAssignmentRequest(_endDate.Value));
+        _busy = false;
+        _endProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _ending = null;
+            _message = L["RoleEnded"];
+            await LoadRolesAsync();
+            await LoadAsync();
+        }
+    }
+}

@@ -1,0 +1,146 @@
+@page "/people"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* People (R-0002 FR-1), from prototypes/m1/people.html. The manager records owners and residents; the auditor and
+   past managers read within their data scope (R-0004 FR-4 to FR-6). *@
+<PageTitle>@L["NavPeople"]</PageTitle>
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+  <h1>@L["NavPeople"]</h1>
+  <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+    <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["PeopleSearchHint"]" /></div>
+    <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+    @if (CanEdit)
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["AddPerson"]</FluentButton>
+    }
+  </form>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty>
+      <div class="card">
+        @if (string.IsNullOrWhiteSpace(_searched))
+        {
+          <p><strong>@L["NoPeople"]</strong></p>
+          <p class="muted">@L["NoPeopleHint"]</p>
+        }
+        else
+        {
+          <p>@L["NoSearchResults"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Name"]</th>
+            <th scope="col">@L["Phone"]</th>
+            <th scope="col">@L["Email"]</th>
+            <th scope="col">@L["UserAccount"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var person in _list!.Items)
+          {
+            <tr>
+              <td data-label="@L["Name"]"><a href="@($"people/{person.Id}")">@person.DisplayName</a></td>
+              <td data-label="@L["Phone"]">@if (person.Phone is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
+              <td data-label="@L["Email"]">@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</td>
+              <td data-label="@L["UserAccount"]"><span class="badge @(person.HasAccount ? "ok" : null)">@(person.HasAccount ? L["HasAccount"] : L["NoAccount"])</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_createOpen" Title="@L["AddPerson"]" OnClose="() => _createOpen = false" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <PersonFields Draft="_draft" Problem="_problem" Tried="_tried" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _createOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CreateAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+
+    private PagedList<PersonSummary>? _list;
+    private string? _search;
+    private string? _searched;
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+    private bool _createOpen;
+    private PersonDraft _draft = new();
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    private bool CanEdit => Session.Has(Role.Manager);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListPersonsAsync(_searched, _page, PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task SearchAsync()
+    {
+        _searched = _search;
+        _page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+
+    private void OpenCreate()
+    {
+        _draft = new PersonDraft();
+        (_problem, _tried, _createOpen) = (null, false, true);
+    }
+
+    private async Task CreateAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_draft.DisplayName))
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.CreatePersonAsync(_draft.ToRequest());
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } person)
+        {
+            _createOpen = false;
+            Navigation.NavigateTo($"people/{person.Id}");
+        }
+    }
+}
