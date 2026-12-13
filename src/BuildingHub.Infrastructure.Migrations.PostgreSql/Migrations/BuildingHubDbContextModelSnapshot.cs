@@ -22,6 +22,66 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("BuildingHub.Domain.Access.AccessCode", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+                    b.ToTable("AccessCode", "Access", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccessCode_Purpose", "\"Purpose\" IN ('Invitation', 'PasswordReset')");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Access.ManagementTerm", b =>
                 {
                     b.Property<long>("Id")
@@ -142,6 +202,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<string>("Changes")
                         .HasColumnType("json");
 
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<string>("CorrelationId")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -179,7 +244,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasIndex("EntityType", "EntityId");
 
-                    b.ToTable("AuditEvent", "Audit");
+                    b.ToTable("AuditEvent", "Audit", t =>
+                        {
+                            t.HasCheckConstraint("CK_AuditEvent_Channel", "\"Channel\" IN ('Web', 'Telegram', 'Bale', 'System')");
+                        });
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Buildings.Apartment", b =>
@@ -680,11 +748,28 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("PreferredCalendar")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PreferredCurrencyUnit")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PreferredDigits")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PreferredLanguage")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
@@ -706,10 +791,20 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.HasIndex("PhoneNumber")
-                        .IsUnique()
-                        .HasFilter("\"PhoneNumber\" IS NOT NULL");
+                        .IsUnique();
 
-                    b.ToTable("UserAccount", "Access");
+                    b.ToTable("UserAccount", "Access", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserAccount_PhoneNumber", "\"PhoneNumber\" LIKE '+%'");
+
+                            t.HasCheckConstraint("CK_UserAccount_PreferredCalendar", "\"PreferredCalendar\" IS NULL OR \"PreferredCalendar\" IN ('Jalali', 'Gregorian')");
+
+                            t.HasCheckConstraint("CK_UserAccount_PreferredCurrencyUnit", "\"PreferredCurrencyUnit\" IS NULL OR \"PreferredCurrencyUnit\" IN ('Irr', 'Irt')");
+
+                            t.HasCheckConstraint("CK_UserAccount_PreferredDigits", "\"PreferredDigits\" IS NULL OR \"PreferredDigits\" IN ('Western', 'Persian')");
+
+                            t.HasCheckConstraint("CK_UserAccount_PreferredLanguage", "\"PreferredLanguage\" IS NULL OR \"PreferredLanguage\" IN ('Fa', 'En')");
+                        });
                 });
 
             modelBuilder.Entity("BuildingHub.Infrastructure.Persistence.DataProtectionKey", b =>
@@ -796,6 +891,15 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("UserToken", "Access");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Access.AccessCode", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Access.ManagementTerm", b =>

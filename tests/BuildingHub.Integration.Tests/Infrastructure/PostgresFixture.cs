@@ -14,7 +14,11 @@ namespace BuildingHub.Integration.Tests.Infrastructure;
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    // Each test class runs its own app host with its own connection pool against this one server, in parallel, so
+    // the default limit of 100 connections is too low.
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine")
+        .WithCommand("-c", "max_connections=400")
+        .Build();
 
     public async ValueTask InitializeAsync() => await _container.StartAsync();
 

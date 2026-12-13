@@ -31,7 +31,7 @@ public sealed class PersonTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var created = await _manager.PostOkAsync<PersonSummary>("people/persons", new SavePersonRequest("Sample Owner", "۰۹۱۲ ۰۰۰ ۰۰۵۵", "owner@example.org"));
 
-        Assert.Equal("09120000055", created.Phone);
+        Assert.Equal("+989120000055", created.Phone);
         Assert.False(created.HasAccount);
         var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "people.person_created"));
         Assert.Equal("Manager", audit.ActingRole);
@@ -46,7 +46,7 @@ public sealed class PersonTests(PostgresFixture postgres) : IAsyncLifetime
 
         var updated = await _manager.PostOkAsync<PersonSummary>($"people/persons/{created.Id}/update", new SavePersonRequest("Sample Owner", "09120000056", null));
 
-        Assert.Equal("09120000056", updated.Phone);
+        Assert.Equal("+989120000056", updated.Phone);
         var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "people.person_updated"));
         Assert.Contains("\"phone\"", audit.Changes, StringComparison.Ordinal);
         Assert.DoesNotContain("0056", audit.Changes, StringComparison.Ordinal);

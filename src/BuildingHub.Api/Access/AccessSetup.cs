@@ -22,6 +22,8 @@ internal static class AccessSetup
         services.AddHttpContextAccessor();
         services.AddScoped<IRequestContext, RequestContext>();
 
+        // Registered first: AddIdentityCore adds its own validator only when none is registered.
+        services.AddScoped<IUserValidator<UserAccount>, AccountValidator>();
         services.AddIdentityCore<UserAccount>(options =>
             {
                 // Length and the common-password list instead of composition rules (ASVS V6).

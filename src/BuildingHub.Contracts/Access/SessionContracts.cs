@@ -24,7 +24,10 @@ public sealed record LoginResponse(LoginOutcome Outcome);
 public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
 
 /// <summary>The current session. <paramref name="AntiforgeryToken"/> goes in the <c>X-CSRF</c> header of every POST;
-/// it changes when the user signs in or out, so the client reads the session again after both.</summary>
+/// it changes when the user signs in or out, so the client reads the session again after both.
+/// <paramref name="Preferences"/> is null when signed out. <paramref name="PasswordResetByEmail"/> says whether
+/// "forgot password" can send an email; when false, the page explains that a manager or administrator can issue a
+/// reset code (R-0003 AC-2).</summary>
 public sealed record SessionResponse(
     bool IsAuthenticated,
     long? UserId,
@@ -32,7 +35,9 @@ public sealed record SessionResponse(
     IReadOnlyList<Role> Roles,
     bool TotpEnrolmentRequired,
     bool SetupRequired,
-    string AntiforgeryToken);
+    string AntiforgeryToken,
+    UserPreferences? Preferences,
+    bool PasswordResetByEmail);
 
 /// <summary>TOTP enrolment data. <c>SharedKey</c> is the secret in groups of four, for typing into an authenticator app
 /// by hand; <c>AuthenticatorUri</c> is the <c>otpauth://</c> link, which on a phone opens the authenticator app

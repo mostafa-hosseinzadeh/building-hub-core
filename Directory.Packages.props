@@ -13,6 +13,8 @@
   <ItemGroup Label="Access">
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageVersion Include="QRCoder" Version="1.9.0" />
+    <!-- Password reset email (R-0003 FR-5); approved in ADR 0016. -->
+    <PackageVersion Include="MailKit" Version="5.1.0" />
   </ItemGroup>
   <ItemGroup Label="Client">
     <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components" Version="5.1.0" />

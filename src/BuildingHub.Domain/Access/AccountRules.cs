@@ -10,12 +10,18 @@ public static partial class AccountRules
     public const int EmailMaxLength = 254;
     public const int PasswordMinLength = 10;
     public const int PasswordMaxLength = 128;
+    public const int PhoneMaxLength = 16;
+    private const string IranCode = "98";
+    private const int IranNationalLength = 10;
 
     /// <summary>Lower-case letters, digits, dot, underscore and hyphen; starts with a letter; 3 to 50 characters.</summary>
     public static bool IsValidUserName(string userName) => UserNamePattern().IsMatch(userName);
 
-    /// <summary>The stored form of a phone number: Western digits only, with an Iranian country prefix (+98 or 0098)
-    /// turned into a leading zero. Returns null when the input is not a plausible phone number (8 to 15 digits).</summary>
+    /// <summary>The stored form of a phone number: international form, <c>+</c> and digits only (E.164, R-0003
+    /// FR-8). Iranian numbers may be typed with a leading zero (<c>0912…</c>), as <c>0098…</c> or without the zero
+    /// (<c>912…</c>); they always have ten digits after <c>+98</c>. Other countries need <c>+</c> or <c>00</c>.
+    /// Persian and Arabic digits, spaces, hyphens and brackets are accepted. Returns null when the input is not a
+    /// plausible phone number.</summary>
     public static string? NormalizePhone(string? phone)
     {
         if (string.IsNullOrWhiteSpace(phone))
@@ -26,27 +32,51 @@ public static partial class AccountRules
         var text = Calendar.Digits.ToWestern(phone.Trim());
         var plus = text.StartsWith('+');
         var digits = new string([.. (plus ? text[1..] : text).Where(c => c is not (' ' or '-' or '(' or ')'))]);
-        if (!digits.All(char.IsAsciiDigit))
+        if (digits.Length == 0 || !digits.All(char.IsAsciiDigit))
         {
             return null;
         }
 
-        if (plus && digits.StartsWith("98", StringComparison.Ordinal))
+        string international;
+        if (plus)
         {
-            digits = "0" + digits[2..];
+            international = digits;
         }
-        else if (digits.StartsWith("0098", StringComparison.Ordinal))
+        else if (digits.StartsWith("00", StringComparison.Ordinal))
         {
-            digits = "0" + digits[4..];
+            international = digits[2..];
         }
-        else if (plus)
+        else if (digits.StartsWith('0'))
         {
-            digits = "+" + digits;
+            international = IranCode + digits[1..];
+        }
+        else if (digits.Length == IranNationalLength && digits.StartsWith('9'))
+        {
+            international = IranCode + digits;
+        }
+        else
+        {
+            return null;
         }
 
-        var count = digits.Count(char.IsAsciiDigit);
-        return count is >= 8 and <= 15 ? digits : null;
+        if (international.StartsWith('0'))
+        {
+            return null;
+        }
+
+        if (international.StartsWith(IranCode, StringComparison.Ordinal)
+            ? international.Length != IranCode.Length + IranNationalLength
+            : international.Length is < 8 or > 15)
+        {
+            return null;
+        }
+
+        return "+" + international;
     }
+
+    /// <summary>The last four digits of a phone number, for audit events and masked views.</summary>
+    public static string MaskPhone(string? phone) =>
+        phone is null ? "" : "…" + phone[Math.Max(0, phone.Length - 4)..];
 
     public static bool IsPlausibleEmail(string email) =>
         email.Length <= EmailMaxLength && EmailPattern().IsMatch(email);

@@ -5,26 +5,36 @@ namespace BuildingHub.Domain.Tests.Access;
 public sealed class AccountRulesTests
 {
     [Theory]
-    [InlineData("09121234567", "09121234567")]
-    [InlineData("0912 123 4567", "09121234567")]
-    [InlineData("0912-123-4567", "09121234567")]
-    [InlineData("+98 912 123 4567", "09121234567")]
-    [InlineData("00989121234567", "09121234567")]
-    [InlineData("۰۹۱۲۱۲۳۴۵۶۷", "09121234567")]
-    [InlineData("٠٩١٢١٢٣٤٥٦٧", "09121234567")]
+    [InlineData("09121234567", "+989121234567")]
+    [InlineData("0912 123 4567", "+989121234567")]
+    [InlineData("0912-123-4567", "+989121234567")]
+    [InlineData("9121234567", "+989121234567")]
+    [InlineData("+98 912 123 4567", "+989121234567")]
+    [InlineData("00989121234567", "+989121234567")]
+    [InlineData("۰۹۱۲۱۲۳۴۵۶۷", "+989121234567")]
+    [InlineData("٠٩١٢١٢٣٤٥٦٧", "+989121234567")]
     [InlineData("+44 20 7946 0000", "+442079460000")]
-    [InlineData("021 8888 0000", "02188880000")]
-    public void Phone_numbers_are_stored_in_one_form(string input, string expected) =>
+    [InlineData("0044 20 7946 0000", "+442079460000")]
+    [InlineData("021 8888 0000", "+982188880000")]
+    public void Phone_numbers_are_stored_in_international_form(string input, string expected) =>
         Assert.Equal(expected, AccountRules.NormalizePhone(input));
 
     [Theory]
     [InlineData("")]
     [InlineData("1234567")]
     [InlineData("0912abc4567")]
-    [InlineData("1234567890123456")]
+    [InlineData("+1234567890123456")]
     [InlineData("++989121234567")]
+    [InlineData("0912123456")]
+    [InlineData("+98912123456789")]
+    [InlineData("44207946000")]
+    [InlineData("+0912")]
     public void Implausible_phone_numbers_are_refused(string input) =>
         Assert.Null(AccountRules.NormalizePhone(input));
+
+    [Fact]
+    public void Masked_phone_numbers_show_the_last_four_digits() =>
+        Assert.Equal("…4567", AccountRules.MaskPhone("+989121234567"));
 
     [Theory]
     [InlineData("admin", true)]

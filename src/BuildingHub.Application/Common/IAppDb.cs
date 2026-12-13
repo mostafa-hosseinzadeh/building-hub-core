@@ -26,6 +26,8 @@ public interface IAppDb
 
     DbSet<ManagementTerm> ManagementTerms { get; }
 
+    DbSet<AccessCode> AccessCodes { get; }
+
     DbSet<AuditEvent> AuditEvents { get; }
 
     /// <summary>Saves tracked changes and fills in change metadata; the database chains new audit events.</summary>

@@ -19,18 +19,32 @@ public sealed class AppHost : IAsyncDisposable
 
     public TestClock Clock { get; }
 
-    public static async Task<AppHost> StartAsync(PostgresFixture postgres)
+    /// <summary>Starts the API; <paramref name="settings"/> and <paramref name="services"/> add to the test defaults.</summary>
+    public static async Task<AppHost> StartAsync(
+        PostgresFixture postgres,
+        IReadOnlyDictionary<string, string?>? settings = null,
+        Action<IServiceCollection>? services = null)
     {
         ArgumentNullException.ThrowIfNull(postgres);
         var clock = new TestClock();
+        var all = new Dictionary<string, string?>
+        {
+            ["Setup:Code"] = SetupCode,
+            ["RateLimiting:SensitivePermitsPerMinute"] = "1000",
+        };
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+        {
+            all[key] = value;
+        }
+
         var factory = new ApiFactory(
             await postgres.CreateMigratedDatabaseAsync(),
-            new Dictionary<string, string?>
+            all,
+            collection =>
             {
-                ["Setup:Code"] = SetupCode,
-                ["RateLimiting:SensitivePermitsPerMinute"] = "1000",
-            },
-            services => services.AddSingleton<TimeProvider>(clock));
+                collection.AddSingleton<TimeProvider>(clock);
+                services?.Invoke(collection);
+            });
         return new AppHost(factory, clock);
     }
 

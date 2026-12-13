@@ -39,6 +39,8 @@ public sealed record BuildingSetup(
     CurrencyUnit DefaultCurrencyUnit,
     DigitStyle DefaultDigits);
 
-public sealed record NewAccount(string UserName, string DisplayName, string? Phone, string? Email, string Password);
+/// <summary>An account with a password. The phone number is the main identity and a login name (R-0003 FR-8);
+/// the user name is an optional second login name.</summary>
+public sealed record NewAccount(string? UserName, string DisplayName, string Phone, string? Email, string Password);
 
 public sealed record SetupResponse(long BuildingId, long AdministratorUserId, long ManagerUserId);

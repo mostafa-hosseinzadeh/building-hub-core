@@ -13,6 +13,7 @@ internal sealed class AuditEventConfiguration : IEntityTypeConfiguration<AuditEv
         // The insert trigger replaces the identity, PreviousHash and Hash under a lock (AuditEvent remarks).
         entity.Property(e => e.Id).UseIdentityByDefaultColumn();
         entity.Property(e => e.ActingRole).HasMaxLength(40);
+        entity.MapEnumAsText(e => e.Channel, nameof(AuditEvent.Channel));
         entity.Property(e => e.Action).HasMaxLength(100).IsRequired();
         entity.Property(e => e.EntityType).HasMaxLength(100).IsRequired();
         entity.Property(e => e.EntityId).HasMaxLength(100);

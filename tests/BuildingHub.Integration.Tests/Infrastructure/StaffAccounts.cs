@@ -10,11 +10,13 @@ using Role = BuildingHub.Domain.Access.Role;
 
 namespace BuildingHub.Integration.Tests.Infrastructure;
 
-/// <summary>Signed-in clients for each role. Role assignment through the API arrives in plan step 1.4, so extra
-/// accounts are created directly with the application's own services.</summary>
+/// <summary>Signed-in clients for each role. Extra accounts are created directly with the application's own services,
+/// so tests of other features do not depend on the account administration endpoints.</summary>
 public static class StaffAccounts
 {
     public const string Password = "staff-pass-8842-z";
+
+    private static int _phones;
 
     /// <summary>TOTP keys of the accounts this helper enrolled, per app host.</summary>
     private static readonly ConditionalWeakTable<AppHost, ConcurrentDictionary<string, string>> Keys = new();
@@ -25,7 +27,7 @@ public static class StaffAccounts
         ArgumentNullException.ThrowIfNull(host);
         await using var scope = host.Factory.Services.CreateAsyncScope();
         var accounts = scope.ServiceProvider.GetRequiredService<IUserAccounts>();
-        var id = (await accounts.CreateAsync(new NewAccount(userName, "Sample " + userName, null, null, Password), CancellationToken.None)).Value;
+        var id = (await accounts.CreateAsync(new NewAccount(userName, "Sample " + userName, NextPhone(), null, Password), CancellationToken.None)).Value;
         if (role is not null)
         {
             var db = scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>();
@@ -35,6 +37,10 @@ public static class StaffAccounts
 
         return id;
     }
+
+    /// <summary>A unique synthetic phone number in international form.</summary>
+    public static string NextPhone() =>
+        "+98913" + Interlocked.Increment(ref _phones).ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>A client signed in as <paramref name="login"/>, with TOTP enrolled when the roles require it.</summary>
     public static async Task<ApiClient> SignInAsync(AppHost host, string login, string password)

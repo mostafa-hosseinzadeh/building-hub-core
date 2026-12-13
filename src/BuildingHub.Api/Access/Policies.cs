@@ -18,9 +18,17 @@ internal static class Policies
     /// <summary>The active manager's day-to-day work: people, tenures and occupancy (R-0002); money joins in M3.</summary>
     public const string Management = "Management";
 
-    /// <summary>Reading what the active manager manages: the manager and the auditor, who reads everything (R-0004
-    /// FR-6). Past managers, incoming managers, owners and residents get scoped reads in plan step 1.4.</summary>
+    /// <summary>Reading what the active manager manages without a data scope: the manager and the auditor, who reads
+    /// everything (R-0004 FR-6).</summary>
     public const string ManagementRead = "ManagementRead";
+
+    /// <summary>Reads filtered by the user's data scope (R-0004 FR-4 to FR-6): the manager and the auditor see
+    /// everything; past managers their terms; owners and residents their tenures.</summary>
+    public const string ScopedRead = "ScopedRead";
+
+    /// <summary>Invitation and reset codes and phone changes (R-0003 FR-2, FR-5, FR-9): the administrator, and the
+    /// manager for accounts without a privileged role, a rule the use case checks.</summary>
+    public const string AccountSupport = "AccountSupport";
 
     /// <summary>The roles each role policy accepts, in the order used to pick the acting role of audit events.</summary>
     private static readonly Dictionary<string, Role[]> RolesByPolicy = new(StringComparer.Ordinal)
@@ -28,6 +36,8 @@ internal static class Policies
         [Administration] = [Role.Administrator],
         [Management] = [Role.Manager],
         [ManagementRead] = [Role.Manager, Role.Auditor],
+        [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident],
+        [AccountSupport] = [Role.Administrator, Role.Manager],
     };
 
     public static AuthorizationOptions AddBuildingHubPolicies(this AuthorizationOptions options)

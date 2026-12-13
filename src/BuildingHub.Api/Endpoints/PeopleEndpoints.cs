@@ -1,12 +1,14 @@
 using BuildingHub.Api.Access;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.People;
+using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
 
 namespace BuildingHub.Api.Endpoints;
 
-/// <summary>People, tenures, headcounts and vacancy (R-0002). The active manager writes; the manager and the auditor
-/// read.</summary>
+/// <summary>People, tenures, headcounts and vacancy (R-0002). The active manager writes; reads follow the user's data
+/// scope (R-0004 FR-4 to FR-6).</summary>
 internal static class PeopleEndpoints
 {
     public static RouteGroupBuilder MapPeopleEndpoints(this RouteGroupBuilder api)
@@ -19,7 +21,7 @@ internal static class PeopleEndpoints
 
         people.MapGet("/occupancy", async (long apartmentId, DateOnly from, DateOnly to, Occupancy service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(apartmentId, from, to, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("GetOccupancy")
             .Produces<OccupancyResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -39,7 +41,7 @@ internal static class PeopleEndpoints
                 Persons service,
                 CancellationToken cancellationToken) =>
                 Problems.From(await service.ListAsync(search, sort, dir, page, pageSize, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("ListPersons")
             .Produces<PagedList<PersonSummary>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -47,7 +49,7 @@ internal static class PeopleEndpoints
 
         persons.MapGet("/{id:long}", async (long id, Persons service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(id, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("GetPerson")
             .Produces<PersonSummary>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -69,6 +71,16 @@ internal static class PeopleEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        persons.MapPost("/{id:long}/invite", async (long id, Accounts accounts, CancellationToken cancellationToken) =>
+                Problems.From(await accounts.InvitePersonAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("InvitePerson")
+            .Produces<IssuedCodeResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static void MapTenures(RouteGroupBuilder tenures)
@@ -85,7 +97,7 @@ internal static class PeopleEndpoints
                 Tenures service,
                 CancellationToken cancellationToken) =>
                 Problems.From(await service.ListAsync(apartmentId, personId, kind, activeOn, sort, dir, page, pageSize, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("ListTenures")
             .Produces<PagedList<TenureSummary>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -93,7 +105,7 @@ internal static class PeopleEndpoints
 
         tenures.MapGet("/{id:long}", async (long id, Tenures service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(id, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("GetTenure")
             .Produces<TenureSummary>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -133,7 +145,7 @@ internal static class PeopleEndpoints
     {
         headcounts.MapGet("/", async (long apartmentId, Occupancy service, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await service.ListHeadcountsAsync(apartmentId, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("ListHeadcounts")
             .Produces<IReadOnlyList<HeadcountItem>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
@@ -170,7 +182,7 @@ internal static class PeopleEndpoints
     {
         vacancies.MapGet("/", async (long apartmentId, Occupancy service, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await service.ListVacanciesAsync(apartmentId, cancellationToken)))
-            .RequirePolicy(Policies.ManagementRead)
+            .RequirePolicy(Policies.ScopedRead)
             .WithName("ListVacancies")
             .Produces<IReadOnlyList<VacancyItem>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);

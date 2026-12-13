@@ -44,7 +44,7 @@ public sealed class Person : TrackedEntity
         return errors;
     }
 
-    /// <summary>Links the person to a user account. Invitations use it (plan step 1.4).</summary>
+    /// <summary>Links the person to a user account; the manager's invitation does (R-0003 FR-2).</summary>
     public void LinkAccount(long userAccountId) => UserAccountId = userAccountId;
 
     private List<DomainError> Apply(string? displayName, string? phone, string? email)

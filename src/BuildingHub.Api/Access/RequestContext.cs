@@ -2,6 +2,7 @@ using System.Security.Claims;
 using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Audit;
 
 namespace BuildingHub.Api.Access;
 
@@ -30,6 +31,14 @@ internal sealed class RequestContext(IHttpContextAccessor accessor) : IRequestCo
             return null;
         }
     }
+
+    public AuditChannel Channel => AuditChannel.Web;
+
+    public IReadOnlySet<Role> Roles =>
+        accessor.HttpContext?.User.FindAll(ClaimTypes.Role)
+            .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
+            .OfType<Role>()
+            .ToHashSet() ?? [];
 
     public string CorrelationId => accessor.HttpContext is { } context ? CorrelationIdMiddleware.Get(context) : "";
 }
