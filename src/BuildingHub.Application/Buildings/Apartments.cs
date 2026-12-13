@@ -12,9 +12,6 @@ namespace BuildingHub.Application.Buildings;
 /// <summary>Apartments and their dated attributes (R-0001 FR-2, FR-3). The endpoints allow writes to the administrator only.</summary>
 public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
 {
-    public const int DefaultPageSize = 50;
-    public const int MaxPageSize = 200;
-
     /// <summary>The unique index on apartment numbers.</summary>
     public const string NumberIndex = "IX_Apartment_Number";
 
@@ -31,41 +28,13 @@ public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
         int? pageSize,
         CancellationToken cancellationToken)
     {
-        var errors = new List<DomainError>();
-        var pageNumber = page ?? 1;
-        var size = pageSize ?? DefaultPageSize;
-        if (pageNumber < 1)
+        var parsed = ListQuery.Parse(sort, dir, page, pageSize, "number", "floor");
+        if (!parsed.IsSuccess)
         {
-            errors.Add(new DomainError(BuildingErrors.OutOfRange, "page"));
+            return Result.Failure<PagedList<ApartmentSummary>>(parsed.Errors);
         }
 
-        if (size is < 1 or > MaxPageSize)
-        {
-            errors.Add(new DomainError(BuildingErrors.OutOfRange, "pageSize"));
-        }
-
-        var descending = dir?.ToUpperInvariant() switch
-        {
-            null => sort is null or "changedAt",
-            "DESC" or "DSC" => true,
-            "ASC" => false,
-            _ => (bool?)null,
-        };
-        if (descending is null)
-        {
-            errors.Add(new DomainError(TextRules.InvalidFormat, "dir"));
-        }
-
-        if (sort is not (null or "number" or "floor" or "changedAt"))
-        {
-            errors.Add(new DomainError(TextRules.InvalidFormat, "sort"));
-        }
-
-        if (errors.Count > 0)
-        {
-            return Result.Failure<PagedList<ApartmentSummary>>(errors);
-        }
-
+        var list = parsed.Value;
         var date = asOf ?? await TodayAsync(cancellationToken);
         var query = db.Apartments.AsNoTracking();
         if (active is not null)
@@ -74,7 +43,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
         }
 
         var total = await query.CountAsync(cancellationToken);
-        var ordered = (sort, descending!.Value) switch
+        var ordered = (list.Sort, list.Descending) switch
         {
             ("number", false) => query.OrderBy(a => a.Number.Length).ThenBy(a => a.Number),
             ("number", true) => query.OrderByDescending(a => a.Number.Length).ThenByDescending(a => a.Number),
@@ -84,12 +53,12 @@ public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
             (_, true) => query.OrderByDescending(a => a.ModifiedAt ?? a.CreatedAt).ThenByDescending(a => a.Id),
         };
         var apartments = await ordered
-            .Skip((pageNumber - 1) * size)
-            .Take(size)
+            .Skip(list.Skip)
+            .Take(list.PageSize)
             .Include(a => a.AttributeValues.Where(v => v.EffectiveFrom <= date && (v.EffectiveTo == null || v.EffectiveTo >= date)))
             .ToListAsync(cancellationToken);
 
-        return new PagedList<ApartmentSummary>([.. apartments.Select(a => Summarize(a, date))], pageNumber, size, total);
+        return new PagedList<ApartmentSummary>([.. apartments.Select(a => Summarize(a, date))], list.Page, list.PageSize, total);
     }
 
     public async Task<Result<ApartmentDetails>> GetAsync(long id, DateOnly? asOf, CancellationToken cancellationToken)

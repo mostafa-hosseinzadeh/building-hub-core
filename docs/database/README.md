@@ -32,11 +32,11 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.Person` | DisplayName, Phone, Email, UserAccountId (unique, nullable) |
-| `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate, ContactPersonId, SettledAt |
-| `People.CoOwner` | TenureId, PersonId, SharePercent |
+| `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPersonId (residency only), SettledAt (added with balances in M4) |
+| `People.CoOwner` | TenureId, PersonId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
 | `People.PersonBankIdentifier` | PersonId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
-| `People.VacancyPeriod` | ApartmentId, FromDate, ToDate |
+| `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
 | `Access.RoleAssignment` | UserId, Role, FromDate, ToDate |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` | DecisionDate, Source, Title, Notes |

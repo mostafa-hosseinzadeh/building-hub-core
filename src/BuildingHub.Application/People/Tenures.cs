@@ -1,0 +1,296 @@
+using BuildingHub.Application.Audit;
+using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.People;
+using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
+using Microsoft.EntityFrameworkCore;
+using CoOwnerShare = BuildingHub.Domain.People.CoOwnerShare;
+using TenureKind = BuildingHub.Domain.People.TenureKind;
+
+namespace BuildingHub.Application.People;
+
+/// <summary>
+/// Ownership and residency tenures (R-0002 FR-2 to FR-4, FR-8). Overlaps are checked here for a clear error and
+/// guaranteed by the database exclusion constraint, which also catches two requests racing each other.
+/// Dates and people can still be corrected; once charges attach to tenures (M3) such corrections will be limited.
+/// </summary>
+public sealed class Tenures(IAppDb db, AuditLog audit)
+{
+    /// <summary>The database constraint that keeps tenures of one kind from overlapping for an apartment.</summary>
+    public const string OverlapConstraint = "EX_Tenure_NoOverlap";
+
+    /// <summary>Lists tenures, filtered by apartment, person (co-owner or contact), kind and the date they are active
+    /// on. <paramref name="sort"/> is <c>fromDate</c> or <c>changedAt</c> (default, newest first).</summary>
+    public async Task<Result<PagedList<TenureSummary>>> ListAsync(
+        long? apartmentId,
+        long? personId,
+        Contracts.People.TenureKind? kind,
+        DateOnly? activeOn,
+        string? sort,
+        string? dir,
+        int? page,
+        int? pageSize,
+        CancellationToken cancellationToken)
+    {
+        var parsed = ListQuery.Parse(sort, dir, page, pageSize, "fromDate");
+        if (!parsed.IsSuccess)
+        {
+            return Result.Failure<PagedList<TenureSummary>>(parsed.Errors);
+        }
+
+        var list = parsed.Value;
+        var query = db.Tenures.AsNoTracking();
+        if (apartmentId is not null)
+        {
+            query = query.Where(t => t.ApartmentId == apartmentId);
+        }
+
+        if (personId is not null)
+        {
+            query = query.Where(t => t.ContactPersonId == personId || t.CoOwners.Any(c => c.PersonId == personId));
+        }
+
+        if (kind is not null)
+        {
+            var domainKind = ToDomain(kind.Value);
+            query = query.Where(t => t.Kind == domainKind);
+        }
+
+        if (activeOn is not null)
+        {
+            query = query.Where(t => t.FromDate <= activeOn && (t.ToDate == null || t.ToDate >= activeOn));
+        }
+
+        var total = await query.CountAsync(cancellationToken);
+        var ordered = (list.Sort, list.Descending) switch
+        {
+            ("fromDate", false) => query.OrderBy(t => t.FromDate).ThenBy(t => t.Id),
+            ("fromDate", true) => query.OrderByDescending(t => t.FromDate).ThenByDescending(t => t.Id),
+            (_, false) => query.OrderBy(t => t.ModifiedAt ?? t.CreatedAt).ThenBy(t => t.Id),
+            (_, true) => query.OrderByDescending(t => t.ModifiedAt ?? t.CreatedAt).ThenByDescending(t => t.Id),
+        };
+        var tenures = await ordered.Skip(list.Skip).Take(list.PageSize).Include(t => t.CoOwners).ToListAsync(cancellationToken);
+        return new PagedList<TenureSummary>(await DescribeAsync(tenures, cancellationToken), list.Page, list.PageSize, total);
+    }
+
+    public async Task<Result<TenureSummary>> GetAsync(long id, CancellationToken cancellationToken)
+    {
+        var tenure = await db.Tenures.AsNoTracking().Include(t => t.CoOwners).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        return tenure is null ? PeopleResults.NotFound : (await DescribeAsync([tenure], cancellationToken))[0];
+    }
+
+    public async Task<Result<CreateTenureResponse>> CreateAsync(CreateTenureRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var check = Build(request);
+        if (!check.IsSuccess)
+        {
+            return Result.Failure<CreateTenureResponse>(check.Errors);
+        }
+
+        return await OverlapSafeAsync(
+            async token =>
+            {
+                var tenures = Build(request).Value;
+                var errors = await CheckReferencesAsync(request.ApartmentId, tenures[0], token);
+                if (errors.Count > 0)
+                {
+                    return Result.Failure<CreateTenureResponse>(errors);
+                }
+
+                foreach (var tenure in tenures)
+                {
+                    if (await OverlapsAsync(tenure, token))
+                    {
+                        return new DomainError(PeopleErrors.TenureOverlap);
+                    }
+                }
+
+                db.Tenures.AddRange(tenures);
+                await db.SaveAsync(token);
+                foreach (var tenure in tenures)
+                {
+                    audit.Record("people.tenure_created", nameof(Tenure), tenure.Id, Changes(tenure));
+                }
+
+                await db.SaveAsync(token);
+                return new CreateTenureResponse(await DescribeAsync(tenures, token));
+            },
+            cancellationToken);
+    }
+
+    public Task<Result<TenureSummary>> UpdateAsync(long id, UpdateTenureRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ChangeAsync(
+            id,
+            "people.tenure_updated",
+            tenure => tenure.Change(request.FromDate, request.ToDate, request.ContactPersonId, Shares(request.CoOwners)),
+            cancellationToken);
+    }
+
+    public Task<Result<TenureSummary>> EndAsync(long id, EndTenureRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ChangeAsync(id, "people.tenure_ended", tenure => tenure.End(request.ToDate), cancellationToken);
+    }
+
+    private static Result<List<Tenure>> Build(CreateTenureRequest request)
+    {
+        if (request.Kind == Contracts.People.TenureKind.Residency)
+        {
+            if (request.OwnerOccupied)
+            {
+                return new DomainError(PeopleErrors.NotApplicable, "ownerOccupied");
+            }
+
+            var residency = Tenure.CreateResidency(request.ApartmentId, request.FromDate, request.ToDate, request.ContactPersonId);
+            return residency.IsSuccess ? new List<Tenure> { residency.Value } : Result.Failure<List<Tenure>>(residency.Errors);
+        }
+
+        var ownership = Tenure.CreateOwnership(request.ApartmentId, request.FromDate, request.ToDate, Shares(request.CoOwners));
+        if (!ownership.IsSuccess)
+        {
+            return Result.Failure<List<Tenure>>(ownership.Errors);
+        }
+
+        var tenures = new List<Tenure> { ownership.Value };
+        if (request.OwnerOccupied)
+        {
+            // An owner-occupied apartment has both tenures (FR-4): the owners' debts and the residents' stay apart.
+            tenures.Add(Tenure.CreateResidency(request.ApartmentId, request.FromDate, request.ToDate, ownership.Value.MainOwnerId()).Value);
+        }
+
+        return tenures;
+    }
+
+    private static List<CoOwnerShare>? Shares(IReadOnlyList<Contracts.People.CoOwnerShare>? shares) =>
+        shares?.Select(s => new CoOwnerShare(s.PersonId, s.SharePercent)).ToList();
+
+    private static TenureKind ToDomain(Contracts.People.TenureKind kind) =>
+        kind == Contracts.People.TenureKind.Ownership ? TenureKind.Ownership : TenureKind.Residency;
+
+    private static object Changes(Tenure tenure) => new
+    {
+        tenure.ApartmentId,
+        Kind = tenure.Kind.ToString(),
+        tenure.FromDate,
+        tenure.ToDate,
+        tenure.ContactPersonId,
+        CoOwners = tenure.CoOwners.Select(c => new { c.PersonId, c.SharePercent }),
+    };
+
+    private async Task<Result<TenureSummary>> ChangeAsync(
+        long id,
+        string action,
+        Func<Tenure, IReadOnlyList<DomainError>> change,
+        CancellationToken cancellationToken) =>
+        await OverlapSafeAsync<TenureSummary>(
+            async token =>
+            {
+                var tenure = await db.Tenures.Include(t => t.CoOwners).SingleOrDefaultAsync(t => t.Id == id, token);
+                if (tenure is null)
+                {
+                    return PeopleResults.NotFound;
+                }
+
+                var before = Changes(tenure);
+                var errors = change(tenure);
+                if (errors.Count == 0)
+                {
+                    errors = await CheckReferencesAsync(tenure.ApartmentId, tenure, token);
+                }
+
+                if (errors.Count > 0)
+                {
+                    return Result.Failure<TenureSummary>(errors);
+                }
+
+                if (await OverlapsAsync(tenure, token))
+                {
+                    return new DomainError(PeopleErrors.TenureOverlap);
+                }
+
+                await db.SaveAsync(token);
+                audit.Record(action, nameof(Tenure), tenure.Id, new { Before = before, After = Changes(tenure) });
+                await db.SaveAsync(token);
+                return (await DescribeAsync([tenure], token))[0];
+            },
+            cancellationToken);
+
+    /// <summary>The apartment and every named person must exist; unknown ids are field errors.</summary>
+    private async Task<List<DomainError>> CheckReferencesAsync(long apartmentId, Tenure tenure, CancellationToken cancellationToken)
+    {
+        var errors = new List<DomainError>();
+        if (!await db.Apartments.AsNoTracking().AnyAsync(a => a.Id == apartmentId, cancellationToken))
+        {
+            errors.Add(new DomainError(PeopleErrors.UnknownReference, "apartmentId"));
+        }
+
+        var personIds = tenure.CoOwners.Select(c => c.PersonId).Append(tenure.ContactPersonId ?? 0).Where(id => id != 0).Distinct().ToList();
+        var known = await db.Persons.AsNoTracking().Where(p => personIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
+        if (tenure.ContactPersonId is { } contact && !known.Contains(contact))
+        {
+            errors.Add(new DomainError(PeopleErrors.UnknownReference, "contactPersonId"));
+        }
+
+        var index = 0;
+        foreach (var coOwner in tenure.CoOwners)
+        {
+            if (!known.Contains(coOwner.PersonId))
+            {
+                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"coOwners[{index}].personId"));
+            }
+
+            index++;
+        }
+
+        return errors;
+    }
+
+    private Task<bool> OverlapsAsync(Tenure tenure, CancellationToken cancellationToken) =>
+        db.Tenures.AsNoTracking().AnyAsync(
+            t => t.Id != tenure.Id
+                && t.ApartmentId == tenure.ApartmentId
+                && t.Kind == tenure.Kind
+                && (t.ToDate == null || t.ToDate >= tenure.FromDate)
+                && (tenure.ToDate == null || t.FromDate <= tenure.ToDate),
+            cancellationToken);
+
+    private async Task<IReadOnlyList<TenureSummary>> DescribeAsync(IReadOnlyCollection<Tenure> tenures, CancellationToken cancellationToken)
+    {
+        var apartmentIds = tenures.Select(t => t.ApartmentId).Distinct().ToList();
+        var numbers = await db.Apartments.AsNoTracking()
+            .Where(a => apartmentIds.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => a.Number, cancellationToken);
+        var personIds = tenures.SelectMany(t => t.CoOwners.Select(c => c.PersonId).Append(t.ContactPersonId ?? 0)).Distinct().ToList();
+        var names = await db.Persons.AsNoTracking()
+            .Where(p => personIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.DisplayName, cancellationToken);
+        return [.. tenures.Select(t => new TenureSummary(
+            t.Id,
+            t.ApartmentId,
+            numbers[t.ApartmentId],
+            t.Kind == TenureKind.Ownership ? Contracts.People.TenureKind.Ownership : Contracts.People.TenureKind.Residency,
+            t.FromDate,
+            t.ToDate,
+            t.ContactPersonId,
+            t.ContactPersonId is { } contact ? names[contact] : null,
+            [.. t.CoOwners.OrderByDescending(c => c.SharePercent).ThenBy(c => c.PersonId)
+                .Select(c => new CoOwnerItem(c.PersonId, names[c.PersonId], c.SharePercent))]))];
+    }
+
+    /// <summary>Runs a command in one transaction; a concurrent overlapping write still gives the domain error.</summary>
+    private async Task<Result<T>> OverlapSafeAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await db.InTransactionAsync(work, cancellationToken);
+        }
+        catch (DbUpdateException e) when (db.IsOverlapViolation(e, OverlapConstraint))
+        {
+            return new DomainError(PeopleErrors.TenureOverlap);
+        }
+    }
+}

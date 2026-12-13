@@ -11,6 +11,7 @@ internal static class ApiRoutes
         api.MapSystemEndpoints();
         api.MapAccessEndpoints();
         api.MapBuildingEndpoints();
+        api.MapPeopleEndpoints();
         return app;
     }
 }

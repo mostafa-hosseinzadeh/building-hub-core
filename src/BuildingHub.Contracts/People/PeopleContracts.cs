@@ -1,0 +1,79 @@
+using System.Text.Json.Serialization;
+
+namespace BuildingHub.Contracts.People;
+
+[JsonConverter(typeof(JsonStringEnumConverter<TenureKind>))]
+public enum TenureKind
+{
+    Ownership,
+    Residency,
+}
+
+/// <summary>A recorded person (R-0002 FR-1). <c>HasAccount</c> says whether a user account is linked.</summary>
+public sealed record PersonSummary(long Id, string DisplayName, string? Phone, string? Email, bool HasAccount);
+
+/// <summary>Creates or changes a person. The phone number is stored in its normalised form.</summary>
+public sealed record SavePersonRequest(string DisplayName, string? Phone, string? Email);
+
+/// <summary>A co-owner and their share in percent, at most two decimals; the shares of a tenure total 100.</summary>
+public sealed record CoOwnerShare(long PersonId, decimal SharePercent);
+
+public sealed record CoOwnerItem(long PersonId, string DisplayName, decimal SharePercent);
+
+/// <summary>
+/// An ownership or residency of an apartment (R-0002 FR-2, FR-3). <c>ToDate</c> is the last day, inclusive, or null
+/// while the tenure runs. A residency without a contact person is shown as "Resident of apartment N" (AC-4).
+/// </summary>
+public sealed record TenureSummary(
+    long Id,
+    long ApartmentId,
+    string ApartmentNumber,
+    TenureKind Kind,
+    DateOnly FromDate,
+    DateOnly? ToDate,
+    long? ContactPersonId,
+    string? ContactPersonName,
+    IReadOnlyList<CoOwnerItem> CoOwners);
+
+/// <summary>
+/// Creates a tenure. An ownership needs <c>CoOwners</c> and no contact; a residency takes an optional
+/// <c>ContactPersonId</c> and no co-owners. <c>OwnerOccupied</c> (ownership only) also creates the residency for the
+/// same dates, with the co-owner with the largest share as its contact (FR-4).
+/// </summary>
+public sealed record CreateTenureRequest(
+    long ApartmentId,
+    TenureKind Kind,
+    DateOnly FromDate,
+    DateOnly? ToDate,
+    long? ContactPersonId,
+    IReadOnlyList<CoOwnerShare>? CoOwners,
+    bool OwnerOccupied = false);
+
+/// <summary>The tenures one create request made: one, or two for an owner-occupied apartment.</summary>
+public sealed record CreateTenureResponse(IReadOnlyList<TenureSummary> Tenures);
+
+/// <summary>Corrects a tenure's dates and people; the apartment and the kind stay.</summary>
+public sealed record UpdateTenureRequest(DateOnly FromDate, DateOnly? ToDate, long? ContactPersonId, IReadOnlyList<CoOwnerShare>? CoOwners);
+
+/// <summary>Ends a tenure on <c>ToDate</c>, the last day, inclusive.</summary>
+public sealed record EndTenureRequest(DateOnly ToDate);
+
+/// <summary>A headcount period of an apartment (R-0002 FR-5). Zero is a valid count.</summary>
+public sealed record HeadcountItem(long Id, long ApartmentId, DateOnly FromDate, DateOnly? ToDate, int Count);
+
+public sealed record CreateHeadcountRequest(long ApartmentId, DateOnly FromDate, DateOnly? ToDate, int Count);
+
+public sealed record UpdateHeadcountRequest(DateOnly FromDate, DateOnly? ToDate, int Count);
+
+/// <summary>An explicit vacancy period of an apartment (R-0002 FR-6).</summary>
+public sealed record VacancyItem(long Id, long ApartmentId, DateOnly FromDate, DateOnly? ToDate, string? Note);
+
+public sealed record CreateVacancyRequest(long ApartmentId, DateOnly FromDate, DateOnly? ToDate, string? Note);
+
+public sealed record UpdateVacancyRequest(DateOnly FromDate, DateOnly? ToDate, string? Note);
+
+/// <summary>A run of days with the same occupancy: vacant without an active residency or inside a vacancy period;
+/// <c>Headcount</c> is null where none was recorded.</summary>
+public sealed record OccupancySegment(DateOnly FromDate, DateOnly ToDate, bool IsVacant, int? Headcount);
+
+public sealed record OccupancyResponse(long ApartmentId, IReadOnlyList<OccupancySegment> Segments);
