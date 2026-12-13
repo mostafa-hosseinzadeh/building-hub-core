@@ -9,8 +9,10 @@ public enum TenureKind
     Residency,
 }
 
-/// <summary>A recorded person (R-0002 FR-1). <c>HasAccount</c> says whether a user account is linked.</summary>
-public sealed record PersonSummary(long Id, string DisplayName, string? Phone, string? Email, bool HasAccount);
+/// <summary>A recorded person (R-0002 FR-1). <c>HasAccount</c> says whether a user account is linked;
+/// <c>UserAccountId</c> names it for the manager and the auditor. Users with a limited scope (past managers, owners,
+/// residents) get phone, email and account only for their own record (R-0004 FR-4).</summary>
+public sealed record PersonSummary(long Id, string DisplayName, string? Phone, string? Email, bool HasAccount, long? UserAccountId);
 
 /// <summary>Creates or changes a person. The phone number is stored in its normalised form.</summary>
 public sealed record SavePersonRequest(string DisplayName, string? Phone, string? Email);

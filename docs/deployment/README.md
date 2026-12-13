@@ -34,7 +34,11 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `FileStorage__Provider` | `Local` | `Local` or `S3` |
 | `FileStorage__LocalPath` | `/data/files` | Mounted volume |
 | `FileStorage__S3__*` | — | Endpoint, bucket, keys (secret) |
-| `Alerting__Email__*` | — | SMTP host, port, user, password (secret), recipients |
+| `Email__From` | — | Sender address; email (password reset links, alerts) is off until this and `Email__Smtp__Host` are set |
+| `Email__Smtp__Host`, `Email__Smtp__Port` | —, `587` | SMTP server |
+| `Email__Smtp__Security` | `StartTls` | `StartTls`, `SslOnConnect` (port 465) or `None` (local relay only) |
+| `Email__Smtp__UserName`, `Email__Smtp__Password` | — | SMTP login; the password is a secret |
+| `Alerting__Email__To__*` | — | Alert recipients |
 | `Alerting__Messenger__Provider` | empty | `Telegram` or `Bale`: which bot posts operations alerts; empty disables messenger alerts |
 | `Alerting__Messenger__ChatId` | — | The `ops-alerts` channel |
 | `Messengers__Telegram__Enabled`, `Messengers__Bale__Enabled` | `false` | Each bot on or off (R-0021 FR-1) |
@@ -56,7 +60,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `App__TotpIssuer` | `BuildingHub` | Name shown in authenticator apps |
 | `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
 | `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
-| `App__PublicBaseUrl` | — | Used for QR links and email links |
+| `App__PublicBaseUrl` | — | Used for QR links and email links; password reset by email needs it (R-0003 FR-5) |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |
 | `FeatureManagement__*` | per flag | Feature flags |
 | `Build__RegistryMirror` | empty | Optional mirror for base images (build argument) |

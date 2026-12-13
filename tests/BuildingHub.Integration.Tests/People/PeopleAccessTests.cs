@@ -8,8 +8,8 @@ using static BuildingHub.Integration.Tests.People.PeopleData;
 
 namespace BuildingHub.Integration.Tests.People;
 
-/// <summary>Who may read and change people, tenures and occupancy, per role (R-0004 FR-3, FR-6, NFR-1). Scoped reads
-/// for past managers, owners and residents arrive in plan step 1.4.</summary>
+/// <summary>Who may read and change people, tenures and occupancy, per role (R-0004 FR-3, FR-6, NFR-1). What past
+/// managers, owners and residents read is in <see cref="DataScopeTests"/>.</summary>
 public sealed class PeopleAccessTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private AppHost _host = null!;

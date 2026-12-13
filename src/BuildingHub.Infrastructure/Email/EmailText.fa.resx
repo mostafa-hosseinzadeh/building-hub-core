@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PasswordResetSubject" xml:space="preserve"><value>بازنشانی گذرواژهٔ BuildingHub</value></data>
+  <data name="PasswordResetBody" xml:space="preserve"><value>{0} گرامی،
+
+درخواستی برای بازنشانی گذرواژهٔ حساب شما در BuildingHub ثبت شد. برای انتخاب گذرواژهٔ تازه، این پیوند را تا ۲۴ ساعت آینده باز کنید:
+
+{1}
+
+اگر این درخواست را شما نداده‌اید، این ایمیل را نادیده بگیرید؛ گذرواژهٔ شما تغییری نمی‌کند.</value></data>
+</root>

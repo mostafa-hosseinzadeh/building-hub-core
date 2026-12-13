@@ -7,7 +7,6 @@ using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Errors;
-using BuildingHub.Domain.Access;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -77,14 +76,21 @@ internal static class AccessEndpoints
         return access;
     }
 
-    private static async Task<IResult> GetSessionAsync(HttpContext context, IAntiforgery antiforgery, IAppDb db, CancellationToken cancellationToken)
+    private static async Task<IResult> GetSessionAsync(
+        HttpContext context,
+        IAntiforgery antiforgery,
+        IAppDb db,
+        UserManager<UserAccount> users,
+        PasswordResetEmails resetEmails,
+        CancellationToken cancellationToken)
     {
         var user = context.User;
         var token = antiforgery.GetAndStoreTokens(context).RequestToken ?? "";
         var setupRequired = !await db.Buildings.AnyAsync(cancellationToken);
-        if (user.Identity?.IsAuthenticated != true)
+        var account = user.Identity?.IsAuthenticated == true ? await users.GetUserAsync(user) : null;
+        if (account is null)
         {
-            return TypedResults.Ok(new SessionResponse(false, null, null, [], false, setupRequired, token));
+            return TypedResults.Ok(new SessionResponse(false, null, null, [], false, setupRequired, token, null, resetEmails.IsAvailable));
         }
 
         var roles = user.FindAll(ClaimTypes.Role)
@@ -98,7 +104,9 @@ internal static class AccessEndpoints
             roles,
             user.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired),
             setupRequired,
-            token));
+            token,
+            AccountEndpoints.Preferences(account),
+            resetEmails.IsAvailable));
     }
 
     private static async Task<IResult> LoginAsync(
@@ -209,7 +217,7 @@ internal static class AccessEndpoints
         var issuer = configuration["App:TotpIssuer"] is { Length: > 0 } configured ? configured : "BuildingHub";
         var uri = string.Create(
             CultureInfo.InvariantCulture,
-            $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(user.UserName ?? "")}?secret={key}&issuer={Uri.EscapeDataString(issuer)}&digits=6");
+            $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(user.UserName ?? user.PhoneNumber ?? "")}?secret={key}&issuer={Uri.EscapeDataString(issuer)}&digits=6");
         using var generator = new QRCodeGenerator();
         using var data = generator.CreateQrCode(uri, QRCodeGenerator.ECCLevel.M);
         var svg = new SvgQRCode(data).GetGraphic(4);
@@ -251,22 +259,8 @@ internal static class AccessEndpoints
         return TypedResults.Ok(new TotpEnableResponse([.. codes]));
     }
 
-    private static async Task<UserAccount?> FindByLoginAsync(UserManager<UserAccount> users, string? login)
-    {
-        var text = login?.Trim() ?? "";
-        if (text.Length == 0)
-        {
-            return null;
-        }
-
-        var phone = AccountRules.NormalizePhone(text);
-        if (phone is not null && !text.Any(char.IsAsciiLetter))
-        {
-            return await users.Users.SingleOrDefaultAsync(u => u.PhoneNumber == phone);
-        }
-
-        return await users.FindByNameAsync(text.ToLowerInvariant());
-    }
+    private static Task<UserAccount?> FindByLoginAsync(UserManager<UserAccount> users, string? login) =>
+        UserAccountService.FindUserByLoginAsync(users, login, CancellationToken.None);
 
     /// <summary>Failures count towards lockout only within the lockout window (R-0003 AC-4: 5 failures in 15 minutes).</summary>
     private static async Task ForgetStaleFailuresAsync(UserManager<UserAccount> users, UserAccount user, TimeProvider clock)

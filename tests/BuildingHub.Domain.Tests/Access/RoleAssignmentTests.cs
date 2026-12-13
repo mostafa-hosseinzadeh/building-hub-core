@@ -29,4 +29,31 @@ public sealed class RoleAssignmentTests
     [InlineData(Role.Resident)]
     public void Roles_from_terms_and_tenures_are_not_assignable(Role role) =>
         Assert.Equal("access.role_not_assignable", Assert.Single(RoleAssignment.Create(7, role, From).Errors).Code);
+
+    [Fact]
+    public void The_manager_refusal_names_no_field_so_it_is_not_a_validation_error() =>
+        Assert.Null(Assert.Single(RoleAssignment.Create(7, Role.Manager, From).Errors).Field);
+
+    [Fact]
+    public void Assignments_of_one_role_to_one_user_overlap_when_their_dates_do()
+    {
+        var first = RoleAssignment.Create(7, Role.Auditor, From, From.AddDays(9)).Value;
+
+        Assert.True(first.Overlaps(RoleAssignment.Create(7, Role.Auditor, From.AddDays(9)).Value));
+        Assert.False(first.Overlaps(RoleAssignment.Create(7, Role.Auditor, From.AddDays(10)).Value));
+        Assert.False(first.Overlaps(RoleAssignment.Create(7, Role.Administrator, From).Value));
+        Assert.False(first.Overlaps(RoleAssignment.Create(8, Role.Auditor, From).Value));
+    }
+
+    [Fact]
+    public void An_assignment_ends_on_its_last_day_and_never_before_it_starts()
+    {
+        var assignment = RoleAssignment.Create(7, Role.Auditor, From).Value;
+
+        Assert.Equal("validation.end_before_start", Assert.Single(assignment.End(From.AddDays(-1))).Code);
+        Assert.Null(assignment.ToDate);
+        Assert.Empty(assignment.End(From));
+        Assert.True(assignment.IsActiveOn(From));
+        Assert.False(assignment.IsActiveOn(From.AddDays(1)));
+    }
 }

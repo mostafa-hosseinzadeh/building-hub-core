@@ -4,6 +4,17 @@ using System.Text;
 
 namespace BuildingHub.Domain.Audit;
 
+/// <summary>Where an action came from (R-0021: bot actions are audited with their channel).</summary>
+public enum AuditChannel
+{
+    Web,
+    Telegram,
+    Bale,
+
+    /// <summary>Background jobs and migrations, without a user.</summary>
+    System,
+}
+
 /// <summary>
 /// One append-only audit record (docs/security/README.md). Events form a hash chain: each hash covers the event's
 /// fields and the previous event's hash, so a changed or removed row breaks every later hash. A database trigger
@@ -31,6 +42,8 @@ public sealed class AuditEvent
     /// <summary>The role the user acted as (R-0004 FR-7), or null when no role applies.</summary>
     public string? ActingRole { get; private set; }
 
+    public AuditChannel Channel { get; private set; }
+
     /// <summary>A stable dotted name such as <c>access.login_failed</c>.</summary>
     public string Action { get; private set; }
 
@@ -52,6 +65,7 @@ public sealed class AuditEvent
         DateTimeOffset occurredAt,
         long? userId,
         string? actingRole,
+        AuditChannel channel,
         string action,
         string entityType,
         string? entityId,
@@ -66,6 +80,7 @@ public sealed class AuditEvent
             OccurredAt = utc.AddTicks(-(utc.Ticks % 10)),
             UserId = userId,
             ActingRole = actingRole,
+            Channel = channel,
             Action = action,
             EntityType = entityType,
             EntityId = entityId,
@@ -88,6 +103,7 @@ public sealed class AuditEvent
             OccurredAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'", CultureInfo.InvariantCulture),
             UserId?.ToString(CultureInfo.InvariantCulture) ?? "",
             ActingRole ?? "",
+            Channel.ToString(),
             Action,
             EntityType,
             EntityId ?? "",

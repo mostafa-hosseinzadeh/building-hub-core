@@ -1,3 +1,4 @@
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.People;
@@ -10,25 +11,34 @@ namespace BuildingHub.Application.People;
 /// <summary>
 /// Headcounts and vacancy periods per apartment, and the day-by-day occupancy that charges use (R-0002 FR-5, FR-6,
 /// FR-8). Both kinds of period are corrected or deleted freely: an issued charge keeps the inputs it used (M3).
+/// Reads are cut to the days of the apartment the user's <see cref="DataScope"/> shows (R-0004 FR-4, FR-5).
 /// </summary>
-public sealed class Occupancy(IAppDb db, AuditLog audit)
+public sealed class Occupancy(IAppDb db, AuditLog audit, DataScopes scopes)
 {
     public const string HeadcountOverlapConstraint = "EX_Headcount_NoOverlap";
     public const string VacancyOverlapConstraint = "EX_VacancyPeriod_NoOverlap";
 
-    public async Task<IReadOnlyList<HeadcountItem>> ListHeadcountsAsync(long apartmentId, CancellationToken cancellationToken) =>
-        [.. (await db.Headcounts.AsNoTracking()
-                .Where(h => h.ApartmentId == apartmentId)
-                .OrderBy(h => h.FromDate)
-                .ToListAsync(cancellationToken))
-            .Select(ToItem)];
+    public async Task<IReadOnlyList<HeadcountItem>> ListHeadcountsAsync(long apartmentId, CancellationToken cancellationToken)
+    {
+        var windows = (await scopes.GetAsync(cancellationToken)).WindowsFor(apartmentId);
+        var headcounts = await db.Headcounts.AsNoTracking()
+            .Where(h => h.ApartmentId == apartmentId)
+            .OrderBy(h => h.FromDate)
+            .ToListAsync(cancellationToken);
+        return [.. headcounts.SelectMany(h => DateWindow.Clip(h.FromDate, h.ToDate, windows)
+            .Select(w => new HeadcountItem(h.Id, h.ApartmentId, w.From, w.To, h.Count)))];
+    }
 
-    public async Task<IReadOnlyList<VacancyItem>> ListVacanciesAsync(long apartmentId, CancellationToken cancellationToken) =>
-        [.. (await db.VacancyPeriods.AsNoTracking()
-                .Where(v => v.ApartmentId == apartmentId)
-                .OrderBy(v => v.FromDate)
-                .ToListAsync(cancellationToken))
-            .Select(ToItem)];
+    public async Task<IReadOnlyList<VacancyItem>> ListVacanciesAsync(long apartmentId, CancellationToken cancellationToken)
+    {
+        var windows = (await scopes.GetAsync(cancellationToken)).WindowsFor(apartmentId);
+        var vacancies = await db.VacancyPeriods.AsNoTracking()
+            .Where(v => v.ApartmentId == apartmentId)
+            .OrderBy(v => v.FromDate)
+            .ToListAsync(cancellationToken);
+        return [.. vacancies.SelectMany(v => DateWindow.Clip(v.FromDate, v.ToDate, windows)
+            .Select(w => new VacancyItem(v.Id, v.ApartmentId, w.From, w.To, v.Note)))];
+    }
 
     public Task<Result<HeadcountItem>> CreateHeadcountAsync(CreateHeadcountRequest request, CancellationToken cancellationToken)
     {
@@ -199,7 +209,8 @@ public sealed class Occupancy(IAppDb db, AuditLog audit)
             return new DomainError(PeopleErrors.OutOfRange, "to");
         }
 
-        if (!await ApartmentExistsAsync(apartmentId, cancellationToken))
+        var windows = (await scopes.GetAsync(cancellationToken)).WindowsFor(apartmentId);
+        if (!windows.Any(w => w.Overlaps(from, to)) || !await ApartmentExistsAsync(apartmentId, cancellationToken))
         {
             return PeopleResults.NotFound;
         }
@@ -217,7 +228,8 @@ public sealed class Occupancy(IAppDb db, AuditLog audit)
         var segments = OccupancyCalculator.Segments(range, residencies, vacancies, headcounts);
         return new OccupancyResponse(
             apartmentId,
-            [.. segments.Select(s => new Contracts.People.OccupancySegment(s.Days.Start, s.Days.End, s.IsVacant, s.Headcount))]);
+            [.. segments.SelectMany(s => DateWindow.Clip(s.Days.Start, s.Days.End, windows)
+                .Select(w => new Contracts.People.OccupancySegment(w.From, w.To!.Value, s.IsVacant, s.Headcount)))]);
     }
 
     private static HeadcountItem ToItem(Headcount h) => new(h.Id, h.ApartmentId, h.FromDate, h.ToDate, h.Count);

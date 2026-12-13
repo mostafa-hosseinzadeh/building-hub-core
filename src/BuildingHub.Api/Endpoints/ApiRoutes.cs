@@ -10,6 +10,7 @@ internal static class ApiRoutes
         var api = app.MapGroup(Prefix);
         api.MapSystemEndpoints();
         api.MapAccessEndpoints();
+        api.MapAccountEndpoints();
         api.MapBuildingEndpoints();
         api.MapPeopleEndpoints();
         return app;

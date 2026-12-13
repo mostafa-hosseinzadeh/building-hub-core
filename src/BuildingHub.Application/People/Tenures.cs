@@ -1,3 +1,4 @@
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Common;
@@ -15,7 +16,7 @@ namespace BuildingHub.Application.People;
 /// guaranteed by the database exclusion constraint, which also catches two requests racing each other.
 /// Dates and people can still be corrected; once charges attach to tenures (M3) such corrections will be limited.
 /// </summary>
-public sealed class Tenures(IAppDb db, AuditLog audit)
+public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
 {
     /// <summary>The database constraint that keeps tenures of one kind from overlapping for an apartment.</summary>
     public const string OverlapConstraint = "EX_Tenure_NoOverlap";
@@ -40,7 +41,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit)
         }
 
         var list = parsed.Value;
-        var query = db.Tenures.AsNoTracking();
+        var query = db.Tenures.AsNoTracking().Where((await scopes.GetAsync(cancellationToken)).TenureFilter());
         if (apartmentId is not null)
         {
             query = query.Where(t => t.ApartmentId == apartmentId);
@@ -76,7 +77,10 @@ public sealed class Tenures(IAppDb db, AuditLog audit)
 
     public async Task<Result<TenureSummary>> GetAsync(long id, CancellationToken cancellationToken)
     {
-        var tenure = await db.Tenures.AsNoTracking().Include(t => t.CoOwners).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        var tenure = await db.Tenures.AsNoTracking()
+            .Where((await scopes.GetAsync(cancellationToken)).TenureFilter())
+            .Include(t => t.CoOwners)
+            .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
         return tenure is null ? PeopleResults.NotFound : (await DescribeAsync([tenure], cancellationToken))[0];
     }
 

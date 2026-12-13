@@ -23,6 +23,12 @@ internal static class Problems
         [ErrorCodes.LockedOut] = StatusCodes.Status423Locked,
         [ErrorCodes.SetupCodeInvalid] = StatusCodes.Status403Forbidden,
         [ErrorCodes.ForbiddenRole] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.AdministratorOnly] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.RoleAlreadyAssigned] = StatusCodes.Status409Conflict,
+        [ErrorCodes.LastAdministrator] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountAlreadyActive] = StatusCodes.Status409Conflict,
+        [ErrorCodes.PersonHasAccount] = StatusCodes.Status409Conflict,
+        [ErrorCodes.EmailResetUnavailable] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

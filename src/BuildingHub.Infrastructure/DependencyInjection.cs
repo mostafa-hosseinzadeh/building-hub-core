@@ -1,6 +1,7 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
 using BuildingHub.Infrastructure.Access;
+using BuildingHub.Infrastructure.Email;
 using BuildingHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -17,6 +18,11 @@ public static class DependencyInjection
             options.UseBuildingHubDatabase(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
         services.AddScoped<IAppDb>(provider => provider.GetRequiredService<BuildingHubDbContext>());
         services.AddScoped<IUserAccounts, UserAccountService>();
+        services.AddScoped<PasswordResetEmails>();
+        services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section);
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<EmailOutbox>();
+        services.AddHostedService<EmailOutboxWorker>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");
         services.AddSingleton<DataProtectionKeyStore>();

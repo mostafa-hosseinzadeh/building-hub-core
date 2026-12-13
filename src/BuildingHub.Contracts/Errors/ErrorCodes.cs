@@ -32,6 +32,17 @@ public static class ErrorCodes
     public const string RoleNotAssignable = "access.role_not_assignable";
     public const string TotpAlreadyEnabled = "access.totp_already_enabled";
     public const string TotpLoginExpired = "access.totp_login_expired";
+    public const string RoleAlreadyAssigned = "access.role_already_assigned";
+    public const string LastAdministrator = "access.last_administrator";
+    public const string AdministratorOnly = "access.administrator_only";
+    public const string AccountAlreadyActive = "access.account_already_active";
+    public const string PersonHasAccount = "access.person_has_account";
+    public const string CodeInvalid = "access.code_invalid";
+    public const string ResetCodeExpired = "access.reset_code_expired";
+    public const string InvitationExpired = "access.invitation_expired";
+    public const string ResetLinkInvalid = "access.reset_link_invalid";
+    public const string EmailResetUnavailable = "access.email_reset_unavailable";
+    public const string WrongPassword = "access.wrong_password";
 
     // Building (R-0001)
     public const string BuildingAlreadyExists = "building.already_exists";

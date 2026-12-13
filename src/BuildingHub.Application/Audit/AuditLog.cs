@@ -17,6 +17,7 @@ public sealed class AuditLog(IAppDb db, IRequestContext request, TimeProvider cl
             clock.GetUtcNow(),
             userId ?? request.UserId,
             request.ActingRole?.ToString(),
+            request.Channel,
             action,
             entityType,
             entityId?.ToString(),

@@ -10,7 +10,7 @@ public sealed class PersonTests
         var person = Person.Create("  Sample Owner ", "+98 912 000 0099", null).Value;
 
         Assert.Equal("Sample Owner", person.DisplayName);
-        Assert.Equal("09120000099", person.Phone);
+        Assert.Equal("+989120000099", person.Phone);
         Assert.Null(person.Email);
         Assert.Null(person.UserAccountId);
     }

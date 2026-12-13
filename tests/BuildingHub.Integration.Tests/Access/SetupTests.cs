@@ -35,7 +35,7 @@ public sealed class SetupTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(result.ManagerUserId, term.UserId);
         Assert.Null(term.EndedAt);
         Assert.Equal(["admin", "manager"], users.Select(u => u.UserName));
-        Assert.Equal(["09120000001", "09120000002"], users.Select(u => u.PhoneNumber));
+        Assert.Equal(["+989120000001", "+989120000002"], users.Select(u => u.PhoneNumber));
         Assert.Contains("building.setup", audit);
     }
 

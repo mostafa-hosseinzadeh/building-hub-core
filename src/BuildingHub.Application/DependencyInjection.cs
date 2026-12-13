@@ -12,6 +12,9 @@ public static class DependencyInjection
     {
         services.AddScoped<AuditLog>();
         services.AddScoped<UserRoles>();
+        services.AddScoped<DataScopes>();
+        services.AddScoped<Accounts>();
+        services.AddScoped<RoleAssignments>();
         services.AddScoped<SetupBuilding>();
         services.AddScoped<BuildingSettings>();
         services.AddScoped<Apartments>();

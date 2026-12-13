@@ -37,7 +37,9 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | `People.PersonBankIdentifier` | PersonId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
+| `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building) |
 | `Access.RoleAssignment` | UserId, Role, FromDate, ToDate |
+| `Access.AccessCode` | UserId, Purpose (Invitation, PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` | DecisionDate, Source, Title, Notes |
 | `Rules.Rule` / `Rules.RuleVersion` | Key, Category / RuleId, DecisionId, EffectiveFrom, EffectiveTo, TextFa, TextEn, Settings (jsonb), IsLocked |
@@ -82,7 +84,8 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | Debit xor credit | `CHECK (("Debit" > 0 AND "Credit" = 0) OR ("Credit" > 0 AND "Debit" = 0))` |
 | No posting to closed years | Trigger checks `FiscalYear.Status` and date range on insert |
 | Gap-free numbers | Counter row locked `FOR UPDATE` in the posting transaction; `UNIQUE ("FiscalYearId", "Number")` |
-| No overlapping tenures, headcounts, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension) |
+| No overlapping tenures, headcounts, vacancy periods, role assignments, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension) |
+| Phone numbers in international form | `CHECK ("PhoneNumber" LIKE '+%')` on `Access.UserAccount` |
 | One open management term | Unique index `IX_ManagementTerm_Open` on `(true)` `WHERE "EndedAt" IS NULL` |
 | One active bank account | Partial unique index on `Kind = 'Bank' AND "ActiveTo" IS NULL` |
 | Paid ≤ amount | `CHECK ("PaidAmount" <= "Amount")` |

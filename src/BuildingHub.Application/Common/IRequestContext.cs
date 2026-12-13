@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Audit;
 
 namespace BuildingHub.Application.Common;
 
@@ -9,6 +10,12 @@ public interface IRequestContext
 
     /// <summary>The role the endpoint is used as: the first of the endpoint's roles that the user holds.</summary>
     Role? ActingRole { get; }
+
+    /// <summary>Where the request came from; every HTTP request of the site is <see cref="AuditChannel.Web"/>.</summary>
+    AuditChannel Channel { get; }
+
+    /// <summary>The roles the signed-in user holds now, from the session (refreshed every minute).</summary>
+    IReadOnlySet<Role> Roles { get; }
 
     string CorrelationId { get; }
 }

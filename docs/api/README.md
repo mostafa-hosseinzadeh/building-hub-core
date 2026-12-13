@@ -27,7 +27,23 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 
 ## Session
 
-The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`.
+The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`. The session also carries the user's display preferences (null values follow the building) and whether "forgot password" can send email.
+
+## Accounts
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET`/`POST access/account/preferences` | signed in | Language, currency unit, digits, calendar (R-0003 FR-6) |
+| `POST access/account/password` | signed in | Change the password with the current one |
+| `POST access/password/forgot` | anyone | Email a reset link; always 202, 409 `access.email_reset_unavailable` without email |
+| `POST access/password/reset` | anyone | New password with the emailed link's user id and token |
+| `POST access/password/redeem` | anyone | New password with an invitation or reset code |
+| `GET access/users`, `GET access/users/{id}`, `POST access/users` | administrator | Accounts; a new account gets an invitation code |
+| `POST people/persons/{id}/invite` | manager | Account for a recorded person, with an invitation code |
+| `POST access/users/{id}/invitation`, `.../reset-code`, `.../phone` | administrator; manager for accounts without a privileged role | Codes and phone changes (R-0003 FR-9) |
+| `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator and auditor roles (R-0004 FR-3) |
+
+Codes are returned once, in `IssuedCodeResponse`; they never appear in URLs.
 
 ## Errors
 
