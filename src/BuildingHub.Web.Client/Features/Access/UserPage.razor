@@ -182,6 +182,11 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (!Session.Has(Role.Administrator))
+        {
+            return;
+        }
+
         await LoadAsync();
         await LoadRolesAsync();
     }

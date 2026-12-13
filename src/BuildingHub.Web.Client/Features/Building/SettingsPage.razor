@@ -66,7 +66,7 @@
         (_name ?? string.Empty) != s.Name || (_address ?? string.Empty) != (s.Address ?? string.Empty) || _goLive != s.GoLiveDate
         || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {

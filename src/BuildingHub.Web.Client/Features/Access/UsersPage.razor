@@ -7,6 +7,7 @@
 @inject IStringLocalizer<Strings> L
 @inject ApiClient Api
 @inject NavigationManager Navigation
+@inject BuildingHub.Web.Client.Session.SessionState Session
 
 @* Users and roles (R-0003 FR-2, FR-9; R-0004 FR-3), from prototypes/m1/users.html. Owners and residents get their
    account from the people page so that it links to their person; this page is for auditors and administrators. *@
@@ -103,7 +104,7 @@
     private bool _tried;
     private ApiProblem? _problem;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {

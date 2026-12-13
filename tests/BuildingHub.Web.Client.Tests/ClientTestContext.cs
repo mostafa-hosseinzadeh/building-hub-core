@@ -1,26 +1,89 @@
 using System.Globalization;
+using BuildingHub.Contracts.Access;
+using BuildingHub.Contracts.Building;
+using BuildingHub.Web.Client.Api;
+using BuildingHub.Web.Client.Session;
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace BuildingHub.Web.Client.Tests;
 
-/// <summary>A bUnit context with the client's services, in the given UI language.</summary>
+/// <summary>
+/// A bUnit context with the client's services, in the given UI language, talking to a <see cref="FakeApi"/>. Display
+/// options are the defaults (Jalali, Western digits) unless a test sets them.
+/// </summary>
 public abstract class ClientTestContext : BunitContext
 {
+    public static readonly BuildingResponse SampleBuilding =
+        new("Sample Tower", null, "Asia/Tehran", 1, 1, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western, IsLive: true);
+
     private readonly CultureInfo _previousUiCulture = CultureInfo.CurrentUICulture;
 
     protected ClientTestContext(string language = "fa")
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        DisplayOptions.Current = DisplayOptions.Default with { Language = language == "en" ? InterfaceLanguage.En : InterfaceLanguage.Fa };
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddFluentUIComponents();
         Services.AddLocalization();
+        Services.AddSingleton(new HttpClient(Api) { BaseAddress = new Uri("https://building.test/") });
+        Services.AddSingleton<ApiClient>();
+        Services.AddSingleton<SessionState>();
+        Services.AddSingleton<BrowserPage>();
+    }
+
+    protected FakeApi Api { get; } = new();
+
+    /// <summary>Signs in with the given roles, as the session endpoint would report it.</summary>
+    protected async Task SignInAsync(long userId = 1, params Role[] roles)
+    {
+        Api.Json("GET access/session", new SessionResponse(true, userId, "Sample User", roles, false, false, "csrf-token", null, false))
+           .Json("GET building", SampleBuilding);
+        await Services.GetRequiredService<SessionState>().LoadAsync();
+    }
+
+    /// <summary>A visitor who is not signed in.</summary>
+    protected async Task SignedOutAsync(bool setupRequired = false)
+    {
+        Api.Json("GET access/session", new SessionResponse(false, null, null, [], false, setupRequired, "csrf-token", null, false));
+        await Services.GetRequiredService<SessionState>().LoadAsync();
+    }
+
+    /// <summary>Types into the text field with this label, as the input event would.</summary>
+    protected static Task TypeAsync(IRenderedComponent<IComponent> cut, string label, string value)
+    {
+        var field = cut.FindComponents<Client.Components.TextField>().Single(f => f.Instance.Label == label);
+        return cut.InvokeAsync(() => field.FindComponent<FluentTextInput>().Instance.ValueChanged.InvokeAsync(value));
+    }
+
+    /// <summary>Clicks the Fluent button with this exact text; the last one when several match.</summary>
+    protected static Task ClickAsync(IRenderedComponent<IComponent> cut, string text)
+    {
+        var button = cut.FindComponents<FluentButton>().Last(b => b.Find("fluent-button").TextContent.Trim() == text);
+        // bUnit parses each component's markup on its own, so the form is found from the page.
+        var form = button.Instance.Type == ButtonType.Submit
+            ? cut.FindAll("form").LastOrDefault(f => f.QuerySelectorAll("fluent-button").Any(b => b.TextContent.Trim() == text))
+            : null;
+        if (form is not null)
+        {
+            return form.SubmitAsync();
+        }
+
+        return cut.InvokeAsync(() => button.Instance.OnClick.InvokeAsync(new MouseEventArgs()));
     }
 
     protected override void Dispose(bool disposing)
     {
         CultureInfo.CurrentUICulture = _previousUiCulture;
+        DisplayOptions.Current = DisplayOptions.Default;
+        if (disposing)
+        {
+            Api.Dispose();
+        }
+
         base.Dispose(disposing);
     }
 }
