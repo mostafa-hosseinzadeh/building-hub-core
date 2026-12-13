@@ -9,7 +9,7 @@
     document.querySelectorAll(".proto-bar [data-show]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.show === name)));
   }
 
-  // Digit style: a building setting drawn by the font (ADR 0019); the text itself always holds Western digits.
+  // Digit style: building default or the user's override, drawn by the font (ADR 0019); the text itself always holds Western digits.
   function setDigits(style) {
     root.classList.toggle("persian-digits", style === "persian");
     document.querySelectorAll(".proto-bar [data-digits]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.digits === style)));
@@ -23,7 +23,7 @@
     if (states.length) {
       html.push("<span>حالت:</span>" + states.map(s => `<button type="button" data-show="${s}">${bar.dataset["label" + s.replace(/(^|-)(.)/g, (m, a, c) => c.toUpperCase())] || s}</button>`).join(""));
     }
-    html.push('<span>شکل ارقام (تنظیم ساختمان):</span><button type="button" data-digits="western">لاتین</button><button type="button" data-digits="persian">فارسی</button>');
+    html.push('<span>شکل ارقام:</span><button type="button" data-digits="western">لاتین</button><button type="button" data-digits="persian">فارسی</button>');
     html.push('<button type="button" data-theme>روشن / تیره</button>');
     bar.innerHTML = html.join(" ");
     bar.addEventListener("click", e => {
