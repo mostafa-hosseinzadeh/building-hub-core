@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فعال‌سازی تأیید دومرحله‌ای — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="setup wrong codes" data-label-setup="افزودن به برنامه" data-label-wrong="کد نادرست" data-label-codes="کدهای بازیابی"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مم</span> مدیر نمونه</span>
+  <button class="link" type="button" style="color: inherit">خروج</button>
+</header>
+
+<main class="medium">
+  <div class="proto-note">R-0003 FR-4, AC-1: مدیر سامانه، مدیر ساختمان، مدیر ورودی و حسابرس پیش از هر صفحهٔ دیگری باید تأیید دومرحله‌ای را فعال کنند؛ تا آن زمان فقط همین صفحه باز است. کلید هم به شکل متن و پیوند داده می‌شود، چون گوشی نمی‌تواند کد QR صفحهٔ خودش را اسکن کند.</div>
+
+  <section class="card" data-state="setup wrong">
+    <ol class="steps" aria-label="مراحل">
+      <li aria-current="step">افزودن به برنامه</li>
+      <li>تأیید کد</li>
+      <li>کدهای بازیابی</li>
+    </ol>
+    <h1>فعال‌سازی تأیید دومرحله‌ای</h1>
+    <p>نقش شما به ورود دومرحله‌ای نیاز دارد. یک برنامهٔ احراز هویت (مثل Google Authenticator، Microsoft Authenticator یا FreeOTP) نصب کنید و یکی از این راه‌ها را به کار ببرید:</p>
+
+    <div class="row">
+      <div>
+        <h2>روی همین گوشی</h2>
+        <p><a class="button primary" href="#">باز کردن در برنامهٔ احراز هویت</a></p>
+        <p class="small muted">پیوند <span class="ltr">otpauth://</span> مستقیم برنامه را باز می‌کند.</p>
+        <h2>وارد کردن دستی کلید</h2>
+        <div class="code-box" style="font-size: 16px" aria-label="کلید">jbsw y3dp ehpk 3pxp</div>
+        <p><button type="button" class="link">رونوشت کلید</button></p>
+      </div>
+      <div>
+        <h2>از گوشی دیگر</h2>
+        <svg width="168" height="168" viewBox="0 0 21 21" role="img" aria-label="کد QR (نمونه)" style="background: #fff; padding: 6px; border: 1px solid var(--stroke)">
+          <path fill="#000" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h3v1H9zM8 5h2v2H8zM11 6h2v3h-2zM8 8h2v1H8zM0 8h2v1H0zM3 9h3v1H3zM14 8h3v1h-3zM18 9h3v2h-3zM8 10h4v1H8zM13 11h2v2h-2zM16 12h2v2h-2zM9 13h2v3H9zM12 14h1v4h-1zM14 15h3v1h-3zM19 15h2v2h-2zM8 18h3v2H8zM14 17h2v4h-2zM17 18h3v1h-3zM19 20h2v1h-2z"/>
+        </svg>
+      </div>
+    </div>
+
+    <h2>تأیید</h2>
+    <div class="field" style="max-inline-size: 14rem">
+      <label for="code">کد شش‌رقمی برنامه</label>
+      <input id="code" class="ltr" inputmode="numeric" autocomplete="one-time-code" aria-describedby="code-error" value="482 913">
+      <div class="error-text" id="code-error" data-state="wrong">کد درست نیست. ساعت گوشی را بررسی کنید؛ باید خودکار تنظیم شود.</div>
+    </div>
+    <div class="actions"><button class="primary" type="button" data-go="codes">فعال‌سازی</button></div>
+  </section>
+
+  <section class="card" data-state="codes">
+    <ol class="steps" aria-label="مراحل">
+      <li class="done">افزودن به برنامه</li>
+      <li class="done">تأیید کد</li>
+      <li aria-current="step">کدهای بازیابی</li>
+    </ol>
+    <h1>کدهای بازیابی را نگه دارید</h1>
+    <div class="message warning">این کدها فقط یک بار نشان داده می‌شوند. اگر گوشی گم شود، هر کد یک بار به جای کد برنامه کار می‌کند. آن‌ها را چاپ کنید یا در جای امنی جدا از گوشی بگذارید.</div>
+    <div class="code-box" style="font-size: 15px; line-height: 2; columns: 2">
+      4F7KQ-2MX9P<br>9TDA3-KQ7LZ<br>B2NPV-8XW4C<br>H6RJM-1QZ5T<br>Q8LWE-3VN2K<br>
+      T3XCB-7PM9R<br>W5ZHN-4KD8Q<br>X1GQT-6RF3M<br>Y7MVP-2LB4W<br>Z9DKR-5HT1N
+    </div>
+    <div class="actions">
+      <button type="button">رونوشت</button>
+      <button type="button">چاپ</button>
+      <a class="button primary" href="apartments.html">آن‌ها را نگه داشتم، ادامه</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سکونت و مالکیت — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="overview ownership shares residency overlap end headcount vacancy" data-label-overview="نمای واحد" data-label-ownership="مالکیت تازه" data-label-shares="جمع سهم‌ها نادرست" data-label-residency="سکونت تازه" data-label-overlap="هم‌پوشانی" data-label-end="پایان سکونت" data-label-headcount="جمعیت" data-label-vacancy="خالی بودن"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مم</span> مدیر نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">کار روزانه</div>
+  <a href="people.html">اشخاص</a>
+  <a href="apartment.html" aria-current="page">سکونت و مالکیت</a>
+  <div class="group">ساختمان</div>
+  <a href="apartments.html">واحدها</a>
+  <div class="group">حساب من</div>
+  <a href="account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0002 FR-2 تا FR-6، FR-8؛ AC-1، AC-2، AC-4، AC-5. همه‌چیز یک واحد در یک صفحه: مالکان، ساکنان، جمعیت و دوره‌های خالی، با یک نوار زمانی. سکونت بی شخص رابط با عنوان «ساکن واحد 5» نشان داده می‌شود.</div>
+
+<div class="toolbar">
+  <div><label for="apartment">واحد</label><select id="apartment"><option>1</option><option>2</option><option selected>5</option><option>6</option><option>8</option></select></div>
+  <div class="grow"></div>
+  <button type="button" data-go="ownership">مالکیت تازه</button>
+  <button type="button" data-go="residency">سکونت تازه</button>
+  <button type="button" data-go="headcount">جمعیت</button>
+  <button type="button" data-go="vacancy">دورهٔ خالی</button>
+</div>
+<h1>واحد 5</h1>
+
+<section class="card" aria-labelledby="timeline-title">
+  <h2 id="timeline-title" style="margin-block-start: 0">نوار زمانی</h2>
+  <div class="toolbar"><div><label for="range">بازه</label><select id="range"><option>1403 تا 1405</option><option>سال 1405</option></select></div></div>
+  <div class="timeline" role="img" aria-label="مالکیت از 1403/01/01 بی پایان؛ ساکن واحد 5 از 1403/01/01 تا 1403/12/29؛ خالی 1403/12/30؛ مریم نمونه ساکن از 1404/01/01؛ جمعیت 3 سپس 2 سپس 0 در دورهٔ سفر.">
+    <div class="axis"><div></div><div><span>1403</span><span>1404</span><span>1405</span><span>1406</span></div></div>
+    <div class="lane"><div>مالکیت</div><div class="track"><div class="bar open" style="inset-inline-start: 0; inline-size: 100%">مریم نمونه 60٪، رضا آزمایشی 40٪</div></div></div>
+    <div class="lane"><div>سکونت</div><div class="track">
+      <div class="bar" style="inset-inline-start: 0; inline-size: 33%">ساکن واحد 5</div>
+      <div class="bar vacant" style="inset-inline-start: 33%; inline-size: 0.6%" title="خالی"></div>
+      <div class="bar open" style="inset-inline-start: 33.6%; inline-size: 66.4%">مریم نمونه</div>
+    </div></div>
+    <div class="lane"><div>جمعیت</div><div class="track">
+      <div class="bar" style="inset-inline-start: 0; inline-size: 33%">3 نفر</div>
+      <div class="bar" style="inset-inline-start: 33.6%; inline-size: 40%">2 نفر</div>
+      <div class="bar vacant" style="inset-inline-start: 73.6%; inline-size: 6%">0</div>
+      <div class="bar open" style="inset-inline-start: 79.6%; inline-size: 20.4%">2 نفر</div>
+    </div></div>
+    <div class="lane"><div>خالی</div><div class="track">
+      <div class="bar vacant" style="inset-inline-start: 33%; inline-size: 0.6%"></div>
+      <div class="bar vacant" style="inset-inline-start: 73.6%; inline-size: 6%">سفر</div>
+    </div></div>
+  </div>
+  <p class="small muted">روزی که سکونت فعالی ندارد یا در دورهٔ خالی است، خالی حساب می‌شود (FR-6). نوار راه‌راه یعنی خالی؛ لبهٔ خط‌چین یعنی بی پایان.</p>
+</section>
+
+<h2>مالکیت</h2>
+<table class="responsive">
+  <thead><tr><th>مالکان</th><th>از</th><th>تا</th><th><span class="sr-only">کارها</span></th></tr></thead>
+  <tbody><tr><td data-label="مالکان">مریم نمونه 60٪، رضا آزمایشی 40٪</td><td data-label="از">1403/01/01</td><td data-label="تا">—</td><td><button class="link" type="button" data-go="ownership">اصلاح</button> · <button class="link" type="button" data-go="end">پایان</button></td></tr></tbody>
+</table>
+
+<h2>سکونت</h2>
+<table class="responsive">
+  <thead><tr><th>ساکن</th><th>از</th><th>تا</th><th><span class="sr-only">کارها</span></th></tr></thead>
+  <tbody>
+    <tr><td data-label="ساکن">ساکن واحد 5 <span class="badge">بی شخص رابط</span></td><td data-label="از">1403/01/01</td><td data-label="تا">1403/12/29</td><td><button class="link" type="button" data-go="residency">اصلاح</button></td></tr>
+    <tr><td data-label="ساکن">مریم نمونه <span class="badge brand">مالک‌نشین</span></td><td data-label="از">1404/01/01</td><td data-label="تا">—</td><td><button class="link" type="button" data-go="residency">اصلاح</button> · <button class="link" type="button" data-go="end">پایان</button></td></tr>
+  </tbody>
+</table>
+
+<div class="row">
+  <div>
+    <h2>جمعیت</h2>
+    <table>
+      <thead><tr><th>از</th><th>تا</th><th class="num">نفر</th><th><span class="sr-only">کارها</span></th></tr></thead>
+      <tbody>
+        <tr><td>1403/01/01</td><td>1403/12/29</td><td class="num">3</td><td><button class="link" type="button" data-go="headcount">اصلاح</button></td></tr>
+        <tr><td>1404/01/01</td><td>1405/03/31</td><td class="num">2</td><td><button class="link" type="button" data-go="headcount">اصلاح</button></td></tr>
+        <tr><td>1405/04/01</td><td>1405/05/31</td><td class="num">0</td><td><button class="link" type="button" data-go="headcount">اصلاح</button></td></tr>
+        <tr><td>1405/06/01</td><td>—</td><td class="num">2</td><td><button class="link" type="button" data-go="headcount">اصلاح</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>دوره‌های خالی</h2>
+    <table>
+      <thead><tr><th>از</th><th>تا</th><th>یادداشت</th><th><span class="sr-only">کارها</span></th></tr></thead>
+      <tbody><tr><td>1405/04/01</td><td>1405/05/31</td><td>سفر</td><td><button class="link" type="button" data-go="vacancy">اصلاح</button></td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="ownership shares">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="own-title">
+    <h2 id="own-title" style="margin-block-start: 0">مالکیت تازهٔ واحد 5</h2>
+    <div class="message error" role="alert" data-state="shares">جمع سهم‌ها باید 100٪ باشد؛ اکنون 90٪ است.</div>
+    <div class="row">
+      <div class="field"><label for="o-from">از</label><input id="o-from" class="ltr" value="1403/01/01"></div>
+      <div class="field"><label for="o-to">تا <span class="hint">(خالی: بی پایان)</span></label><input id="o-to" class="ltr"></div>
+    </div>
+    <fieldset style="border: none; padding: 0; margin: 0">
+      <legend style="font-weight: 600">مالکان و سهم‌ها</legend>
+      <div class="row" style="align-items: end">
+        <div class="field" style="flex: 3"><label for="c1">مالک</label><select id="c1"><option>مریم نمونه</option></select></div>
+        <div class="field" style="flex: 1"><label for="c1s">سهم (٪)</label><input id="c1s" class="ltr" value="50"></div>
+        <button type="button" class="link danger" style="flex: 0 0 auto; margin-block-end: 1.3rem">حذف</button>
+      </div>
+      <div class="row" style="align-items: end">
+        <div class="field" style="flex: 3"><label for="c2">مالک</label><select id="c2"><option>رضا آزمایشی</option></select></div>
+        <div class="field" style="flex: 1"><label for="c2s">سهم (٪)</label><input id="c2s" class="ltr" value="40"></div>
+        <button type="button" class="link danger" style="flex: 0 0 auto; margin-block-end: 1.3rem">حذف</button>
+      </div>
+      <p><button type="button" class="link">+ مالک دیگر</button> <span class="muted small" style="margin-inline-start: 1rem">جمع: <strong data-state="shares">90٪</strong><strong data-state="ownership">100٪</strong></span></p>
+    </fieldset>
+    <label class="checkbox"><input type="checkbox" checked> مالک خودش ساکن است (مالک‌نشین)<br><span class="hint">سکونت همین دوره هم ثبت می‌شود و مالکِ با بیشترین سهم، شخص رابط آن است (FR-4).</span></label>
+    <div class="actions"><button type="button" data-go="overview">انصراف</button><button class="primary" type="button" data-go="shares">ذخیره</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="residency overlap">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="res-title">
+    <h2 id="res-title" style="margin-block-start: 0">سکونت تازهٔ واحد 5</h2>
+    <div class="message error" role="alert" data-state="overlap">این سکونت با سکونت «ساکن واحد 5» از 1403/01/01 (بی پایان) هم‌پوشانی دارد. نخست آن را تا 1403/12/29 یا پیش از آن پایان دهید. <button class="link" type="button" data-go="end">پایان دادن سکونت پیشین</button></div>
+    <div class="row">
+      <div class="field"><label for="r-from">از</label><input id="r-from" class="ltr" value="1404/01/01"></div>
+      <div class="field"><label for="r-to">تا <span class="hint">(خالی: بی پایان)</span></label><input id="r-to" class="ltr"></div>
+    </div>
+    <div class="field"><label for="r-contact">شخص رابط <span class="hint">(اختیاری)</span></label><select id="r-contact"><option>— ناشناخته —</option><option>مریم نمونه</option><option>سارا فرضی</option></select>
+      <div class="hint">بی شخص رابط، این سکونت «ساکن واحد 5» نامیده می‌شود. ساکنان فهرست نمی‌شوند؛ فقط شمارشان در «جمعیت» می‌آید.</div></div>
+    <div class="actions"><button type="button" data-go="overview">انصراف</button><button class="primary" type="button" data-go="overlap">ذخیره</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="end">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <h2 id="end-title" style="margin-block-start: 0">پایان سکونت «ساکن واحد 5»</h2>
+    <div class="field"><label for="end-date">آخرین روز</label><input id="end-date" class="ltr" value="1403/12/29"><div class="hint">روز پایان هم جزو سکونت است.</div></div>
+    <p class="small muted">اگر بدهی یا بستانکاری بماند، در فهرست «سکونت‌های تسویه‌نشده» می‌آید (با مانده‌ها در M4).</p>
+    <div class="actions"><button type="button" data-go="overview">انصراف</button><button class="primary" type="button" data-go="overview">پایان دادن</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="headcount">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hc-title">
+    <h2 id="hc-title" style="margin-block-start: 0">جمعیت واحد 5</h2>
+    <div class="row">
+      <div class="field"><label for="hc-from">از</label><input id="hc-from" class="ltr" value="1405/04/01"></div>
+      <div class="field"><label for="hc-to">تا <span class="hint">(خالی: بی پایان)</span></label><input id="hc-to" class="ltr" value="1405/05/31"></div>
+      <div class="field"><label for="hc-count">تعداد نفر</label><input id="hc-count" class="ltr" inputmode="numeric" value="0"><div class="hint">صفر پذیرفته است: سهم نفری این دوره صفر می‌شود (AC-5).</div></div>
+    </div>
+    <div class="actions" style="justify-content: space-between"><button type="button" class="danger">حذف</button><span><button type="button" data-go="overview">انصراف</button> <button class="primary" type="button" data-go="overview">ذخیره</button></span></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="vacancy">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="vac-title">
+    <h2 id="vac-title" style="margin-block-start: 0">دورهٔ خالی واحد 5</h2>
+    <div class="row">
+      <div class="field"><label for="v-from">از</label><input id="v-from" class="ltr" value="1405/04/01"></div>
+      <div class="field"><label for="v-to">تا</label><input id="v-to" class="ltr" value="1405/05/31"></div>
+    </div>
+    <div class="field"><label for="v-note">یادداشت <span class="hint">(اختیاری)</span></label><input id="v-note" value="سفر"></div>
+    <p class="small muted">روزهای بی سکونت خودبه‌خود خالی‌اند؛ این‌جا خالی بودنِ با وجود سکونت (مثل سفر طولانی) را ثبت کنید.</p>
+    <div class="actions"><button type="button" data-go="overview">انصراف</button><button class="primary" type="button" data-go="overview">ذخیره</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>

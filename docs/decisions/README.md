@@ -22,3 +22,4 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0016](0016-dependency-choices.md) | Approved dependencies and excluded libraries | accepted |
 | [0017](0017-windows-shared-hosting-sql-server.md) | Windows shared hosting as a second target, with SQL Server and job modes | accepted |
 | [0018](0018-messenger-bots-phone-identity.md) | Messenger bots through provider adapters, with the phone number as identity | accepted |
+| [0019](0019-digit-style-by-font.md) | Persian digits as a font choice, building default with a per-user override, text always Western | accepted |

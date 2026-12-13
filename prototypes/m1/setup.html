@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راه‌اندازی — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="code code-wrong building admin manager review done exists"
+     data-label-code="کد راه‌اندازی" data-label-code-wrong="کد نادرست" data-label-building="ساختمان" data-label-admin="مدیر سامانه"
+     data-label-manager="مدیر ساختمان" data-label-review="بازبینی" data-label-done="پایان" data-label-exists="از قبل راه‌اندازی شده"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <a href="#" lang="en">English</a>
+</header>
+
+<main class="medium">
+  <div class="proto-note">R-0001 FR-1, FR-4, AC-1; R-0003 FR-8. یک درخواست، ساختمان و نخستین مدیر سامانه و نخستین دورهٔ مدیریت را می‌سازد. سرفصل حساب‌ها و صندوق‌ها از M2 به همین مرحله افزوده می‌شوند. کد راه‌اندازی در گزارش (log) سرور نوشته می‌شود تا هر کسی که زودتر صفحه را باز کرد نتواند سامانه را تصاحب کند.</div>
+
+  <section class="card">
+    <ol class="steps" aria-label="مراحل راه‌اندازی">
+      <li data-state="building admin manager review done" class="done">کد راه‌اندازی</li>
+      <li data-state="code code-wrong" aria-current="step">کد راه‌اندازی</li>
+      <li data-state="admin manager review done" class="done">ساختمان</li>
+      <li data-state="code code-wrong" >ساختمان</li>
+      <li data-state="building" aria-current="step">ساختمان</li>
+      <li data-state="manager review done" class="done">مدیر سامانه</li>
+      <li data-state="code code-wrong building">مدیر سامانه</li>
+      <li data-state="admin" aria-current="step">مدیر سامانه</li>
+      <li data-state="review done" class="done">مدیر ساختمان</li>
+      <li data-state="code code-wrong building admin">مدیر ساختمان</li>
+      <li data-state="manager" aria-current="step">مدیر ساختمان</li>
+      <li data-state="done" class="done">بازبینی</li>
+      <li data-state="code code-wrong building admin manager">بازبینی</li>
+      <li data-state="review" aria-current="step">بازبینی</li>
+    </ol>
+
+    <div data-state="code code-wrong">
+      <h1>راه‌اندازی BuildingHub</h1>
+      <p>کد راه‌اندازی را از گزارش سرور (یا متغیر <code>Setup__Code</code>) بردارید. این کد فقط تا پایان راه‌اندازی کار می‌کند.</p>
+      <div class="field" style="max-inline-size: 18rem">
+        <label for="setup-code">کد راه‌اندازی</label>
+        <input id="setup-code" class="ltr" value="TESTSETUP234" aria-invalid="false" aria-describedby="setup-code-error">
+        <div class="error-text" id="setup-code-error" data-state="code-wrong">کد درست نیست. آخرین کدی را که در گزارش سرور آمده وارد کنید.</div>
+      </div>
+      <div class="actions"><button class="primary" type="button" data-go="building">ادامه</button></div>
+    </div>
+
+    <div data-state="building">
+      <h1>ساختمان</h1>
+      <div class="field"><label for="b-name">نام ساختمان</label><input id="b-name" value="برج نمونه"></div>
+      <div class="field"><label for="b-address">نشانی <span class="hint">(اختیاری)</span></label><input id="b-address" value="خیابان نمونه، پلاک 1"></div>
+      <div class="row">
+        <div class="field">
+          <label for="b-golive">تاریخ شروع کار با سامانه</label>
+          <input id="b-golive" class="ltr" value="1405/01/01">
+          <div class="hint">حساب‌ها از این تاریخ در سامانه نگه داشته می‌شوند؛ پیش از آن را با ورود داده‌های قدیمی می‌آورید.</div>
+        </div>
+        <div class="field">
+          <label for="b-tz">منطقهٔ زمانی</label>
+          <select id="b-tz"><option>Asia/Tehran</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="b-currency">واحد نمایش مبلغ</label>
+          <select id="b-currency"><option>تومان</option><option>ریال</option></select>
+          <div class="hint">مبالغ همیشه به ریال ذخیره می‌شوند؛ هر کاربر می‌تواند واحد دیگری برگزیند.</div>
+        </div>
+        <div class="field">
+          <label for="b-digits">شکل پیش‌فرض ارقام</label>
+          <select id="b-digits"><option>لاتین (1234)</option><option>فارسی</option></select>
+          <div class="hint">پیش‌فرض همهٔ کاربران؛ هر کاربر می‌تواند آن را برای خودش عوض کند. فقط شکل ارقام را با قلم عوض می‌کند؛ عددها همیشه با ارقام لاتین نوشته و ذخیره می‌شوند.</div>
+        </div>
+      </div>
+      <p class="small muted">سال مالی از 1 فروردین آغاز می‌شود؛ تغییر آن با قواعد مالی در M2 می‌آید.</p>
+      <div class="actions"><button type="button" data-go="code">بازگشت</button><button class="primary" type="button" data-go="admin">ادامه</button></div>
+    </div>
+
+    <div data-state="admin">
+      <h1>مدیر سامانه</h1>
+      <p>مدیر سامانه کاربران، واحدها و تنظیمات را اداره می‌کند ولی کار مالی نمی‌کند، مگر آن‌که مدیر ساختمان هم باشد.</p>
+      <div class="field"><label for="a-name">نام نمایشی</label><input id="a-name" value="مدیر سامانهٔ نمونه"></div>
+      <div class="row">
+        <div class="field"><label for="a-phone">شمارهٔ تلفن همراه</label><input id="a-phone" class="ltr" value="0912 000 0001" inputmode="tel"><div class="hint">شناسهٔ اصلی حساب و نام ورود.</div></div>
+        <div class="field"><label for="a-user">نام کاربری <span class="hint">(اختیاری)</span></label><input id="a-user" class="ltr" value="admin"></div>
+      </div>
+      <div class="field"><label for="a-email">ایمیل <span class="hint">(اختیاری، برای بازنشانی گذرواژه)</span></label><input id="a-email" class="ltr" type="email"></div>
+      <div class="field"><label for="a-pass">گذرواژه</label><input id="a-pass" type="password" autocomplete="new-password"><div class="hint">دست‌کم 10 نویسه.</div></div>
+      <label class="checkbox"><input type="checkbox"> مدیر سامانه نخستین مدیر ساختمان هم هست</label>
+      <div class="actions"><button type="button" data-go="building">بازگشت</button><button class="primary" type="button" data-go="manager">ادامه</button></div>
+    </div>
+
+    <div data-state="manager">
+      <h1>نخستین مدیر ساختمان</h1>
+      <p>مدیر ساختمان کارهای روزانه و مالی را انجام می‌دهد. مدیرهای بعدی فقط با تحویل‌وتحول عوض می‌شوند.</p>
+      <div class="field"><label for="m-name">نام نمایشی</label><input id="m-name" value="مدیر نمونه"></div>
+      <div class="row">
+        <div class="field"><label for="m-phone">شمارهٔ تلفن همراه</label><input id="m-phone" class="ltr" value="0912 000 0001" aria-invalid="true" aria-describedby="m-phone-error"><div class="error-text" id="m-phone-error">این شماره را حساب دیگری دارد.</div></div>
+        <div class="field"><label for="m-user">نام کاربری <span class="hint">(اختیاری)</span></label><input id="m-user" class="ltr" value="manager"></div>
+      </div>
+      <div class="field"><label for="m-email">ایمیل <span class="hint">(اختیاری)</span></label><input id="m-email" class="ltr" value="manager@example.org"></div>
+      <div class="field"><label for="m-pass">گذرواژه</label><input id="m-pass" type="password" autocomplete="new-password"></div>
+      <div class="actions"><button type="button" data-go="admin">بازگشت</button><button class="primary" type="button" data-go="review">ادامه</button></div>
+    </div>
+
+    <div data-state="review">
+      <h1>بازبینی</h1>
+      <table>
+        <tbody>
+          <tr><th scope="row">ساختمان</th><td>برج نمونه، خیابان نمونه، پلاک 1</td></tr>
+          <tr><th scope="row">شروع کار</th><td>1405/01/01، Asia/Tehran</td></tr>
+          <tr><th scope="row">نمایش</th><td>تومان، شکل ارقام لاتین</td></tr>
+          <tr><th scope="row">مدیر سامانه</th><td>مدیر سامانهٔ نمونه، <span class="ltr">+98 912 000 0001</span></td></tr>
+          <tr><th scope="row">مدیر ساختمان</th><td>مدیر نمونه، <span class="ltr">+98 912 000 0002</span></td></tr>
+        </tbody>
+      </table>
+      <div class="actions"><button type="button" data-go="manager">بازگشت</button><button class="primary" type="button" data-go="done">راه‌اندازی</button></div>
+    </div>
+
+    <div data-state="done">
+      <h1>ساختمان راه‌اندازی شد</h1>
+      <div class="message success" role="status">اکنون وارد شوید. با نخستین ورود، تأیید دومرحله‌ای را فعال می‌کنید.</div>
+      <div class="actions"><a class="button primary" href="login.html">ورود</a></div>
+    </div>
+
+    <div data-state="exists">
+      <h1>راه‌اندازی انجام شده است</h1>
+      <div class="message info">این سامانه پیش‌تر راه‌اندازی شده و یک ساختمان دارد. برای ورود به صفحهٔ ورود بروید.</div>
+      <div class="actions"><a class="button primary" href="login.html">ورود</a></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

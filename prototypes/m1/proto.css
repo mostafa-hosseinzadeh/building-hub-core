@@ -1,0 +1,245 @@
+/* M1 prototype styles (UX-02). Not product code (UX-03): the product uses Fluent UI's Teams theme; these tokens
+   copy its main colours so the prototype looks like the product. The font is the product's own Vazirmatn. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../../src/BuildingHub.Web.Client/wwwroot/fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+:root {
+  --brand: #5b5fc7;
+  --brand-hover: #4f52b2;
+  --brand-light: #e8ebfa;
+  --brand-button: #5b5fc7;
+  --brand-text: #4f52b2;
+  --on-brand: #fff;
+  --top-bar: #5b5fc7;
+  --bg1: #fff;
+  --bg2: #f5f5f5;
+  --bg3: #ebebeb;
+  --fg1: #242424;
+  --fg2: #616161;
+  --stroke: #d1d1d1;
+  --danger: #c4314b;
+  --danger-bg: #fcf4f6;
+  --warning-bg: #fbf6d9;
+  --warning-fg: #835b00;
+  --success: #237b4b;
+  --success-bg: #e7f2da;
+  --radius: 4px;
+  --shadow: 0 2px 4px rgb(0 0 0 / 14%), 0 0 2px rgb(0 0 0 / 12%);
+}
+
+:root.dark {
+  --brand: #7f85f5;
+  --brand-hover: #9299f7;
+  --brand-light: #2f2f4a;
+  --brand-button: #4f52b2;
+  --brand-text: #b4b8ff;
+  --on-brand: #fff;
+  --top-bar: #444791;
+  --bg1: #292929;
+  --bg2: #1f1f1f;
+  --bg3: #333;
+  --fg1: #fff;
+  --fg2: #adadad;
+  --stroke: #525252;
+  --danger: #ff7a8c;
+  --danger-bg: #3e1f25;
+  --warning-bg: #463100;
+  --warning-fg: #ffd335;
+  --success: #92c353;
+  --success-bg: #0d2e0d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Vazirmatn", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  background: var(--bg2);
+  color: var(--fg1);
+}
+
+a { color: var(--brand); }
+
+/* Prototype controls, outside the product UI */
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  background: #fff3c4;
+  color: #4a3a00;
+  font-size: 12px;
+  border-block-end: 1px dashed #b39500;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+}
+.proto-bar button { font: inherit; font-size: 12px; padding: 0 0.5rem; cursor: pointer; }
+.proto-bar button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #b39500; }
+.proto-note {
+  border: 1px dashed #b39500;
+  background: #fffbe6;
+  color: #4a3a00;
+  padding: 0.5rem 0.75rem;
+  font-size: 12px;
+  border-radius: var(--radius);
+  margin-block: 0.75rem;
+}
+:root.dark .proto-note { background: #3a3000; color: #ffe58a; }
+
+/* Shell */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--top-bar);
+  color: #fff;
+}
+.top-bar .title { font-weight: 700; font-size: 16px; }
+.top-bar .building { font-size: 13px; }
+.top-bar .spacer { flex: 1; }
+.top-bar .user { display: flex; align-items: center; gap: 0.5rem; }
+.top-bar a, .top-bar button.link { color: inherit; }
+.top-bar .badge { background: transparent; color: #fff; border: 1px solid #fff; }
+.avatar {
+  inline-size: 28px; block-size: 28px; border-radius: 50%;
+  background: #fff; color: var(--top-bar);
+  display: inline-grid; place-items: center; font-weight: 700; font-size: 12px;
+}
+.layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-block-size: calc(100vh - 80px); }
+nav.side { background: var(--bg1); border-inline-end: 1px solid var(--stroke); padding: 0.75rem 0; }
+nav.side a {
+  display: block; padding: 0.45rem 1rem; color: var(--fg1); text-decoration: none;
+  border-inline-start: 3px solid transparent;
+}
+nav.side a:hover { background: var(--bg3); }
+nav.side a[aria-current="page"] { border-inline-start-color: var(--brand); background: var(--brand-light); font-weight: 600; }
+nav.side .group { padding: 0.75rem 1rem 0.25rem; color: var(--fg2); font-size: 12px; }
+main { padding: 1.25rem; max-inline-size: 72rem; inline-size: 100%; }
+.narrow { max-inline-size: 28rem; margin: 3rem auto; }
+.medium { max-inline-size: 44rem; margin: 1.5rem auto; }
+
+h1 { font-size: 20px; margin: 0 0 1rem; }
+h2 { font-size: 16px; margin: 1.5rem 0 0.5rem; }
+h3 { font-size: 14px; margin: 1rem 0 0.25rem; }
+.muted { color: var(--fg2); }
+.small { font-size: 12px; }
+
+.card { background: var(--bg1); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; margin-block-end: 1rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin-block-end: 0.75rem; }
+.toolbar .grow { flex: 1; }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; }
+.row > * { flex: 1 1 12rem; }
+
+/* Controls */
+label { display: block; font-weight: 600; margin-block-end: 0.2rem; }
+.field { margin-block-end: 0.9rem; }
+.hint { color: var(--fg2); font-size: 12px; font-weight: 400; }
+input, select, textarea {
+  font: inherit; color: var(--fg1); background: var(--bg1);
+  border: 1px solid var(--stroke); border-block-end-color: var(--fg2);
+  border-radius: var(--radius); padding: 0.35rem 0.6rem; inline-size: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-block-end: 2px solid var(--brand); }
+input[aria-invalid="true"] { border-color: var(--danger); }
+/* Phone numbers, codes and e-mail addresses are LTR islands. "isolate", not "plaintext": plaintext guesses the
+   direction from the first strong letter, and "+98 912 ..." has none, so it falls back to RTL and reads backwards. */
+.ltr { direction: ltr; unicode-bidi: isolate; }
+input.ltr { text-align: left; }
+.error-text { color: var(--danger); font-size: 12px; margin-block-start: 0.2rem; }
+.checkbox { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 400; }
+.checkbox input { inline-size: auto; margin-block-start: 0.35rem; }
+
+button, .button {
+  font: inherit; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--stroke); background: var(--bg1); color: var(--fg1);
+  border-radius: var(--radius); padding: 0.35rem 1rem; text-decoration: none; display: inline-block;
+}
+button:hover, .button:hover { background: var(--bg3); }
+.primary { background: var(--brand-button); color: var(--on-brand); border-color: var(--brand-button); }
+.primary:hover { background: var(--brand-text); border-color: var(--brand-text); }
+:root.dark .primary:hover { background: #5b5fc7; border-color: #5b5fc7; }
+.danger { color: var(--danger); }
+button.link { border: none; background: none; padding: 0; color: var(--brand); font-weight: 400; text-decoration: underline; }
+button:focus-visible, a:focus-visible, .button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Messages */
+.message { padding: 0.6rem 0.9rem; border-radius: var(--radius); margin-block-end: 1rem; border-inline-start: 4px solid; }
+.message.error { background: var(--danger-bg); border-color: var(--danger); }
+.message.warning { background: var(--warning-bg); border-color: var(--warning-fg); }
+.message.success { background: var(--success-bg); border-color: var(--success); }
+.message.info { background: var(--brand-light); border-color: var(--brand); }
+
+/* Tables */
+table { inline-size: 100%; border-collapse: collapse; background: var(--bg1); }
+th, td { padding: 0.5rem 0.75rem; text-align: start; border-block-end: 1px solid var(--bg3); vertical-align: top; }
+th { color: var(--fg2); font-weight: 600; font-size: 12px; }
+tbody tr:hover { background: var(--bg2); }
+td.num, th.num { text-align: end; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 1rem; font-size: 12px; background: var(--bg3); color: var(--fg1); }
+.badge.brand { background: var(--brand-light); color: var(--brand-text); }
+.badge.ok { background: var(--success-bg); color: var(--success); }
+.badge.off { background: var(--danger-bg); color: var(--danger); }
+.pager { display: flex; gap: 0.5rem; align-items: center; justify-content: end; margin-block-start: 0.5rem; }
+
+/* Steps */
+ol.steps { display: flex; gap: 0.5rem; list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: step; }
+ol.steps li { flex: 1; padding-block-start: 0.4rem; border-block-start: 3px solid var(--stroke); color: var(--fg2); font-size: 12px; counter-increment: step; }
+ol.steps li::before { content: counter(step) ". "; }
+ol.steps li.done { border-color: var(--success); }
+ol.steps li[aria-current="step"] { border-color: var(--brand); color: var(--fg1); font-weight: 600; }
+
+/* Dialog */
+.dialog-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 40%); display: grid; place-items: center; z-index: 10; }
+.dialog {
+  background: var(--bg1); border-radius: 8px; box-shadow: var(--shadow); padding: 1.5rem; inline-size: min(32rem, 92vw);
+  max-block-size: calc(100dvh - 7rem); overflow-y: auto; margin-block-start: 4rem;
+}
+.dialog .actions, .actions { display: flex; gap: 0.5rem; justify-content: end; margin-block-start: 1rem; }
+.code-box {
+  font-family: ui-monospace, monospace; font-size: 22px; letter-spacing: 0.15em; direction: ltr;
+  text-align: center; padding: 0.75rem; background: var(--bg2); border: 1px dashed var(--stroke); border-radius: var(--radius);
+}
+
+/* Timeline of tenures */
+.timeline { position: relative; background: var(--bg2); border-radius: var(--radius); padding: 0.5rem; }
+.timeline .lane { display: grid; grid-template-columns: 7rem 1fr; align-items: center; gap: 0.5rem; margin-block: 0.25rem; }
+.timeline .track { position: relative; block-size: 1.8rem; background: var(--bg1); border-radius: var(--radius); }
+.timeline .bar {
+  position: absolute; block-size: 100%; border-radius: var(--radius); padding-inline: 0.5rem; font-size: 12px;
+  display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+  background: var(--brand-light); color: var(--fg1); border: 1px solid var(--brand);
+}
+.timeline .bar.vacant { background: repeating-linear-gradient(45deg, var(--bg3), var(--bg3) 4px, var(--bg1) 4px, var(--bg1) 8px); border-color: var(--stroke); }
+.timeline .bar.open { border-inline-end-style: dashed; }
+.timeline .axis { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; font-size: 11px; color: var(--fg2); }
+.timeline .axis div:last-child { display: flex; justify-content: space-between; }
+
+/* Building digit style Persian (ADR 0019): the text keeps Western digits; Vazirmatn's ss01 draws them with Persian
+   shapes. Inputs inherit it, so typed numbers look the same as shown ones. */
+:root.persian-digits body { font-feature-settings: "ss01"; }
+:root.persian-digits .proto-bar, :root.persian-digits .proto-note { font-feature-settings: normal; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.side { display: flex; overflow-x: auto; padding: 0; border-inline-end: none; border-block-end: 1px solid var(--stroke); }
+  nav.side .group { display: none; }
+  nav.side a { white-space: nowrap; border-inline-start: none; border-block-end: 3px solid transparent; }
+  nav.side a[aria-current="page"] { border-block-end-color: var(--brand); }
+  .top-bar .building { display: none; }
+  table.responsive thead { display: none; }
+  table.responsive tr { display: block; border-block-end: 1px solid var(--stroke); padding-block: 0.25rem; }
+  table.responsive td { display: flex; justify-content: space-between; border: none; padding-block: 0.15rem; }
+  table.responsive td::before { content: attr(data-label); color: var(--fg2); font-size: 12px; }
+}
+
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

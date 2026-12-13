@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کاربران و نقش‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="list create code user assign handover last" data-label-list="فهرست" data-label-create="کاربر تازه" data-label-code="کد دعوت" data-label-user="یک کاربر" data-label-assign="دادن نقش" data-label-handover="نقش مدیر" data-label-last="آخرین مدیر سامانه"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="users.html" aria-current="page">کاربران و نقش‌ها</a>
+  <a href="apartments.html">واحدها</a>
+  <a href="settings.html">تنظیمات ساختمان</a>
+  <div class="group">حساب من</div>
+  <a href="account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0003 FR-2، FR-8 تا FR-10؛ R-0004 FR-1 تا FR-3، AC-4. مدیر سامانه کاربران را می‌سازد و نقش مدیر سامانه و حسابرس را می‌دهد یا پایان می‌دهد. نقش مدیر ساختمان فقط با تحویل‌وتحول (M6) عوض می‌شود؛ نقش مالک و ساکن از سکونت و مالکیت می‌آید.</div>
+
+<div data-state="list create code">
+  <h1>کاربران و نقش‌ها</h1>
+  <div class="toolbar">
+    <div class="grow"><label for="search">جست‌وجو</label><input id="search" placeholder="نام، نام کاربری یا تلفن"></div>
+    <button class="primary" type="button" data-go="create">کاربر تازه</button>
+  </div>
+  <table class="responsive">
+    <thead><tr><th>نام</th><th>تلفن</th><th>نقش‌های امروز</th><th>ورود</th><th>تأیید دومرحله‌ای</th></tr></thead>
+    <tbody>
+      <tr><td data-label="نام"><a href="#" data-go="user">مدیر سامانهٔ نمونه</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0001</span></td><td data-label="نقش‌ها"><span class="badge brand">مدیر سامانه</span></td><td data-label="ورود"><span class="badge ok">فعال</span></td><td data-label="دومرحله‌ای">فعال</td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="user">مدیر نمونه</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0002</span></td><td data-label="نقش‌ها"><span class="badge brand">مدیر ساختمان</span></td><td data-label="ورود"><span class="badge ok">فعال</span></td><td data-label="دومرحله‌ای">فعال</td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="user">حسابرس نمونه</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0010</span></td><td data-label="نقش‌ها"><span class="badge brand">حسابرس</span></td><td data-label="ورود"><span class="badge">دعوت شده</span></td><td data-label="دومرحله‌ای">—</td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="user">مریم نمونه</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0102</span></td><td data-label="نقش‌ها"><span class="badge">مالک</span> <span class="badge">ساکن</span></td><td data-label="ورود"><span class="badge off">قفل تا 14:45</span></td><td data-label="دومرحله‌ای">لازم نیست</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dialog-backdrop" data-state="create">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
+    <h2 id="new-title" style="margin-block-start: 0">کاربر تازه</h2>
+    <p class="small muted">برای مالکان و ساکنان، حساب را از صفحهٔ «اشخاص» بسازید تا به شخص پیوند بخورد. این‌جا برای حسابرس یا مدیر سامانهٔ دیگر است.</p>
+    <div class="field"><label for="u-name">نام نمایشی</label><input id="u-name" value="حسابرس نمونه"></div>
+    <div class="field"><label for="u-phone">تلفن همراه</label><input id="u-phone" class="ltr" inputmode="tel" value="0912 000 0010"><div class="hint">نام ورود و شناسهٔ حساب.</div></div>
+    <div class="row">
+      <div class="field"><label for="u-user">نام کاربری <span class="hint">(اختیاری)</span></label><input id="u-user" class="ltr"></div>
+      <div class="field"><label for="u-email">ایمیل <span class="hint">(اختیاری)</span></label><input id="u-email" class="ltr" type="email"></div>
+    </div>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="code">ساختن و گرفتن کد دعوت</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="code">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="code-title">
+    <h2 id="code-title" style="margin-block-start: 0">کد دعوت حسابرس نمونه</h2>
+    <div class="code-box">Q4ZT-9KMB-7WXP</div>
+    <p class="small muted">یک هفته اعتبار دارد و فقط یک بار نشان داده می‌شود. پس از ساختن حساب، نقش حسابرس را در صفحهٔ کاربر بدهید.</p>
+    <div class="actions"><button type="button">رونوشت</button><button class="primary" type="button" data-go="user">رفتن به صفحهٔ کاربر</button></div>
+  </div>
+</div>
+
+<div data-state="user assign handover last">
+  <p><a href="#" data-go="list">→ همهٔ کاربران</a></p>
+  <h1>حسابرس نمونه</h1>
+  <div class="row">
+    <div class="card">
+      <h2 style="margin-block-start: 0">حساب</h2>
+      <p>تلفن: <span class="ltr">+98 912 000 0010</span> · نام کاربری: — · ایمیل: —</p>
+      <p><span class="badge">دعوت شده</span> هنوز گذرواژه نگذاشته است.</p>
+      <div class="actions" style="justify-content: start; flex-wrap: wrap">
+        <button type="button">کد دعوت تازه</button>
+        <button type="button">کد بازنشانی</button>
+        <button type="button">تغییر تلفن</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-block-start: 0">نقش‌ها</h2>
+      <div class="message error" role="alert" data-state="handover">نقش مدیر ساختمان مستقیم داده نمی‌شود؛ مدیر فعال فقط با تحویل‌وتحول عوض می‌شود.</div>
+      <div class="message error" role="alert" data-state="last">این آخرین نقش مدیر سامانهٔ بی پایان است. نخست مدیر سامانهٔ دیگری تعیین کنید.</div>
+      <table class="responsive">
+        <thead><tr><th>نقش</th><th>از</th><th>تا</th><th><span class="sr-only">کارها</span></th></tr></thead>
+        <tbody>
+          <tr><td data-label="نقش">حسابرس</td><td data-label="از">1405/01/01</td><td data-label="تا">—</td><td><button class="link" type="button" data-go="last">پایان</button></td></tr>
+          <tr><td class="muted" data-label="نقش">حسابرس</td><td class="muted" data-label="از">1404/01/01</td><td class="muted" data-label="تا">1404/12/29</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">تغییر نقش، نشست‌های باز کاربر را در یک دقیقه نو می‌کند.</p>
+      <div data-state="assign handover">
+        <div class="row" style="align-items: end">
+          <div class="field"><label for="a-role">نقش</label><select id="a-role"><option>حسابرس</option><option>مدیر سامانه</option><option>مدیر ساختمان</option></select></div>
+          <div class="field"><label for="a-from">از</label><input id="a-from" class="ltr" value="1405/02/01"></div>
+          <div class="field"><label for="a-to">تا <span class="hint">(اختیاری)</span></label><input id="a-to" class="ltr"></div>
+        </div>
+        <div class="actions"><button type="button" data-go="user">انصراف</button><button class="primary" type="button" data-go="handover">دادن نقش</button></div>
+      </div>
+      <div data-state="user last"><button type="button" data-go="assign">+ دادن نقش</button></div>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>

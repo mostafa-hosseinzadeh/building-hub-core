@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشخاص — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="proto.css">
+<script src="proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="list empty person create invite-code invite-no-phone reset-code phone" data-label-list="فهرست" data-label-empty="خالی" data-label-person="یک شخص" data-label-create="شخص تازه" data-label-invite-code="کد دعوت" data-label-invite-no-phone="دعوت بی تلفن" data-label-reset-code="کد بازنشانی" data-label-phone="تغییر تلفن"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مم</span> مدیر نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">کار روزانه</div>
+  <a href="people.html" aria-current="page">اشخاص</a>
+  <a href="apartment.html">سکونت و مالکیت</a>
+  <div class="group">ساختمان</div>
+  <a href="apartments.html">واحدها</a>
+  <div class="group">حساب من</div>
+  <a href="account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0002 FR-1; R-0003 FR-2, FR-5, FR-9. مدیر ساختمان اشخاص را ثبت می‌کند و می‌تواند برایشان حساب بسازد (دعوت). کد دعوت یا بازنشانی فقط یک بار نشان داده می‌شود و مدیر آن را حضوری یا تلفنی به شخص می‌دهد؛ کد هرگز با پیامک فرستاده نمی‌شود.</div>
+
+<div data-state="list empty create">
+  <h1>اشخاص</h1>
+  <div class="toolbar">
+    <div class="grow"><label for="search">جست‌وجو</label><input id="search" placeholder="نام، تلفن یا ایمیل"></div>
+    <div><label for="sort">ترتیب</label><select id="sort"><option>آخرین تغییر</option><option>نام</option></select></div>
+    <button class="primary" type="button" data-go="create">افزودن شخص</button>
+  </div>
+  <div class="card" data-state="empty"><p><strong>هنوز کسی ثبت نشده است.</strong></p><p class="muted">نخست مالکان و ساکنان را بیفزایید، سپس در «سکونت و مالکیت» آن‌ها را به واحدها پیوند دهید.</p></div>
+  <table class="responsive" data-state="list create">
+    <thead><tr><th>نام</th><th>تلفن</th><th>ایمیل</th><th>واحدها</th><th>حساب کاربری</th></tr></thead>
+    <tbody>
+      <tr><td data-label="نام"><a href="#" data-go="person">مریم نمونه</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0102</span></td><td data-label="ایمیل"><span class="ltr">maryam@example.org</span></td><td data-label="واحدها">مالک 5، ساکن 5</td><td data-label="حساب"><span class="badge ok">دارد</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="person">رضا آزمایشی</a></td><td data-label="تلفن"><span class="ltr">+98 912 000 0103</span></td><td data-label="ایمیل">—</td><td data-label="واحدها">مالک 5 (40٪)</td><td data-label="حساب"><span class="badge">ندارد</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="person">سارا فرضی</a></td><td data-label="تلفن">—</td><td data-label="ایمیل">—</td><td data-label="واحدها">ساکن 8</td><td data-label="حساب"><span class="badge">ندارد</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="person">شرکت نمونه‌سازان</a></td><td data-label="تلفن"><span class="ltr">+98 21 8888 0000</span></td><td data-label="ایمیل">—</td><td data-label="واحدها">مالک 8</td><td data-label="حساب"><span class="badge brand">دعوت شده</span></td></tr>
+    </tbody>
+  </table>
+  <div class="pager" data-state="list create"><span class="muted small">1 تا 4 از 4</span></div>
+</div>
+
+<div class="dialog-backdrop" data-state="create">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <h2 id="create-title" style="margin-block-start: 0">افزودن شخص</h2>
+    <div class="field"><label for="p-name">نام نمایشی</label><input id="p-name" value="علی نمونه"></div>
+    <div class="field"><label for="p-phone">تلفن همراه <span class="hint">(اختیاری؛ برای ساختن حساب لازم است)</span></label><input id="p-phone" class="ltr" inputmode="tel"></div>
+    <div class="field"><label for="p-email">ایمیل <span class="hint">(اختیاری)</span></label><input id="p-email" class="ltr" type="email"></div>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="person">ذخیره</button></div>
+  </div>
+</div>
+
+<div data-state="person invite-code invite-no-phone reset-code phone">
+  <p><a href="#" data-go="list">→ همهٔ اشخاص</a></p>
+  <h1>رضا آزمایشی</h1>
+  <div class="row">
+    <div class="card">
+      <h2 style="margin-block-start: 0">مشخصات</h2>
+      <div class="field"><label for="d-name">نام نمایشی</label><input id="d-name" value="رضا آزمایشی"></div>
+      <div class="field"><label for="d-phone">تلفن همراه</label><input id="d-phone" class="ltr" value="+98 912 000 0103"></div>
+      <div class="field"><label for="d-email">ایمیل</label><input id="d-email" class="ltr" type="email"></div>
+      <div class="actions"><button class="primary" type="button">ذخیره</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-block-start: 0">حساب کاربری</h2>
+      <div data-state="person invite-code invite-no-phone">
+        <p>این شخص حساب ندارد. با حساب، سهم‌ها و پرداخت‌های خودش را می‌بیند و رسید پرداخت می‌فرستد. حساب اختیاری است: همهٔ کارهای مالی بی حساب هم با مدیر انجام می‌شود.</p>
+        <div class="message error" role="alert" data-state="invite-no-phone">برای ساختن حساب، نخست شمارهٔ تلفن همراه این شخص را ثبت کنید؛ تلفن شناسهٔ حساب است.</div>
+        <button class="primary" type="button" data-go="invite-code">ساختن حساب و کد دعوت</button>
+      </div>
+      <div data-state="reset-code phone">
+        <p class="proto-note">در این حالت فرض شده که شخص دعوت را پذیرفته و حساب فعال دارد.</p>
+        <p><span class="badge ok">فعال</span> ورود با <span class="ltr">+98 912 000 0103</span></p>
+        <p class="muted small">آخرین ورود: 1405/02/14</p>
+        <div class="actions" style="justify-content: start; flex-wrap: wrap">
+          <button type="button" data-go="reset-code">کد بازنشانی گذرواژه</button>
+          <button type="button" data-go="phone">تغییر تلفن حساب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h2>سکونت و مالکیت</h2>
+  <table class="responsive">
+    <thead><tr><th>واحد</th><th>نوع</th><th>از</th><th>تا</th><th class="num">سهم</th></tr></thead>
+    <tbody>
+      <tr><td data-label="واحد"><a href="apartment.html">5</a></td><td data-label="نوع">مالکیت</td><td data-label="از">1403/01/01</td><td data-label="تا">—</td><td class="num" data-label="سهم">40٪</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dialog-backdrop" data-state="invite-code">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="code-title">
+    <h2 id="code-title" style="margin-block-start: 0">کد دعوت رضا آزمایشی</h2>
+    <p>این کد را حضوری یا تلفنی به رضا آزمایشی بدهید. او در صفحهٔ ورود، «گذرواژه بگذارید» را می‌زند و با شمارهٔ <span class="ltr">+98 912 000 0103</span> و این کد گذرواژه می‌گذارد.</p>
+    <div class="code-box">7KQ2-MX4P-91TD</div>
+    <p class="small muted">تا 1405/02/21 ساعت 14:30 (یک هفته) اعتبار دارد و فقط یک بار نشان داده می‌شود. اگر گم شد، کد تازه بسازید؛ کد پیشین باطل می‌شود.</p>
+    <div class="actions"><button type="button">رونوشت</button><button class="primary" type="button" data-go="person">بستن</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="reset-code">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <h2 id="reset-title" style="margin-block-start: 0">کد بازنشانی گذرواژه</h2>
+    <p>پس از گرفتن کد، رضا آزمایشی می‌تواند گذرواژهٔ تازه بگذارد. همهٔ نشست‌های باز او بسته می‌شوند.</p>
+    <div class="code-box">H3WN-8QZK-2VMB</div>
+    <p class="small muted">24 ساعت اعتبار دارد (تا فردا 14:30) و فقط یک بار نشان داده می‌شود.</p>
+    <div class="actions"><button type="button">رونوشت</button><button class="primary" type="button" data-go="person">بستن</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="phone">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="phone-title">
+    <h2 id="phone-title" style="margin-block-start: 0">تغییر تلفن حساب</h2>
+    <p>تلفن، نام ورود و شناسهٔ حساب است. تلفن تازه برای ورود و برای اتصال بازوهای پیام‌رسان به کار می‌رود؛ اتصال‌هایی که با تلفن قبلی ساخته شده‌اند معلق می‌شوند.</p>
+    <div class="field"><label for="ph-old">تلفن کنونی</label><input id="ph-old" class="ltr" value="+98 912 000 0103" readonly></div>
+    <div class="field"><label for="ph-new">تلفن تازه</label><input id="ph-new" class="ltr" inputmode="tel" value="0912 000 0001" aria-invalid="true" aria-describedby="ph-new-error"><div class="error-text" id="ph-new-error">این شماره را حساب دیگری دارد.</div></div>
+    <p class="small muted">تغییر در گزارش رویدادها با چهار رقم آخر ثبت می‌شود. تلفن مدیر سامانه، مدیر ساختمان و حسابرس را فقط مدیر سامانه عوض می‌کند.</p>
+    <div class="actions"><button type="button" data-go="person">انصراف</button><button class="primary" type="button">تغییر تلفن</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>
