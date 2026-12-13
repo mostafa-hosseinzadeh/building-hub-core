@@ -2,7 +2,7 @@
 
 - **Status:** agreed
 - **Owner:** Project owner
-- **Related:** R-0007, R-0014, ADR 0009
+- **Related:** R-0007, R-0014, ADR 0009, ADR 0019
 
 ## Problem
 
@@ -16,7 +16,7 @@ Persian-first, right-to-left interface with English available, correct official 
 
 - **FR-1:** The interface must be available in Persian (default, right-to-left) and English (left-to-right), chosen per user.
 - **FR-2:** Amounts must be stored in rials; each user must choose to see rials or tomans; amounts are shown with thousands separators.
-- **FR-3:** Digits must be Western by default, with Persian digits as a per-user option; input must accept both.
+- **FR-3:** Digits must be stored and written as Western digits. The administrator chooses for the whole building whether they are drawn with Western or Persian shapes, by a font feature, not by changing the characters (ADR 0019). Input must accept Western, Persian and Arabic digits.
 - **FR-4:** Dates must be shown in Jalali by default, with Gregorian as a per-user option; business dates are stored as Gregorian dates.
 - **FR-5:** Jalali conversion must use the embedded table for years 1206–1498: the official leap markers of the University of Tehran Calendar Center and the corrected 1 Farvardin for each year (the official PDF's date column is the equinox date). Dates outside 1206/01/01–1498/12/30 must be refused.
 - **FR-6:** Statements and reports must follow the user's (or, for shared images, the building's default) language, currency unit and calendar.
@@ -30,6 +30,7 @@ Persian-first, right-to-left interface with English available, correct official 
 - **AC-6 (FR-5):** Given year 1400, when 1 Farvardin is converted, then it is 2021-03-21 (the table's date column says 2021-03-20, the equinox).
 - **AC-3 (FR-2):** Given 12,500,000 IRR and IRT display, when shown, then it reads "1,250,000" with the unit "toman".
 - **AC-4 (FR-3):** Given the input "۱۲۵۰۰۰۰", when parsed, then it is 1,250,000.
+- **AC-7 (FR-3):** Given the building digit style is Persian, when an amount is shown, then the page text holds Western digits and the page uses the font feature that draws them with Persian shapes.
 
 ## Non-functional requirements
 

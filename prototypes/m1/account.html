@@ -27,7 +27,7 @@
   <a href="account.html" aria-current="page">تنظیمات من</a>
 </nav>
 <main>
-<div class="proto-note">R-0003 FR-6. «پیش‌فرض ساختمان» یعنی تنظیم کاربر خالی است و هر وقت مدیر سامانه پیش‌فرض را عوض کند، از آن پیروی می‌کند.</div>
+<div class="proto-note">R-0003 FR-6؛ ADR 0019. «پیش‌فرض ساختمان» یعنی تنظیم کاربر خالی است و هر وقت مدیر سامانه پیش‌فرض را عوض کند، از آن پیروی می‌کند.</div>
 <h1>تنظیمات من</h1>
 <div class="message success" role="status" data-state="saved">تنظیمات ذخیره شد و در همهٔ صفحه‌ها به کار می‌رود.</div>
 <section class="card" aria-labelledby="prefs-title">
@@ -38,15 +38,14 @@
   </div>
   <div class="row">
     <div class="field"><label for="p-cur">واحد مبلغ</label><select id="p-cur"><option>پیش‌فرض ساختمان (تومان)</option><option>تومان (125,000 تومان)</option><option>ریال (1,250,000 ریال)</option></select></div>
-    <div class="field"><label for="p-dig">ارقام</label><select id="p-dig"><option>پیش‌فرض ساختمان (لاتین)</option><option>لاتین (1234)</option><option>فارسی (۱۲۳۴)</option></select></div>
   </div>
-  <p class="small muted">حالت روشن یا تیره در همین مرورگر نگه داشته می‌شود و از منوی بالا عوض می‌شود.</p>
+  <p class="small muted">شکل ارقام را مدیر سامانه برای همهٔ ساختمان برمی‌گزیند. حالت روشن یا تیره در همین مرورگر نگه داشته می‌شود و از منوی بالا عوض می‌شود.</p>
   <div class="actions"><button class="primary" type="button" data-go="saved">ذخیره</button></div>
 </section>
 <section class="card" aria-labelledby="pw-title">
   <h2 id="pw-title" style="margin-block-start: 0">تغییر گذرواژه</h2>
   <div class="field"><label for="pw-current">گذرواژهٔ کنونی</label><input id="pw-current" type="password" autocomplete="current-password" aria-describedby="pw-current-error"><div class="error-text" id="pw-current-error" data-state="wrong">گذرواژهٔ کنونی درست نیست.</div></div>
-  <div class="field"><label for="pw-new">گذرواژهٔ تازه</label><input id="pw-new" type="password" autocomplete="new-password"><div class="hint">دست‌کم ۱۰ نویسه.</div></div>
+  <div class="field"><label for="pw-new">گذرواژهٔ تازه</label><input id="pw-new" type="password" autocomplete="new-password"><div class="hint">دست‌کم 10 نویسه.</div></div>
   <p class="small muted">پس از تغییر، نشست‌های دیگر شما (مرورگرها و دستگاه‌های دیگر) بسته می‌شوند.</p>
   <div class="actions"><button class="primary" type="button" data-go="wrong">تغییر گذرواژه</button></div>
 </section>

@@ -22,7 +22,7 @@ Optional self-service accounts for owners and residents; strong authentication f
 - **FR-10:** An account may be bot-only (no password); it gains web access when the person sets a password with an invitation or reset code.
 - **FR-4:** Administrator, manager, incoming manager and auditor accounts must use a TOTP authenticator app as a second factor.
 - **FR-5:** Users must be able to reset a forgotten password by email when SMTP is configured, or with a one-time reset code issued by a manager or administrator.
-- **FR-6:** Users must be able to change their password, display language, currency unit (IRR or IRT), digit style and calendar preference.
+- **FR-6:** Users must be able to change their password, display language, currency unit (IRR or IRT) and calendar preference. The digit style is a building setting (R-0018 FR-3, ADR 0019).
 - **FR-7:** Sensitive operations (export, fiscal-year close, forced handover) must require re-entering the TOTP code.
 
 ## Acceptance criteria

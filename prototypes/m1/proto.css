@@ -222,6 +222,11 @@ ol.steps li[aria-current="step"] { border-color: var(--brand); color: var(--fg1)
 .timeline .axis { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; font-size: 11px; color: var(--fg2); }
 .timeline .axis div:last-child { display: flex; justify-content: space-between; }
 
+/* Building digit style Persian (ADR 0019): the text keeps Western digits; Vazirmatn's ss01 draws them with Persian
+   shapes. Inputs inherit it, so typed numbers look the same as shown ones. */
+:root.persian-digits body { font-feature-settings: "ss01"; }
+:root.persian-digits .proto-bar, :root.persian-digits .proto-note { font-feature-settings: normal; }
+
 [hidden] { display: none !important; }
 
 @media (max-width: 720px) {

@@ -29,7 +29,7 @@
   <section class="card" data-state="login wrong locked">
     <h1>ورود</h1>
     <div class="message error" role="alert" data-state="wrong">شمارهٔ تلفن، نام کاربری یا گذرواژه نادرست است.</div>
-    <div class="message error" role="alert" data-state="locked">به دلیل چند تلاش نادرست، حساب ۱۵ دقیقه قفل شد. پس از آن دوباره امتحان کنید یا گذرواژه را بازنشانی کنید.</div>
+    <div class="message error" role="alert" data-state="locked">به دلیل چند تلاش نادرست، حساب 15 دقیقه قفل شد. پس از آن دوباره امتحان کنید یا گذرواژه را بازنشانی کنید.</div>
     <form>
       <div class="field">
         <label for="login">شمارهٔ تلفن یا نام کاربری</label>
@@ -75,7 +75,7 @@
   <!-- Forgot password, email configured -->
   <section class="card" data-state="forgot-email">
     <h1>فراموشی گذرواژه</h1>
-    <p>اگر برای حساب شما ایمیل ثبت شده باشد، پیوند بازنشانی به آن فرستاده می‌شود. پیوند ۲۴ ساعت اعتبار دارد.</p>
+    <p>اگر برای حساب شما ایمیل ثبت شده باشد، پیوند بازنشانی به آن فرستاده می‌شود. پیوند 24 ساعت اعتبار دارد.</p>
     <div class="field">
       <label for="forgot-login">شمارهٔ تلفن یا نام کاربری</label>
       <input id="forgot-login" class="ltr" value="manager">
@@ -97,7 +97,7 @@
   <!-- Forgot password, no SMTP: AC-2 -->
   <section class="card" data-state="forgot-no-email">
     <h1>فراموشی گذرواژه</h1>
-    <div class="message info">در این ساختمان بازنشانی با ایمیل فعال نیست. از <strong>مدیر ساختمان</strong> یا <strong>مدیر سامانه</strong> بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد ۲۴ ساعت اعتبار دارد.</div>
+    <div class="message info">در این ساختمان بازنشانی با ایمیل فعال نیست. از <strong>مدیر ساختمان</strong> یا <strong>مدیر سامانه</strong> بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد 24 ساعت اعتبار دارد.</div>
     <div class="actions">
       <button type="button" data-go="login">بازگشت</button>
       <button class="primary" type="button" data-go="redeem">کد بازنشانی دارم</button>
@@ -108,7 +108,7 @@
   <section class="card" data-state="redeem redeem-weak redeem-expired">
     <h1>گذاشتن گذرواژه با کد</h1>
     <p>کد دعوت (برای حساب تازه) یا کد بازنشانی را که مدیر به شما داده است وارد کنید.</p>
-    <div class="message error" role="alert" data-state="redeem-expired">این کد بازنشانی بیش از ۲۴ ساعت پیش ساخته شده و دیگر کار نمی‌کند. کد تازه بخواهید.</div>
+    <div class="message error" role="alert" data-state="redeem-expired">این کد بازنشانی بیش از 24 ساعت پیش ساخته شده و دیگر کار نمی‌کند. کد تازه بخواهید.</div>
     <form>
       <div class="field">
         <label for="r-login">شمارهٔ تلفن یا نام کاربری</label>
@@ -122,7 +122,7 @@
       <div class="field">
         <label for="r-password">گذرواژهٔ تازه</label>
         <input id="r-password" type="password" autocomplete="new-password" aria-describedby="r-password-hint r-password-error" value="12345678">
-        <div class="hint" id="r-password-hint">دست‌کم ۱۰ نویسه. عبارتی بلند و به‌یادماندنی بهتر از رمز پیچیده و کوتاه است.</div>
+        <div class="hint" id="r-password-hint">دست‌کم 10 نویسه. عبارتی بلند و به‌یادماندنی بهتر از رمز پیچیده و کوتاه است.</div>
         <div class="error-text" id="r-password-error" data-state="redeem-weak">این گذرواژه بسیار رایج است؛ گذرواژهٔ دیگری انتخاب کنید.</div>
       </div>
       <div class="actions">

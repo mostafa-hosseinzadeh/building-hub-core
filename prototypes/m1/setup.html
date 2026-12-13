@@ -52,7 +52,7 @@
     <div data-state="building">
       <h1>ساختمان</h1>
       <div class="field"><label for="b-name">نام ساختمان</label><input id="b-name" value="برج نمونه"></div>
-      <div class="field"><label for="b-address">نشانی <span class="hint">(اختیاری)</span></label><input id="b-address" value="خیابان نمونه، پلاک ۱"></div>
+      <div class="field"><label for="b-address">نشانی <span class="hint">(اختیاری)</span></label><input id="b-address" value="خیابان نمونه، پلاک 1"></div>
       <div class="row">
         <div class="field">
           <label for="b-golive">تاریخ شروع کار با سامانه</label>
@@ -71,11 +71,12 @@
           <div class="hint">مبالغ همیشه به ریال ذخیره می‌شوند؛ هر کاربر می‌تواند واحد دیگری برگزیند.</div>
         </div>
         <div class="field">
-          <label for="b-digits">ارقام</label>
-          <select id="b-digits"><option>لاتین (1234)</option><option>فارسی (۱۲۳۴)</option></select>
+          <label for="b-digits">شکل ارقام</label>
+          <select id="b-digits"><option>لاتین (1234)</option><option>فارسی</option></select>
+          <div class="hint">برای همهٔ کاربران؛ بعداً در تنظیمات ساختمان عوض می‌شود. فقط شکل ارقام را با قلم عوض می‌کند؛ عددها همیشه با ارقام لاتین نوشته و ذخیره می‌شوند.</div>
         </div>
       </div>
-      <p class="small muted">سال مالی از ۱ فروردین آغاز می‌شود؛ تغییر آن با قواعد مالی در M2 می‌آید.</p>
+      <p class="small muted">سال مالی از 1 فروردین آغاز می‌شود؛ تغییر آن با قواعد مالی در M2 می‌آید.</p>
       <div class="actions"><button type="button" data-go="code">بازگشت</button><button class="primary" type="button" data-go="admin">ادامه</button></div>
     </div>
 
@@ -88,7 +89,7 @@
         <div class="field"><label for="a-user">نام کاربری <span class="hint">(اختیاری)</span></label><input id="a-user" class="ltr" value="admin"></div>
       </div>
       <div class="field"><label for="a-email">ایمیل <span class="hint">(اختیاری، برای بازنشانی گذرواژه)</span></label><input id="a-email" class="ltr" type="email"></div>
-      <div class="field"><label for="a-pass">گذرواژه</label><input id="a-pass" type="password" autocomplete="new-password"><div class="hint">دست‌کم ۱۰ نویسه.</div></div>
+      <div class="field"><label for="a-pass">گذرواژه</label><input id="a-pass" type="password" autocomplete="new-password"><div class="hint">دست‌کم 10 نویسه.</div></div>
       <label class="checkbox"><input type="checkbox"> مدیر سامانه نخستین مدیر ساختمان هم هست</label>
       <div class="actions"><button type="button" data-go="building">بازگشت</button><button class="primary" type="button" data-go="manager">ادامه</button></div>
     </div>
@@ -110,9 +111,9 @@
       <h1>بازبینی</h1>
       <table>
         <tbody>
-          <tr><th scope="row">ساختمان</th><td>برج نمونه، خیابان نمونه، پلاک ۱</td></tr>
+          <tr><th scope="row">ساختمان</th><td>برج نمونه، خیابان نمونه، پلاک 1</td></tr>
           <tr><th scope="row">شروع کار</th><td>1405/01/01، Asia/Tehran</td></tr>
-          <tr><th scope="row">نمایش</th><td>تومان، ارقام لاتین</td></tr>
+          <tr><th scope="row">نمایش</th><td>تومان، شکل ارقام لاتین</td></tr>
           <tr><th scope="row">مدیر سامانه</th><td>مدیر سامانهٔ نمونه، <span class="ltr">+98 912 000 0001</span></td></tr>
           <tr><th scope="row">مدیر ساختمان</th><td>مدیر نمونه، <span class="ltr">+98 912 000 0002</span></td></tr>
         </tbody>

@@ -26,19 +26,19 @@
   <a href="account.html">تنظیمات من</a>
 </nav>
 <main>
-<div class="proto-note">R-0001 FR-1. تاریخ شروع کار فقط تا پیش از شروع کار سامانه تغییر می‌کند.</div>
+<div class="proto-note">R-0001 FR-1؛ R-0018 FR-3، ADR 0019. تاریخ شروع کار فقط تا پیش از شروع کار سامانه تغییر می‌کند.</div>
 <h1>تنظیمات ساختمان</h1>
 <div class="message success" role="status" data-state="saved">تنظیمات ذخیره شد.</div>
 <div class="card">
   <div class="field"><label for="s-name">نام ساختمان</label><input id="s-name" value="برج نمونه"></div>
-  <div class="field"><label for="s-address">نشانی</label><input id="s-address" value="خیابان نمونه، پلاک ۱"></div>
+  <div class="field"><label for="s-address">نشانی</label><input id="s-address" value="خیابان نمونه، پلاک 1"></div>
   <div class="row">
     <div class="field"><label for="s-golive">تاریخ شروع کار</label><input id="s-golive" class="ltr" value="1405/01/01"><div class="hint" data-state="live">ساختمان از این تاریخ کار می‌کند و تاریخ دیگر عوض نمی‌شود.</div></div>
     <div class="field"><label for="s-tz">منطقهٔ زمانی</label><select id="s-tz"><option>Asia/Tehran</option></select></div>
   </div>
   <div class="row">
     <div class="field"><label for="s-currency">واحد پیش‌فرض نمایش مبلغ</label><select id="s-currency"><option>تومان</option><option>ریال</option></select></div>
-    <div class="field"><label for="s-digits">ارقام پیش‌فرض</label><select id="s-digits"><option>لاتین</option><option>فارسی</option></select></div>
+    <div class="field"><label for="s-digits">شکل ارقام</label><select id="s-digits"><option>لاتین (1234)</option><option>فارسی</option></select><div class="hint">برای همهٔ کاربران. فقط شکل ارقام را با قلم عوض می‌کند؛ عددها همیشه با ارقام لاتین نوشته و ذخیره می‌شوند.</div></div>
   </div>
   <div class="actions"><button class="primary" type="button" data-go="saved">ذخیره</button></div>
 </div>
