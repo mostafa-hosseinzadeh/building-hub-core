@@ -1,0 +1,31 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject BrowserPage Browser
+@inject SessionState Session
+
+@* An invitation or reset code, shown once (R-0003 FR-2, FR-5): the person sets their password with it on the sign-in
+   page. Given in person or by phone (owner's review of the prototypes). *@
+<div class="issued-code">
+  <p>@(Code.Purpose == AccessCodePurpose.Invitation ? L["InvitationCodeIntro", Name] : L["ResetCodeIntro", Name])</p>
+  <p class="code-box" dir="ltr" aria-label="@L["Code"]">@Code.Code</p>
+  <p class="muted small">
+    @L["CodeExpires", DateText.Format(Code.ExpiresAt, Session.Building?.TimeZone)]
+    @L["CodeShownOnce"]
+  </p>
+  <FluentButton OnClick="CopyAsync">@L["CopyCode"]</FluentButton>
+  <span role="status" class="muted small">@_copied</span>
+</div>
+
+@code {
+    private string? _copied;
+
+    [Parameter, EditorRequired] public IssuedCodeResponse Code { get; set; } = default!;
+
+    /// <summary>Whose account the code is for.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    private async Task CopyAsync() => _copied = await Browser.CopyAsync(Code.Code) ? L["Copied"] : L["CopyFailed"];
+}

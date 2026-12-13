@@ -23,6 +23,6 @@ public static class TenureTitle
         }
 
         var role = tenure.Kind == TenureKind.Residency ? "ResidentOfApartment" : "OwnerOfApartment";
-        return text[role, UiLanguage.Digits(tenure.ApartmentNumber)].Value;
+        return text[role, tenure.ApartmentNumber].Value;
     }
 }

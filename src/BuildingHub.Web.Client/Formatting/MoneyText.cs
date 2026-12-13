@@ -6,14 +6,11 @@ namespace BuildingHub.Web.Client.Formatting;
 /// <summary>Formats and parses whole-rial amounts with thousands separators (R-0018).</summary>
 public static class MoneyText
 {
-    /// <summary>The Arabic thousands separator used with Persian digits.</summary>
+    /// <summary>The Arabic thousands separator, accepted in input.</summary>
     public const char PersianGroupSeparator = '٬';
 
-    public static string Format(long rials, bool persianDigits)
-    {
-        var text = rials.ToString("#,0", CultureInfo.InvariantCulture);
-        return persianDigits ? PersianDigits.ToPersian(text).Replace(',', PersianGroupSeparator) : text;
-    }
+    /// <summary>Western digits with comma separators in every language; Persian shapes come from the font (ADR 0019).</summary>
+    public static string Format(long rials) => rials.ToString("#,0", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Accepts Western, Persian and Arabic-Indic digits, an optional leading minus sign, and any of the common
@@ -29,7 +26,7 @@ public static class MoneyText
         }
 
         var cleaned = new StringBuilder(text.Length);
-        foreach (var c in PersianDigits.ToWestern(text.Trim()))
+        foreach (var c in BuildingHub.Domain.Calendar.Digits.ToWestern(text.Trim()))
         {
             if (c is ',' or '،' or PersianGroupSeparator or '\'' or ' ' or ' ' or ' ')
             {

@@ -1,0 +1,31 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The fields of a new account with a password (setup wizard): the phone number is the main identity and a login
+   name (R-0003 FR-8); the user name is optional. Server errors arrive under "<Prefix>.<field>". *@
+<TextField Label="@L["DisplayName"]" @bind-Value="Account.DisplayName" Required="true" Error="@Error("displayName", Account.DisplayName)" />
+<div class="row">
+  <TextField Label="@L["MobilePhone"]" @bind-Value="Account.Phone" Ltr="true" Type="TextInputType.Telephone" Required="true"
+             AutoComplete="tel" Hint="@L["PhoneIsLoginHint"]" Error="@Error("phone", Account.Phone)" />
+  <TextField Label="@L["UserNameOptional"]" @bind-Value="Account.UserName" Ltr="true" AutoComplete="off" Error="@Error("userName")" />
+</div>
+<TextField Label="@L["EmailOptional"]" @bind-Value="Account.Email" Ltr="true" Type="TextInputType.Email" Hint="@L["EmailResetHint"]" Error="@Error("email")" />
+<TextField Label="@L["Password"]" @bind-Value="Account.Password" Type="TextInputType.Password" AutoComplete="new-password" Required="true"
+           Hint="@L["PasswordHint"]" Error="@Error("password", Account.Password)" />
+
+@code {
+    [Parameter, EditorRequired] public AccountDraft Account { get; set; } = default!;
+
+    [Parameter, EditorRequired] public string Prefix { get; set; } = string.Empty;
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>The user tried to go on: empty required fields say so.</summary>
+    [Parameter] public bool Tried { get; set; }
+
+    private string? Error(string field) => ProblemText.ForField(Problem, Prefix + "." + field, L);
+
+    private string? Error(string field, string? value) => ProblemText.Required(Tried, value, L) ?? Error(field);
+}

@@ -1,0 +1,72 @@
+@page "/redeem-code"
+@layout PublicLayout
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Session.BrowserPage Browser
+
+@* A password with an invitation or reset code (R-0003 FR-2, FR-5, AC-3), given by a manager or the administrator. *@
+<PageTitle>@L["RedeemTitle"]</PageTitle>
+
+<section class="card">
+  <h1>@L["RedeemTitle"]</h1>
+  @if (_done)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["PasswordSetSignIn"]</FluentMessageBar></div>
+    <div class="actions"><FluentAnchorButton Href="login" Appearance="ButtonAppearance.Primary">@L["SignIn"]</FluentAnchorButton></div>
+  }
+  else
+  {
+    <p>@L["RedeemIntro"]</p>
+    <ProblemBar Problem="_problem" />
+    <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+      <TextField Label="@L["LoginName"]" @bind-Value="_login" Ltr="true" AutoComplete="username" Required="true" Id="redeem-login" Error="@(ProblemText.Required(_tried, _login, L) ?? Error("login"))" />
+      <TextField Label="@L["Code"]" @bind-Value="_code" Ltr="true" AutoComplete="off" Required="true" Hint="@L["CodeFormatHint"]" Id="redeem-code" Error="@(ProblemText.Required(_tried, _code, L) ?? Error("code"))" />
+      <TextField Label="@L["NewPassword"]" @bind-Value="_password" Type="TextInputType.Password" AutoComplete="new-password" Required="true"
+                 Hint="@L["PasswordHint"]" Id="redeem-password" Error="@(ProblemText.Required(_tried, _password, L) ?? Error("newPassword"))" />
+      <div class="actions">
+        <FluentAnchorButton Href="login">@L["Back"]</FluentAnchorButton>
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["SetPassword"]</FluentButton>
+      </div>
+    </form>
+  }
+</section>
+
+@code {
+    private string? _login;
+    private string? _code;
+    private string? _password;
+    private bool _busy;
+    private bool _done;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    private bool Complete => !string.IsNullOrWhiteSpace(_login) && !string.IsNullOrWhiteSpace(_code) && !string.IsNullOrEmpty(_password);
+
+    private string? Error(string field) => ProblemText.ForField(_problem, field, L);
+
+    private async Task SubmitAsync()
+    {
+        _tried = true;
+        if (!Complete)
+        {
+            await Browser.FocusAsync(string.IsNullOrWhiteSpace(_login) ? "redeem-login" : string.IsNullOrWhiteSpace(_code) ? "redeem-code" : "redeem-password");
+            return;
+        }
+
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.RedeemCodeAsync(new RedeemCodeRequest(_login!.Trim(), _code!.Trim(), _password!));
+        _busy = false;
+        _done = result.IsSuccess;
+        _problem = result.Problem;
+    }
+}

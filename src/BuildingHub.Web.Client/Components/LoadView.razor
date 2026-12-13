@@ -1,0 +1,37 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Loading, error, empty and loaded states of data from the server, each looking different (FE-14). *@
+@if (Loading)
+{
+  <p class="muted" role="status"><FluentSpinner Size="SpinnerSize.ExtraSmall" /> @(LoadingText ?? L["Loading"])</p>
+}
+else if (Problem is not null)
+{
+  <ProblemBar Problem="Problem" OnRetry="OnRetry" />
+}
+else if (IsEmpty && Empty is not null)
+{
+  @Empty
+}
+else
+{
+  @ChildContent
+}
+
+@code {
+    [Parameter] public bool Loading { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    [Parameter] public bool IsEmpty { get; set; }
+
+    [Parameter] public string? LoadingText { get; set; }
+
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    [Parameter] public RenderFragment? Empty { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
