@@ -5,6 +5,7 @@ public static class TextRules
 {
     public const string Required = "validation.required";
     public const string TooLong = "validation.too_long";
+    public const string InvalidFormat = "validation.invalid_format";
 
     /// <summary>Trims <paramref name="value"/> and adds an error when it is missing or longer than <paramref name="maxLength"/>.</summary>
     public static string RequiredText(string? value, int maxLength, string field, List<DomainError> errors)

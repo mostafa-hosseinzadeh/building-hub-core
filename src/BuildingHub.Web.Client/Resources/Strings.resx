@@ -85,4 +85,7 @@
   <data name="Today" xml:space="preserve"><value>Today</value></data>
   <data name="DarkMode" xml:space="preserve"><value>Dark mode</value></data>
   <data name="LightMode" xml:space="preserve"><value>Light mode</value></data>
+  <data name="ResidentOfApartment" xml:space="preserve"><value>Resident of apartment {0}</value></data>
+  <data name="OwnerOfApartment" xml:space="preserve"><value>Owner of apartment {0}</value></data>
+  <data name="NameSeparator" xml:space="preserve"><value>, </value></data>
 </root>

@@ -116,16 +116,6 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
         input.Address,
         input.TimeZone,
         input.GoLiveDate,
-        input.DefaultCurrencyUnit switch
-        {
-            Contracts.Building.CurrencyUnit.Irr => Domain.Buildings.CurrencyUnit.Irr,
-            Contracts.Building.CurrencyUnit.Irt => Domain.Buildings.CurrencyUnit.Irt,
-            _ => (Domain.Buildings.CurrencyUnit)(-1),
-        },
-        input.DefaultDigits switch
-        {
-            Contracts.Building.DigitStyle.Western => Domain.Buildings.DigitStyle.Western,
-            Contracts.Building.DigitStyle.Persian => Domain.Buildings.DigitStyle.Persian,
-            _ => (Domain.Buildings.DigitStyle)(-1),
-        });
+        BuildingSettings.ToDomain(input.DefaultCurrencyUnit),
+        BuildingSettings.ToDomain(input.DefaultDigits));
 }

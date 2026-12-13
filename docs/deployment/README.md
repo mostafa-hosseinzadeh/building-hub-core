@@ -6,7 +6,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 
 - Host nginx terminates TLS (existing certbot) and proxies to the app container on `127.0.0.1:<port>`.
 - App container: the ASP.NET Core host serving the API, the WebAssembly client and user docs.
-- PostgreSQL: the host service, reached from the container through the Docker bridge address (`172.17.0.1`) or `host.docker.internal`.
+- PostgreSQL: the host service, reached from the container through the Docker bridge address (`172.17.0.1`) or `host.docker.internal`. The app's database user owns the BuildingHub database: the migrations create the trusted `btree_gist` extension, which needs the `CREATE` privilege on the database but no superuser rights.
 - Files: a host directory mounted as a volume (`FileStorage:Provider=Local`) or S3-compatible storage (`FileStorage:Provider=S3`).
 - Optional `clamav` container (profile `clamav`, off by default).
 

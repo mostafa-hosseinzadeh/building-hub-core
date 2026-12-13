@@ -3,6 +3,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -28,6 +29,16 @@ public sealed class BuildingHubDbContext(
     ];
 
     public DbSet<Building> Buildings => Set<Building>();
+
+    public DbSet<Apartment> Apartments => Set<Apartment>();
+
+    public DbSet<Person> Persons => Set<Person>();
+
+    public DbSet<Tenure> Tenures => Set<Tenure>();
+
+    public DbSet<Headcount> Headcounts => Set<Headcount>();
+
+    public DbSet<VacancyPeriod> VacancyPeriods => Set<VacancyPeriod>();
 
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
 
@@ -80,6 +91,10 @@ public sealed class BuildingHubDbContext(
 
     public bool IsUniqueViolation(DbUpdateException exception, string constraintName) =>
         exception?.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } postgres
+        && postgres.ConstraintName == constraintName;
+
+    public bool IsOverlapViolation(DbUpdateException exception, string constraintName) =>
+        exception?.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } postgres
         && postgres.ConstraintName == constraintName;
 
     protected override void OnModelCreating(ModelBuilder builder)

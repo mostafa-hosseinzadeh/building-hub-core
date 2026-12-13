@@ -36,6 +36,15 @@ public static class ErrorCodes
     // Building (R-0001)
     public const string BuildingAlreadyExists = "building.already_exists";
     public const string BuildingNotSetUp = "building.not_set_up";
+    public const string BuildingAlreadyLive = "building.already_live";
+    public const string ApartmentNumberTaken = "building.apartment_number_taken";
+    public const string EffectiveDateTooEarly = "building.effective_date_too_early";
+
+    // People (R-0002)
+    public const string CoOwnerSharesNot100 = "people.coowner_shares_not_100";
+    public const string TenureOverlap = "people.tenure_overlap";
+    public const string HeadcountOverlap = "people.headcount_overlap";
+    public const string VacancyOverlap = "people.vacancy_overlap";
 
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
@@ -44,6 +53,12 @@ public static class ErrorCodes
     public const string InvalidTimeZone = "validation.invalid_time_zone";
     public const string PasswordTooShort = "validation.password_too_short";
     public const string PasswordTooCommon = "validation.password_too_common";
+    public const string MustBePositive = "validation.must_be_positive";
+    public const string OutOfRange = "validation.out_of_range";
+    public const string EndBeforeStart = "validation.end_before_start";
+    public const string Duplicate = "validation.duplicate";
+    public const string NotApplicable = "validation.not_applicable";
+    public const string UnknownReference = "validation.unknown_reference";
 
     /// <summary>The generic code for a status when the endpoint did not give a more specific one.</summary>
     public static string ForStatus(int status) => status switch

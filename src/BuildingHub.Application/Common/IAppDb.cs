@@ -2,6 +2,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Common;
@@ -10,6 +11,16 @@ namespace BuildingHub.Application.Common;
 public interface IAppDb
 {
     DbSet<Building> Buildings { get; }
+
+    DbSet<Apartment> Apartments { get; }
+
+    DbSet<Person> Persons { get; }
+
+    DbSet<Tenure> Tenures { get; }
+
+    DbSet<Headcount> Headcounts { get; }
+
+    DbSet<VacancyPeriod> VacancyPeriods { get; }
 
     DbSet<RoleAssignment> RoleAssignments { get; }
 
@@ -29,4 +40,7 @@ public interface IAppDb
 
     /// <summary>True when <paramref name="exception"/> is a unique violation of the named index or constraint.</summary>
     bool IsUniqueViolation(DbUpdateException exception, string constraintName);
+
+    /// <summary>True when <paramref name="exception"/> is a violation of the named overlap (exclusion) constraint.</summary>
+    bool IsOverlapViolation(DbUpdateException exception, string constraintName);
 }

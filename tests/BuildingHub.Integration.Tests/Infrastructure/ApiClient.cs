@@ -40,6 +40,13 @@ public sealed class ApiClient(HttpClient http) : IDisposable
     public Task<HttpResponseMessage> GetAsync(string path) =>
         http.GetAsync(new Uri(Prefix + path, UriKind.Relative), TestContext.Current.CancellationToken);
 
+    public async Task<T> GetOkAsync<T>(string path)
+    {
+        using var response = await GetAsync(path);
+        Assert.True(response.IsSuccessStatusCode, $"{path}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+        return (await response.Content.ReadFromJsonAsync<T>(TestContext.Current.CancellationToken))!;
+    }
+
     public async Task<T> PostOkAsync<T>(string path, object? body)
     {
         using var response = await PostAsync(path, body);

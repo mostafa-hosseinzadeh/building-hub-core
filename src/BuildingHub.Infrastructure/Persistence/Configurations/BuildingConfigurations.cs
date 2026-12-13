@@ -23,3 +23,41 @@ internal sealed class BuildingConfiguration : IEntityTypeConfiguration<Building>
         // A single building (R-0001 FR-1): the migration adds the unique index IX_Building_Single on (true).
     }
 }
+
+internal sealed class ApartmentConfiguration : IEntityTypeConfiguration<Apartment>
+{
+    /// <summary>Unique apartment numbers (R-0001 AC-2).</summary>
+    public const string NumberIndex = "IX_Apartment_Number";
+
+    public void Configure(EntityTypeBuilder<Apartment> entity)
+    {
+        entity.ToTable("Apartment", "Building");
+        entity.MapTracked();
+        entity.Property(a => a.Number).HasMaxLength(Apartment.NumberMaxLength).IsRequired();
+        entity.Property(a => a.Note).HasMaxLength(Apartment.NoteMaxLength);
+        entity.HasIndex(a => a.Number).IsUnique().HasDatabaseName(NumberIndex);
+        entity.HasMany(a => a.AttributeValues).WithOne().HasForeignKey(v => v.ApartmentId).OnDelete(DeleteBehavior.Restrict);
+        entity.Navigation(a => a.AttributeValues).HasField("_attributeValues");
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_Apartment_Floor",
+            $"\"Floor\" IS NULL OR \"Floor\" BETWEEN {Apartment.MinFloor} AND {Apartment.MaxFloor}"));
+    }
+}
+
+internal sealed class ApartmentAttributeValueConfiguration : IEntityTypeConfiguration<ApartmentAttributeValue>
+{
+    public void Configure(EntityTypeBuilder<ApartmentAttributeValue> entity)
+    {
+        entity.ToTable("ApartmentAttributeValue", "Building");
+        entity.MapTracked();
+        entity.MapEnumAsText(v => v.Attribute, nameof(ApartmentAttributeValue.Attribute));
+        entity.Property(v => v.Value).HasPrecision(12, 2);
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_ApartmentAttributeValue_Dates", "\"EffectiveTo\" IS NULL OR \"EffectiveTo\" >= \"EffectiveFrom\"");
+            t.HasCheckConstraint("CK_ApartmentAttributeValue_Value", "\"Value\" >= 0");
+        });
+        // No overlapping values of one attribute (R-0001 FR-3): the migration adds the exclusion constraint
+        // EX_ApartmentAttributeValue_NoOverlap.
+    }
+}

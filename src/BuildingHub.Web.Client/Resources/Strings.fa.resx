@@ -85,4 +85,7 @@
   <data name="Today" xml:space="preserve"><value>امروز</value></data>
   <data name="DarkMode" xml:space="preserve"><value>حالت تیره</value></data>
   <data name="LightMode" xml:space="preserve"><value>حالت روشن</value></data>
+  <data name="ResidentOfApartment" xml:space="preserve"><value>ساکن واحد {0}</value></data>
+  <data name="OwnerOfApartment" xml:space="preserve"><value>مالک واحد {0}</value></data>
+  <data name="NameSeparator" xml:space="preserve"><value>، </value></data>
 </root>

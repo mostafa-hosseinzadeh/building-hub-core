@@ -16,7 +16,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 ## Authorization
 
-- Policies per role; data scopes applied in queries: active manager (all current), past manager (term dates, no contact details), incoming manager (handover), auditor (all, read-only), admin (configuration only), owner and resident (own tenures within their dates).
+- Policies per role (`Authenticated`; `Administration` for the administrator's configuration endpoints; `Management` for the active manager's writes and `ManagementRead` for the manager and the auditor; more join with their features); a role policy also names the role recorded as the acting role in audit events. Owner and resident roles come from the tenures of the person linked to the account, from a tenure's first day on and also after it ends. Data scopes applied in queries: active manager (all current), past manager (term dates, no contact details), incoming manager (handover), auditor (all, read-only), admin (configuration only), owner and resident (own tenures within their dates).
 - Every endpoint declares a policy (API-08), checked by an architecture test. There is no fallback policy, because it would also apply to static files and turn unknown API routes into 401 instead of 404. Failures are RFC 9457 problems: 401 `access.unauthenticated`, 403 `access.forbidden_role` or `access.totp_enrolment_required`.
 - Objects are always loaded through scoped queries; an object outside the scope returns 404, not 403, to avoid revealing existence.
 - Integration tests cover each endpoint for each role (allow and deny).
