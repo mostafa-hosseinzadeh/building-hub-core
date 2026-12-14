@@ -1,6 +1,6 @@
 # 0011 — Backups by the host; the app only exports
 
-- **Status:** accepted
+- **Status:** accepted; in-app backup exclusion superseded by ADR 0022 when accepted (2026-12-14)
 - **Date:** 2026-12-11
 - **Deciders:** Project owner
 - **Requirements:** R-0016, R-0019

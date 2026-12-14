@@ -28,3 +28,7 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0020](R-0020-person-bank-identifiers.md) | Bank identifiers of people | agreed | M5 |
 | [R-0021](R-0021-messenger-bots.md) | Messenger bots (Telegram and Bale) | agreed | M4B (statements and SMS in M5) |
 | [R-0022](R-0022-windows-shared-hosting.md) | Deployment on Windows shared hosting | agreed | M1 (1.6, 1.7), every later milestone, M7 |
+| [R-0023](R-0023-tenancy-routes-and-installation.md) | Buildings as tenants, building routes and the installation wizard | draft | M1T |
+| [R-0024](R-0024-tickets-and-feedback.md) | Tickets for managers and feedback from all users | draft | M1T |
+| [R-0025](R-0025-building-backup-and-restore.md) | Building backup and restore by the manager | draft | M6 |
+| [R-0026](R-0026-subscriptions-and-trials.md) | Building subscriptions, trials and access when unpaid | draft | M1T |

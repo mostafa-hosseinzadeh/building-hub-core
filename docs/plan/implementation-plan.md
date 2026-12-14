@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0022 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted
+Requirements: R-0001 to R-0026 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted; 2026-12-14 multi-tenancy amendment (R-0023 to R-0026, ADR 0020 to 0022) proposed
 Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -9,16 +9,20 @@ The design details live in the linked documents; this plan states the decisions,
 
 ## 1. Scope, boundaries and functional requirements
 
-- **[C]** Single-tenant: one installation = one building or community; no tenant concepts, no plugins, no abstractions for code sharing with the separate commercial product.
-- **[C]** In scope: R-0001 to R-0022 (index in [requirements](../../requirements/README.md)).
+- **[C]** Multi-tenant from day one (owner's decision, 2026-12-14; supersedes the single-tenant line of 2026-12-11): one installation serves many buildings, one building per tenant, `TenantId` on every table of building data; the administrator runs the installation and defines each building's manager; the manager sets up the building, people and tenures (R-0023, ADR 0020). No plugins.
+- **[C]** Accounts are central and shared by all buildings a person belongs to; managers cannot search them and reuse an existing account only through an invitation its holder accepts; a phone number that changed hands is handled per building, and global account changes only by the holder or the administrator (ADR 0021).
+- **[C]** Each building has a unique route, set once by its manager; only the administrator changes it, on a ticket, and keeps a redirect (R-0023).
+- **[C]** Added 2026-12-14: installation wizard for an empty site that makes the first user administrator, on by default (`Setup:WizardEnabled`, R-0023 FR-1); tickets from managers and feedback from all users (R-0024); building backup, restore, list, download and upload by the manager (R-0025, ADR 0022); subscription fees per month, quarter or year, trials in days, managers' payment claims accepted by the administrator, and out of access when unpaid (R-0026).
+- **[C]** In scope: R-0001 to R-0026 (index in [requirements](../../requirements/README.md)).
 - **[C]** Added 2026-12-12: Telegram and Bale bots, each optional, doing most of what the site does for managers and users, designed so more messengers can be added (R-0021, ADR 0018); deployment of the full application on a single Windows shared hosting site, with fewer capabilities or jobs run by hand where the host requires it (R-0022, ADR 0017).
 - **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
-- **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, in-app backup and restore, multiple currencies, MariaDB and MySQL, Linux shared hosting.
+- **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, online payment of subscription fees, multiple currencies, MariaDB and MySQL, Linux shared hosting.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
 
 ## 2. Architecture and technology
 
-- **[C]** Layered monolith grouped by feature; projects and rules in [architecture](../architecture/README.md) (ADR 0001).
+- **[C]** Layered monolith grouped by feature; projects and rules in [architecture](../architecture/README.md) (ADR 0001; its single-tenant part superseded by ADR 0020).
+- **[R]** Tenancy: shared tables with `TenantId`, tenant resolved from the route and checked against the caller's membership, EF Core query filters, tenant-scoped keys and composite foreign keys in the database, per-tenant audit chains, a tenant isolation test suite on both engines (ADR 0020).
 - **[C]** Backend: .NET 10, ASP.NET Core 10 minimal APIs, EF Core 10, PostgreSQL or SQL Server, one per installation (ADR 0003, ADR 0017).
 - **[C]** Two deployment targets: Docker Compose on the owner's server (ADR 0007) and one Windows shared hosting site (IIS, SQL Server) from a self-contained Windows package (ADR 0017). A hosting profile sets what is on, off or manual.
 - **[C]** Frontend: Blazor WebAssembly with Fluent UI, served by the same host, calling the JSON API; PWA without offline data entry; no external network resources (ADR 0002).
@@ -58,7 +62,9 @@ building-hub-core/
 ## 5. Authentication and authorization
 
 - **[C]** Optional accounts for owners and residents; ASP.NET Core Identity with same-site cookies; TOTP for admin, manager, incoming manager, auditor; reset by email or by a code from a manager or admin (ADR 0013).
-- **[C]** The phone number is every account's main identity (required, unique, international form); email and username optional. The manager can change a person's phone and recorded messenger handles; bot-only accounts have a phone and no password (R-0003 FR-8 to FR-10, 2026-12-12).
+- **[C]** The phone number is every account's main identity (required, unique, international form); email and username optional; bot-only accounts have a phone and no password (R-0003 FR-8 to FR-10, 2026-12-12).
+- **[R]** Managers no longer change an account's phone (R-0003 FR-9 to be revised): they keep the phone on their building's `Person`, invite by phone, and record that a number changed hands, which ends the old account's membership in their building and invites the new number; number release, reset codes for shared or privileged accounts, and account merges are done by the administrator on a ticket (ADR 0021).
+- **[R]** Administrator is a platform role without a tenant; other roles are per building; the administrator reads building data only through time-limited support access granted by the manager (R-0024 FR-6).
 - **[R]** Bots link by the messenger's own-contact share matched to the account phone; link codes as fallback; TOTP to link a privileged account and again for bot financial actions after the step-up period, which the administrator sets (0–60 minutes, default 15); a phone change suspends old links (ADR 0018).
 - **[C]** Roles and scopes: R-0004; admin cannot perform financial operations unless also manager; one active manager.
 - **[C]** Past managers see their term's financial data and calculation inputs, not contact details.
@@ -185,6 +191,22 @@ Steps (agreed with the owner 2026-12-12; one pull request each; dependency, sche
 | 1.7 | Hosting profile and job runner (R-0022 FR-3 to FR-7): `Hosting:Profile`, job modes with leases, due times, checkpoints and wake-up catch-up, trigger endpoint, job list and "Run now" API, migrate-at-start with maintenance page, `App_Data` paths, Windows package in `release.sh` (`web.config`, self-contained `win-x64`, idempotent SQL scripts, Windows native assets), `deploy/windows/` guide | R-0022 AC-2, AC-3; package builds in release.sh; manual IIS smoke test of the package (R-0022 AC-1 up to login) recorded |
 | 1.8 | Deploy tool (R-0022 FR-9): `tools/BuildingHub.Deploy` with dry run, manifest diff, `app_offline.htm`, temporary-name uploads, stale-file deletion, health and version check; single-file binaries in `release.sh`; upgrade section of the guide rewritten around the tool, with the manual steps kept as a fallback | R-0022 AC-6, AC-7 against an FTPS server in Testcontainers and a stub site; deploy of the package to the IIS used for the 1.7 smoke test recorded |
 
+### M1T — Tenancy, tickets and subscriptions (L) **[N]** — R-0023, R-0024, R-0026, R-0003 and R-0004 revisions
+
+Comes after steps 1.5 and 1.6 merge and before 1.7: every later feature, including the job runner of 1.7, is built tenant-aware once instead of twice.
+
+| Step | Work | Verified by |
+| --- | --- | --- |
+| T.0 | Prototypes of the new screens (UX-01): installation wizard, building list and creation, building route, building switcher, invitations and "number changed hands", tickets, feedback, support access, subscription page and out-of-access page | Owner's review of the prototypes |
+| T.1 | Tenancy core (ADR 0020): `Tenancy.Tenant`, `TenantId` on every building table, tenant-scoped unique keys and composite foreign keys, query filters, tenant from the route, per-tenant exclusion keys and overlap triggers, per-tenant audit chain, roles per tenant with a platform administrator; `Tenancy` migration on both engines | Tenant isolation suite (every endpoint, two buildings, both engines); architecture test classifying every entity as tenant-owned or central; existing tests pass per tenant |
+| T.2 | Installation wizard with `Setup:WizardEnabled` (default true) creating the administrator; buildings created by the administrator with the manager invited by phone; route set once; route history with redirects; building switcher; building list for the administrator; suspend, reactivate, archive | R-0023 AC-1 to AC-3; redirect tests for pages and API |
+| T.3 | Central accounts and memberships (ADR 0021): invitations by phone with identical answers, acceptance by sign-in, bot contact share or code; "number changed hands"; reset-code rule; administrator's number release and account merge; security stamp on membership change | R-0023 AC-5, AC-6; one test per fault in ADR 0021's table |
+| T.4 | Tickets and feedback (R-0024) with typed tickets for route change, number release and subscription; support access grants | R-0024 AC-1 to AC-3 |
+| T.5 | Subscriptions (R-0026): prices per period, trials, payment claims, acceptance, grace, out-of-access gate, reminders, receipts in a `Billing` schema outside the building ledger | R-0026 AC-1 to AC-4 |
+| T.6 | Client pages for T.2 to T.5 from the accepted prototypes, fa and en, right to left | bUnit tests; axe on every new page; headless check of the flows |
+
+Building backup and restore (R-0025, ADR 0022) is planned with export in M6, because both serialise the same data and the ledger and files must exist first; from M1T on, each milestone adds its tables to the backup round-trip test so the format grows with the schema. **[R]**
+
 ### M2 — Ledger, rules and files (L) **[R]** — R-0006, R-0007, R-0017 (without ClamAV)
 
 Chart of accounts and funds seed; fiscal years; `LedgerPostingService`; triggers and constraints; manual adjusting entry; year close and reopen; decisions, rules, versions, active rules page; file storage local and S3, upload pipeline.
@@ -220,7 +242,7 @@ Verified by: golden images; report totals equal ledger totals; parser sample tes
 
 ### M6 — Handover, historical import and export (L) **[R]** — R-0005, R-0015, R-0016
 
-Handover normal and forced, snapshot and PDF; import template generator, staging, validation, dry run, commit, discard, go-live switch; export job with manifest, CSVs and optional encryption.
+Handover normal and forced, snapshot and PDF; import template generator, staging, validation, dry run, commit, discard, go-live switch; export job with manifest, CSVs and optional encryption; building backup, scheduled backups, backup list, download, upload and restore into a new tenant that takes over the route (R-0025, ADR 0022).
 Verified by: snapshot equals ledger; import of a 5-year sample workbook; export manifest checks.
 
 ### M7 — Hardening and 1.0 release (M) **[R]** — R-0017 (ClamAV), R-0019
@@ -255,6 +277,11 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K20 | Bale API differs from Telegram's or Bale is unreachable from abroad | B.1 spike; per-provider quirks and proxy; both bots optional | [R] |
 | K21 | Financial data in third-party chats | Private chats only, no phone numbers, user chooses messengers | [R] |
 | K22 | Host credentials leak from the deploy tool, or a failed upload leaves a half-updated site | FTPS only with certificate validation; password from the environment or a prompt, never in arguments or logs; site stays behind `app_offline.htm` until a re-run finishes | [R] |
+| K23 | Data of one building shown to another (missed tenant filter, wrong ID from a client) | Query filters, tenant-scoped keys and composite foreign keys, tenant from the route only, isolation suite over every endpoint on both engines (ADR 0020) | [R] |
+| K24 | Account takeover or wrong linking through phone changes on shared accounts | Managers never write central accounts; invitations accepted by the holder; reset-code rule; release and merge only by the administrator; per-fault tests (ADR 0021) | [R] |
+| K25 | A restore or an uploaded backup damages data or crosses tenants | Signed backups, restore into a new tenant only, no account changes, round-trip and tampering tests (ADR 0022) | [R] |
+| K26 | The administrator, now running many buildings, is a single point of failure and of trust | Second administrator recommended; server-side recovery command for a lost administrator TOTP; support access only when granted; administrator actions shown to the building's manager | [R] |
+| K27 | Residents lose access to their statements when the manager does not pay | Grace period, reminders, manager keeps export; read-only option asked of the owner (R-0026) | [N] |
 
 Trade-offs accepted: single instance with short downtime per release; database safety nets written for two engines; drawing statements in code; import only before go-live; on shared hosting, some jobs run only when triggered or by hand.
 
@@ -297,9 +324,30 @@ Settings overrides and their reasons (handbook.settings.json keeps only non-defa
 
 Settings removed because they equal the defaults: repositories, requirements, planning, workflow, the other agent settings, branching, backend versioning, architecture, frontend, testing, security, allowed methods, documentation, code comments.
 
+## Proposed additions (2026-12-14) **[N]**
+
+Features the multi-tenancy change needs that the owner did not list; most are already written into R-0023 to R-0026 and ADR 0020 to 0022, and are listed here for the owner to accept or drop.
+
+1. **Tenant isolation as a tested property**: the isolation suite and the entity classification test (ADR 0020), run on both engines by ci.sh.
+2. **Support access instead of a silent super-user**: the administrator reads a building only with the manager's time-limited grant, and the manager sees every administrator action on their building (R-0024 FR-6).
+3. **Administrator recovery**: a second administrator account recommended at setup, and a server-side command (`--reset-admin-2fa`, run on the host) for a lost authenticator, since there is no one above the administrator.
+4. **Building lifecycle**: suspend, reactivate, archive, retention and deletion, with export always available until deletion (R-0023 FR-10).
+5. **Building switcher and per-building sessions** for people in several buildings (R-0023 FR-8); bots ask which building when the person has more than one (R-0021).
+6. **Leaving a building**: a user can end their own membership; the building keeps its `Person` record and history.
+7. **Quotas per building**: storage for files and backups, members, and request rate, so one building cannot slow the others; usage shown in the building list.
+8. **Grace period, reminders and receipts** for subscriptions (R-0026 FR-6 to FR-9).
+9. **Announcements** from the administrator to all managers (maintenance windows, price changes), shown in the app and sent by email or bot.
+10. **Terms of service and privacy notice** that each manager accepts when creating a building: the operator now processes the data of many buildings, and buildings must know what happens to their data, including on deletion.
+11. **Platform audit chain** for administrator actions with no building (prices, buildings created, releases, merges).
+12. **Reserved and offensive route names**: reserved list in R-0023 FR-3; the administrator can change any route on report.
+
 ## Open questions
 
-- None.
+- Installation wizard: keep the one-time setup code from the log so that reaching a fresh site first is not enough (recommended), or no code as asked?
+- Out of access when unpaid: closed for members as asked, or read-only for members with the manager limited to subscription, tickets and export (R-0026)?
+- Subscription price per building or by number of apartments?
+- Should residents send requests to their own manager (a building-level ticket box), or only feedback to the administrator?
+- Acceptance of the proposed additions above, and of placing backup and restore in M6.
 
 ## Progress
 
@@ -328,3 +376,4 @@ Settings removed because they equal the defaults: repositories, requirements, pl
 - 2026-12-13 M1 step 1.3: people (`people/persons`; phone stored normalised; audit events name changed fields, not contact details), ownership and residency tenures (`people/tenures` with `update` and `end`; co-owner shares total 100; an owner-occupied ownership also creates the residency, with the largest co-owner as contact, FR-4), headcounts and vacancy periods (`people/headcounts`, `people/vacancies`, freely corrected or deleted, since issued charges will keep their inputs), occupancy timeline (`people/occupancy`, vacant without a residency or inside a vacancy period). Exclusion constraints `EX_Tenure_NoOverlap`, `EX_Headcount_NoOverlap`, `EX_VacancyPeriod_NoOverlap`. `Management` (manager) and `ManagementRead` (manager, auditor) policies; past-manager, owner and resident reads come with the data scopes in step 1.4. Owner and resident roles from tenures of the linked person, from the first day on and after the end (R-0004 FR-5). R-0002 AC-4 is tested on the client title ("Resident of apartment 5", fa and en); AC-5 covers the zero headcount, the resident-based share itself is tested with charges in M3.
 - 2026-12-13 M1 steps 1.2 and 1.3 merged (PR #6, which also brought step 1.2 to `main`). M1 step 1.4: phone numbers stored in international form (`+98…`; earlier national forms converted by the migration) and required on every account, user name optional (Identity's user validator and name claim replaced); accounts created without a password by the administrator or, for a recorded person, by the manager, with invitation codes (7 days) and reset codes (24 hours, R-0003 AC-3) shown once and stored as SHA-256; reset by email through MailKit (ADR 0016) with a queued message and a configured link address, unavailable without email (AC-2); password change and display preferences on the account and in the session; phone change by the manager or administrator, privileged accounts by the administrator only, audited with the last four digits; administrator and auditor assignment and ending by the administrator, manager refused with `access.use_handover` (R-0004 AC-4), exclusion constraint `EX_RoleAssignment_NoOverlap`, the last administrator kept; data scopes for past managers (term dates, no contact details) and owners and residents (own tenures and their dates) on people, tenures, headcounts, vacancies and occupancy (AC-2 and AC-3 tested there until the ledger and statements exist); `Channel` on audit events, covered by the hash. Integration tests now raise the test server's connection limit, since every test class runs its own host.
 - 2026-12-13 M1 step 1.4 merged (PR #7). HTML prototypes of the M1 screens in `prototypes/m1/` (UX-01, UX-02): setup wizard, sign-in with the TOTP step, lockout, password reset with and without email and code redemption, TOTP enrolment, apartments with dated attributes, building settings, people with invitations, reset codes and phone change, one apartment's tenures, headcounts, vacancies and occupancy timeline, users and roles, own preferences and password, and the resident's own apartments; each page lists its requirement IDs and shows its empty, error and loading states. Checked in headless Chromium at desktop and phone width, light and dark, with axe (no violations); findings are listed on `prototypes/m1/index.html` (UX-04). Owner's review: the apartment page, codes passed on in person and the role menus accepted; digits drawn by the font (`ss01` in Vazirmatn) with Western text, the administrator setting the building default and each user able to override it (ADR 0019; R-0018 FR-3 and AC-7, R-0003 FR-6).
+- 2026-12-14 Owner's plan change: multi-tenant from day one with `TenantId`, central accounts, building routes set once by the manager and changed by the administrator on a ticket, installation wizard on by default, tickets and feedback, building backup and restore by the manager, subscriptions with trials and managers' payment claims. Added ADR 0020 (supersedes the single-tenant part of ADR 0001), ADR 0021 (central accounts and phone-number changes, with the fault analysis and its resolution), ADR 0022 (supersedes ADR 0011 in part), R-0023 to R-0026 as drafts, milestone M1T before step 1.7 and M2, backup in M6, risks K23 to K27, proposed additions and open questions. R-0001 FR-1, R-0003 FR-2, FR-5, FR-9 and R-0004 FR-1 to FR-3 are revised when M1T starts.

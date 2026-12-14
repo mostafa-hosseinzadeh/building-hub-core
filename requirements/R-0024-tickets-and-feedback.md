@@ -1,0 +1,54 @@
+# R-0024 — Tickets for managers and feedback from all users
+
+- **Status:** draft
+- **Owner:** Project owner
+- **Related:** R-0023, R-0025, R-0026, ADR 0020, ADR 0021
+
+## Problem
+
+Several building actions can only be done by the administrator (route change, number release, reset codes for shared accounts, foreign backups, subscription questions), and users have no way to tell the operator what is wrong or missing. Source: owner's decision, 2026-12-14.
+
+## Goal
+
+Managers raise tickets to the administrator and follow them to an answer; every user can send feedback.
+
+## Functional requirements
+
+- **FR-1:** A manager (or incoming manager) must be able to open a ticket for their building, with a category, a subject, a message and up to 5 attachments (R-0017 rules). The categories are: route change, number release, account recovery, backup restore, subscription and payment, support access, bug, other.
+- **FR-2:** A ticket must have the states open, waiting for the manager, waiting for the administrator, resolved and closed, and a thread of messages. Both sides can reply; the manager can close, and can reopen within 14 days.
+- **FR-3:** Typed tickets must carry the data the administrator needs and offer the action in the ticket, so that it is done and audited from there:
+  - route change: the new route, checked against R-0023 FR-3;
+  - number release: the account phone and the person in the building;
+  - subscription: the payment claim (R-0026).
+- **FR-4:** The administrator must see all tickets, with filters by state, category and building, and the age of the oldest unanswered ticket.
+- **FR-5:** Every signed-in user must be able to send feedback (kind: idea, problem, praise; a message; optionally the page it concerns and a screenshot). It goes to the administrator; the sender sees their own feedback and any reply. Building data is not attached automatically.
+- **FR-6:** Support access: in a ticket, the manager may grant the administrator read access to their building for 1 to 72 hours. Every access is audited in the building's chain and shown to the manager. The manager can revoke the grant at any time.
+- **FR-7:** New tickets, replies and state changes must notify the other side in the app, and by email or a messenger bot where configured.
+
+## Acceptance criteria
+
+- **AC-1 (FR-3):** Given a route-change ticket, when the administrator approves it, then the route changes, the redirect is created (R-0023 FR-4), the ticket is resolved, and all three are audited.
+- **AC-2 (FR-6, security):** Given no grant, when the administrator opens the building's ledger, then the answer is 403 with `tenancy.support_access_required`.
+- **AC-3 (FR-5):** Given a resident, when they send feedback, then they see it in their list and cannot see anyone else's.
+
+## Non-functional requirements
+
+- **NFR-1:** Ticket and feedback text is user input: stored as plain text, shown escaped, attachments scanned like other uploads (R-0017).
+
+## Assumptions
+
+- **[A]** Feedback from owners and residents goes to the administrator, not to their manager; residents' requests to their manager stay outside the app for now.
+
+## Out of scope
+
+- SLA timers, ticket assignment to several administrators, a public status page.
+
+## Open questions
+
+- Should residents also be able to send requests to their building's manager (a building-level ticket box)? Recommended: later, after M4B.
+
+## Revision history
+
+| Date | Change | Reason | Agreed by |
+| --- | --- | --- | --- |
+| 2026-12-14 | Created as draft | Owner's decision | — |
