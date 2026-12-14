@@ -25,6 +25,7 @@ The administrator runs the installation and defines a manager for each building.
 - **FR-6:** People are Real parties shared by all buildings and identified by mobile number, with an optional national code; accounts are central and link to one Real party (ADR 0021). A manager must not be able to search or list people outside their building. Adding a person by mobile must reuse the existing party when one holds that number, showing only its name; access to the building (membership, roles) is an invitation the account holder accepts.
 - **FR-7:** A manager must be able to record that a person's phone number changed hands: the building's link to the old account ends, and an invitation goes to the new number, which may create a new account (ADR 0021). Changes to the central account are made only by its holder or by the administrator.
 - **FR-8:** A user with memberships in several buildings must be able to choose the building after signing in, and to switch between buildings; each building's page shows its name and route.
+- **FR-9b:** A Real party's first and last name are kept on the shared party, which is the user's person data. They may be changed by the administrator; by the active manager of the building that first recorded the party; or by the person through a messenger bot linked to that mobile number, which asks in that chat for the new name and a confirmation (R-0021 FR-14, ADR 0021). Each change is audited, and the other buildings linked to the party see a notice for 30 days.
 - **FR-9:** The administrator must see a list of buildings with: route, status (trial, active, overdue, suspended, archived), manager, number of apartments and members, storage used, and last sign-in of the manager.
 - **FR-10:** The administrator must be able to suspend, reactivate and archive a building. An archived building is read-only for its members and is deleted only after a retention period that the administrator sets (default 1 year), with export available until then (R-0016).
 
@@ -51,6 +52,8 @@ The administrator runs the installation and defines a manager for each building.
 - **[A]** One building per tenant; a "community" of several buildings is one tenant, as before.
 - **[A]** The route is ASCII so that it can be typed and shared everywhere; the building's display name can be Persian.
 
+- **AC-7 (FR-9b, security):** Given a party first recorded by building A and also linked to building B, when B's manager tries to change the name, then it is refused with `parties.name_change_not_allowed`; when A's manager changes it, then B sees the new name with a "name changed" notice.
+
 ## Out of scope
 
 - Custom domains per building; white-label branding.
@@ -65,3 +68,4 @@ The administrator runs the installation and defines a manager for each building.
 | --- | --- | --- | --- |
 | 2026-12-14 | Created as draft | Owner's decision: multi-tenant from day one | — |
 | 2026-12-14 | Owner's answers recorded (no setup code in the wizard, people shared as Real parties); status agreed | Owner's review | Project owner, 2026-12-14 |
+| 2026-12-14 | FR-9b, AC-7: who may change a person's name | Owner's decision | Project owner, 2026-12-14 |

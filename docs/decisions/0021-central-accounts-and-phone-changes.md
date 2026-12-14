@@ -42,7 +42,7 @@ Option 2.
 
 1. **Records.**
    - `Parties.Party` holds identity, with a kind:
-     - **Real** (a natural person, حقیقی). Central, with no `TenantId`, identified by mobile number. It holds the name, the mobile and an optional national code (validated, unique when given).
+     - **Real** (a natural person, حقیقی). Central, with no `TenantId`, identified by mobile number. It holds the first name, last name, mobile and an optional national code (validated, unique when given). The name is the user's person data: accounts show it and do not keep their own copy.
      - **Legal** (a company or organisation, حقوقی). Kept per building, with a `TenantId`. It holds the name and an optional national ID. Duplicates are accepted.
    - `Access.UserAccount` holds credentials: password, TOTP, optional email and user name. It links to one Real party, whose name and mobile are the account's person data.
    - `People.BuildingParty (TenantId, PartyId)` is the building's own link to a party. It carries the building's notes, contact details, bank identifiers (R-0020), payment details (R-0027) and service categories (R-0027). Tenures, co-owners, headcounts and expenses all point to it. History therefore stays with the building whatever happens to the shared record.
@@ -53,12 +53,19 @@ Option 2.
    - **If the name the manager expected differs**, they choose "not this person" (point 6) instead of linking.
    - **If no party has the number**, a new one is created.
    - **Access is separate from linking.** Giving the person access (membership, roles) is an invitation that the account holder accepts: by signing in, by sharing their own contact in a messenger bot (ADR 0018), or with a code the manager hands over. If the person has no account, accepting creates one. Unaccepted invitations expire after 14 days.
-4. **Who may change shared identity** (name, mobile, national code of a Real party):
-   - the holder of the linked account, after signing in (a new mobile is proven by sharing their contact in a linked bot, or through an administrator ticket);
-   - the manager of a building, only while the party has no account and is linked to no other building;
-   - otherwise the administrator, on a ticket.
+4. **Who may change shared identity** of a Real party:
+   - **First and last name** (owner's decision, 2026-12-14). Three people may change it:
+     - the administrator;
+     - the creator manager: the active manager of the building that first recorded the party, even when other buildings link to it;
+     - the person themself, through a messenger bot linked to that mobile number. The bot sends a message to the messenger account linked to the number (linked by sharing their own contact, ADR 0018), and the person answers in that chat with the new name and confirms it. Only the holder of the number can answer there.
 
-   This settles faults 1, 2 and 7: when a building cannot edit the shared record, it keeps its own contact details on its `BuildingParty`.
+     Every name change is audited, with the old and new name. Other buildings linked to the party see a "name changed" notice on it for 30 days, and the person is told through their linked bots. Fault 2 is accepted for names only, limited to one building's manager, and visible to everyone affected.
+   - **Mobile and national code**:
+     - the holder of the linked account, after signing in (a new mobile is proven by sharing their contact in a linked bot, or through an administrator ticket);
+     - the manager of a building, only while the party has no account and is linked to no other building;
+     - otherwise the administrator, on a ticket.
+
+   This settles faults 1 and 7 and keeps fault 2 to names. When a building cannot edit the shared record, it keeps its own contact details on its `BuildingParty`.
 5. **Reset codes.** A manager may issue a reset code only for an account whose only active membership is in that manager's building and that holds no privileged role anywhere. Otherwise only the administrator issues it, through a ticket (fault 1).
 6. **"This number no longer belongs to this person"** is a building action:
    - the building's membership of the old account is removed, with immediate effect (fault 8);
