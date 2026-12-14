@@ -1,0 +1,197 @@
+@page "/apartments/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject BrowserPage Browser
+
+@* One apartment (R-0001 FR-2, FR-3, AC-3, AC-4), from prototypes/m1/apartments.html, detail state. The history of
+   area, parking and storage is never rewritten: a new value applies from its date on. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="[Role.Administrator, Role.Manager, Role.Auditor, Role.PastManager]">
+  <p><a href="apartments">@L["AllApartments"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { } details)
+    {
+      var apartment = details.Apartment;
+      <h1>@Title <span class="badge @(apartment.IsActive ? "ok" : "off")">@(apartment.IsActive ? L["Active"] : L["Inactive"])</span></h1>
+      @if (_message is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+      }
+
+      @if (CanEdit)
+      {
+        <UnsavedChangesGuard Dirty="IsDirty" />
+        <div class="card">
+          <ProblemBar Problem="_editProblem" />
+          <div class="row">
+            <TextField Label="@L["ApartmentNumber"]" @bind-Value="_edit.Number" Required="true"
+                       Error="@(ProblemText.Required(_editTried, _edit.Number, L) ?? (_editProblem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", _edit.Number ?? string.Empty].Value : ProblemText.ForField(_editProblem, "number", L)))" />
+            <TextField Label="@L["FloorOptional"]" @bind-Value="_edit.Floor" InputMode="TextInputMode.Numeric"
+                       Error="@(_edit.FloorError(L) ?? ProblemText.ForField(_editProblem, "floor", L))" />
+          </div>
+          <FluentTextArea Label="@L["NoteOptional"]" @bind-Value="_edit.Note" Width="100%" />
+          <div class="actions spread">
+            <FluentButton OnClick="ToggleActiveAsync" Disabled="_busy">@(apartment.IsActive ? L["Deactivate"] : L["Activate"])</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["SaveChanges"]</FluentButton>
+          </div>
+        </div>
+      }
+      else
+      {
+        <dl class="card facts">
+          <dt>@L["Floor"]</dt><dd>@NumberText.Format(apartment.Floor)</dd>
+          <dt>@L["Note"]</dt><dd>@(apartment.Note ?? DateText.Missing)</dd>
+        </dl>
+      }
+
+      <h2>@L["AreaParkingStorage"]</h2>
+      <p class="muted small">@L["HistoryNotRewritten"]</p>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["From"]</th>
+            <th scope="col">@L["To"]</th>
+            <th scope="col" class="num">@L["AreaM2"]</th>
+            <th scope="col" class="num">@L["ParkingSpaces"]</th>
+            <th scope="col" class="num">@L["StorageUnits"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var row in AttributeHistory.Rows(details.History))
+          {
+            <tr>
+              <td data-label="@L["From"]">@DateText.Format(row.From)</td>
+              <td data-label="@L["To"]">@DateText.Format(row.To)</td>
+              <td class="num" data-label="@L["AreaM2"]">@NumberText.Format(row.Area)</td>
+              <td class="num" data-label="@L["ParkingSpaces"]">@NumberText.Format(row.ParkingSpaces)</td>
+              <td class="num" data-label="@L["StorageUnits"]">@NumberText.Format(row.StorageUnits)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (CanEdit)
+      {
+        <div class="card" style="margin-block-start: 1rem">
+          <h3 class="dialog-title">@L["NewValues"]</h3>
+          <ProblemBar Problem="_valuesProblem" />
+          <ApartmentMeasureFields Draft="_values" Problem="_valuesProblem" Tried="_valuesTried" />
+          <DateField Label="@L["ValidFrom"]" @bind-Value="_values.EffectiveFrom" Required="true" Hint="@L["ValidFromNotBeforeLatest"]"
+                     Error="@(ProblemText.Required(_valuesTried, _values.EffectiveFrom, L) ?? ProblemText.ForField(_valuesProblem, "effectiveFrom", L))" />
+          <div class="actions">
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SetValuesAsync" Loading="_busy" Disabled="_busy">@L["Record"]</FluentButton>
+          </div>
+        </div>
+      }
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private ApartmentDetails? _details;
+    private ApartmentDraft _edit = new();
+    private ApartmentDraft _values = new();
+    private bool _loading = true;
+    private bool _busy;
+    private bool _editTried;
+    private bool _valuesTried;
+    private string? _message;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _editProblem;
+    private ApiProblem? _valuesProblem;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool CanEdit => Session.Has(Role.Administrator);
+
+    private string Title => _details is { } d ? L["ApartmentTitle", d.Apartment.Number] : L["NavApartments"];
+
+    private bool IsDirty => _details is { } d && (
+        (_edit.Number ?? string.Empty) != d.Apartment.Number
+        || (_edit.Floor ?? string.Empty) != (d.Apartment.Floor is { } f ? NumberText.Format(f) : string.Empty)
+        || (_edit.Note ?? string.Empty) != (d.Apartment.Note ?? string.Empty));
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetApartmentAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        if (result.Value is { } details)
+        {
+            Show(details);
+        }
+    }
+
+    private void Show(ApartmentDetails details)
+    {
+        _details = details;
+        _edit = ApartmentDraft.From(details.Apartment);
+        var values = ApartmentDraft.From(details.Apartment);
+        values.EffectiveFrom = _values.EffectiveFrom;
+        _values = values;
+    }
+
+    private async Task SaveAsync()
+    {
+        _editTried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_edit.Number) || _edit.FloorError(L) is not null)
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.UpdateApartmentAsync(Id, _edit.ToUpdateRequest()), p => _editProblem = p, "Saved");
+        _editTried = _editProblem is not null;
+    }
+
+    private async Task ToggleActiveAsync()
+    {
+        var active = !_details!.Apartment.IsActive;
+        if (!active && !await Browser.ConfirmAsync(L["ConfirmDeactivate", _details.Apartment.Number]))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.SetApartmentActiveAsync(Id, active), p => _editProblem = p, active ? "ApartmentActivated" : "ApartmentDeactivated");
+    }
+
+    private async Task SetValuesAsync()
+    {
+        _valuesTried = true;
+        if (_busy || !_values.MeasuresValid || _values.EffectiveFrom is null)
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.SetApartmentAttributesAsync(Id, _values.ToAttributesRequest()), p => _valuesProblem = p, "ValuesRecorded");
+        if (_valuesProblem is null)
+        {
+            _valuesTried = false;
+            _values.EffectiveFrom = null;
+        }
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<ApartmentDetails>>> call, Action<ApiProblem?> setProblem, string messageKey)
+    {
+        _busy = true;
+        _message = null;
+        setProblem(null);
+        var result = await call();
+        _busy = false;
+        setProblem(result.Problem);
+        if (result.Value is { } details)
+        {
+            Show(details);
+            _message = L[messageKey];
+        }
+    }
+}

@@ -1,0 +1,79 @@
+@using System.Globalization
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+
+@* A business date in the user's calendar (R-0018 FR-4): the Jalali picker, or for the Gregorian preference a text
+   field for yyyy-MM-dd. Both bind a Gregorian DateOnly and accept Persian and Arabic digits. *@
+@if (DisplayOptions.Current.Calendar == CalendarSystem.Jalali)
+{
+  <JalaliDatePicker InputId="@InputId" Label="@Label" Value="Value" ValueChanged="ValueChanged" Today="Today"
+                    Error="@Error" Hint="@Hint" Required="Required" Disabled="Disabled" />
+}
+else
+{
+  <FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
+                   Placeholder="2025-09-23" InputMode="TextInputMode.Numeric" Required="Required" Disabled="Disabled"
+                   Message="@(_invalid ? L["InvalidGregorianDate"].Value : Error ?? Hint ?? L["GregorianDateHint"].Value)"
+                   MessageState="@(_invalid || Error is not null ? MessageState.Error : (MessageState?)null)" />
+}
+
+@code {
+    private string _text = string.Empty;
+    private bool _invalid;
+    private DateOnly? _lastValue;
+    private bool _initialized;
+
+    [Parameter] public DateOnly? Value { get; set; }
+
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public DateOnly? Today { get; set; }
+
+    [Parameter] public string InputId { get; set; } = "date-" + Guid.NewGuid().ToString("N")[..8];
+
+    protected override void OnParametersSet()
+    {
+        if (_initialized && Value == _lastValue)
+        {
+            return;
+        }
+
+        _initialized = true;
+        _lastValue = Value;
+        _text = Value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+        _invalid = false;
+    }
+
+    private async Task OnTextChangedAsync(string? text)
+    {
+        _text = text ?? string.Empty;
+        DateOnly? value = null;
+        if (!string.IsNullOrWhiteSpace(_text))
+        {
+            var western = BuildingHub.Domain.Calendar.Digits.ToWestern(_text.Trim()).Replace('/', '-');
+            if (!DateOnly.TryParseExact(western, "yyyy-M-d", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+            {
+                _invalid = true;
+                return;
+            }
+
+            value = parsed;
+        }
+
+        _invalid = false;
+        _lastValue = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

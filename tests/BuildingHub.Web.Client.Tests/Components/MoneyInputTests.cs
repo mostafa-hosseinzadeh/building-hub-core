@@ -21,7 +21,7 @@ public sealed class MoneyInputTests : ClientTestContext
         await input.InvokeAsync(() => input.FindComponent<FluentTextInput>().Instance.ValueChanged.InvokeAsync(typed));
 
         Assert.Equal(1_250_000, bound);
-        Assert.Equal("۱٬۲۵۰٬۰۰۰", input.FindComponent<FluentTextInput>().Instance.Value);
+        Assert.Equal("1,250,000", input.FindComponent<FluentTextInput>().Instance.Value);
     }
 
     [Theory]

@@ -1,0 +1,132 @@
+@page "/my-home"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* An owner's or resident's own apartments, each only within the days of their own tenures (R-0004 FR-5, AC-3), from
+   prototypes/m1/my-home.html. The server limits what is returned; this page groups it. Statements and payments come
+   in M4 and M5. *@
+<PageTitle>@L["NavMyHome"]</PageTitle>
+<RequireRole Roles="[Role.Owner, Role.Resident]">
+  <h1>@L["NavMyHome"]</h1>
+  <LoadView Loading="_loading" Problem="_problem" OnRetry="LoadAsync" IsEmpty="@(_homes.Count == 0 && _me is null)">
+    <Empty><div class="card"><p>@L["NoHomes"]</p></div></Empty>
+    <ChildContent>
+      <div class="row">
+        @foreach (var home in _homes)
+        {
+          var current = home.Tenures.Any(t => t.FromDate <= Today && (t.ToDate is null || t.ToDate >= Today));
+          var headingId = $"apartment-{home.ApartmentId}";
+          <section class="card" aria-labelledby="@headingId">
+            <h2 id="@headingId" class="dialog-title">
+              @L["ApartmentTitle", home.ApartmentNumber]
+              <span class="badge @(current ? "ok" : null)">@(current ? L["Now"] : L["Past"])</span>
+            </h2>
+            @foreach (var tenure in home.Tenures)
+            {
+              <p>@TenureLine(tenure)</p>
+            }
+            @if (home.Headcounts.Count > 0)
+            {
+              <table class="data">
+                <caption class="sr-only">@L["Headcount"]</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">@L["From"]</th>
+                    <th scope="col">@L["To"]</th>
+                    <th scope="col" class="num">@L["Headcount"]</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var headcount in home.Headcounts)
+                  {
+                    <tr>
+                      <td>@DateText.Format(headcount.FromDate)</td>
+                      <td>@DateText.Format(headcount.ToDate)</td>
+                      <td class="num">@NumberText.Format(headcount.Count)</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+            @if (!current && home.Tenures.Max(t => t.ToDate) is { } last)
+            {
+              <p class="small muted">@L["NothingShownAfter", DateText.Format(last)]</p>
+            }
+          </section>
+        }
+      </div>
+      @if (_me is { } me)
+      {
+        <section class="card" aria-labelledby="me-title">
+          <h2 id="me-title" class="dialog-title">@L["MyDetails"]</h2>
+          <p>
+            @me.DisplayName
+            @if (me.Phone is { } phone) { @(" · ")<span class="ltr">@phone</span> }
+            @if (me.Email is { } email) { @(" · ")<span class="ltr">@email</span> }
+          </p>
+          <p class="small muted">@L["AskManagerToChange"]</p>
+        </section>
+      }
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private sealed record Home(long ApartmentId, string ApartmentNumber, IReadOnlyList<TenureSummary> Tenures, IReadOnlyList<HeadcountItem> Headcounts);
+
+    private IReadOnlyList<Home> _homes = [];
+    private PersonSummary? _me;
+    private bool _loading = true;
+    private ApiProblem? _problem;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var persons = await Api.ListPersonsAsync(null, 1, 50);
+        var tenures = await Api.ListTenuresAsync(apartmentId: null, personId: null);
+        _problem = persons.Problem ?? tenures.Problem;
+        var userId = Session.Session?.UserId;
+        _me = persons.Value?.Items.FirstOrDefault(p => p.UserAccountId == userId);
+        var mine = (tenures.Value?.Items ?? []).Where(t => IsMine(t, _me?.Id)).ToList();
+        var homes = new List<Home>();
+        foreach (var group in mine.GroupBy(t => (t.ApartmentId, t.ApartmentNumber)))
+        {
+            var headcounts = await Api.ListHeadcountsAsync(group.Key.ApartmentId);
+            _problem ??= headcounts.Problem;
+            homes.Add(new(group.Key.ApartmentId, group.Key.ApartmentNumber, group.OrderBy(t => t.FromDate).ToList(),
+                (headcounts.Value ?? []).OrderBy(h => h.FromDate).ToList()));
+        }
+
+        // Current homes first, then the most recent past ones.
+        _homes = homes
+            .OrderByDescending(h => h.Tenures.Any(t => t.ToDate is null || t.ToDate >= Today))
+            .ThenByDescending(h => h.Tenures.Max(t => t.FromDate))
+            .ToList();
+        _loading = false;
+    }
+
+    private static bool IsMine(TenureSummary tenure, long? personId) =>
+        personId is { } id && (tenure.ContactPersonId == id || tenure.CoOwners.Any(c => c.PersonId == id));
+
+    private string TenureLine(TenureSummary tenure)
+    {
+        var share = tenure.CoOwners.FirstOrDefault(c => c.PersonId == _me?.Id)?.SharePercent;
+        var kind = tenure.Kind == TenureKind.Ownership && share is { } s
+            ? L["OwnerWithShare", NumberText.Format(s)].Value
+            : L["TenureKind." + tenure.Kind].Value;
+        return tenure.ToDate is { } to
+            ? L["KindFromTo", kind, DateText.Format(tenure.FromDate), DateText.Format(to)]
+            : L["KindFrom", kind, DateText.Format(tenure.FromDate)];
+    }
+}

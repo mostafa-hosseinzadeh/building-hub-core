@@ -12,7 +12,7 @@ builder.AddBuildingHubLogging();
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 6 * 1024 * 1024);
 builder.Services.AddBuildingHubApplication();
 builder.Services.AddBuildingHubInfrastructure();
-builder.Services.AddBuildingHubAccess();
+builder.Services.AddBuildingHubAccess(builder.Environment.IsDevelopment());
 builder.Services.AddBuildingHubProblemDetails();
 builder.Services.AddBuildingHubRateLimiting();
 builder.Services.AddBuildingHubForwardedHeaders();

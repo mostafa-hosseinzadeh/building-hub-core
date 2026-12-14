@@ -11,6 +11,10 @@
     <PackageReference Include="bunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- DisplayOptions.Current is process-wide, as in the browser; tests that set it must not run side by side. -->
+    <Content Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
   </ItemGroup>
 </Project>

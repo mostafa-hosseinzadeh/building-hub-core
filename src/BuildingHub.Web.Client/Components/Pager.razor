@@ -1,0 +1,25 @@
+@using System.Globalization
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Previous and next page of a list (docs/api/README.md, Lists); shown only when there is more than one page. *@
+@if (Pages > 1)
+{
+  <nav class="pager" aria-label="@L["Pages"]">
+    <FluentButton Size="ButtonSize.Small" Disabled="@(Page <= 1)" OnClick="() => PageChanged.InvokeAsync(Page - 1)">@L["PreviousPage"]</FluentButton>
+    <span class="muted small" aria-live="polite">@L["PageOf", Page.ToString(CultureInfo.InvariantCulture), Pages.ToString(CultureInfo.InvariantCulture)]</span>
+    <FluentButton Size="ButtonSize.Small" Disabled="@(Page >= Pages)" OnClick="() => PageChanged.InvokeAsync(Page + 1)">@L["NextPage"]</FluentButton>
+  </nav>
+}
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+
+    [Parameter] public int PageSize { get; set; } = 50;
+
+    [Parameter] public int Total { get; set; }
+
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    private int Pages => PageSize <= 0 ? 1 : (Total + PageSize - 1) / PageSize;
+}

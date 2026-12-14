@@ -1,0 +1,72 @@
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Ownerships or residencies of one apartment. A residency without a contact is named by its apartment (R-0002 AC-4);
+   an owner-occupied residency (FR-4) is marked. *@
+@if (Tenures.Count == 0)
+{
+  <p class="muted">@Empty</p>
+}
+else
+{
+  <table class="data responsive">
+    <thead>
+      <tr>
+        <th scope="col">@(IsOwnership ? L["Owners"] : L["Resident"])</th>
+        <th scope="col">@L["From"]</th>
+        <th scope="col">@L["To"]</th>
+        @if (CanEdit) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var tenure in Tenures)
+      {
+        <tr>
+          <td data-label="@(IsOwnership ? L["Owners"] : L["Resident"])">
+            @if (IsOwnership)
+            {
+              @string.Join(L["NameSeparator"].Value, tenure.CoOwners.Select(c => L["NameShare", c.DisplayName, NumberText.Format(c.SharePercent)].Value))
+            }
+            else
+            {
+              @TenureTitle.Format(tenure, L)
+              @if (tenure.ContactPersonId is null)
+              {
+                <span class="badge" style="margin-inline-start: 0.4rem">@L["NoContactBadge"]</span>
+              }
+            }
+          </td>
+          <td data-label="@L["From"]">@DateText.Format(tenure.FromDate)</td>
+          <td data-label="@L["To"]">@DateText.Format(tenure.ToDate)</td>
+          @if (CanEdit)
+          {
+            <td>
+              <button type="button" class="link-button" @onclick="() => OnCorrect.InvokeAsync(tenure)">@L["Correct"]</button>
+              @if (tenure.ToDate is null)
+              {
+                @(" · ")
+                <button type="button" class="link-button" @onclick="() => OnEnd.InvokeAsync(tenure)">@L["End"]</button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TenureSummary> Tenures { get; set; } = [];
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string? Empty { get; set; }
+
+    [Parameter] public EventCallback<TenureSummary> OnCorrect { get; set; }
+
+    [Parameter] public EventCallback<TenureSummary> OnEnd { get; set; }
+
+    private bool IsOwnership => Tenures.Count > 0 && Tenures[0].Kind == TenureKind.Ownership;
+}

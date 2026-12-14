@@ -1,0 +1,127 @@
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BrowserPage Browser
+
+@* A headcount period (R-0002 FR-5, AC-5: zero is allowed) or an explicit vacancy period (FR-6), new or corrected, from
+   prototypes/m1/apartment.html. Both may be deleted: they are data entry, not history. *@
+<ModalDialog Open="true" Title="@L[Headcount ? "HeadcountTitle" : "VacancyTitle", ApartmentNumber]" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    <ProblemBar Problem="_problem" />
+    <div class="row">
+      <DateField Label="@L["From"]" @bind-Value="_from" Required="true" Error="@(ProblemText.Required(_tried, _from, L) ?? Field("fromDate"))" />
+      <DateField Label="@L["ToOptional"]" @bind-Value="_to" Hint="@L["EmptyMeansOpen"]" Error="@Field("toDate")" />
+      @if (Headcount)
+      {
+        <TextField Label="@L["PersonCount"]" @bind-Value="_count" Ltr="true" InputMode="TextInputMode.Numeric" Required="true" Hint="@L["ZeroAllowedHint"]"
+                   Error="@(ProblemText.Required(_tried, _count, L) ?? Building.ApartmentDraft.NumberError(_count, true, L) ?? Field("count"))" />
+      }
+    </div>
+    @if (!Headcount)
+    {
+      <TextField Label="@L["NoteOptional"]" @bind-Value="_note" Error="@Field("note")" />
+      <p class="small muted">@L["VacancyHint"]</p>
+    }
+  </ChildContent>
+  <Actions>
+    @if (Id is not null)
+    {
+      <FluentButton OnClick="DeleteAsync" Disabled="_busy" Class="danger">@L["Delete"]</FluentButton>
+      <span class="grow"></span>
+    }
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private string? _count;
+    private string? _note;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    /// <summary>True for a headcount, false for a vacancy.</summary>
+    [Parameter] public bool Headcount { get; set; }
+
+    [Parameter] public HeadcountItem? ExistingHeadcount { get; set; }
+
+    [Parameter] public VacancyItem? ExistingVacancy { get; set; }
+
+    [Parameter, EditorRequired] public long ApartmentId { get; set; }
+
+    [Parameter, EditorRequired] public string ApartmentNumber { get; set; } = string.Empty;
+
+    [Parameter] public DateOnly? DefaultFrom { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private long? Id => Headcount ? ExistingHeadcount?.Id : ExistingVacancy?.Id;
+
+    protected override void OnInitialized()
+    {
+        if (ExistingHeadcount is { } h)
+        {
+            (_from, _to, _count) = (h.FromDate, h.ToDate, NumberText.Format(h.Count));
+        }
+        else if (ExistingVacancy is { } v)
+        {
+            (_from, _to, _note) = (v.FromDate, v.ToDate, v.Note);
+        }
+        else
+        {
+            _from = DefaultFrom;
+        }
+    }
+
+    private string? Field(string name) => ProblemText.ForField(_problem, name, L);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        var count = 0;
+        if (_busy || _from is null || (Headcount && !NumberText.TryParseInt(_count, out count)))
+        {
+            return;
+        }
+
+        var note = string.IsNullOrWhiteSpace(_note) ? null : _note.Trim();
+        await RunAsync(async () => (Headcount, Id) switch
+        {
+            (true, { } id) => (await Api.UpdateHeadcountAsync(id, new UpdateHeadcountRequest(_from.Value, _to, count))).Problem,
+            (true, null) => (await Api.CreateHeadcountAsync(new CreateHeadcountRequest(ApartmentId, _from.Value, _to, count))).Problem,
+            (false, { } id) => (await Api.UpdateVacancyAsync(id, new UpdateVacancyRequest(_from.Value, _to, note))).Problem,
+            (false, null) => (await Api.CreateVacancyAsync(new CreateVacancyRequest(ApartmentId, _from.Value, _to, note))).Problem,
+        });
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_busy || Id is not { } id || !await Browser.ConfirmAsync(L[Headcount ? "ConfirmDeleteHeadcount" : "ConfirmDeleteVacancy"]))
+        {
+            return;
+        }
+
+        await RunAsync(async () => Headcount ? (await Api.DeleteHeadcountAsync(id)).Problem : (await Api.DeleteVacancyAsync(id)).Problem);
+    }
+
+    private async Task RunAsync(Func<Task<ApiProblem?>> call)
+    {
+        _busy = true;
+        _problem = null;
+        _problem = await call();
+        _busy = false;
+        if (_problem is null)
+        {
+            await OnSaved.InvokeAsync();
+        }
+    }
+}

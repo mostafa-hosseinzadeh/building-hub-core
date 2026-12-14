@@ -9,9 +9,10 @@
    is a Gregorian DateOnly, as stored everywhere else (R-0018); conversion uses the official table only. *@
 <div class="jalali-date-picker" @onkeydown="OnKeyDown">
   <FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
-                   Placeholder="@Show("1404/02/11")" InputMode="TextInputMode.Numeric"
-                   Message="@(_invalid ? L["InvalidDate"].Value : L["DateHint"].Value)"
-                   MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)">
+                   Placeholder="1404/02/11" InputMode="TextInputMode.Numeric"
+                   Required="@Required" Disabled="@Disabled"
+                   Message="@(_invalid ? L["InvalidDate"].Value : Error ?? Hint ?? L["DateHint"].Value)"
+                   MessageState="@(_invalid || Error is not null ? MessageState.Error : (MessageState?)null)">
     <EndTemplate>
       <FluentButton Appearance="ButtonAppearance.Transparent" IconOnly="true" OnClick="ToggleCalendar"
                     Title="@(_open ? L["CloseCalendar"] : L["OpenCalendar"])"
@@ -60,7 +61,7 @@
                       <button type="button" class="@DayClass(day)" tabindex="@(date == _focused ? 0 : -1)"
                               aria-label="@Long(date)" aria-current="@(date == _today ? "date" : null)"
                               @ref="_dayButtons[day.Position]" @onclick="() => SelectAsync(date)" @onkeydown="e => OnDayKeyDown(e, date)">
-                        <span class="day-number">@Show(date.Day.ToString(CultureInfo.InvariantCulture))</span>
+                        <span class="day-number">@(date.Day.ToString(CultureInfo.InvariantCulture))</span>
                       </button>
                     }
                   </td>
@@ -88,14 +89,14 @@
             {
               var y = year;
               <button type="button" class="@ChoiceClass(y == _viewYear, y == _today?.Year)" disabled="@(y < SolarHijriCalendar.MinYear || y > SolarHijriCalendar.MaxYear)"
-                      @onclick="() => ChooseYear(y)">@Show(y.ToString(CultureInfo.InvariantCulture))</button>
+                      @onclick="() => ChooseYear(y)">@(y.ToString(CultureInfo.InvariantCulture))</button>
             }
           </div>
         }
         else
         {
           <div class="pane-header">
-            <button type="button" class="title" title="@L["ChooseYear"]" @onclick="ShowYears" aria-live="polite">@Show(_viewYear.ToString(CultureInfo.InvariantCulture))</button>
+            <button type="button" class="title" title="@L["ChooseYear"]" @onclick="ShowYears" aria-live="polite">@(_viewYear.ToString(CultureInfo.InvariantCulture))</button>
             <span class="nav">
               <button type="button" class="nav-button" title="@L["PreviousYear"]" aria-label="@L["PreviousYear"]"
                       disabled="@(_viewYear <= SolarHijriCalendar.MinYear)" @onclick="() => MoveMonth(-12)">@ArrowUp</button>
@@ -109,7 +110,7 @@
             {
               var m = month;
               <button type="button" class="@ChoiceClass(m == _viewMonth, _today is { } t && t.Year == _viewYear && t.Month == m)"
-                      aria-label="@($"{L[$"Month{m}"]} {Show(_viewYear.ToString(CultureInfo.InvariantCulture))}")"
+                      aria-label="@($"{L[$"Month{m}"]} {(_viewYear.ToString(CultureInfo.InvariantCulture))}")"
                       @onclick="() => ChooseMonth(m)">@L[$"MonthShort{m}"]</button>
             }
           </div>
@@ -155,6 +156,16 @@
 
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
 
+    /// <summary>An error from the server for this field, shown under it (FE-15).</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Shown under the field instead of the format hint, such as "empty: no end".</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
     /// <summary>Today in the building's time zone; highlighted in the grid and shown first when there is no value.</summary>
     [Parameter] public DateOnly? Today { get; set; }
 
@@ -162,12 +173,10 @@
 
     private string PopupId => InputId + "-calendar";
 
-    private static bool UsePersianDigits => UiLanguage.IsPersian;
-
-    private string MonthTitle => $"{L[$"Month{_viewMonth}"]} {Show(_viewYear.ToString(CultureInfo.InvariantCulture))}";
+    private string MonthTitle => $"{L[$"Month{_viewMonth}"]} {(_viewYear.ToString(CultureInfo.InvariantCulture))}";
 
     private string YearRangeTitle =>
-        $"{Show(_yearRangeStart.ToString(CultureInfo.InvariantCulture))} – {Show((_yearRangeStart + 11).ToString(CultureInfo.InvariantCulture))}";
+        $"{(_yearRangeStart.ToString(CultureInfo.InvariantCulture))} – {((_yearRangeStart + 11).ToString(CultureInfo.InvariantCulture))}";
 
     protected override void OnParametersSet()
     {
@@ -183,7 +192,7 @@
         _initialized = true;
         _lastValue = Value;
         _selected = Value is { } v && SolarHijriCalendar.TryFromGregorian(v, out var solar) ? solar : null;
-        _text = _selected is { } s ? Show(s.ToString()) : string.Empty;
+        _text = _selected is { } s ? (s.ToString()) : string.Empty;
         _invalid = false;
         ShowMonthOf(_selected ?? _today ?? SolarHijriDate.Create(1404, 1, 1));
     }
@@ -218,14 +227,14 @@
         }
 
         _invalid = false;
-        _text = Show(date.ToString());
+        _text = (date.ToString());
         ShowMonthOf(date);
         await SetValueAsync(date);
     }
 
     private async Task SelectAsync(SolarHijriDate date)
     {
-        _text = Show(date.ToString());
+        _text = (date.ToString());
         _invalid = false;
         _open = false;
         await SetValueAsync(date);
@@ -419,8 +428,7 @@
     private string Long(SolarHijriDate date)
     {
         var weekday = ((int)SolarHijriCalendar.ToGregorian(date).DayOfWeek + 1) % 7;
-        return $"{L[$"Weekday{weekday}"]} {Show(date.Day.ToString(CultureInfo.InvariantCulture))} {L[$"Month{date.Month}"]} {Show(date.Year.ToString(CultureInfo.InvariantCulture))}";
+        return $"{L[$"Weekday{weekday}"]} {(date.Day.ToString(CultureInfo.InvariantCulture))} {L[$"Month{date.Month}"]} {(date.Year.ToString(CultureInfo.InvariantCulture))}";
     }
 
-    private static string Show(string text) => UsePersianDigits ? PersianDigits.ToPersian(text) : text;
 }

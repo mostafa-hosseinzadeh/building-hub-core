@@ -1,0 +1,24 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Area, parking spaces and storage units, the dated attributes of an apartment (R-0001 FR-3). *@
+<div class="row">
+  <TextField Label="@L["AreaM2"]" @bind-Value="Draft.Area" InputMode="TextInputMode.Decimal" Required="true"
+             Error="@(ProblemText.Required(Tried, Draft.Area, L) ?? ApartmentDraft.NumberError(Draft.Area, false, L) ?? Field("area"))" />
+  <TextField Label="@L["ParkingSpaces"]" @bind-Value="Draft.ParkingSpaces" InputMode="TextInputMode.Numeric" Required="true"
+             Error="@(ProblemText.Required(Tried, Draft.ParkingSpaces, L) ?? ApartmentDraft.NumberError(Draft.ParkingSpaces, true, L) ?? Field("parkingSpaces"))" />
+  <TextField Label="@L["StorageUnits"]" @bind-Value="Draft.StorageUnits" InputMode="TextInputMode.Numeric" Required="true"
+             Error="@(ProblemText.Required(Tried, Draft.StorageUnits, L) ?? ApartmentDraft.NumberError(Draft.StorageUnits, true, L) ?? Field("storageUnits"))" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ApartmentDraft Draft { get; set; } = default!;
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    [Parameter] public bool Tried { get; set; }
+
+    private string? Field(string name) => ProblemText.ForField(Problem, name, L);
+}
