@@ -4,7 +4,7 @@ using BuildingHub.Integration.Tests.Infrastructure;
 
 namespace BuildingHub.Integration.Tests.Api;
 
-public sealed class HealthTests(PostgresFixture postgres)
+public sealed class HealthTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Ready_is_503_when_the_database_is_down_and_live_stays_200()
@@ -20,7 +20,7 @@ public sealed class HealthTests(PostgresFixture postgres)
     [Fact]
     public async Task Ready_is_200_with_a_migrated_database()
     {
-        await using var factory = new ApiFactory(await postgres.CreateDatabaseAsync());
+        await using var factory = new ApiFactory(await database.CreateDatabaseAsync(), database.Settings());
         await DatabaseMigrator.MigrateAsync(factory.Services, TestContext.Current.CancellationToken);
         using var client = factory.CreateClient();
 

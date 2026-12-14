@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore;
 namespace BuildingHub.Integration.Tests.Access;
 
 /// <summary>Login, TOTP enrolment, lockout and antiforgery (R-0003).</summary>
-public sealed class LoginTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class LoginTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
     }
 

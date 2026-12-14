@@ -7,7 +7,7 @@ using BuildingHub.Integration.Tests.Infrastructure;
 namespace BuildingHub.Integration.Tests.Building;
 
 /// <summary>Who may read and change the building and its apartments, per role (R-0004 FR-3, NFR-1).</summary>
-public sealed class BuildingAccessTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifetime
 {
     private static readonly DateOnly Start = new(2025, 3, 21);
 
@@ -28,7 +28,7 @@ public sealed class BuildingAccessTests(PostgresFixture postgres) : IAsyncLifeti
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         await StaffAccounts.CreateAsync(_host, "auditor", Role.Auditor);
         await StaffAccounts.CreateAsync(_host, "plainuser", null);

@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace BuildingHub.Integration.Tests.Access;
 
 /// <summary>The setup wizard (R-0001 FR-1, FR-4).</summary>
-public sealed class SetupTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class SetupTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
 
-    public async ValueTask InitializeAsync() => _host = await AppHost.StartAsync(postgres);
+    public async ValueTask InitializeAsync() => _host = await AppHost.StartAsync(database);
 
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();
 

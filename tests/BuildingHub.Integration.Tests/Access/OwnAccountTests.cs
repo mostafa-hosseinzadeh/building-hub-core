@@ -12,13 +12,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace BuildingHub.Integration.Tests.Access;
 
 /// <summary>Password change, preferences and phone changes (R-0003 FR-6, FR-8, FR-9). Synthetic data only.</summary>
-public sealed class OwnAccountTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class OwnAccountTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
     }
 
@@ -106,7 +106,7 @@ public sealed class OwnAccountTests(PostgresFixture postgres) : IAsyncLifetime
 }
 
 /// <summary>Password reset by email (R-0003 FR-5, AC-2). Email goes to a recorder instead of an SMTP server.</summary>
-public sealed class EmailResetTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class EmailResetTests(DatabaseFixture database) : IAsyncLifetime
 {
     private readonly EmailRecorder _sent = new();
     private AppHost _host = null!;
@@ -114,7 +114,7 @@ public sealed class EmailResetTests(PostgresFixture postgres) : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _host = await AppHost.StartAsync(
-            postgres,
+            database,
             new Dictionary<string, string?>
             {
                 ["Email:From"] = "BuildingHub <noreply@example.org>",
@@ -174,13 +174,13 @@ public sealed class EmailResetTests(PostgresFixture postgres) : IAsyncLifetime
 }
 
 /// <summary>Without SMTP, "forgot password" points to a manager or administrator (R-0003 AC-2).</summary>
-public sealed class EmailResetUnavailableTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class EmailResetUnavailableTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
     }
 

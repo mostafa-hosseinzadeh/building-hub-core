@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BuildingHub.Integration.Tests.Access;
 
 /// <summary>Role assignment by the administrator (R-0004 FR-1 to FR-3). Synthetic data only.</summary>
-public sealed class RoleAssignmentTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class RoleAssignmentTests(DatabaseFixture database) : IAsyncLifetime
 {
     private static readonly DateOnly From = new(2026, 3, 21);
     private AppHost _host = null!;
@@ -15,7 +15,7 @@ public sealed class RoleAssignmentTests(PostgresFixture postgres) : IAsyncLifeti
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         var setup = await SetupData.RunAsync(_host);
         _ids = new SetupResponseIds(setup.AdministratorUserId, setup.ManagerUserId);
         _admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);

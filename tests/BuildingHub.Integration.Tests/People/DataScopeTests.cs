@@ -13,7 +13,7 @@ namespace BuildingHub.Integration.Tests.People;
 /// What past managers, owners and residents read (R-0004 FR-4, FR-5). The ledger and statements arrive in M2 and M5;
 /// until then the scopes are checked on people, tenures and occupancy, which use the same rules. Synthetic data only.
 /// </summary>
-public sealed class DataScopeTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string ResidentPassword = "resident-pass-2207-r";
 
@@ -35,7 +35,7 @@ public sealed class DataScopeTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         _apartment5 = await ApartmentAsync(_host, "5");
         _apartment8 = await ApartmentAsync(_host, "8");
