@@ -9,7 +9,9 @@ using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
 
-string[] allowed = ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "MPL-2.0", "OFL-1.1", "PostgreSQL"];
+// LicenseRef-Microsoft-Redistributable: proprietary but redistributable native parts of the SQL Server driver, each
+// approved by the owner (ADR 0016, 2026-12-14). Only build/license-overrides.txt can grant it.
+string[] allowed = ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "MPL-2.0", "OFL-1.1", "PostgreSQL", "LicenseRef-Microsoft-Redistributable"];
 
 if (args.Length < 3)
 {
