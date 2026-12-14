@@ -1,6 +1,6 @@
 # Instructions for contributors and agents
 
-This repository follows the Software Engineering Handbook 0.x, pinned to version 0.30.0:
+This repository follows the Software Engineering Handbook 0.x, pinned to version 0.32.0:
 https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/
 
 A local checkout of the handbook at the pinned version may be used instead of the website.
@@ -47,6 +47,7 @@ Build, test, format and `./build/ci.sh` work now; the Docker Compose files arriv
 - Agents work on their own branch named `<type>/<requirement>-<short-title>` (BR-03, BR-06) and never push to `main`.
 - There is no hosted CI. `./build/ci.sh` is the full gate; the pre-push hook runs its fast subset; `./build/release.sh` refuses to build a release unless the full gate passes on a clean checkout. Never use `--no-verify` (GATE-04).
 - Test reports are committed to `docs/test-reports/` only for minor releases (`vX.Y.0`).
+- Token and model usage is recorded per pull request (AGT-15, `agents.accounting`): one file in `docs/agent-usage/` on the pull request's branch, and the same **Usage** section in the pull request's description. Sum Claude Code session logs with `dotnet run build/tools/TokenUsage.cs -- [--since <ISO time>] <session.jsonl>...`; add review rounds to the same record before merge.
 
 ## Rules that are enforced automatically
 

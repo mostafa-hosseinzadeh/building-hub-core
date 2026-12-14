@@ -1,12 +1,17 @@
 {
   "$schema": "https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/handbook.settings.schema.json",
-  "handbookVersion": "0.30.0",
+  "handbookVersion": "0.32.0",
   "project": {
     "stage": "greenfield"
   },
   "agents": {
     "autonomy": "deliver",
-    "topology": "author-reviewer"
+    "topology": "author-reviewer",
+    "accounting": {
+      "record": "repository",
+      "unit": "pull-request",
+      "pullRequest": true
+    }
   },
   "delivery": {
     "backend": {
