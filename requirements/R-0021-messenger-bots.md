@@ -27,6 +27,7 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 - **FR-11:** The bots must send notifications to linked users who have not turned them off: charges issued, claim approved, corrected or rejected (to the claimant), and new claims (to the active manager). Each user chooses which linked messengers receive them.
 - **FR-12:** Setup, chart of accounts, rule editing, user and role management, TOTP enrolment, bank statement file import, historical import, export, handover and fiscal-year close or reopen are done only on the site; the bot links to the page.
 - **FR-13:** Operations alerts (R-0019 FR-3) must be able to go to a Telegram or Bale channel through the same bot connection.
+- **FR-14:** A linked person must be able to change their own first and last name in the bot. When asked to (by the person in the bot, or by the manager or administrator inviting a correction), the bot sends a message to the messenger account linked to that mobile number; the person answers with the new name and confirms it. The change goes to the shared party (ADR 0021), is audited, and is told to the person's other linked messengers.
 
 ## Acceptance criteria
 
@@ -70,3 +71,4 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 | --- | --- | --- | --- |
 | 2026-12-12 | Created as draft | Owner's request: Telegram and Bale bots, phone as main identity | — |
 | 2026-12-12 | FR-5: step-up period set by the administrator (0–60 minutes, default 15); AC-8, AC-9; status agreed | Owner's review | Project owner, 2026-12-12 |
+| 2026-12-14 | FR-14: name change by the person in the bot | Owner's decision (parties, ADR 0021) | Project owner, 2026-12-14 |
