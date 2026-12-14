@@ -41,7 +41,7 @@
     <span class="grow"></span>
     <button class="primary" type="button" data-go="new">تیکت تازه</button>
   </div>
-  <div class="card" data-state="empty"><p><strong>تیکتی ندارید.</strong></p><p class="muted">برای تغییر نشانی ساختمان، آزادسازی شمارهٔ همراه، بازیابی حساب، بازگردانی پشتیبان یا پرسش دربارهٔ اشتراک تیکت بفرستید.</p></div>
+  <div class="card" data-state="empty"><p><strong>تیکتی ندارید.</strong></p><p class="muted">برای تغییر نشانی ساختمان، تأیید دستی شمارهٔ کسی که پیام‌رسان ندارد، بازیابی حساب، بازگردانی پشتیبان یا پرسش دربارهٔ اشتراک تیکت بفرستید.</p></div>
   <table class="responsive" data-state="list new new-route">
     <thead><tr><th>شماره</th><th>موضوع</th><th>نوع</th><th>وضعیت</th><th>آخرین تغییر</th></tr></thead>
     <tbody>
@@ -55,8 +55,8 @@
 <div class="dialog-backdrop" data-state="new new-route">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
     <h2 id="new-title" style="margin-block-start: 0">تیکت تازه</h2>
-    <div class="field" data-state="new"><label for="n-kind">نوع</label><select id="n-kind"><option selected>اشکال</option><option>تغییر نشانی</option><option>آزادسازی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
-    <div class="field" data-state="new-route"><label for="n-kind-route">نوع</label><select id="n-kind-route"><option>اشکال</option><option selected>تغییر نشانی</option><option>آزادسازی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
+    <div class="field" data-state="new"><label for="n-kind">نوع</label><select id="n-kind"><option selected>اشکال</option><option>تغییر نشانی</option><option>تأیید دستی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
+    <div class="field" data-state="new-route"><label for="n-kind-route">نوع</label><select id="n-kind-route"><option>اشکال</option><option selected>تغییر نشانی</option><option>تأیید دستی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
     <div data-state="new-route">
       <div class="field"><label for="n-route">نشانی تازه</label><div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="n-route" class="ltr" value="sample-tower-north"></div><div class="hint">همان قاعده‌های نشانی. نشانی کنونی (<span class="ltr">/sample-tower</span>) به نشانی تازه هدایت می‌شود.</div></div>
     </div>

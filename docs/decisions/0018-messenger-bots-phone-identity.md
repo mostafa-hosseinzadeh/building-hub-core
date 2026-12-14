@@ -4,6 +4,7 @@
 - **Date:** 2026-12-12
 - **Deciders:** Project owner
 - **Requirements:** R-0021, R-0003, R-0019
+- **Amended by:** ADR 0021 (revised 2026-12-14): one platform bot for one messenger at the start; accounts are created only by verifying one's own contact in the bot, not by the manager; managers no longer change verified numbers or create bot-only accounts; a verified number shared by another messenger account moves to it.
 
 ## Context
 

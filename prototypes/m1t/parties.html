@@ -9,7 +9,7 @@
 <script src="../m1/proto.js"></script>
 </head>
 <body>
-<div class="proto-bar" data-states="list add add-found add-other add-new add-limit company person person-shared lost invite no-mobile" data-label-list="فهرست" data-label-add="افزودن با همراه" data-label-add-found="شمارهٔ شناخته‌شده" data-label-add-other="شخص دیگر" data-label-add-new="شمارهٔ تازه" data-label-add-limit="سقف جست‌وجو" data-label-company="شرکت" data-label-person="شخص این ساختمان" data-label-person-shared="شخص مشترک" data-label-lost="شماره دست‌به‌دست شد" data-label-invite="دعوت به ساختمان" data-label-no-mobile="بی شمارهٔ همراه"></div>
+<div class="proto-bar" data-states="list add add-found add-other add-limit person bot-link person-linked mismatch declined lost no-mobile company" data-label-list="فهرست" data-label-add="افزودن شخص" data-label-add-found="شمارهٔ تأییدشده" data-label-add-other="شخص دیگر" data-label-add-limit="سقف جست‌وجو" data-label-person="شخص تأییدنشده" data-label-bot-link="پیوند بازو" data-label-person-linked="شخص پیوندخورده" data-label-mismatch="نام‌ها یکی نیست" data-label-declined="دعوت نپذیرفته" data-label-lost="شماره دیگر مال او نیست" data-label-no-mobile="بی شمارهٔ همراه" data-label-company="شرکت"></div>
 <header class="top-bar">
   <span class="title">BuildingHub</span>
   <a class="building" href="switcher.html" title="جابه‌جایی ساختمان">برج نمونه ▾</a>
@@ -32,52 +32,133 @@
   <a href="feedback.html">بازخورد</a>
 </nav>
 <main>
-<div class="proto-note">R-0023 FR-6، FR-7، FR-9b، AC-5 تا AC-7؛ ADR 0021. شخص حقیقی با شمارهٔ همراه شناخته می‌شود و میان ساختمان‌ها مشترک است؛ شرکت (شخص حقوقی) فقط در همین ساختمان است. یادداشت‌ها، تلفن‌های تماس و نقش‌های هر ساختمان مال خود آن ساختمان است. جست‌وجو فقط در اشخاص همین ساختمان است؛ شخص دیگر ساختمان‌ها را فقط با شمارهٔ همراه دقیق می‌توان افزود.</div>
+<div class="proto-note">R-0023 FR-6، FR-7، FR-9b، AC-5 تا AC-9؛ ADR 0021 (بازنگری پس از بازبینی نمونه‌ها). اشخاص پروندهٔ خود ساختمان‌اند و شمارهٔ همراهشان تأییدنشده است؛ مدیر آن‌ها را آزادانه ویرایش می‌کند. شخص فقط وقتی به «شخص تأییدشده» پیوند می‌خورد که خودش شماره‌اش را در بازوی پیام‌رسان سامانه تأیید کند و دعوت ساختمان را بپذیرد. جست‌وجو فقط در همین ساختمان است.</div>
 
-<div data-state="list add add-found add-other add-new add-limit company">
+<div data-state="list add add-found add-other add-limit company">
   <h1>اشخاص و شرکت‌ها</h1>
   <div class="toolbar">
     <div class="grow"><label for="search">جست‌وجو در این ساختمان</label><input id="search" placeholder="نام، شمارهٔ همراه یا نام شرکت"></div>
-    <div><label for="kind">نوع</label><select id="kind"><option>همه</option><option>حقیقی</option><option>حقوقی (شرکت)</option></select></div>
+    <div><label for="kind">وضعیت</label><select id="kind"><option>همه</option><option>پیوندخورده</option><option>دعوت در انتظار</option><option>نپذیرفته</option><option>بی شمارهٔ همراه</option><option>شرکت‌ها</option></select></div>
     <button type="button" data-go="company">افزودن شرکت</button>
     <button class="primary" type="button" data-go="add">افزودن شخص</button>
   </div>
   <table class="responsive">
-    <thead><tr><th>نام</th><th>نوع</th><th>شمارهٔ همراه</th><th>واحدها و نقش‌ها</th><th>دسترسی به ساختمان</th></tr></thead>
+    <thead><tr><th>نام</th><th>شمارهٔ همراه</th><th>واحدها و نقش‌ها</th><th>وضعیت</th></tr></thead>
     <tbody>
-      <tr><td data-label="نام"><a href="#" data-go="person">رضا آزمایشی</a></td><td data-label="نوع">حقیقی</td><td data-label="همراه"><span class="ltr">+98 912 000 0103</span></td><td data-label="نقش‌ها">مالک 5 (40٪)</td><td data-label="دسترسی"><span class="badge">ندارد</span></td></tr>
-      <tr><td data-label="نام"><a href="#" data-go="person-shared">زهرا نمونه</a> <span class="badge brand">نام تغییر کرد</span></td><td data-label="نوع">حقیقی</td><td data-label="همراه"><span class="ltr">+98 912 000 0105</span></td><td data-label="نقش‌ها">ساکن 7</td><td data-label="دسترسی"><span class="badge ok">عضو</span></td></tr>
-      <tr><td data-label="نام"><a href="#" data-go="no-mobile">حسن پیشین</a></td><td data-label="نوع">حقیقی</td><td data-label="همراه">— (فقط در این ساختمان)</td><td data-label="نقش‌ها">مالک پیشین 3 (تا 1401)</td><td data-label="دسترسی">—</td></tr>
-      <tr><td data-label="نام"><a href="#">شرکت آسانسور نمونه</a></td><td data-label="نوع">حقوقی</td><td data-label="همراه"><span class="ltr">+98 21 8888 0000</span></td><td data-label="نقش‌ها">—</td><td data-label="دسترسی">—</td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="person">رضا آزمایشی</a></td><td data-label="همراه"><span class="ltr">+98 912 000 0103</span></td><td data-label="نقش‌ها">مالک 5 (40٪)</td><td data-label="وضعیت"><span class="badge brand">دعوت در انتظار</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="person-linked">زهرا نمونه</a> <span class="badge brand">نام تغییر کرد</span></td><td data-label="همراه"><span class="ltr">+98 912 000 0105</span> <span class="small muted">تأییدشده</span></td><td data-label="نقش‌ها">ساکن 7</td><td data-label="وضعیت"><span class="badge ok">پیوندخورده</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="mismatch">رضا قدیمی</a></td><td data-label="همراه"><span class="ltr">+98 912 000 0110</span></td><td data-label="نقش‌ها">مالک 9</td><td data-label="وضعیت"><span class="badge off">نیاز به تأیید شما</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="declined">مینا فرضی</a></td><td data-label="همراه"><span class="ltr">+98 912 000 0111</span></td><td data-label="نقش‌ها">مالک 2</td><td data-label="وضعیت"><span class="badge">نپذیرفت</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="no-mobile">حسن پیشین</a></td><td data-label="همراه">—</td><td data-label="نقش‌ها">مالک پیشین 3 (تا 1401)</td><td data-label="وضعیت"><span class="badge">بی شمارهٔ همراه</span></td></tr>
+      <tr><td data-label="نام"><a href="#" data-go="company">شرکت آسانسور نمونه</a></td><td data-label="همراه"><span class="ltr">+98 21 8888 0000</span></td><td data-label="نقش‌ها">شرکت</td><td data-label="وضعیت">—</td></tr>
     </tbody>
   </table>
 </div>
 
-<div class="dialog-backdrop" data-state="add add-found add-other add-new add-limit">
+<div class="dialog-backdrop" data-state="add add-found add-other add-limit">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <h2 id="add-title" style="margin-block-start: 0">افزودن شخص</h2>
-    <div class="field"><label for="a-mobile">شمارهٔ همراه</label><input id="a-mobile" class="ltr" inputmode="tel" value="0912 000 0105"><div class="hint">شخص حقیقی با شمارهٔ همراهش شناخته می‌شود. اگر شماره را ندارید (مثلاً مالک پیشین)، «بی شمارهٔ همراه» را بزنید.</div></div>
+    <div class="field"><label for="a-mobile">شمارهٔ همراه <span class="hint">(اختیاری)</span></label><input id="a-mobile" class="ltr" inputmode="tel" value="0912 000 0105"><div class="hint">شماره تأییدنشده ثبت می‌شود تا خود شخص آن را در بازوی پیام‌رسان تأیید کند. بی شمارهٔ همراه، شخص فقط در همین ساختمان می‌ماند و دسترسی نمی‌گیرد.</div></div>
 
     <div data-state="add-found add-other">
-      <div class="message info" role="status">این شماره به نام <strong>زهرا نمونه</strong> ثبت است (کد ملی: ثبت شده). اگر همین شخص است، همین پرونده به ساختمان شما پیوند می‌خورد و نامش را از همین پرونده می‌بینید.</div>
-      <div class="actions" style="justify-content: start" data-state="add-found"><button class="primary" type="button" data-go="person-shared">همین شخص است</button><button type="button" data-go="add-other">نه، شخص دیگری است</button></div>
-      <div class="message warning" data-state="add-other" role="alert">شمارهٔ همراه شخصی که می‌خواهید بیفزایید به نام کس دیگری است؛ شاید شماره دست‌به‌دست شده باشد. فعلاً او را <strong>بی شمارهٔ همراه</strong> در همین ساختمان ثبت کنید و <a href="tickets.html">تیکت «آزادسازی شماره»</a> بفرستید. پس از آزادسازی، شماره را به او بیفزایید.
-        <div class="actions" style="justify-content: start"><button class="primary" type="button" data-go="no-mobile">ثبت بی شمارهٔ همراه و فرستادن تیکت</button></div></div>
+      <div class="message info" role="status">این شماره را <strong>زهرا نمونه</strong> تأیید کرده است. اگر همین شخص است، نامش پر می‌شود و دعوت پس از پذیرفتن او به پروندهٔ تأییدشده‌اش پیوند می‌خورد.</div>
+      <div class="actions" style="justify-content: start" data-state="add-found"><button class="primary" type="button" data-go="person">همین شخص است</button><button type="button" data-go="add-other">نه، شخص دیگری است</button></div>
+      <div class="message warning" data-state="add-other" role="alert">شمارهٔ همراهی که دارید به نام کس دیگری تأیید شده است؛ شاید شماره عوض شده باشد. شخص را <strong>بی شمارهٔ همراه</strong> ثبت کنید و شمارهٔ درستش را از خود او بپرسید.</div>
     </div>
 
-    <div data-state="add-new">
-      <div class="message info" role="status">این شماره در سامانه نیست. شخص تازه‌ای ساخته می‌شود.</div>
-      <div class="row">
-        <div class="field"><label for="n-first">نام</label><input id="n-first" value="علی"></div>
-        <div class="field"><label for="n-last">نام خانوادگی</label><input id="n-last" value="نمونه"></div>
+    <div class="row" data-state="add add-other add-limit">
+      <div class="field"><label for="n-first">نام</label><input id="n-first" value="علی"></div>
+      <div class="field"><label for="n-last">نام خانوادگی</label><input id="n-last" value="نمونه"></div>
+    </div>
+    <div class="field" data-state="add add-other add-limit"><label for="n-national">کد ملی <span class="hint">(اختیاری)</span></label><input id="n-national" class="ltr" inputmode="numeric"></div>
+
+    <div class="message error" role="alert" data-state="add-limit">امروز 60 شمارهٔ همراه را بررسی کرده‌اید که بیشینهٔ روزانه است (<code class="ltr">tenancy.lookup_limit</code>). شخص را با همین نام و شماره ثبت کنید؛ بررسی شماره فردا انجام می‌شود.</div>
+    <p class="small muted" data-state="add">اگر کسی این شماره را تأیید کرده باشد، نامش را می‌بینید و چیز دیگری دربارهٔ او نشان داده نمی‌شود. هر بررسی ثبت می‌شود و هر مدیر روزی 60 بررسی دارد (مدیر سامانه این عدد را تعیین می‌کند).</p>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-state="add" data-go="add-found">ادامه</button><button class="primary" type="button" data-state="add-other add-limit" data-go="person">ذخیره</button></div>
+  </div>
+</div>
+
+<div data-state="person bot-link person-linked mismatch declined lost no-mobile">
+  <p><a href="#" data-go="list">→ همهٔ اشخاص و شرکت‌ها</a></p>
+  <h1 data-state="person bot-link lost">رضا آزمایشی</h1>
+  <h1 data-state="person-linked">زهرا نمونه</h1>
+  <h1 data-state="mismatch">رضا قدیمی</h1>
+  <h1 data-state="declined">مینا فرضی</h1>
+  <h1 data-state="no-mobile">حسن پیشین</h1>
+
+  <div class="message info" role="status" data-state="person-linked">زهرا نمونه نامش را در 1405/09/20 از «زهرا آزمایشی» به «زهرا نمونه» تغییر داد (در بازوی پیام‌رسان). این آگاهی 30 روز نشان داده می‌شود.</div>
+  <div class="message warning" role="alert" data-state="mismatch">کسی که شمارهٔ <span class="ltr">+98 912 000 0110</span> را تأیید کرده، دعوت را با نام <strong>نسرین فرضی</strong> پذیرفته است، ولی شما این شخص را «رضا قدیمی» ثبت کرده‌اید. تا شما تأیید نکنید، به ساختمان دسترسی ندارد.
+    <div class="actions" style="justify-content: start"><button class="primary" type="button" data-go="person-linked">همین شخص است، پیوند بخورد</button><button type="button" data-go="lost">شخص دیگری است</button></div></div>
+  <div class="message info" role="status" data-state="declined">مینا فرضی شماره‌اش را تأیید کرد ولی دعوت این ساختمان را در 1405/09/18 نپذیرفت. پرونده پیوند نخورده است و همچنان آن را ویرایش می‌کنید. <button type="button" class="link">دعوت دوباره</button></div>
+
+  <div class="row">
+    <div class="card">
+      <h2 style="margin-block-start: 0">مشخصات
+        <span class="badge brand" data-state="person bot-link lost">دعوت در انتظار</span>
+        <span class="badge ok" data-state="person-linked">پیوندخورده</span>
+        <span class="badge off" data-state="mismatch">نیاز به تأیید شما</span>
+        <span class="badge" data-state="declined">نپذیرفت</span>
+        <span class="badge" data-state="no-mobile">بی شمارهٔ همراه</span></h2>
+
+      <div data-state="person bot-link lost declined no-mobile">
+        <div class="row">
+          <div class="field"><label for="p-first">نام</label><input id="p-first" value="رضا"></div>
+          <div class="field"><label for="p-last">نام خانوادگی</label><input id="p-last" value="آزمایشی"></div>
+        </div>
+        <div class="field"><label for="p-mobile">شمارهٔ همراه <span class="hint">(تأییدنشده)</span></label><input id="p-mobile" class="ltr" inputmode="tel" value="+98 912 000 0103"><div class="hint">با تغییر شماره، دعوت به شمارهٔ تازه می‌رود.</div></div>
+        <div class="field"><label for="p-national">کد ملی <span class="hint">(اختیاری)</span></label><input id="p-national" class="ltr" inputmode="numeric"></div>
+        <p class="small muted">این پروندهٔ خود ساختمان است و تا پیوند نخورده، شما آن را ویرایش می‌کنید.</p>
+        <div class="actions"><button class="primary" type="button">ذخیره</button></div>
       </div>
-      <div class="field"><label for="n-national">کد ملی <span class="hint">(اختیاری)</span></label><input id="n-national" class="ltr" inputmode="numeric"></div>
+
+      <div data-state="person-linked mismatch">
+        <dl class="facts">
+          <dt>نام</dt><dd><span data-state="person-linked">زهرا نمونه</span><span data-state="mismatch">ثبت شما: رضا قدیمی · تأییدشده: نسرین فرضی</span></dd>
+          <dt>شمارهٔ همراه</dt><dd><span class="ltr" data-state="person-linked">+98 912 000 0105</span><span class="ltr" data-state="mismatch">+98 912 000 0110</span> تأییدشده</dd>
+          <dt>پیوند از</dt><dd data-state="person-linked">1405/07/01</dd><dd data-state="mismatch">—</dd>
+        </dl>
+        <p class="small muted" data-state="person-linked">نام و شماره را خود شخص (در برنامه یا بازوی پیام‌رسان) تغییر می‌دهد، نه مدیر ساختمان (<code class="ltr">parties.name_change_not_allowed</code>). برای نوشتهٔ خودتان «یادداشت این ساختمان» را به کار ببرید.</p>
+      </div>
+      <div class="actions" style="justify-content: start" data-state="person bot-link person-linked lost"><button type="button" data-go="lost">شماره دیگر مال این شخص نیست</button></div>
     </div>
 
-    <div class="message error" role="alert" data-state="add-limit">امروز 30 شمارهٔ همراه جست‌وجو کرده‌اید که بیشینهٔ روزانه است (<code class="ltr">tenancy.lookup_limit</code>). فردا دوباره امتحان کنید یا شخص را فعلاً بی شمارهٔ همراه ثبت کنید.</div>
+    <div class="card">
+      <h2 style="margin-block-start: 0">در این ساختمان</h2>
+      <div class="field"><label for="p-note">یادداشت این ساختمان</label><textarea id="p-note" rows="2">کلید انباری دست اوست.</textarea></div>
+      <div class="field"><label for="p-contact">تلفن تماس دیگر</label><input id="p-contact" class="ltr" inputmode="tel" value="+98 21 2222 0000"></div>
+      <h3>دسترسی</h3>
+      <div data-state="person bot-link lost">
+        <p>دعوت با نقش «مالک 5» در انتظار است. وقتی صاحب این شماره آن را در بازوی پیام‌رسان تأیید کند، دعوت را می‌بیند و می‌پذیرد یا نمی‌پذیرد.</p>
+        <button class="primary" type="button" data-go="bot-link">پیوند بازو برای فرستادن</button>
+      </div>
+      <div data-state="person-linked"><p><span class="badge ok">عضو</span> ساکن 7، از 1405/07/01</p><button type="button">پایان دسترسی در این ساختمان</button></div>
+      <p data-state="mismatch" class="muted">تا تأیید شما دسترسی ندارد.</p>
+      <div data-state="declined"><p>نپذیرفت. با «دعوت دوباره»، دعوت باز در بازو و برنامه به او نشان داده می‌شود.</p></div>
+      <p data-state="no-mobile" class="muted">بی شمارهٔ همراه دعوت‌شدنی نیست؛ همهٔ کارهای مالی‌اش با شما انجام می‌شود. با افزودن شماره، دعوت ساخته می‌شود.</p>
+    </div>
+  </div>
+</div>
 
-    <p class="small muted" data-state="add">برای جلوگیری از سرک کشیدن، هر جست‌وجو ثبت می‌شود و هر مدیر روزی 30 جست‌وجو دارد. جز نام، چیزی دربارهٔ ساختمان‌ها، نقش‌ها یا تماس‌های دیگر این شخص نشان داده نمی‌شود.</p>
-    <div class="actions"><button type="button" data-go="list">انصراف</button><button type="button" data-go="no-mobile">بی شمارهٔ همراه</button><button class="primary" type="button" data-state="add add-limit" data-go="add-found">ادامه</button><button class="primary" type="button" data-state="add-new" data-go="person">ذخیره</button></div>
+<div class="dialog-backdrop" data-state="bot-link">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bot-title">
+    <h2 id="bot-title" style="margin-block-start: 0">پیوند بازو برای رضا آزمایشی</h2>
+    <p>این پیام را با پیام‌رسان یا پیامک خودتان برایش بفرستید:</p>
+    <div class="code-box" style="font-size: 14px; letter-spacing: 0; text-align: start; white-space: normal">سلام، برای دیدن حساب واحدتان در برج نمونه، بازوی BuildingHub را باز کنید و شمارهٔ همراهتان را با دکمهٔ «اشتراک شماره» بفرستید: <span class="ltr">https://messenger.example/buildinghub_bot?start=sample-tower</span></div>
+    <p class="small muted">پیوند برای همه یکی است و کسی را شناسایی نمی‌کند؛ فقط کسی که شمارهٔ <span class="ltr">+98 912 000 0103</span> را در پیام‌رسان دارد دعوت را می‌بیند.</p>
+    <div class="actions"><button type="button">رونوشت</button><button class="primary" type="button" data-go="person">بستن</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="lost">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lost-title">
+    <h2 id="lost-title" style="margin-block-start: 0">شمارهٔ همراه دیگر مال این شخص نیست</h2>
+    <ul>
+      <li>اگر پیوند خورده باشد، پیوند و دسترسی‌اش به این ساختمان همین حالا پایان می‌یابد.</li>
+      <li>سابقهٔ سکونت و مالکیت و حساب‌هایش در این ساختمان می‌ماند.</li>
+      <li>دسترسی او در ساختمان‌های دیگر تغییر نمی‌کند.</li>
+    </ul>
+    <div class="field"><label for="l-new">شمارهٔ همراه تازه <span class="hint">(اگر می‌دانید)</span></label><input id="l-new" class="ltr" inputmode="tel" value="0912 000 0130"><div class="hint">دعوت به شمارهٔ تازه می‌رود؛ سپس پیوند بازو را برایش بفرستید.</div></div>
+    <div class="actions"><button type="button" data-go="person">انصراف</button><button class="primary" type="button" data-go="person">ثبت</button></div>
   </div>
 </div>
 
@@ -90,91 +171,8 @@
       <div class="field"><label for="co-id">شناسهٔ ملی <span class="hint">(اختیاری)</span></label><input id="co-id" class="ltr" inputmode="numeric"></div>
       <div class="field"><label for="co-phone">تلفن</label><input id="co-phone" class="ltr" inputmode="tel"></div>
     </div>
-    <div class="field"><label for="co-address">نشانی</label><textarea id="co-address" rows="2"></textarea></div>
-    <p class="small muted">شرکت‌ها میان ساختمان‌ها مشترک نیستند. خدمات و اطلاعات پرداخت ارائه‌دهندگان در M3 به این پرونده‌ها افزوده می‌شود (R-0027).</p>
+    <p class="small muted">شرکت‌ها پروندهٔ همین ساختمان‌اند. خدمات و اطلاعات پرداخت ارائه‌دهندگان در M3 افزوده می‌شود (R-0027).</p>
     <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="list">ذخیره</button></div>
-  </div>
-</div>
-
-<div data-state="person person-shared lost invite">
-  <p><a href="#" data-go="list">→ همهٔ اشخاص و شرکت‌ها</a></p>
-  <h1 data-state="person lost invite">رضا آزمایشی</h1>
-  <h1 data-state="person-shared">زهرا نمونه</h1>
-  <div class="message info" role="status" data-state="person-shared">نام این شخص در 1405/09/20 از «زهرا آزمایشی» به «زهرا نمونه» تغییر کرد (خود شخص، در بازوی پیام‌رسان). این آگاهی 30 روز نشان داده می‌شود.</div>
-  <div class="row">
-    <div class="card">
-      <h2 style="margin-block-start: 0">هویت <span class="badge">حقیقی، مشترک</span></h2>
-      <div data-state="person lost invite">
-        <div class="row">
-          <div class="field"><label for="p-first">نام</label><input id="p-first" value="رضا"></div>
-          <div class="field"><label for="p-last">نام خانوادگی</label><input id="p-last" value="آزمایشی"></div>
-        </div>
-        <p class="small muted">این شخص نخست در همین ساختمان ثبت شد؛ مدیر این ساختمان، مدیر سامانه و خود شخص (در بازوی پیام‌رسان) نامش را تغییر می‌دهند. ساختمان‌های دیگرِ مرتبط با او آگاه می‌شوند.</p>
-        <div class="actions"><button class="primary" type="button">ذخیرهٔ نام</button></div>
-      </div>
-      <div data-state="person-shared">
-        <dl class="facts"><dt>نام</dt><dd>زهرا نمونه</dd></dl>
-        <p class="small muted">این شخص نخست در ساختمان دیگری ثبت شده است. نامش را مدیر آن ساختمان، مدیر سامانه یا خود شخص در بازوی پیام‌رسان عوض می‌کند (<code class="ltr">parties.name_change_not_allowed</code>). برای نوشتهٔ خودتان «یادداشت این ساختمان» را به کار ببرید.</p>
-      </div>
-      <dl class="facts">
-        <dt>شمارهٔ همراه</dt><dd><span class="ltr" data-state="person lost invite">+98 912 000 0103</span><span class="ltr" data-state="person-shared">+98 912 000 0105</span></dd>
-        <dt>کد ملی</dt><dd><span data-state="person lost invite">ثبت نشده <button type="button" class="link">افزودن</button></span><span data-state="person-shared">ثبت شده</span></dd>
-      </dl>
-      <p class="small muted">شمارهٔ همراه و کد ملی شخص مشترک را مدیر ساختمان فقط وقتی عوض می‌کند که شخص حساب ندارد و در ساختمان دیگری نیست؛ وگرنه خود شخص یا مدیر سامانه.</p>
-      <div class="actions" style="justify-content: start"><button type="button" data-go="lost">شماره دیگر مال این شخص نیست</button></div>
-    </div>
-    <div class="card">
-      <h2 style="margin-block-start: 0">در این ساختمان</h2>
-      <div class="field"><label for="p-note">یادداشت این ساختمان</label><textarea id="p-note" rows="2">کلید انباری دست اوست.</textarea></div>
-      <div class="field"><label for="p-contact">تلفن تماس دیگر</label><input id="p-contact" class="ltr" inputmode="tel" value="+98 21 2222 0000"></div>
-      <h3>دسترسی به ساختمان</h3>
-      <div data-state="person lost invite"><p><span class="badge">ندارد</span> بی دسترسی هم همهٔ کارهای مالی‌اش با شما انجام می‌شود.</p><button class="primary" type="button" data-go="invite">دعوت به ساختمان</button></div>
-      <div data-state="person-shared">
-        <p><span class="badge ok">عضو</span> ساکن 7، از 1405/07/01</p>
-        <p class="small muted">کد بازنشانی گذرواژه را برای این شخص فقط مدیر سامانه می‌دهد، چون او در ساختمان دیگری هم عضو است. <a href="tickets.html">تیکت «بازیابی حساب»</a></p>
-        <button type="button">پایان دسترسی در این ساختمان</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="dialog-backdrop" data-state="lost">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lost-title">
-    <h2 id="lost-title" style="margin-block-start: 0">شمارهٔ <span class="ltr">+98 912 000 0103</span> دیگر مال رضا آزمایشی نیست</h2>
-    <ul>
-      <li>دسترسی آن شماره به این ساختمان همین حالا پایان می‌یابد.</li>
-      <li>سابقهٔ سکونت و مالکیت و حساب‌های رضا آزمایشی در این ساختمان می‌ماند.</li>
-      <li>پروندهٔ مشترک آن شماره و دسترسی‌اش در ساختمان‌های دیگر تغییر نمی‌کند.</li>
-    </ul>
-    <div class="field"><label for="l-new">شمارهٔ همراه تازهٔ رضا آزمایشی <span class="hint">(اگر می‌دانید)</span></label><input id="l-new" class="ltr" inputmode="tel" value="0912 000 0130"><div class="hint">اگر این شماره در سامانه باشد، نام صاحبش را می‌بینید و تأیید می‌کنید؛ وگرنه شخص تازه‌ای ساخته می‌شود. سپس او را به ساختمان دعوت کنید.</div></div>
-    <label class="checkbox"><input type="checkbox" checked> کس دیگری اکنون شمارهٔ پیشین را دارد؛ تیکت «آزادسازی شماره» برای مدیر سامانه فرستاده شود.</label>
-    <div class="actions"><button type="button" data-go="person">انصراف</button><button class="primary" type="button" data-go="person">ثبت</button></div>
-  </div>
-</div>
-
-<div class="dialog-backdrop" data-state="invite">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-    <h2 id="invite-title" style="margin-block-start: 0">دعوت رضا آزمایشی به برج نمونه</h2>
-    <div class="field"><label for="i-role">نقش</label><select id="i-role"><option>مالک (از روی مالکیت واحد 5)</option><option>ساکن</option><option>حسابرس</option></select></div>
-    <p>دعوت را با شمارهٔ <span class="ltr">+98 912 000 0103</span> در ورود بعدی یا در بازوی پیام‌رسان می‌بیند و می‌پذیرد. اگر حساب ندارد، با کد زیر حساب می‌سازد. کد را حضوری یا تلفنی به خود او بدهید.</p>
-    <div class="code-box">7KQ2-MX4P-91TD</div>
-    <p class="small muted">14 روز اعتبار دارد و فقط یک بار نشان داده می‌شود.</p>
-    <div class="actions"><button type="button">رونوشت</button><button class="primary" type="button" data-go="person">بستن</button></div>
-  </div>
-</div>
-
-<div data-state="no-mobile">
-  <p><a href="#" data-go="list">→ همهٔ اشخاص و شرکت‌ها</a></p>
-  <h1>حسن پیشین</h1>
-  <div class="card">
-    <p><span class="badge">حقیقی، فقط در این ساختمان</span></p>
-    <p>این شخص شمارهٔ همراه ندارد، پس فقط در همین ساختمان است و نمی‌توان او را به ساختمان دعوت کرد. با افزودن شمارهٔ همراه، اگر آن شماره در سامانه باشد نام صاحبش را می‌بینید و او را به همان پرونده پیوند می‌دهید؛ وگرنه همین پرونده مشترک می‌شود.</p>
-    <div class="row">
-      <div class="field"><label for="nm-first">نام</label><input id="nm-first" value="حسن"></div>
-      <div class="field"><label for="nm-last">نام خانوادگی</label><input id="nm-last" value="پیشین"></div>
-    </div>
-    <div class="field"><label for="nm-mobile">شمارهٔ همراه</label><input id="nm-mobile" class="ltr" inputmode="tel"></div>
-    <div class="actions"><button class="primary" type="button">ذخیره</button></div>
   </div>
 </div>
 </main>

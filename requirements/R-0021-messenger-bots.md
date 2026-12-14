@@ -1,6 +1,6 @@
 # R-0021 — Messenger bots (Telegram and Bale)
 
-- **Status:** agreed
+- **Status:** agreed; the revision of 2026-12-14 (FR-3, FR-6, FR-14, FR-15) awaits the owner's agreement in PR #13
 - **Owner:** Project owner
 - **Related:** R-0003, R-0004, R-0010, R-0012, R-0013, R-0014, R-0019, ADR 0018
 
@@ -16,10 +16,10 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 
 - **FR-1:** The administrator must be able to enable the Telegram bot, the Bale bot, both or neither, each with its own token and settings. With neither enabled, no bot endpoint answers and no bot screen is shown.
 - **FR-2:** A person's phone number is the identity that links them to a messenger. A user must be able to link a messenger account by sharing their own phone number with the bot (the messenger's contact button); the bot must link it to the user account with that phone number. A contact that belongs to someone other than the sender must be refused.
-- **FR-3:** The manager must be able to create a bot-only account for a person from their phone number, without email or password. The person can later turn it into a web account through an invitation or reset code (R-0003).
+- **FR-3:** *Superseded by ADR 0021 (revised 2026-12-14):* accounts are created only when a person verifies their own mobile in the bot (R-0023 FR-11); the manager sends the bot link instead of creating accounts or issuing codes. A verified person may use the bot alone, or open the web app with a one-time sign-in link from the bot.
 - **FR-4:** Where a messenger cannot share contacts, a user must be able to link with a one-time link code, issued on the site to the signed-in user or by a manager for a person. Codes are single use and expire after 15 minutes.
 - **FR-5:** Administrators, managers, incoming managers and auditors must also enter a current TOTP code in the bot to finish linking. Financial actions in the bot must ask again for a TOTP code when the last one is older than the step-up period. The administrator sets the step-up period in the building settings: 0 (ask for every financial action) to 60 minutes, default 15; changes are audited.
-- **FR-6:** The manager must be able to change a person's phone number and the messenger handles recorded for them, and to revoke a messenger link. When the phone number changes, links made with the old number stop working until the user shares the new number in each messenger.
+- **FR-6:** *Revised by ADR 0021 (2026-12-14):* the manager changes phone numbers only on the building's unlinked records and cannot change a verified person's number. The person changes their verified number by sharing the new contact in the bot; a number shared by another messenger account moves to it (R-0023 FR-12). The manager may revoke a messenger link only by ending the person's membership in the building.
 - **FR-7:** A user must see their linked messengers on the site and be able to revoke any of them.
 - **FR-8:** Owners and residents must be able, in the bot, to: see balance and open debts per apartment; submit a payment claim with a receipt photo, PDF or text; follow their claims; see active building rules and building totals; get their statement (as an image and PDF once R-0014 is built); and change language and notification choices.
 - **FR-9:** The active manager must be able, in the bot, to: list pending claims and approve, approve with a corrected amount or reject them (oldest debts first; custom splits open the site); record expenses with an optional receipt, cash receipts and other income; forward a bank SMS text to be parsed and confirmed (once R-0013 is built); and see fund balances and the unpaid list.
@@ -27,7 +27,8 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 - **FR-11:** The bots must send notifications to linked users who have not turned them off: charges issued, claim approved, corrected or rejected (to the claimant), and new claims (to the active manager). Each user chooses which linked messengers receive them.
 - **FR-12:** Setup, chart of accounts, rule editing, user and role management, TOTP enrolment, bank statement file import, historical import, export, handover and fiscal-year close or reopen are done only on the site; the bot links to the page.
 - **FR-13:** Operations alerts (R-0019 FR-3) must be able to go to a Telegram or Bale channel through the same bot connection.
-- **FR-14:** A linked person must be able to change their own first and last name in the bot. When asked to (by the person in the bot, or by the manager or administrator inviting a correction), the bot sends a message to the messenger account linked to that mobile number; the person answers with the new name and confirms it. The change goes to the shared party (ADR 0021), is audited, and is told to the person's other linked messengers.
+- **FR-14:** A verified person must be able to change their own first and last name in the bot (and on the site). When asked to (by the person in the bot, or by the manager or administrator inviting a correction), the bot sends a message to the person's chat; the person answers with the new name and confirms it. The change goes to the verified person (ADR 0021), is audited, and is shown to the linked buildings for 30 days.
+- **FR-15:** The verification part of the bot comes first, in milestone M1T (ADR 0021 point 2): one platform bot for one messenger; contact-share verification (FR-2); listing, accepting and declining building invitations; one-time sign-in links to the web app (15 minutes); password reset links. The other features stay in M4B.
 
 ## Acceptance criteria
 
@@ -72,3 +73,4 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 | 2026-12-12 | Created as draft | Owner's request: Telegram and Bale bots, phone as main identity | — |
 | 2026-12-12 | FR-5: step-up period set by the administrator (0–60 minutes, default 15); AC-8, AC-9; status agreed | Owner's review | Project owner, 2026-12-12 |
 | 2026-12-14 | FR-14: name change by the person in the bot | Owner's decision (parties, ADR 0021) | Project owner, 2026-12-14 |
+| 2026-12-14 | FR-3 superseded, FR-6 and FR-14 revised, FR-15 added: verification through one platform bot first, in M1T | Owner's prototype review (ADR 0021 revision) | Pending, PR #13 |

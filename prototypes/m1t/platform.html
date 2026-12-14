@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنظیمات سامانه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="buildings.html">ساختمان‌ها</a>
+  <a href="admin-tickets.html">تیکت‌ها</a>
+  <a href="feedback.html">بازخوردها</a>
+  <a href="billing.html">اشتراک‌ها</a>
+  <a href="announcements.html">اطلاعیه‌ها</a>
+  <a href="platform.html" aria-current="page">تنظیمات سامانه</a>
+  <div class="group">حساب من</div>
+  <a href="../m1/account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0023 FR-6، FR-11؛ R-0021 FR-1، FR-15؛ ADR 0021 بند 2 و 3. بازوی پیام‌رسان سامانه و سقف بررسی شماره.</div>
+  <h1>تنظیمات سامانه</h1>
+  <section class="card">
+    <h2 style="margin-block-start: 0">بازوی پیام‌رسان</h2>
+    <dl class="facts"><dt>پیام‌رسان</dt><dd>هنوز تعیین نشده (پرسش باز)</dd><dt>وضعیت</dt><dd><span class="badge ok">وصل؛ آخرین پیام 2 دقیقه پیش</span></dd></dl>
+    <div class="row">
+      <div class="field"><label for="bot-user">نام کاربری بازو</label><input id="bot-user" class="ltr" value="buildinghub_bot"></div>
+      <div class="field"><label for="bot-token">توکن</label><input id="bot-token" class="ltr" type="password" value="0000000000"></div>
+    </div>
+    <div class="field"><label for="bot-proxy">پراکسی <span class="hint">(اختیاری)</span></label><input id="bot-proxy" class="ltr"></div>
+    <p class="small muted">تا بازو تنظیم نشده، کاربر تازه‌ای نمی‌تواند شماره‌اش را تأیید کند؛ خود شما هم پس از تنظیم آن، شماره‌تان را تأیید می‌کنید.</p>
+    <h2>بررسی شمارهٔ همراه به دست مدیران</h2>
+    <div class="field"><label for="lookup-limit">بیشینهٔ بررسی در روز برای هر مدیر</label><input id="lookup-limit" inputmode="numeric" value="60"><div class="hint">هر بار که مدیر شماره‌ای را وارد می‌کند و نام شخص تأییدشده را می‌بیند، یک بررسی است و ثبت می‌شود.</div></div>
+    <div class="actions"><button class="primary" type="button">ذخیره</button></div>
+  </section>
+</main>
+</div>
+</body>
+</html>

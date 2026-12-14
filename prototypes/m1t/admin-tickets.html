@@ -9,7 +9,7 @@
 <script src="../m1/proto.js"></script>
 </head>
 <body>
-<div class="proto-bar" data-states="queue route release release-confirm merge" data-label-queue="صف" data-label-route="تیکت تغییر نشانی" data-label-release="تیکت آزادسازی شماره" data-label-release-confirm="تأیید آزادسازی" data-label-merge="یکی کردن اشخاص"></div>
+<div class="proto-bar" data-states="queue route verify verify-confirm merge" data-label-queue="صف" data-label-route="تیکت تغییر نشانی" data-label-verify="تیکت تأیید دستی شماره" data-label-verify-confirm="تأیید دستی" data-label-merge="یکی کردن اشخاص تأییدشده"></div>
 <header class="top-bar">
   <span class="title">BuildingHub</span>
   <span class="spacer"></span>
@@ -24,25 +24,26 @@
   <a href="feedback.html">بازخوردها</a>
   <a href="billing.html">اشتراک‌ها</a>
   <a href="announcements.html">اطلاعیه‌ها</a>
+  <a href="platform.html">تنظیمات سامانه</a>
   <div class="group">حساب من</div>
   <a href="../m1/account.html">تنظیمات من</a>
 </nav>
 <main>
-<div class="proto-note">R-0024 FR-2 تا FR-4، AC-1؛ R-0023 FR-4؛ ADR 0021 بند 5 تا 7. کار هر تیکت نوع‌دار از خود تیکت انجام و در زنجیرهٔ رویدادهای سامانه و ساختمان ثبت می‌شود.</div>
+<div class="proto-note">R-0024 FR-2 تا FR-4، AC-1؛ R-0023 FR-4، FR-6، FR-11؛ ADR 0021 بند 2، 7 و 9. کار هر تیکت نوع‌دار از خود تیکت انجام و در زنجیرهٔ رویدادهای سامانه و ساختمان ثبت می‌شود.</div>
 
 <div data-state="queue">
   <h1>تیکت‌ها</h1>
   <p class="muted">قدیمی‌ترین تیکت بی‌پاسخ: 2 روز.</p>
   <div class="toolbar">
     <div><label for="q-state">وضعیت</label><select id="q-state"><option>در انتظار مدیر سامانه</option><option>همه</option><option>در انتظار مدیر ساختمان</option><option>حل‌شده</option></select></div>
-    <div><label for="q-kind">نوع</label><select id="q-kind"><option>همه</option><option>تغییر نشانی</option><option>آزادسازی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>اشکال</option></select></div>
+    <div><label for="q-kind">نوع</label><select id="q-kind"><option>همه</option><option>تغییر نشانی</option><option>تأیید دستی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>اشکال</option></select></div>
     <div class="grow"><label for="q-building">ساختمان</label><input id="q-building" placeholder="نام یا نشانی"></div>
   </div>
   <table class="responsive">
     <thead><tr><th>شماره</th><th>ساختمان</th><th>موضوع</th><th>نوع</th><th>منتظر از</th></tr></thead>
     <tbody>
       <tr><td data-label="شماره">25</td><td data-label="ساختمان">برج نمونه</td><td data-label="موضوع"><a href="#" data-go="route">تغییر نشانی به sample-tower-north</a></td><td data-label="نوع">تغییر نشانی</td><td data-label="منتظر از">2 روز</td></tr>
-      <tr><td data-label="شماره">26</td><td data-label="ساختمان">مجتمع آزمایش</td><td data-label="موضوع"><a href="#" data-go="release">شمارهٔ 0912 000 0103 دست‌به‌دست شده</a></td><td data-label="نوع">آزادسازی شماره</td><td data-label="منتظر از">امروز</td></tr>
+      <tr><td data-label="شماره">26</td><td data-label="ساختمان">مجتمع آزمایش</td><td data-label="موضوع"><a href="#" data-go="verify">مالک واحد 12 پیام‌رسان ندارد</a></td><td data-label="نوع">تأیید دستی شماره</td><td data-label="منتظر از">امروز</td></tr>
       <tr><td data-label="شماره">27</td><td data-label="ساختمان">برج نمونه</td><td data-label="موضوع"><a href="billing.html">پرداخت اشتراک سالانه</a></td><td data-label="نوع">اشتراک و پرداخت</td><td data-label="منتظر از">امروز</td></tr>
     </tbody>
   </table>
@@ -60,42 +61,42 @@
   </div>
 </div>
 
-<div data-state="release release-confirm">
+<div data-state="verify verify-confirm">
   <p><a href="#" data-go="queue">→ همهٔ تیکت‌ها</a></p>
-  <h1>تیکت 26: آزادسازی شمارهٔ <span class="ltr">+98 912 000 0103</span></h1>
+  <h1>تیکت 26: تأیید دستی شمارهٔ <span class="ltr">+98 912 000 0140</span></h1>
   <div class="card">
     <dl class="facts">
       <dt>درخواست‌کننده</dt><dd>مدیر مجتمع آزمایش</dd>
-      <dt>صاحب کنونی پرونده</dt><dd>رضا آزمایشی (حساب دارد؛ عضو 2 ساختمان؛ بازوی بله پیوند دارد)</dd>
-      <dt>ادعا</dt><dd>شماره اکنون مال «نسرین فرضی» است که می‌خواهد ساکن واحد 12 شود.</dd>
+      <dt>ثبت ساختمان</dt><dd>نسرین فرضی، مالک واحد 12 (دعوت در انتظار)</dd>
+      <dt>شخص تأییدشده با این شماره</dt><dd>ندارد</dd>
     </dl>
-    <ol class="thread" style="margin-block: 1rem"><li><div class="meta">مدیر مجتمع آزمایش، امروز</div>خانم فرضی سیم‌کارت را دو ماه پیش خریده؛ عکس قرارداد پیوست است. <span class="small muted">(1 پیوست)</span></li></ol>
-    <p class="small muted">پیش از آزادسازی، اگر می‌توانید با صاحب پیشین تماس بگیرید (ایمیل یا شمارهٔ تازه‌ای که ساختمان‌هایش دارند).</p>
-    <div class="actions" style="justify-content: start"><button class="primary" type="button" data-go="release-confirm">آزادسازی شماره</button><button type="button">درخواست مدرک بیشتر</button><button type="button">رد</button></div>
+    <ol class="thread" style="margin-block: 1rem"><li><div class="meta">مدیر مجتمع آزمایش، امروز</div>خانم فرضی 78 ساله است و پیام‌رسان ندارد؛ پسرش صورت‌حساب‌ها را برایش می‌بیند ولی می‌خواهد خودش هم وارد برنامه شود.</li></ol>
+    <p class="small muted">تأیید دستی فقط وقتی است که بازو در دسترس شخص نیست. شماره را بیرون از سامانه بررسی کنید، مثلاً با تماس با همین شماره. بهتر است شخص به‌جای حساب جداگانه، با پیوند به پروندهٔ ساختمان کار کند.</p>
+    <div class="actions" style="justify-content: start"><button class="primary" type="button" data-go="verify-confirm">تأیید دستی</button><button type="button">درخواست اطلاعات بیشتر</button><button type="button">رد</button></div>
   </div>
 </div>
 
-<div class="dialog-backdrop" data-state="release-confirm">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rel-title">
-    <h2 id="rel-title" style="margin-block-start: 0">آزادسازی <span class="ltr">+98 912 000 0103</span> از رضا آزمایشی</h2>
+<div class="dialog-backdrop" data-state="verify-confirm">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ver-title">
+    <h2 id="ver-title" style="margin-block-start: 0">تأیید دستی <span class="ltr">+98 912 000 0140</span></h2>
+    <div class="field"><label for="ver-how">چگونه بررسی کردید</label><textarea id="ver-how" rows="2">با همین شماره تماس گرفتم و کد 4 رقمی را که گفتم، خودش در تیکت نوشت.</textarea></div>
     <ul>
-      <li>همهٔ نشست‌ها و پیوندهای پیام‌رسان رضا آزمایشی پایان می‌یابد و کدهای بازنشانی باز باطل می‌شوند.</li>
-      <li>گذرواژه و تأیید دومرحله‌ای حسابش می‌ماند؛ با نام کاربری یا ایمیل وارد می‌شود و شمارهٔ تازه‌اش را ثبت می‌کند.</li>
-      <li>شماره برای شخص تازه آزاد می‌شود. عضویت‌ها و سوابق او در ساختمان‌ها تغییر نمی‌کند.</li>
+      <li>شخص تأییدشده و حساب ساخته می‌شود و پیوند یک‌بارهٔ ورود (24 ساعت) در تیکت به مدیر ساختمان داده می‌شود تا به خود شخص برساند.</li>
+      <li>این تأیید با نام شما و توضیح بالا در گزارش رویدادها ثبت می‌شود.</li>
     </ul>
-    <div class="field"><label for="rel-code">کد تأیید دومرحله‌ای</label><input id="rel-code" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>
-    <div class="actions"><button type="button" data-go="release">انصراف</button><button class="primary danger" type="button">آزادسازی</button></div>
+    <div class="field"><label for="ver-code">کد تأیید دومرحله‌ای</label><input id="ver-code" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>
+    <div class="actions"><button type="button" data-go="verify">انصراف</button><button class="primary" type="button">تأیید شماره</button></div>
   </div>
 </div>
 
 <div data-state="merge">
   <h1>یکی کردن دو پروندهٔ شخص</h1>
-  <p class="muted">وقتی یک نفر دو پرونده دارد (مثلاً با شمارهٔ پیشین و تازه). فقط پس از اینکه خود شخص در یک نشست به هر دو حساب وارد شد، یا مدیران هر دو ساختمان تأیید کردند.</p>
+  <p class="muted">وقتی یک نفر دو شخص تأییدشده دارد (مثلاً پس از رفتن به حساب پیام‌رسان تازه). فقط پس از اینکه خود شخص در یک نشست به هر دو حساب وارد شد. پیوندهای ساختمان‌ها و عضویت‌ها به پروندهٔ ماندنی می‌رود.</p>
   <div class="row">
     <div class="card"><h2 style="margin-block-start: 0">می‌ماند</h2><dl class="facts"><dt>نام</dt><dd>رضا آزمایشی</dd><dt>همراه</dt><dd><span class="ltr">+98 912 000 0130</span></dd><dt>ساختمان‌ها</dt><dd>1</dd></dl></div>
-    <div class="card"><h2 style="margin-block-start: 0">بسته می‌شود</h2><dl class="facts"><dt>نام</dt><dd>رضا آزمایشی</dd><dt>همراه</dt><dd>آزادشده</dd><dt>ساختمان‌ها</dt><dd>2</dd></dl></div>
+    <div class="card"><h2 style="margin-block-start: 0">بسته می‌شود</h2><dl class="facts"><dt>نام</dt><dd>رضا آزمایشی</dd><dt>همراه</dt><dd>دیگر تأییدشده نیست</dd><dt>ساختمان‌ها</dt><dd>2</dd></dl></div>
   </div>
-  <label class="checkbox"><input type="checkbox" checked> خود شخص در یک نشست به هر دو حساب وارد شد (1405/09/22).</label>
+  <p><span class="badge ok">انجام شد</span> خود شخص در یک نشست به هر دو حساب وارد شد (1405/09/22).</p>
   <div class="actions" style="justify-content: start"><button class="primary" type="button">یکی کردن</button></div>
 </div>
 </main>
