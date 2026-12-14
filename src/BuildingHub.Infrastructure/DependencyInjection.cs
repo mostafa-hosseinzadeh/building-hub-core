@@ -15,7 +15,10 @@ public static class DependencyInjection
     public static IServiceCollection AddBuildingHubInfrastructure(this IServiceCollection services)
     {
         services.AddDbContext<BuildingHubDbContext>((provider, options) =>
-            options.UseBuildingHubDatabase(GetConnectionString(provider.GetRequiredService<IConfiguration>())));
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+            options.UseBuildingHubDatabase(GetConnectionString(configuration), DatabaseOptions.GetProvider(configuration));
+        });
         services.AddScoped<IAppDb>(provider => provider.GetRequiredService<BuildingHubDbContext>());
         services.AddScoped<IUserAccounts, UserAccountService>();
         services.AddScoped<PasswordResetEmails>();

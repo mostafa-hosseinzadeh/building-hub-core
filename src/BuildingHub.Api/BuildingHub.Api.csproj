@@ -11,6 +11,7 @@
     <ProjectReference Include="../BuildingHub.Application/BuildingHub.Application.csproj" />
     <ProjectReference Include="../BuildingHub.Infrastructure/BuildingHub.Infrastructure.csproj" />
     <ProjectReference Include="../BuildingHub.Infrastructure.Migrations.PostgreSql/BuildingHub.Infrastructure.Migrations.PostgreSql.csproj" />
+    <ProjectReference Include="../BuildingHub.Infrastructure.Migrations.SqlServer/BuildingHub.Infrastructure.Migrations.SqlServer.csproj" />
     <ProjectReference Include="../BuildingHub.Contracts/BuildingHub.Contracts.csproj" />
     <ProjectReference Include="../BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
   </ItemGroup>

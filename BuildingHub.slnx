@@ -5,6 +5,7 @@
     <Project Path="src/BuildingHub.Application/BuildingHub.Application.csproj" />
     <Project Path="src/BuildingHub.Infrastructure/BuildingHub.Infrastructure.csproj" />
     <Project Path="src/BuildingHub.Infrastructure.Migrations.PostgreSql/BuildingHub.Infrastructure.Migrations.PostgreSql.csproj" />
+    <Project Path="src/BuildingHub.Infrastructure.Migrations.SqlServer/BuildingHub.Infrastructure.Migrations.SqlServer.csproj" />
     <Project Path="src/BuildingHub.Api/BuildingHub.Api.csproj" />
     <Project Path="src/BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
   </Folder>
