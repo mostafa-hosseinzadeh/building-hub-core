@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0026 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted; 2026-12-14 multi-tenancy amendment (R-0023 to R-0026, ADR 0020 to 0022) proposed
+Requirements: R-0001 to R-0027 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted; 2026-12-14 multi-tenancy amendment (R-0023 to R-0027, ADR 0020 to 0022) proposed
 Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -13,7 +13,9 @@ The design details live in the linked documents; this plan states the decisions,
 - **[C]** Accounts are central and shared by all buildings a person belongs to; managers cannot search them and reuse an existing account only through an invitation its holder accepts; a phone number that changed hands is handled per building, and global account changes only by the holder or the administrator (ADR 0021).
 - **[C]** Each building has a unique route, set once by its manager; only the administrator changes it, on a ticket, and keeps a redirect (R-0023).
 - **[C]** Added 2026-12-14: installation wizard for an empty site that makes the first user administrator, on by default (`Setup:WizardEnabled`, R-0023 FR-1); tickets from managers and feedback from all users (R-0024); building backup, restore, list, download and upload by the manager (R-0025, ADR 0022); subscription fees per month, quarter or year, trials in days, managers' payment claims accepted by the administrator, and out of access when unpaid (R-0026).
-- **[C]** In scope: R-0001 to R-0026 (index in [requirements](../../requirements/README.md)).
+- **[C]** Added 2026-12-14: service providers, individuals and companies paid for services in the building, with contact and payment details kept for managers; individuals found by phone number and reference identity, companies by name in a shared directory with duplicates accepted; each new manager adds their own payment details (R-0027).
+- **[R]** Only a company's name, national ID and public contact are shared between buildings; payment details stay per building and are copied onto each expense, so one building's edit can never redirect another building's payments (R-0027 FR-4 to FR-6).
+- **[C]** In scope: R-0001 to R-0027 (index in [requirements](../../requirements/README.md)).
 - **[C]** Added 2026-12-12: Telegram and Bale bots, each optional, doing most of what the site does for managers and users, designed so more messengers can be added (R-0021, ADR 0018); deployment of the full application on a single Windows shared hosting site, with fewer capabilities or jobs run by hand where the host requires it (R-0022, ADR 0017).
 - **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
 - **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, online payment of subscription fees, multiple currencies, MariaDB and MySQL, Linux shared hosting.
@@ -212,9 +214,9 @@ Building backup and restore (R-0025, ADR 0022) is planned with export in M6, bec
 Chart of accounts and funds seed; fiscal years; `LedgerPostingService`; triggers and constraints; manual adjusting entry; year close and reopen; decisions, rules, versions, active rules page; file storage local and S3, upload pipeline.
 Verified by: trial balance zero per fund; trigger tests with direct SQL; concurrency test for entry numbers; file signature and metadata tests.
 
-### M3 — Charges, expenses and money accounts (XL) **[R]** — R-0008, R-0012
+### M3 — Charges, expenses and money accounts (XL) **[R]** — R-0008, R-0012, R-0027
 
-Cost categories; allocation engine; batches with preview, issue, reverse; recurring templates; buffer and rounding; expenses, other income, transfers, payable to manager, reimbursement; one active bank account.
+Cost categories; allocation engine; batches with preview, issue, reverse; recurring templates; buffer and rounding; service providers with the shared company directory and per-building payment details, the manager's own payment details required before personal expenses and reimbursements (R-0027); expenses naming a provider with the payment detail copied; other income, transfers, payable to manager, reimbursement; one active bank account.
 Verified by: allocation property tests; AC tests with worked examples; journal entries per the standard table.
 
 ### M4 — Claims and payments (L) **[R]** — R-0010, R-0011
@@ -282,6 +284,7 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K25 | A restore or an uploaded backup damages data or crosses tenants | Signed backups, restore into a new tenant only, no account changes, round-trip and tampering tests (ADR 0022) | [R] |
 | K26 | The administrator, now running many buildings, is a single point of failure and of trust | Second administrator recommended; server-side recovery command for a lost administrator TOTP; support access only when granted; administrator actions shown to the building's manager | [R] |
 | K27 | Residents lose access to their statements when the manager does not pay | Grace period, reminders, manager keeps export; read-only option asked of the owner (R-0026) | [N] |
+| K28 | Payments redirected to a wrong account (a manager edits a provider's IBAN to their own, or a shared record is changed) | Payment details per building, step-up TOTP and audit on change, auditor notice for 30 days, warning when a payee detail equals the manager's or a member's, detail copied onto each expense (R-0027) | [R] |
 
 Trade-offs accepted: single instance with short downtime per release; database safety nets written for two engines; drawing statements in code; import only before go-live; on shared hosting, some jobs run only when triggered or by hand.
 
@@ -340,6 +343,7 @@ Features the multi-tenancy change needs that the owner did not list; most are al
 10. **Terms of service and privacy notice** that each manager accepts when creating a building: the operator now processes the data of many buildings, and buildings must know what happens to their data, including on deletion.
 11. **Platform audit chain** for administrator actions with no building (prices, buildings created, releases, merges).
 12. **Reserved and offensive route names**: reserved list in R-0023 FR-3; the administrator can change any route on report.
+13. **Service providers** (R-0027): service categories, payment history per provider, the administrator's merge of duplicate companies, and a warning when a payee's account equals the manager's own.
 
 ## Open questions
 
@@ -348,6 +352,7 @@ Features the multi-tenancy change needs that the owner did not list; most are al
 - Subscription price per building or by number of apartments?
 - Should residents send requests to their own manager (a building-level ticket box), or only feedback to the administrator?
 - Acceptance of the proposed additions above, and of placing backup and restore in M6.
+- Service providers (R-0027): is "reference identity" the national code? Shared company directory across all buildings, or per building? Keep individuals per building only, or share them by exact phone or national code? Payment details per building (recommended) or shared?
 
 ## Progress
 
@@ -377,3 +382,4 @@ Features the multi-tenancy change needs that the owner did not list; most are al
 - 2026-12-13 M1 steps 1.2 and 1.3 merged (PR #6, which also brought step 1.2 to `main`). M1 step 1.4: phone numbers stored in international form (`+98…`; earlier national forms converted by the migration) and required on every account, user name optional (Identity's user validator and name claim replaced); accounts created without a password by the administrator or, for a recorded person, by the manager, with invitation codes (7 days) and reset codes (24 hours, R-0003 AC-3) shown once and stored as SHA-256; reset by email through MailKit (ADR 0016) with a queued message and a configured link address, unavailable without email (AC-2); password change and display preferences on the account and in the session; phone change by the manager or administrator, privileged accounts by the administrator only, audited with the last four digits; administrator and auditor assignment and ending by the administrator, manager refused with `access.use_handover` (R-0004 AC-4), exclusion constraint `EX_RoleAssignment_NoOverlap`, the last administrator kept; data scopes for past managers (term dates, no contact details) and owners and residents (own tenures and their dates) on people, tenures, headcounts, vacancies and occupancy (AC-2 and AC-3 tested there until the ledger and statements exist); `Channel` on audit events, covered by the hash. Integration tests now raise the test server's connection limit, since every test class runs its own host.
 - 2026-12-13 M1 step 1.4 merged (PR #7). HTML prototypes of the M1 screens in `prototypes/m1/` (UX-01, UX-02): setup wizard, sign-in with the TOTP step, lockout, password reset with and without email and code redemption, TOTP enrolment, apartments with dated attributes, building settings, people with invitations, reset codes and phone change, one apartment's tenures, headcounts, vacancies and occupancy timeline, users and roles, own preferences and password, and the resident's own apartments; each page lists its requirement IDs and shows its empty, error and loading states. Checked in headless Chromium at desktop and phone width, light and dark, with axe (no violations); findings are listed on `prototypes/m1/index.html` (UX-04). Owner's review: the apartment page, codes passed on in person and the role menus accepted; digits drawn by the font (`ss01` in Vazirmatn) with Western text, the administrator setting the building default and each user able to override it (ADR 0019; R-0018 FR-3 and AC-7, R-0003 FR-6).
 - 2026-12-14 Owner's plan change: multi-tenant from day one with `TenantId`, central accounts, building routes set once by the manager and changed by the administrator on a ticket, installation wizard on by default, tickets and feedback, building backup and restore by the manager, subscriptions with trials and managers' payment claims. Added ADR 0020 (supersedes the single-tenant part of ADR 0001), ADR 0021 (central accounts and phone-number changes, with the fault analysis and its resolution), ADR 0022 (supersedes ADR 0011 in part), R-0023 to R-0026 as drafts, milestone M1T before step 1.7 and M2, backup in M6, risks K23 to K27, proposed additions and open questions. R-0001 FR-1, R-0003 FR-2, FR-5, FR-9 and R-0004 FR-1 to FR-3 are revised when M1T starts.
+- 2026-12-14 Owner's plan change: service providers (individuals by phone and reference identity, companies by name in a shared directory, duplicates accepted) with payment details for managers, and each new manager's own payment details. Added R-0027 as draft, planned in M3; R-0012 FR-1 (payee) and its "vendor management" exclusion are revised when R-0027 is agreed; risk K28.

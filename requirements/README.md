@@ -32,3 +32,4 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0024](R-0024-tickets-and-feedback.md) | Tickets for managers and feedback from all users | draft | M1T |
 | [R-0025](R-0025-building-backup-and-restore.md) | Building backup and restore by the manager | draft | M6 |
 | [R-0026](R-0026-subscriptions-and-trials.md) | Building subscriptions, trials and access when unpaid | draft | M1T |
+| [R-0027](R-0027-service-providers-and-payment-details.md) | Service providers and their payment details | draft | M3 |
