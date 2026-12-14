@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using BuildingHub.Contracts.Building;
@@ -5,12 +6,11 @@ using BuildingHub.Contracts.Common;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace BuildingHub.Integration.Tests.Building;
 
 /// <summary>Apartments and their dated attributes (R-0001 FR-2, FR-3).</summary>
-public sealed class ApartmentTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
 {
     // 1404/01/01, 1404/06/31 and 1404/07/01 in the official calendar.
     private static readonly DateOnly Farvardin1404 = new(2025, 3, 21);
@@ -22,7 +22,7 @@ public sealed class ApartmentTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         _admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
     }
@@ -113,14 +113,14 @@ public sealed class ApartmentTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var apartment = await CreateAsync("10");
 
-        var error = await Assert.ThrowsAsync<PostgresException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync(
+        var error = await Assert.ThrowsAnyAsync<DbException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "Building"."ApartmentAttributeValue" ("ApartmentId", "Attribute", "Value", "EffectiveFrom", "CreatedAt")
-            VALUES ({apartment.Apartment.Id}, 'Area', 70, {Mehr1404}, now())
+            VALUES ({apartment.Apartment.Id}, 'Area', 70, {Mehr1404}, {DateTimeOffset.UtcNow})
             """,
             TestContext.Current.CancellationToken)));
 
-        Assert.Equal(PostgresErrorCodes.ExclusionViolation, error.SqlState);
+        DatabaseErrors.AssertOverlap(error, "EX_ApartmentAttributeValue_NoOverlap");
     }
 
     [Fact]

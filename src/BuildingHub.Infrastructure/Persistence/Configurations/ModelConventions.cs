@@ -7,13 +7,13 @@ namespace BuildingHub.Infrastructure.Persistence.Configurations;
 /// <summary>Shared mapping rules from docs/database/README.md.</summary>
 internal static class ModelConventions
 {
-    /// <summary>Change metadata, and <c>xmin</c> as the optimistic concurrency token.</summary>
+    /// <summary>The key and change metadata. The concurrency token <c>Version</c> depends on the engine and is added by
+    /// <see cref="BuildingHubDbContext"/>: <c>xmin</c> on PostgreSQL, <c>rowversion</c> on SQL Server.</summary>
     public static void MapTracked<T>(this EntityTypeBuilder<T> entity)
         where T : TrackedEntity
     {
         entity.HasKey(e => e.Id);
         entity.Property(e => e.Id).UseIdentityByDefaultColumn();
-        entity.Property<uint>("Version").IsRowVersion();
     }
 
     /// <summary>An enum stored as text, with a CHECK constraint listing the allowed names.</summary>

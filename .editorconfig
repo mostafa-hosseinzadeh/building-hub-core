@@ -61,5 +61,5 @@ dotnet_naming_style.underscore_camel.required_prefix = _
 dotnet_diagnostic.IDE0005.severity = none
 
 # EF Core migrations are generated; keep the tool's layout so regenerated files do not fight the formatter.
-[src/BuildingHub.Infrastructure.Migrations.PostgreSql/Migrations/**.cs]
+[src/BuildingHub.Infrastructure.Migrations.{PostgreSql,SqlServer}/Migrations/**.cs]
 generated_code = true

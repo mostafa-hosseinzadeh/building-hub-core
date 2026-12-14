@@ -1,2 +1,4 @@
 # Packages whose nuspec has no SPDX licence expression.
 # Format: <package id> <SPDX licence> <where the licence was checked>
+microsoft.data.sqlclient.sni.runtime LicenseRef-Microsoft-Redistributable LICENSE.txt in the 6.0.3 package (Microsoft Software License Terms, distributable code); approved by the owner 2026-12-14, ADR 0016
+microsoft.identity.client.nativeinterop LicenseRef-Microsoft-Redistributable LICENSE in the 0.20.6 package (Microsoft Software License Terms); approved by the owner 2026-12-14, ADR 0016

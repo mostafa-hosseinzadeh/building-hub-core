@@ -7,7 +7,7 @@ using static BuildingHub.Integration.Tests.People.PeopleData;
 namespace BuildingHub.Integration.Tests.People;
 
 /// <summary>Headcounts, vacancy periods and the occupancy timeline (R-0002 FR-5, FR-6, FR-8).</summary>
-public sealed class OccupancyTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class OccupancyTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
     private ApiClient _manager = null!;
@@ -15,7 +15,7 @@ public sealed class OccupancyTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         _apartment = await ApartmentAsync(_host, "5");
         _manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);

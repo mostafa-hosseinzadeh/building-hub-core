@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
@@ -5,13 +6,12 @@ using BuildingHub.Contracts.People;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using static BuildingHub.Integration.Tests.People.PeopleData;
 
 namespace BuildingHub.Integration.Tests.People;
 
 /// <summary>Ownership and residency tenures (R-0002 FR-2 to FR-4, FR-8) and the roles they give (R-0004 FR-5).</summary>
-public sealed class TenureTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
     private ApiClient _manager = null!;
@@ -19,7 +19,7 @@ public sealed class TenureTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         _apartment5 = await ApartmentAsync(_host, "5");
         _manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
@@ -83,13 +83,12 @@ public sealed class TenureTests(PostgresFixture postgres) : IAsyncLifetime
     {
         await CreateAsync(Residency(_apartment5, Farvardin1403));
 
-        var error = await Assert.ThrowsAsync<PostgresException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""
+        var error = await Assert.ThrowsAnyAsync<DbException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""
             INSERT INTO "People"."Tenure" ("ApartmentId", "Kind", "FromDate", "CreatedAt")
-            VALUES ({_apartment5}, 'Residency', {Farvardin1404}, now())
+            VALUES ({_apartment5}, 'Residency', {Farvardin1404}, {DateTimeOffset.UtcNow})
             """)));
 
-        Assert.Equal(PostgresErrorCodes.ExclusionViolation, error.SqlState);
-        Assert.Equal("EX_Tenure_NoOverlap", error.ConstraintName);
+        DatabaseErrors.AssertOverlap(error, "EX_Tenure_NoOverlap");
     }
 
     [Fact]
