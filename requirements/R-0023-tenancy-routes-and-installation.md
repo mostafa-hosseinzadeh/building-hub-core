@@ -1,6 +1,6 @@
 # R-0023 — Buildings as tenants, building routes and the installation wizard
 
-- **Status:** agreed; the revision of 2026-12-14 (prototype review) awaits the owner's agreement in PR #13
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0001, R-0003, R-0004, R-0024, R-0026, ADR 0020, ADR 0021
 
@@ -28,7 +28,7 @@ The administrator runs the installation and defines a manager for each building.
 - **FR-9b:** A person's name is stored in the building's record, and the manager edits it until the record is linked to a verified person. Once linked, the building shows the verified person's name, which only that person (on the site or in the bot) or the administrator on a ticket changes; each change is audited, and the linked buildings see a "name changed" notice for 30 days.
 - **FR-9:** The administrator must see a list of buildings with: route, status (trial, active, overdue, suspended, archived), manager, number of apartments and members, storage used, and last sign-in of the manager.
 - **FR-10:** The administrator must be able to suspend, reactivate and archive a building. An archived building is read-only for its members and is deleted only after a retention period that the administrator sets (default 1 year), with export available until then (R-0016).
-- **FR-11:** A user must verify their mobile through the platform bot by sharing their own contact; verification creates the verified person and account, offers a one-time sign-in link to the web app, and shows the user's invitations. A web account that is not verified must be asked to verify before it sees any building. The administrator must be able to verify a mobile by hand on a ticket, audited (ADR 0021 point 2).
+- **FR-11:** A user must verify their mobile through the platform bot (Bale at the start) by sharing their own contact; verification creates the verified person and account, offers a one-time sign-in link to the web app, and shows the user's invitations. A web account that is not verified must be asked to verify before it sees any building. The administrator must be able to verify a mobile by hand on a ticket, audited (ADR 0021 point 2).
 - **FR-12:** When a verified mobile is shared in the bot by a different messenger account, the number must move to the new sharer; the old person's mobile becomes unverified and their sessions, bot links and pending links end, while their links and memberships stay (ADR 0021 point 7).
 
 ## Acceptance criteria
@@ -65,7 +65,7 @@ The administrator runs the installation and defines a manager for each building.
 
 ## Open questions
 
-- Which messenger the platform bot uses at the start (Bale or Telegram); the M4B spike for it moves into M1T.
+- None.
 
 ## Revision history
 
@@ -74,4 +74,4 @@ The administrator runs the installation and defines a manager for each building.
 | 2026-12-14 | Created as draft | Owner's decision: multi-tenant from day one | — |
 | 2026-12-14 | Owner's answers recorded (no setup code in the wizard, people shared as Real parties); status agreed | Owner's review | Project owner, 2026-12-14 |
 | 2026-12-14 | FR-9b, AC-7: who may change a person's name | Owner's decision | Project owner, 2026-12-14 |
-| 2026-12-14 | FR-2, FR-6, FR-7, FR-9b rewritten, FR-11 and FR-12 added, AC-5 to AC-11: people kept per building and unverified, verification through the platform bot, lookup limit 60 set by the administrator | Owner's prototype review (ADR 0021 revision) | Pending, PR #13 |
+| 2026-12-14 | FR-2, FR-6, FR-7, FR-9b rewritten, FR-11 and FR-12 added, AC-5 to AC-11: people kept per building and unverified, verification through the platform bot, lookup limit 60 set by the administrator | Owner's prototype review (ADR 0021 revision); Bale first | Project owner, 2026-12-14 |

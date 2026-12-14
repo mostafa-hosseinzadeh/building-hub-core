@@ -1,6 +1,6 @@
 # R-0021 — Messenger bots (Telegram and Bale)
 
-- **Status:** agreed; the revision of 2026-12-14 (FR-3, FR-6, FR-14, FR-15) awaits the owner's agreement in PR #13
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0003, R-0004, R-0010, R-0012, R-0013, R-0014, R-0019, ADR 0018
 
@@ -28,7 +28,7 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 - **FR-12:** Setup, chart of accounts, rule editing, user and role management, TOTP enrolment, bank statement file import, historical import, export, handover and fiscal-year close or reopen are done only on the site; the bot links to the page.
 - **FR-13:** Operations alerts (R-0019 FR-3) must be able to go to a Telegram or Bale channel through the same bot connection.
 - **FR-14:** A verified person must be able to change their own first and last name in the bot (and on the site). When asked to (by the person in the bot, or by the manager or administrator inviting a correction), the bot sends a message to the person's chat; the person answers with the new name and confirms it. The change goes to the verified person (ADR 0021), is audited, and is shown to the linked buildings for 30 days.
-- **FR-15:** The verification part of the bot comes first, in milestone M1T (ADR 0021 point 2): one platform bot for one messenger; contact-share verification (FR-2); listing, accepting and declining building invitations; one-time sign-in links to the web app (15 minutes); password reset links. The other features stay in M4B.
+- **FR-15:** The verification part of the bot comes first, in milestone M1T (ADR 0021 point 2): one platform bot on Bale (owner's decision, 2026-12-14); contact-share verification (FR-2); listing, accepting and declining building invitations; one-time sign-in links to the web app (15 minutes); password reset links. The other features stay in M4B.
 
 ## Acceptance criteria
 
@@ -73,4 +73,4 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 | 2026-12-12 | Created as draft | Owner's request: Telegram and Bale bots, phone as main identity | — |
 | 2026-12-12 | FR-5: step-up period set by the administrator (0–60 minutes, default 15); AC-8, AC-9; status agreed | Owner's review | Project owner, 2026-12-12 |
 | 2026-12-14 | FR-14: name change by the person in the bot | Owner's decision (parties, ADR 0021) | Project owner, 2026-12-14 |
-| 2026-12-14 | FR-3 superseded, FR-6 and FR-14 revised, FR-15 added: verification through one platform bot first, in M1T | Owner's prototype review (ADR 0021 revision) | Pending, PR #13 |
+| 2026-12-14 | FR-3 superseded, FR-6 and FR-14 revised, FR-15 added: verification through one platform bot first, in M1T | Owner's prototype review (ADR 0021 revision); Bale first | Project owner, 2026-12-14 |

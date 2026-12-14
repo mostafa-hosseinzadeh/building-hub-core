@@ -1,6 +1,6 @@
 # 0021 — Building people, verified persons, building memberships and phone-number changes
 
-- **Status:** accepted (2026-12-14), revised 2026-12-14 after the M1T prototype review; the revision awaits the owner's agreement in PR #13
+- **Status:** accepted (2026-12-14), revised and accepted 2026-12-14 after the M1T prototype review
 - **Date:** 2026-12-14
 - **Deciders:** Project owner
 - **Requirements:** R-0023, R-0027, R-0002, R-0003 (FR-2, FR-5, FR-8 to FR-10), R-0004, R-0020, R-0021
@@ -57,7 +57,7 @@ Option 2.
    - `Access.UserAccount` holds credentials: password, TOTP, optional email and user name. It belongs to one verified person, whose name and mobile are the account's person data. The administrator created by the installation wizard (R-0023 FR-1) or `--create-admin` gets an account with an unverified mobile, and verifies it like everyone else once the bot is set up.
    - `Tenancy.Membership (TenantId, UserId, Status)` gives an account access to a building: `Invited`, `Active`, `Declined` or `Removed`. Roles in the building come from the linked record's tenures and from role assignments (ADR 0020).
 2. **Verification through the platform bot.**
-   - The platform has one bot at the start, for one messenger (which one is an open question for the owner). It is set up by the administrator (token, user name, webhook); the full bot features remain in M4B (R-0021).
+   - The platform has one bot at the start, on **Bale** (owner's decision, 2026-12-14); Telegram may follow in M4B. It is set up by the administrator (token, user name, webhook); the full bot features remain in M4B (R-0021).
    - A person opens the bot from a link (sent by the manager, shown on the site, or found by name) and shares their own contact with the contact button. A contact that is not the sender's own is refused (R-0021 AC-2).
    - If no verified person holds the number, a verified person and an account are created. The bot asks for the first and last name, prefilled from the building records that hold the number, when there is exactly one such name. The bot then offers a one-time sign-in link for the web app (valid 15 minutes), where the person may set a password and, if they wish, an email.
    - A web account that is not verified yet (the first administrator; accounts from M1) is asked at sign-in to verify through the bot before it sees any building. Privileged roles also enter a TOTP code in the bot (ADR 0018).
@@ -118,4 +118,5 @@ Accounts stay optional (R-0003 FR-1): a building record without an account works
 | --- | --- | --- |
 | 2026-12-14 | Accepted: shared Real parties keyed by mobile | Project owner |
 | 2026-12-14 | Names on the shared party, editable by the administrator, the creating building's manager and the person in the bot | Project owner |
-| 2026-12-14 | Revised after the prototype review: people kept per building and unverified; central verified persons only through the platform bot; linking on acceptance; lookup limit 60, set by the administrator | Owner's decisions; details await agreement in PR #13 |
+| 2026-12-14 | Revised after the prototype review: people kept per building and unverified; central verified persons only through the platform bot; linking on acceptance; lookup limit 60, set by the administrator | Owner's decisions |
+| 2026-12-14 | Bale for the platform bot; name-mismatch confirmation, number move in the messenger, manual verification, no manager codes and the single bot link accepted | Project owner |
