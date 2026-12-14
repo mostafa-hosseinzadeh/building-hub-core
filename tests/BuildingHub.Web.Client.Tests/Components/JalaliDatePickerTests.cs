@@ -20,7 +20,7 @@ public sealed class JalaliDatePickerTests : ClientTestContext
         await picker.InvokeAsync(() => picker.FindComponent<FluentTextInput>().Instance.ValueChanged.InvokeAsync(typed));
 
         Assert.Equal(new DateOnly(2025, 5, 1), bound);
-        Assert.Equal("۱۴۰۴/۰۲/۱۱", picker.FindComponent<FluentTextInput>().Instance.Value);
+        Assert.Equal("1404/02/11", picker.FindComponent<FluentTextInput>().Instance.Value);
     }
 
     [Fact]
@@ -40,8 +40,8 @@ public sealed class JalaliDatePickerTests : ClientTestContext
     }
 
     [Fact]
-    public void Existing_value_is_shown_in_persian_digits() =>
-        Assert.Equal("۱۴۰۳/۱۲/۳۰", Render<JalaliDatePicker>(p => p
+    public void Existing_value_is_shown_in_western_digits() =>
+        Assert.Equal("1403/12/30", Render<JalaliDatePicker>(p => p
             .Add(x => x.Label, "Date")
             .Add(x => x.Value, new DateOnly(2025, 3, 20))).FindComponent<FluentTextInput>().Instance.Value);
 
@@ -74,8 +74,8 @@ public sealed class JalaliDatePickerTests : ClientTestContext
         var firstRow = picker.FindAll("tbody tr")[0].QuerySelectorAll("button.day");
         Assert.Equal(7, firstRow.Length);
         Assert.All(firstRow.Take(6), day => Assert.Contains("other-month", day.ClassName, StringComparison.Ordinal));
-        Assert.Equal("۱", firstRow[6].TextContent.Trim());
-        Assert.Equal("۲۵", firstRow[0].TextContent.Trim()); // Esfand 1403 has 30 days
+        Assert.Equal("1", firstRow[6].TextContent.Trim());
+        Assert.Equal("25", firstRow[0].TextContent.Trim()); // Esfand 1403 has 30 days
         Assert.Equal("ش", picker.FindAll("thead th")[0].TextContent);
         Assert.Equal(6, picker.FindAll("tbody tr").Count);
     }
@@ -136,7 +136,7 @@ public sealed class JalaliDatePickerTests : ClientTestContext
 
         Assert.Contains("اردیبهشت", picker.Find(".days-pane .title").TextContent, StringComparison.Ordinal);
         var today = picker.Find("button.day.today");
-        Assert.Equal("۱۱", today.TextContent.Trim());
+        Assert.Equal("11", today.TextContent.Trim());
         Assert.Equal("date", today.GetAttribute("aria-current"));
         Assert.True(picker.Find("button.go-today").HasAttribute("disabled"));
     }
@@ -155,10 +155,10 @@ public sealed class JalaliDatePickerTests : ClientTestContext
         await picker.InvokeAsync(() => picker.Find(".months-pane .title").Click());
         var years = picker.FindAll(".months-pane button.choice");
         Assert.Equal(12, years.Count);
-        await picker.InvokeAsync(() => years.Single(b => b.TextContent == "۱۴۰۰").Click());
+        await picker.InvokeAsync(() => years.Single(b => b.TextContent == "1400").Click());
         await picker.InvokeAsync(() => picker.FindAll(".months-pane button.choice")[11].Click());
 
-        Assert.Equal("اسفند ۱۴۰۰", picker.Find(".days-pane .title").TextContent);
+        Assert.Equal("اسفند 1400", picker.Find(".days-pane .title").TextContent);
         Assert.Equal(29, picker.FindAll("button.day:not(.other-month)").Count);
     }
 

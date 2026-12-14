@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* Pages before the menu: setup, sign-in, password recovery and TOTP enrolment. *@
+<div class="shell">
+  <TopBar />
+  <main class="page narrow" id="content">
+    @if (Session.LoadProblem is { } problem)
+    {
+      <ProblemBar Problem="problem" OnRetry="Reload" />
+    }
+    else
+    {
+      @Body
+    }
+  </main>
+</div>
+
+<FluentProviders />
+
+@code {
+    private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+}

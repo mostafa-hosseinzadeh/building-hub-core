@@ -7,38 +7,86 @@
   font-display: swap;
 }
 
+/* Layout from the reviewed M1 prototypes (prototypes/m1/proto.css); colours and type from the Fluent UI Teams theme
+   tokens, so light and dark need no separate rules (FE-11). */
 :root {
   --fontFamilyBase: "Vazirmatn", system-ui, sans-serif !important;
 }
 
-body {
+/* Persian digit shapes (ADR 0019): the text keeps Western digits; Vazirmatn's ss01 draws them in Persian. Inputs
+   inherit it, so typed numbers look like shown ones. Set on the html element from the user's digit style. */
+:root.persian-digits body {
+  font-feature-settings: "ss01";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Fluent UI adopts a stylesheet after this one with page-wide rules (large headings, and a body of one screen
+   height without scrolling, made for app layouts). ":root" makes these rules more specific, so the page scrolls and
+   the type follows the prototypes. */
+:root body {
   font-family: var(--fontFamilyBase);
+  font-size: 14px;
+  line-height: 1.6;
   margin: 0;
+  block-size: auto;
+  overflow: visible;
   background: var(--colorNeutralBackground2);
   color: var(--colorNeutralForeground1);
   min-block-size: 100vh;
 }
 
+a {
+  color: var(--colorBrandForegroundLink);
+}
+
+:root h1 { font-size: 20px; line-height: 1.4; margin: 0 0 1rem; font-weight: 700; }
+:root h2 { font-size: 16px; line-height: 1.4; margin: 1.5rem 0 0.5rem; font-weight: 600; }
+:root h3 { font-size: 14px; line-height: 1.4; margin: 1rem 0 0.25rem; font-weight: 600; }
+h1:focus, h2:focus { outline: none; }
+
+.muted { color: var(--colorNeutralForeground3); }
+.small { font-size: 12px; }
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-block-start: -3rem;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  padding: 0.25rem 0.75rem;
+  z-index: 30;
+}
+.skip-link:focus { inset-block-start: 0.5rem; }
+
+/* Shell */
 .top-bar {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0.6rem 1rem;
-  background: var(--colorBrandBackground, #5b5fc7);
-  color: var(--colorNeutralForegroundOnBrand, #fff);
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
 }
-
-.top-bar .app-title {
+.top-bar .app-title { font-weight: 700; font-size: 16px; }
+.top-bar .building-name { font-size: 13px; }
+.top-bar .spacer { flex: 1; }
+.top-bar .user { display: flex; align-items: center; gap: 0.5rem; }
+.top-bar .role-badge { border: 1px solid currentColor; border-radius: 1rem; padding: 0 0.5rem; font-size: 12px; }
+.avatar {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--colorNeutralForegroundOnBrand);
+  color: var(--colorBrandBackground);
+  display: inline-grid;
+  place-items: center;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 12px;
 }
-
-.top-actions {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
 .top-link {
   border: none;
   background: transparent;
@@ -48,9 +96,213 @@ body {
   cursor: pointer;
   padding: 0;
 }
+.top-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-.page {
-  padding: 1rem;
-  max-inline-size: 60rem;
-  margin-inline: auto;
+.layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-block-size: calc(100vh - 3rem);
 }
+nav.side {
+  background: var(--colorNeutralBackground1);
+  border-inline-end: 1px solid var(--colorNeutralStroke2);
+  padding: 0.75rem 0;
+}
+nav.side a {
+  display: block;
+  padding: 0.45rem 1rem;
+  color: var(--colorNeutralForeground1);
+  text-decoration: none;
+  border-inline-start: 3px solid transparent;
+}
+nav.side a:hover { background: var(--colorNeutralBackground1Hover); }
+nav.side a[aria-current="page"] {
+  border-inline-start-color: var(--colorBrandStroke1);
+  background: var(--colorBrandBackground2);
+  font-weight: 600;
+}
+nav.side a:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+nav.side .group { padding: 0.75rem 1rem 0.25rem; color: var(--colorNeutralForeground3); font-size: 12px; }
+
+.page { padding: 1.25rem; max-inline-size: 72rem; inline-size: 100%; }
+.page.narrow { max-inline-size: 30rem; margin-inline: auto; padding-block-start: 2rem; }
+.page.medium { max-inline-size: 46rem; margin-inline: auto; }
+
+/* Content blocks */
+.card {
+  background: var(--colorNeutralBackground1);
+  border-radius: var(--borderRadiusMedium);
+  box-shadow: var(--shadow4);
+  padding: 1.25rem;
+  margin-block-end: 1rem;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin-block-end: 0.75rem; }
+.toolbar .grow { flex: 1 1 12rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: flex-start; }
+.row > * { flex: 1 1 12rem; min-inline-size: 0; }
+.stack > * + * { margin-block-start: 0.75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: end; margin-block-start: 1rem; }
+.actions.spread { justify-content: space-between; }
+.problem-bar { margin-block-end: 1rem; }
+.problem-extra { margin-inline-start: 0.5rem; }
+.message-block { margin-block-end: 1rem; }
+.field-gap { margin-block-end: 0.75rem; }
+
+/* Phone numbers, codes, email addresses and user names are left-to-right islands. "isolate", not "plaintext":
+   "+98 912 ..." has no strong letter, so plaintext would read it backwards (prototype finding). */
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.ltr-input::part(input), .ltr-input input { direction: ltr; text-align: start; }
+
+.code-box {
+  font-family: ui-monospace, monospace;
+  font-size: 22px;
+  letter-spacing: 0.15em;
+  direction: ltr;
+  text-align: center;
+  padding: 0.75rem;
+  background: var(--colorNeutralBackground2);
+  border: 1px dashed var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
+  word-break: break-all;
+}
+
+/* Tables become cards on phones: label and value on each line (prototype finding). */
+table.data { inline-size: 100%; border-collapse: collapse; background: var(--colorNeutralBackground1); }
+table.data caption { caption-side: bottom; text-align: start; padding-block-start: 0.5rem; color: var(--colorNeutralForeground3); font-size: 12px; }
+table.data th, table.data td {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  border-block-end: 1px solid var(--colorNeutralStroke2);
+  vertical-align: top;
+}
+table.data th { color: var(--colorNeutralForeground3); font-weight: 600; font-size: 12px; }
+table.data td.num, table.data th.num { text-align: end; font-variant-numeric: tabular-nums; }
+table.data .row-actions { white-space: nowrap; text-align: end; }
+
+.badge {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font-size: 12px;
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1);
+}
+.badge.brand { background: var(--colorBrandBackground2); color: var(--colorBrandForeground2); }
+.badge.ok { background: var(--colorPaletteGreenBackground1); color: var(--colorPaletteGreenForeground1); }
+.badge.off { background: var(--colorPaletteRedBackground1); color: var(--colorPaletteRedForeground1); }
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--colorBrandForegroundLink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-button.danger { color: var(--colorPaletteRedForeground1); }
+.link-button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.link-button:disabled { color: var(--colorNeutralForegroundDisabled); cursor: default; }
+
+.pager { display: flex; gap: 0.5rem; align-items: center; justify-content: end; margin-block-start: 0.5rem; }
+
+/* Steps of the setup wizard */
+ol.steps { display: flex; gap: 0.5rem; list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: step; }
+ol.steps li {
+  flex: 1;
+  padding-block-start: 0.4rem;
+  border-block-start: 3px solid var(--colorNeutralStroke1);
+  color: var(--colorNeutralForeground3);
+  font-size: 12px;
+  counter-increment: step;
+}
+ol.steps li::before { content: counter(step) ". "; }
+ol.steps li.done { border-color: var(--colorPaletteGreenBorderActive); }
+ol.steps li[aria-current="step"] { border-color: var(--colorBrandStroke1); color: var(--colorNeutralForeground1); font-weight: 600; }
+
+/* Dialogs: long content scrolls inside, so title and buttons stay on a phone screen (prototype finding). */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+  display: grid;
+  place-items: start center;
+  z-index: 10;
+  padding-block-start: 4rem;
+}
+.dialog {
+  background: var(--colorNeutralBackground1);
+  border-radius: var(--borderRadiusXLarge);
+  box-shadow: var(--shadow64);
+  padding: 1.5rem;
+  inline-size: min(34rem, 92vw);
+  max-block-size: calc(100dvh - 6rem);
+  overflow-y: auto;
+}
+:root .dialog-title { margin-block-start: 0; }
+
+/* Timeline of an apartment's tenures, headcounts and vacancies */
+.timeline { background: var(--colorNeutralBackground2); border-radius: var(--borderRadiusMedium); padding: 0.5rem; }
+.timeline .lane, .timeline .axis { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: 0.5rem; margin-block: 0.25rem; }
+.timeline .track { position: relative; block-size: 1.8rem; background: var(--colorNeutralBackground1); border-radius: var(--borderRadiusMedium); }
+.timeline .bar {
+  position: absolute;
+  block-size: 100%;
+  border-radius: var(--borderRadiusMedium);
+  padding-inline: 0.4rem;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--colorBrandBackground2);
+  color: var(--colorNeutralForeground1);
+  border: 1px solid var(--colorBrandStroke1);
+}
+.timeline .bar.vacant {
+  background: repeating-linear-gradient(45deg, var(--colorNeutralBackground3), var(--colorNeutralBackground3) 4px, var(--colorNeutralBackground1) 4px, var(--colorNeutralBackground1) 8px);
+  border-color: var(--colorNeutralStroke1);
+}
+.timeline .bar.open { border-inline-end-style: dashed; }
+.timeline .axis { font-size: 11px; color: var(--colorNeutralForeground3); }
+.timeline .axis .track { background: none; block-size: 1.2rem; }
+.timeline .axis .track span { position: absolute; inset-block: 0; text-align: center; border-inline-start: 1px solid var(--colorNeutralStroke2); }
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.side { display: flex; overflow-x: auto; padding: 0; border-inline-end: none; border-block-end: 1px solid var(--colorNeutralStroke2); }
+  nav.side .group { display: none; }
+  nav.side a { white-space: nowrap; border-inline-start: none; border-block-end: 3px solid transparent; }
+  nav.side a[aria-current="page"] { border-block-end-color: var(--colorBrandStroke1); }
+  .top-bar .building-name, .top-bar .user-name { display: none; }
+  .page { padding: 0.75rem; }
+  table.data.responsive thead { display: none; }
+  table.data.responsive tr { display: block; border-block-end: 1px solid var(--colorNeutralStroke1); padding-block: 0.25rem; }
+  table.data.responsive td { display: flex; justify-content: space-between; gap: 1rem; border: none; padding-block: 0.15rem; }
+  table.data.responsive td[data-label]::before { content: attr(data-label); color: var(--colorNeutralForeground3); font-size: 12px; }
+  table.data.responsive td.num { text-align: start; }
+}
+
+/* Read-only facts: label and value pairs. */
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+dl.facts dt { color: var(--colorNeutralForeground3); }
+dl.facts dd { margin: 0; }
+
+fieldset.plain { border: none; padding: 0; margin: 0; min-inline-size: 0; }
+:root fieldset.plain legend { font-size: 14px; font-weight: 600; padding: 0; margin-block-end: 0.3rem; }
+.row.co-owner { align-items: flex-end; }
+.row .grow-3 { flex: 3 1 12rem; }
+.row .grow-1 { flex: 1 1 6rem; }
+.row.co-owner .link-button { flex: 0 0 auto; margin-block-end: 1.6rem; }
+.error-text { color: var(--colorPaletteRedForeground1); font-size: 12px; margin: 0.2rem 0 0; }
+table.data tr.muted td { color: var(--colorNeutralForeground3); }
+.actions .grow { flex: 1 1 auto; }

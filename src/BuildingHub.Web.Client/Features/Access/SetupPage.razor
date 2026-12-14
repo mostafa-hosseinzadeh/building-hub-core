@@ -1,0 +1,234 @@
+@page "/setup"
+@layout PublicLayout
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* Setup wizard (R-0001 FR-1, FR-4, AC-1; R-0003 FR-8), from prototypes/m1/setup.html. One request creates the
+   building, the first administrator and the first management term; the steps only split the form. The setup code
+   comes from the server's log, so whoever opens the page first cannot take the system over. *@
+<PageTitle>@L["SetupTitle"]</PageTitle>
+<UnsavedChangesGuard Dirty="@(_step is > Step.Code and < Step.Done)" />
+
+<section class="card">
+  @if (!Session.Session!.SetupRequired && _step != Step.Done)
+  {
+    <h1>@L["SetupAlreadyDoneTitle"]</h1>
+    <FluentMessageBar Intent="MessageBarIntent.Info">@L["SetupAlreadyDoneText"]</FluentMessageBar>
+    <div class="actions"><FluentAnchorButton Href="login" Appearance="ButtonAppearance.Primary">@L["SignIn"]</FluentAnchorButton></div>
+  }
+  else
+  {
+    @if (_step != Step.Done)
+    {
+      <ol class="steps" aria-label="@L["SetupSteps"]">
+        @foreach (var step in Steps)
+        {
+          <li class="@(step < _step ? "done" : null)" aria-current="@(step == _step ? "step" : null)">@L["SetupStep." + step]</li>
+        }
+      </ol>
+    }
+
+    @if (_problem is not null && _step != Step.Code)
+    {
+      <ProblemBar Problem="_problem" />
+    }
+
+    @switch (_step)
+    {
+      case Step.Code:
+        <h1>@L["SetupTitle"]</h1>
+        <p>@L["SetupCodeIntro"]</p>
+        <div class="field-gap" style="max-inline-size: 18rem">
+          <TextField Label="@L["SetupCode"]" @bind-Value="_code" Ltr="true" AutoComplete="off" Required="true"
+                     Error="@(ProblemText.Required(_tried, _code, L) ?? (_problem?.Code == ErrorCodes.SetupCodeInvalid ? L["Error.access.setup_code_invalid"].Value : null))" />
+        </div>
+        @if (_problem is not null && _problem.Code != ErrorCodes.SetupCodeInvalid)
+        {
+          <ProblemBar Problem="_problem" />
+        }
+        <div class="actions"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => Next(Step.Building)">@L["Continue"]</FluentButton></div>
+        break;
+
+      case Step.Building:
+        <h1>@L["SetupStep.Building"]</h1>
+        <TextField Label="@L["BuildingName"]" @bind-Value="_buildingName" Required="true"
+                   Error="@(ProblemText.Required(_tried, _buildingName, L) ?? FieldError("building.name"))" />
+        <TextField Label="@L["AddressOptional"]" @bind-Value="_address" Error="@FieldError("building.address")" />
+        <div class="row">
+          <DateField Label="@L["GoLiveDate"]" @bind-Value="_goLive" Required="true" Hint="@L["GoLiveHint"]"
+                     Error="@(ProblemText.Required(_tried, _goLive, L) ?? FieldError("building.goLiveDate"))" />
+          <TextField Label="@L["TimeZone"]" @bind-Value="_timeZone" Ltr="true" Hint="@L["TimeZoneHint"]" Error="@FieldError("building.timeZone")" />
+        </div>
+        <div class="row">
+          <ChoiceField TValue="CurrencyUnit" Label="@L["DefaultCurrencyUnit"]" @bind-Value="_currency" Items="Enum.GetValues<CurrencyUnit>()"
+                       Text="@(c => L["CurrencyUnit." + c])" Hint="@L["DefaultCurrencyHint"]" />
+          <ChoiceField TValue="DigitStyle" Label="@L["DefaultDigits"]" @bind-Value="_digits" Items="Enum.GetValues<DigitStyle>()"
+                       Text="@(d => L["DigitStyle." + d])" Hint="@L["DefaultDigitsHint"]" />
+        </div>
+        <p class="small muted">@L["FiscalYearNote"]</p>
+        <div class="actions">
+          <FluentButton OnClick="() => Back(Step.Code)">@L["Back"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => Next(Step.Administrator)">@L["Continue"]</FluentButton>
+        </div>
+        break;
+
+      case Step.Administrator:
+        <h1>@L["SetupStep.Administrator"]</h1>
+        <p>@L["SetupAdministratorIntro"]</p>
+        <AccountFields Account="_administrator" Prefix="administrator" Problem="_problem" Tried="_tried" />
+        <FluentCheckbox @bind-Value="_administratorIsManager" Label="@L["AdministratorIsManager"]" />
+        <div class="actions">
+          <FluentButton OnClick="() => Back(Step.Building)">@L["Back"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => Next(_administratorIsManager ? Step.Review : Step.Manager)">@L["Continue"]</FluentButton>
+        </div>
+        break;
+
+      case Step.Manager:
+        <h1>@L["SetupManagerTitle"]</h1>
+        <p>@L["SetupManagerIntro"]</p>
+        <AccountFields Account="_manager" Prefix="manager" Problem="_problem" Tried="_tried" />
+        <div class="actions">
+          <FluentButton OnClick="() => Back(Step.Administrator)">@L["Back"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => Next(Step.Review)">@L["Continue"]</FluentButton>
+        </div>
+        break;
+
+      case Step.Review:
+        <h1>@L["SetupStep.Review"]</h1>
+        <table class="data">
+          <tbody>
+            <tr><th scope="row">@L["SetupStep.Building"]</th><td>@_buildingName@(string.IsNullOrWhiteSpace(_address) ? null : L["NameSeparator"] + _address)</td></tr>
+            <tr><th scope="row">@L["GoLiveDate"]</th><td>@DateText.Format(_goLive)@L["NameSeparator"]<span class="ltr">@TimeZoneOrDefault</span></td></tr>
+            <tr><th scope="row">@L["Display"]</th><td>@L["CurrencyUnit." + _currency]@L["NameSeparator"]@L["DigitStyle." + _digits]</td></tr>
+            <tr><th scope="row">@L["Role.Administrator"]</th><td>@_administrator.DisplayName@L["NameSeparator"]<span class="ltr">@_administrator.Phone</span></td></tr>
+            <tr><th scope="row">@L["Role.Manager"]</th><td>
+              @if (_administratorIsManager)
+              {
+                @L["SameAsAdministrator"]
+              }
+              else
+              {
+                @_manager.DisplayName@L["NameSeparator"]<span class="ltr">@_manager.Phone</span>
+              }
+            </td></tr>
+          </tbody>
+        </table>
+        <div class="actions">
+          <FluentButton OnClick="() => Back(_administratorIsManager ? Step.Administrator : Step.Manager)" Disabled="_busy">@L["Back"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="_busy" Disabled="_busy">@L["SetUp"]</FluentButton>
+        </div>
+        break;
+
+      case Step.Done:
+        <h1>@L["SetupDoneTitle"]</h1>
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["SetupDoneText"]</FluentMessageBar></div>
+        <div class="actions"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToSignIn">@L["SignIn"]</FluentButton></div>
+        break;
+    }
+  }
+</section>
+
+@code {
+    private enum Step
+    {
+        Code,
+        Building,
+        Administrator,
+        Manager,
+        Review,
+        Done,
+    }
+
+    private Step _step;
+    private string? _code;
+    private string? _buildingName;
+    private string? _address;
+    private DateOnly? _goLive;
+    private string? _timeZone = "Asia/Tehran";
+    private CurrencyUnit _currency = CurrencyUnit.Irt;
+    private DigitStyle _digits = DigitStyle.Western;
+    private readonly AccountDraft _administrator = new();
+    private readonly AccountDraft _manager = new();
+    private bool _administratorIsManager;
+    private ApiProblem? _problem;
+    private bool _busy;
+    private bool _tried;
+
+    private IEnumerable<Step> Steps => Enum.GetValues<Step>().Where(s => s != Step.Done && !(s == Step.Manager && _administratorIsManager));
+
+    private string TimeZoneOrDefault => string.IsNullOrWhiteSpace(_timeZone) ? "Asia/Tehran" : _timeZone.Trim();
+
+    private string? FieldError(string field) => ProblemText.ForField(_problem, field, L);
+
+    // Moves on when the current step's required fields are filled; otherwise marks them (FE-16).
+    private void Next(Step step)
+    {
+        var complete = _step switch
+        {
+            Step.Code => !string.IsNullOrWhiteSpace(_code),
+            Step.Building => !string.IsNullOrWhiteSpace(_buildingName) && _goLive is not null,
+            Step.Administrator => _administrator.IsComplete,
+            Step.Manager => _manager.IsComplete,
+            _ => true,
+        };
+        _tried = !complete;
+        if (complete)
+        {
+            _step = step;
+        }
+    }
+
+    private void Back(Step step)
+    {
+        _tried = false;
+        _step = step;
+    }
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _problem = null;
+        var request = new SetupRequest(
+            _code!.Trim(),
+            new BuildingSetup(_buildingName!.Trim(), Blank(_address), TimeZoneOrDefault, _goLive!.Value, _currency, _digits),
+            _administrator.ToAccount(),
+            _administratorIsManager,
+            _administratorIsManager ? null : _manager.ToAccount());
+        var result = await Api.SetUpBuildingAsync(request);
+        _busy = false;
+        if (result.IsSuccess)
+        {
+            _step = Step.Done;
+            return;
+        }
+
+        _problem = result.Problem;
+        // Go back to the step with the first thing to correct (FE-16).
+        _step = _problem!.Code switch
+        {
+            ErrorCodes.SetupCodeInvalid => Step.Code,
+            ErrorCodes.BuildingAlreadyExists => Step.Review,
+            _ when _problem.Errors.FirstOrDefault()?.Field is { } field => field.Split('.')[0] switch
+            {
+                "building" => Step.Building,
+                "administrator" => Step.Administrator,
+                "manager" => Step.Manager,
+                _ => Step.Review,
+            },
+            _ => Step.Review,
+        };
+    }
+
+    // A reload reads the new session, in which setup is no longer required.
+    private void GoToSignIn() => Navigation.NavigateTo("login", forceLoad: true);
+
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+}

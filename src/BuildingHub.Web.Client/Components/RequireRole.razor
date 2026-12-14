@@ -1,0 +1,24 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Shows its content only to the given roles; others see why the page is not for them. The server refuses the calls
+   anyway (R-0004); this only avoids a page of errors after following an old link. *@
+@if (Session.HasAny(Roles))
+{
+  @ChildContent
+}
+else
+{
+  <h1>@L["NoAccessTitle"]</h1>
+  <p>@L["NoAccessText"]</p>
+  <p><a href="">@L["BackToStart"]</a></p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Role[] Roles { get; set; } = [];
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

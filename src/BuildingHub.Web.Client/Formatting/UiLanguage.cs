@@ -15,9 +15,6 @@ public static class UiLanguage
     /// <summary>The language code for the <c>lang</c> attribute.</summary>
     public static string Code => IsPersian ? "fa" : "en";
 
-    /// <summary>Shows Western digits as Persian digits when the interface is Persian.</summary>
-    public static string Digits(string text) => IsPersian ? PersianDigits.ToPersian(text) : text;
-
     internal static bool IsPersianName(string name) =>
         name.Equals("fa", StringComparison.OrdinalIgnoreCase) || name.StartsWith("fa-", StringComparison.OrdinalIgnoreCase);
 }

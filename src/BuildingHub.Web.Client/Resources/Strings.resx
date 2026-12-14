@@ -4,11 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AmountLabel" xml:space="preserve"><value>Amount (rials)</value></data>
   <data name="AppTitle" xml:space="preserve"><value>BuildingHub</value></data>
   <data name="CloseCalendar" xml:space="preserve"><value>Close calendar</value></data>
   <data name="DateHint" xml:space="preserve"><value>Year/month/day, for example 1404/02/11</value></data>
-  <data name="DateLabel" xml:space="preserve"><value>Date</value></data>
   <data name="InvalidAmount" xml:space="preserve"><value>Enter a whole number of rials.</value></data>
   <data name="InvalidDate" xml:space="preserve"><value>Enter a valid date between 1206/01/01 and 1498/12/29.</value></data>
   <data name="Month1" xml:space="preserve"><value>Farvardin</value></data>
@@ -27,8 +25,6 @@
   <data name="OpenCalendar" xml:space="preserve"><value>Open calendar</value></data>
   <data name="PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="Rial" xml:space="preserve"><value>rials</value></data>
-  <data name="SelectedValue" xml:space="preserve"><value>Selected value</value></data>
-  <data name="SpikeHeading" xml:space="preserve"><value>Payments</value></data>
   <data name="Weekday0" xml:space="preserve"><value>Saturday</value></data>
   <data name="Weekday1" xml:space="preserve"><value>Sunday</value></data>
   <data name="Weekday2" xml:space="preserve"><value>Monday</value></data>
@@ -44,24 +40,6 @@
   <data name="WeekdayShort5" xml:space="preserve"><value>Th</value></data>
   <data name="WeekdayShort6" xml:space="preserve"><value>Fr</value></data>
   <data name="SwitchLanguage" xml:space="preserve"><value>فارسی</value></data>
-  <data name="SpikeNotice" xml:space="preserve"><value>Milestone 0 test page: all data is synthetic and nothing is saved.</value></data>
-  <data name="RecordPayment" xml:space="preserve"><value>Record a payment</value></data>
-  <data name="UnitLabel" xml:space="preserve"><value>Unit</value></data>
-  <data name="UnitNumber" xml:space="preserve"><value>Unit {0}</value></data>
-  <data name="ChooseUnit" xml:space="preserve"><value>Choose a unit</value></data>
-  <data name="DescriptionLabel" xml:space="preserve"><value>Description</value></data>
-  <data name="DescriptionPlaceholder" xml:space="preserve"><value>For example: fixed charge, Ordibehesht</value></data>
-  <data name="AddPayment" xml:space="preserve"><value>Add to the list</value></data>
-  <data name="ClearForm" xml:space="preserve"><value>Clear</value></data>
-  <data name="FormIncomplete" xml:space="preserve"><value>Choose a unit and enter a date and an amount.</value></data>
-  <data name="PaymentAdded" xml:space="preserve"><value>Payment added to the list below.</value></data>
-  <data name="Payments" xml:space="preserve"><value>Payments</value></data>
-  <data name="Total" xml:space="preserve"><value>Total</value></data>
-  <data name="StoredDate" xml:space="preserve"><value>Stored date (Gregorian)</value></data>
-  <data name="NoPayments" xml:space="preserve"><value>No payments yet.</value></data>
-  <data name="SamplePayment1" xml:space="preserve"><value>Fixed charge, Farvardin</value></data>
-  <data name="SamplePayment2" xml:space="preserve"><value>Share of the water bill</value></data>
-  <data name="SamplePayment3" xml:space="preserve"><value>Elevator repair</value></data>
   <data name="MonthShort1" xml:space="preserve"><value>Far</value></data>
   <data name="MonthShort2" xml:space="preserve"><value>Ord</value></data>
   <data name="MonthShort3" xml:space="preserve"><value>Kho</value></data>
@@ -88,4 +66,412 @@
   <data name="ResidentOfApartment" xml:space="preserve"><value>Resident of apartment {0}</value></data>
   <data name="OwnerOfApartment" xml:space="preserve"><value>Owner of apartment {0}</value></data>
   <data name="NameSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="MainMenu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="MenuSystem" xml:space="preserve"><value>System</value></data>
+  <data name="MenuDailyWork" xml:space="preserve"><value>Daily work</value></data>
+  <data name="MenuBuilding" xml:space="preserve"><value>Building</value></data>
+  <data name="MenuMyHome" xml:space="preserve"><value>My home</value></data>
+  <data name="MenuMyAccount" xml:space="preserve"><value>My account</value></data>
+  <data name="NavUsers" xml:space="preserve"><value>Users and roles</value></data>
+  <data name="NavApartments" xml:space="preserve"><value>Apartments</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Building settings</value></data>
+  <data name="NavPeople" xml:space="preserve"><value>People</value></data>
+  <data name="NavOccupancy" xml:space="preserve"><value>Residency and ownership</value></data>
+  <data name="NavMyHome" xml:space="preserve"><value>My apartments</value></data>
+  <data name="NavAccount" xml:space="preserve"><value>My settings</value></data>
+  <data name="Role.Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Role.IncomingManager" xml:space="preserve"><value>Incoming manager</value></data>
+  <data name="Role.PastManager" xml:space="preserve"><value>Past manager</value></data>
+  <data name="Role.Auditor" xml:space="preserve"><value>Auditor</value></data>
+  <data name="Role.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Role.Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="NoAccessTitle" xml:space="preserve"><value>Not available to you</value></data>
+  <data name="NoAccessText" xml:space="preserve"><value>Your roles do not include this page. If you need it, ask the building's administrator.</value></data>
+  <data name="BackToStart" xml:space="preserve"><value>Back to the start page</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="NotFoundText" xml:space="preserve"><value>There is no page at this address.</value></data>
+  <data name="InvalidGregorianDate" xml:space="preserve"><value>Enter the date as year-month-day, such as 2025-09-23.</value></data>
+  <data name="GregorianDateHint" xml:space="preserve"><value>Year-month-day, such as 2025-09-23</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="InvitationCodeIntro" xml:space="preserve"><value>Give this invitation code to {0} in person or by phone. With it and their phone number they set their password on the sign-in page.</value></data>
+  <data name="ResetCodeIntro" xml:space="preserve"><value>Give this reset code to {0} in person or by phone. With it they set a new password on the sign-in page.</value></data>
+  <data name="CodeExpires" xml:space="preserve"><value>Valid until {0}.</value></data>
+  <data name="CodeShownOnce" xml:space="preserve"><value>It is shown only now; if it is lost, issue a new one.</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>Copy code</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>The browser did not allow copying; select the code and copy it.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="OpenEndHint" xml:space="preserve"><value>Empty: no end</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Previous</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Next</value></data>
+  <data name="PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Leave this page? Your changes are not saved.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Error.Unexpected" xml:space="preserve"><value>Something went wrong. Try again; if it happens again, tell the administrator.</value></data>
+  <data name="Error.UnexpectedWithId" xml:space="preserve"><value>Something went wrong. Try again; if it happens again, tell the administrator this reference: {0}</value></data>
+  <data name="Error.client.network" xml:space="preserve"><value>The server cannot be reached. Check the connection and try again.</value></data>
+  <data name="Error.client.timeout" xml:space="preserve"><value>The server did not answer in time. Try again.</value></data>
+  <data name="Error.validation.invalid_request" xml:space="preserve"><value>Some fields need correcting; see the messages under them.</value></data>
+  <data name="Error.access.unauthenticated" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
+  <data name="Error.access.forbidden" xml:space="preserve"><value>Your roles do not allow this.</value></data>
+  <data name="Error.http.not_found" xml:space="preserve"><value>It was not found; it may have been removed.</value></data>
+  <data name="Error.http.too_many_requests" xml:space="preserve"><value>Too many attempts. Wait a minute and try again.</value></data>
+  <data name="Error.server.unavailable" xml:space="preserve"><value>The system is not available right now. Try again in a few minutes.</value></data>
+  <data name="Error.concurrency.conflict" xml:space="preserve"><value>Someone else changed this meanwhile. Reload and try again.</value></data>
+  <data name="Error.access.invalid_credentials" xml:space="preserve"><value>The phone number, user name or password is wrong.</value></data>
+  <data name="Error.access.locked_out" xml:space="preserve"><value>Too many wrong passwords: this account is locked for 15 minutes. A manager or the administrator can give you a reset code.</value></data>
+  <data name="Error.access.totp_invalid" xml:space="preserve"><value>The code is wrong or has expired. Use the current code of the app.</value></data>
+  <data name="Error.access.totp_enrolment_required" xml:space="preserve"><value>Turn on two-step verification first.</value></data>
+  <data name="Error.access.forbidden_role" xml:space="preserve"><value>Your roles do not allow this.</value></data>
+  <data name="Error.access.antiforgery_failed" xml:space="preserve"><value>The page is out of date. Reload it and try again.</value></data>
+  <data name="Error.access.setup_code_invalid" xml:space="preserve"><value>The setup code is wrong. Copy it again from the server's log.</value></data>
+  <data name="Error.access.user_name_taken" xml:space="preserve"><value>This user name is already used.</value></data>
+  <data name="Error.access.phone_taken" xml:space="preserve"><value>This phone number already belongs to another account.</value></data>
+  <data name="Error.access.use_handover" xml:space="preserve"><value>The manager changes only through a handover (coming in a later version).</value></data>
+  <data name="Error.access.role_not_assignable" xml:space="preserve"><value>Only the administrator and auditor roles are assigned here.</value></data>
+  <data name="Error.access.totp_already_enabled" xml:space="preserve"><value>Two-step verification is already on.</value></data>
+  <data name="Error.access.totp_login_expired" xml:space="preserve"><value>The sign-in took too long. Enter your password again.</value></data>
+  <data name="Error.access.role_already_assigned" xml:space="preserve"><value>This user already has this role in that period.</value></data>
+  <data name="Error.access.last_administrator" xml:space="preserve"><value>The building must keep at least one administrator.</value></data>
+  <data name="Error.access.administrator_only" xml:space="preserve"><value>Only the administrator can do this for an account with a privileged role.</value></data>
+  <data name="Error.access.account_already_active" xml:space="preserve"><value>This account already has a password; give a reset code instead.</value></data>
+  <data name="Error.access.person_has_account" xml:space="preserve"><value>This person already has an account.</value></data>
+  <data name="Error.access.code_invalid" xml:space="preserve"><value>The code is wrong, or it does not belong to this phone number.</value></data>
+  <data name="Error.access.reset_code_expired" xml:space="preserve"><value>The reset code has expired (24 hours). Ask for a new one.</value></data>
+  <data name="Error.access.invitation_expired" xml:space="preserve"><value>The invitation has expired (7 days). Ask for a new one.</value></data>
+  <data name="Error.access.reset_link_invalid" xml:space="preserve"><value>The link has expired or was already used. Ask for a new one.</value></data>
+  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>Reset by email is not set up here. A manager or the administrator can give you a reset code.</value></data>
+  <data name="Error.access.wrong_password" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="Error.building.already_exists" xml:space="preserve"><value>This system is already set up. Sign in instead.</value></data>
+  <data name="Error.building.not_set_up" xml:space="preserve"><value>The building is not set up yet.</value></data>
+  <data name="Error.building.already_live" xml:space="preserve"><value>The start date cannot change once the building has started work.</value></data>
+  <data name="Error.building.apartment_number_taken" xml:space="preserve"><value>An apartment with this number already exists.</value></data>
+  <data name="Error.building.effective_date_too_early" xml:space="preserve"><value>The date cannot be before the latest recorded value.</value></data>
+  <data name="Error.people.coowner_shares_not_100" xml:space="preserve"><value>The owners' shares must total 100%.</value></data>
+  <data name="Error.people.tenure_overlap" xml:space="preserve"><value>This period overlaps another one of the same kind for this apartment. End or correct that one first.</value></data>
+  <data name="Error.people.headcount_overlap" xml:space="preserve"><value>This period overlaps another headcount of this apartment.</value></data>
+  <data name="Error.people.vacancy_overlap" xml:space="preserve"><value>This period overlaps another vacancy period of this apartment.</value></data>
+  <data name="Field.invalid" xml:space="preserve"><value>This value is not valid.</value></data>
+  <data name="Field.validation.required" xml:space="preserve"><value>Required.</value></data>
+  <data name="Field.validation.too_long" xml:space="preserve"><value>Too long.</value></data>
+  <data name="Field.validation.invalid_format" xml:space="preserve"><value>The format is not valid.</value></data>
+  <data name="Field.validation.invalid_time_zone" xml:space="preserve"><value>Unknown time zone; use a name such as Asia/Tehran.</value></data>
+  <data name="Field.validation.password_too_short" xml:space="preserve"><value>At least 10 characters.</value></data>
+  <data name="Field.validation.password_too_common" xml:space="preserve"><value>Too common; choose a less guessable password.</value></data>
+  <data name="Field.validation.must_be_positive" xml:space="preserve"><value>Must be more than zero.</value></data>
+  <data name="Field.validation.out_of_range" xml:space="preserve"><value>Out of the allowed range.</value></data>
+  <data name="Field.validation.end_before_start" xml:space="preserve"><value>The end is before the start.</value></data>
+  <data name="Field.validation.duplicate" xml:space="preserve"><value>Listed twice.</value></data>
+  <data name="Field.validation.not_applicable" xml:space="preserve"><value>Does not apply here.</value></data>
+  <data name="Field.validation.unknown_reference" xml:space="preserve"><value>Not found; it may have been removed.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Steps" xml:space="preserve"><value>Steps</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Set up BuildingHub</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Setup steps</value></data>
+  <data name="SetupStep.Code" xml:space="preserve"><value>Setup code</value></data>
+  <data name="SetupStep.Building" xml:space="preserve"><value>Building</value></data>
+  <data name="SetupStep.Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="SetupStep.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="SetupStep.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="SetupCodeIntro" xml:space="preserve"><value>Take the setup code from the server's log (or the Setup__Code setting). It works only until setup is done.</value></data>
+  <data name="SetupCode" xml:space="preserve"><value>Setup code</value></data>
+  <data name="SetupAlreadyDoneTitle" xml:space="preserve"><value>Already set up</value></data>
+  <data name="SetupAlreadyDoneText" xml:space="preserve"><value>This system is already set up and has a building. Go to the sign-in page.</value></data>
+  <data name="BuildingName" xml:space="preserve"><value>Building name</value></data>
+  <data name="AddressOptional" xml:space="preserve"><value>Address (optional)</value></data>
+  <data name="GoLiveDate" xml:space="preserve"><value>Start date with the system</value></data>
+  <data name="GoLiveHint" xml:space="preserve"><value>Accounts are kept in the system from this date; earlier data comes in by import.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="TimeZoneHint" xml:space="preserve"><value>Such as Asia/Tehran</value></data>
+  <data name="DefaultCurrencyUnit" xml:space="preserve"><value>Amounts shown in</value></data>
+  <data name="DefaultCurrencyHint" xml:space="preserve"><value>Amounts are always stored in rials; each user may choose another unit.</value></data>
+  <data name="DefaultDigits" xml:space="preserve"><value>Default digit style</value></data>
+  <data name="DefaultDigitsHint" xml:space="preserve"><value>The default for every user; each user may change it. Only the shape of the digits changes, drawn by the font; numbers are always written and stored with Western digits.</value></data>
+  <data name="FiscalYearNote" xml:space="preserve"><value>The fiscal year starts on 1 Farvardin; changing it comes with the financial rules.</value></data>
+  <data name="CurrencyUnit.Irr" xml:space="preserve"><value>Rial</value></data>
+  <data name="CurrencyUnit.Irt" xml:space="preserve"><value>Toman</value></data>
+  <data name="DigitStyle.Western" xml:space="preserve"><value>Western (1234)</value></data>
+  <data name="DigitStyle.Persian" xml:space="preserve"><value>Persian</value></data>
+  <data name="SetupAdministratorIntro" xml:space="preserve"><value>The administrator manages users, apartments and settings but does no financial work, unless also the manager.</value></data>
+  <data name="AdministratorIsManager" xml:space="preserve"><value>The administrator is also the first manager</value></data>
+  <data name="SetupManagerTitle" xml:space="preserve"><value>First manager</value></data>
+  <data name="SetupManagerIntro" xml:space="preserve"><value>The manager does the daily and financial work. Later managers change only through a handover.</value></data>
+  <data name="Display" xml:space="preserve"><value>Display</value></data>
+  <data name="SameAsAdministrator" xml:space="preserve"><value>The administrator</value></data>
+  <data name="SetUp" xml:space="preserve"><value>Set up</value></data>
+  <data name="SetupDoneTitle" xml:space="preserve"><value>The building is set up</value></data>
+  <data name="SetupDoneText" xml:space="preserve"><value>Sign in now. At the first sign-in you turn on two-step verification.</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Display name</value></data>
+  <data name="MobilePhone" xml:space="preserve"><value>Mobile phone number</value></data>
+  <data name="PhoneIsLoginHint" xml:space="preserve"><value>The account's main identity and login name.</value></data>
+  <data name="UserNameOptional" xml:space="preserve"><value>User name (optional)</value></data>
+  <data name="EmailOptional" xml:space="preserve"><value>Email (optional)</value></data>
+  <data name="EmailResetHint" xml:space="preserve"><value>For password reset by email.</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>At least 10 characters. A long, memorable phrase is better than a short complex one.</value></data>
+  <data name="LoginName" xml:space="preserve"><value>Phone number or user name</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>I forgot my password</value></data>
+  <data name="HaveACode" xml:space="preserve"><value>Have an invitation or reset code?</value></data>
+  <data name="SetPasswordWithCode" xml:space="preserve"><value>Set your password</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>Two-step verification code</value></data>
+  <data name="TotpIntro" xml:space="preserve"><value>Enter the six-digit code of your authenticator app (such as Google Authenticator).</value></data>
+  <data name="TotpCodeHint" xml:space="preserve"><value>Persian digits are accepted too.</value></data>
+  <data name="NoAccessToPhone" xml:space="preserve"><value>I cannot use my phone</value></data>
+  <data name="UseAppCode" xml:space="preserve"><value>Use the app's code</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>One of your recovery codes</value></data>
+  <data name="Verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="TotpTimeLimit" xml:space="preserve"><value>You have five minutes to enter the code; after that, enter your password again.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="NoEmailReset" xml:space="preserve"><value>Reset by email is not set up in this building. Ask the manager or the administrator for a reset code, then enter it here. The code is valid for 24 hours.</value></data>
+  <data name="IHaveAResetCode" xml:space="preserve"><value>I have a reset code</value></data>
+  <data name="ResetLinkRequested" xml:space="preserve"><value>If this account has an email address, a reset link arrives within a few minutes. Check the spam folder too.</value></data>
+  <data name="ResetLinkPrivacy" xml:space="preserve"><value>For privacy, this page does not say whether such an account exists.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Back to sign-in</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>If your account has an email address, a reset link is sent to it. The link is valid for 24 hours.</value></data>
+  <data name="SendLink" xml:space="preserve"><value>Send link</value></data>
+  <data name="NoEmailAsk" xml:space="preserve"><value>No email? Ask the manager or the administrator for a reset code and</value></data>
+  <data name="EnterCodeHere" xml:space="preserve"><value>enter it here.</value></data>
+  <data name="RedeemTitle" xml:space="preserve"><value>Set a password with a code</value></data>
+  <data name="RedeemIntro" xml:space="preserve"><value>Enter the invitation code (for a new account) or the reset code the manager gave you.</value></data>
+  <data name="CodeFormatHint" xml:space="preserve"><value>Dashes and upper or lower case do not matter.</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="SetPassword" xml:space="preserve"><value>Set password</value></data>
+  <data name="PasswordSetSignIn" xml:space="preserve"><value>Password set. Sign in now with your phone number and the new password; other open sessions of this account were closed.</value></data>
+  <data name="ResetTitle" xml:space="preserve"><value>New password</value></data>
+  <data name="AskForNewLink" xml:space="preserve"><value>Ask for a new link</value></data>
+  <data name="TotpEnrolTitle" xml:space="preserve"><value>Turn on two-step verification</value></data>
+  <data name="TotpStepAdd" xml:space="preserve"><value>Add to the app</value></data>
+  <data name="TotpStepVerify" xml:space="preserve"><value>Confirm the code</value></data>
+  <data name="TotpStepRecovery" xml:space="preserve"><value>Recovery codes</value></data>
+  <data name="TotpEnrolIntro" xml:space="preserve"><value>Your role needs two-step sign-in. Install an authenticator app (such as Google Authenticator, Microsoft Authenticator or FreeOTP) and use one of these ways:</value></data>
+  <data name="OnThisPhone" xml:space="preserve"><value>On this phone</value></data>
+  <data name="OpenInAuthenticator" xml:space="preserve"><value>Open in the authenticator app</value></data>
+  <data name="OtpauthHint" xml:space="preserve"><value>The otpauth:// link opens the app directly.</value></data>
+  <data name="EnterKeyByHand" xml:space="preserve"><value>Enter the key by hand</value></data>
+  <data name="Key" xml:space="preserve"><value>Key</value></data>
+  <data name="CopyKey" xml:space="preserve"><value>Copy key</value></data>
+  <data name="FromAnotherPhone" xml:space="preserve"><value>From another phone</value></data>
+  <data name="QrCodeAlt" xml:space="preserve"><value>QR code of the key, for scanning with the authenticator app of another phone</value></data>
+  <data name="SixDigitCode" xml:space="preserve"><value>The app's six-digit code</value></data>
+  <data name="TotpWrongCheckClock" xml:space="preserve"><value>The code is wrong. Check the phone's clock; it should be set automatically.</value></data>
+  <data name="Activate" xml:space="preserve"><value>Turn on</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Keep your recovery codes</value></data>
+  <data name="RecoveryCodesWarning" xml:space="preserve"><value>These codes are shown only once. If the phone is lost, each code works once instead of the app's code. Print them or keep them somewhere safe, away from the phone.</value></data>
+  <data name="RecoveryCodes" xml:space="preserve"><value>Recovery codes</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Print" xml:space="preserve"><value>Print</value></data>
+  <data name="KeptCodesContinue" xml:space="preserve"><value>I have kept them, continue</value></data>
+  <data name="PreferencesSaved" xml:space="preserve"><value>Settings saved; they apply on every page.</value></data>
+  <data name="DisplayPreferences" xml:space="preserve"><value>Display</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="CurrencyUnit" xml:space="preserve"><value>Amount unit</value></data>
+  <data name="DigitStyle" xml:space="preserve"><value>Digit style</value></data>
+  <data name="DigitStyleHint" xml:space="preserve"><value>Only the shape of the digits on screen changes; numbers you copy always have Western digits.</value></data>
+  <data name="ThemeNote" xml:space="preserve"><value>Light or dark mode is kept in this browser and changed from the top bar.</value></data>
+  <data name="BuildingDefault" xml:space="preserve"><value>Building default ({0})</value></data>
+  <data name="Language.Fa" xml:space="preserve"><value>فارسی</value></data>
+  <data name="Language.En" xml:space="preserve"><value>English</value></data>
+  <data name="Calendar.Jalali" xml:space="preserve"><value>Solar Hijri (Jalali)</value></data>
+  <data name="Calendar.Gregorian" xml:space="preserve"><value>Gregorian</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="OtherSessionsClosed" xml:space="preserve"><value>After the change, your other sessions (other browsers and devices) are closed.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Password changed.</value></data>
+  <data name="Field.access.wrong_password" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="Field.access.phone_taken" xml:space="preserve"><value>This number already belongs to another account.</value></data>
+  <data name="Field.access.user_name_taken" xml:space="preserve"><value>This user name is already used.</value></data>
+  <data name="Field.access.role_not_assignable" xml:space="preserve"><value>Only administrator and auditor are assigned here.</value></data>
+  <data name="Field.building.already_live" xml:space="preserve"><value>Cannot change once the building has started work.</value></data>
+  <data name="Field.building.effective_date_too_early" xml:space="preserve"><value>Cannot be before the latest recorded value.</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="ApartmentFilter.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ApartmentFilter.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="ApartmentFilter.All" xml:space="preserve"><value>All</value></data>
+  <data name="AddApartment" xml:space="preserve"><value>Add apartment</value></data>
+  <data name="AddFirstApartment" xml:space="preserve"><value>Add the first apartment</value></data>
+  <data name="LoadingApartments" xml:space="preserve"><value>Loading apartments…</value></data>
+  <data name="NoApartments" xml:space="preserve"><value>No apartments here yet.</value></data>
+  <data name="NoApartmentsHint" xml:space="preserve"><value>Add each apartment with its area, parking spaces and storage units; charges are shared on these values.</value></data>
+  <data name="TodaysValues" xml:space="preserve"><value>{0} apartments; values valid today.</value></data>
+  <data name="Apartment" xml:space="preserve"><value>Apartment</value></data>
+  <data name="ApartmentTitle" xml:space="preserve"><value>Apartment {0}</value></data>
+  <data name="ApartmentNumber" xml:space="preserve"><value>Apartment number</value></data>
+  <data name="ApartmentNumberTaken" xml:space="preserve"><value>Apartment {0} already exists.</value></data>
+  <data name="Floor" xml:space="preserve"><value>Floor</value></data>
+  <data name="FloorOptional" xml:space="preserve"><value>Floor (optional)</value></data>
+  <data name="AreaM2" xml:space="preserve"><value>Area (m²)</value></data>
+  <data name="ParkingSpaces" xml:space="preserve"><value>Parking spaces</value></data>
+  <data name="StorageUnits" xml:space="preserve"><value>Storage units</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>Not a number.</value></data>
+  <data name="NotAWholeNumber" xml:space="preserve"><value>Not a whole number.</value></data>
+  <data name="Note" xml:space="preserve"><value>Note</value></data>
+  <data name="NoteOptional" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="ValuesValidFrom" xml:space="preserve"><value>Values valid from</value></data>
+  <data name="ValuesValidFromHint" xml:space="preserve"><value>Usually the building's start date.</value></data>
+  <data name="AllApartments" xml:space="preserve"><value>All apartments</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="ConfirmDeactivate" xml:space="preserve"><value>Deactivate apartment {0}? It keeps its history and no longer receives new charges.</value></data>
+  <data name="ApartmentActivated" xml:space="preserve"><value>The apartment is active again.</value></data>
+  <data name="ApartmentDeactivated" xml:space="preserve"><value>The apartment is deactivated.</value></data>
+  <data name="AreaParkingStorage" xml:space="preserve"><value>Area, parking and storage</value></data>
+  <data name="HistoryNotRewritten" xml:space="preserve"><value>A new value applies from its date on; earlier periods stay as they were.</value></data>
+  <data name="NewValues" xml:space="preserve"><value>New values</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Valid from</value></data>
+  <data name="ValidFromNotBeforeLatest" xml:space="preserve"><value>Not before the latest change.</value></data>
+  <data name="Record" xml:space="preserve"><value>Record</value></data>
+  <data name="ValuesRecorded" xml:space="preserve"><value>The new values are recorded.</value></data>
+  <data name="GoLiveFixed" xml:space="preserve"><value>The building is live from this date; it no longer changes.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="NoSearchResults" xml:space="preserve"><value>Nothing matches this search.</value></data>
+  <data name="PeopleSearchHint" xml:space="preserve"><value>Name, phone or email</value></data>
+  <data name="UsersSearchHint" xml:space="preserve"><value>Name, user name or phone</value></data>
+  <data name="AddPerson" xml:space="preserve"><value>Add person</value></data>
+  <data name="NoPeople" xml:space="preserve"><value>No one is recorded yet.</value></data>
+  <data name="NoPeopleHint" xml:space="preserve"><value>First add the owners and residents, then link them to apartments under Occupancy.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="UserName" xml:space="preserve"><value>User name</value></data>
+  <data name="UserAccount" xml:space="preserve"><value>User account</value></data>
+  <data name="HasAccount" xml:space="preserve"><value>Has one</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>None</value></data>
+  <data name="MobilePhoneOptional" xml:space="preserve"><value>Mobile phone (optional; needed for an account)</value></data>
+  <data name="PersonPhoneHint" xml:space="preserve"><value>The phone number is the account's sign-in name.</value></data>
+  <data name="AllPeople" xml:space="preserve"><value>All people</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="NoAccountExplained" xml:space="preserve"><value>This person has no account. With one they see their own shares and payments and send payment receipts. An account is optional: the manager can do everything without it.</value></data>
+  <data name="CreateAccountAndCode" xml:space="preserve"><value>Create account and invitation code</value></data>
+  <data name="ResetCode" xml:space="preserve"><value>Password reset code</value></data>
+  <data name="NewInvitationCode" xml:space="preserve"><value>New invitation code</value></data>
+  <data name="ChangeAccountPhone" xml:space="preserve"><value>Change account phone</value></data>
+  <data name="ChangePhone" xml:space="preserve"><value>Change phone</value></data>
+  <data name="CurrentPhone" xml:space="preserve"><value>Current phone</value></data>
+  <data name="NewPhone" xml:space="preserve"><value>New phone</value></data>
+  <data name="PhoneChangeIntro" xml:space="preserve"><value>The phone number is the account's sign-in name and identity. Messenger links made with the old number are suspended.</value></data>
+  <data name="PhoneChangeAudit" xml:space="preserve"><value>The change is logged with the last four digits only. Only an administrator changes the phone of an administrator, manager or auditor.</value></data>
+  <data name="PhoneChanged" xml:space="preserve"><value>The phone number is changed.</value></data>
+  <data name="InvitationCodeFor" xml:space="preserve"><value>Invitation code for {0}</value></data>
+  <data name="ResetCodeFor" xml:space="preserve"><value>Password reset code for {0}</value></data>
+  <data name="NoTenuresForPerson" xml:space="preserve"><value>Not linked to any apartment yet.</value></data>
+  <data name="Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="TenureKind.Ownership" xml:space="preserve"><value>Ownership</value></data>
+  <data name="TenureKind.Residency" xml:space="preserve"><value>Residency</value></data>
+  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="NewUserIntro" xml:space="preserve"><value>For owners and residents, create the account from the People page so it links to their person. This is for an auditor or another administrator.</value></data>
+  <data name="CreateAndGetCode" xml:space="preserve"><value>Create and get invitation code</value></data>
+  <data name="AssignRoleAfterInvite" xml:space="preserve"><value>After creating the account, give the role on the user's page.</value></data>
+  <data name="GoToUser" xml:space="preserve"><value>Go to the user's page</value></data>
+  <data name="RolesToday" xml:space="preserve"><value>Roles today</value></data>
+  <data name="TwoStep" xml:space="preserve"><value>Two-step verification</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Invited" xml:space="preserve"><value>Invited</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Locked for now</value></data>
+  <data name="AllUsers" xml:space="preserve"><value>All users</value></data>
+  <data name="OpenPerson" xml:space="preserve"><value>Open their person record</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="NoRoleAssignments" xml:space="preserve"><value>No administrator or auditor roles.</value></data>
+  <data name="RoleChangeRefresh" xml:space="preserve"><value>A role change refreshes the user's open sessions within a minute.</value></data>
+  <data name="ManagerByHandover" xml:space="preserve"><value>The building manager changes only through the handover.</value></data>
+  <data name="ToOptional" xml:space="preserve"><value>To (optional)</value></data>
+  <data name="AssignRole" xml:space="preserve"><value>Give role</value></data>
+  <data name="AddRole" xml:space="preserve"><value>+ Give a role</value></data>
+  <data name="RoleAssigned" xml:space="preserve"><value>The role is given.</value></data>
+  <data name="End" xml:space="preserve"><value>End</value></data>
+  <data name="EndRole" xml:space="preserve"><value>End role</value></data>
+  <data name="EndRoleIntro" xml:space="preserve"><value>End the {0} role of {1}.</value></data>
+  <data name="LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="ConfirmEndOwnAdministrator" xml:space="preserve"><value>You are ending your own administrator role. Continue?</value></data>
+  <data name="RoleEnded" xml:space="preserve"><value>The role is ended.</value></data>
+  <data name="NewOwnership" xml:space="preserve"><value>New ownership</value></data>
+  <data name="NewResidency" xml:space="preserve"><value>New residency</value></data>
+  <data name="AddHeadcount" xml:space="preserve"><value>Headcount</value></data>
+  <data name="AddVacancy" xml:space="preserve"><value>Vacant period</value></data>
+  <data name="NoApartmentsForOccupancy" xml:space="preserve"><value>Add apartments first (administrator).</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="TimelineLabel" xml:space="preserve"><value>Timeline from {0} to {1}; the tables below list the same periods.</value></data>
+  <data name="TimelineLegend" xml:space="preserve"><value>A day without an active residency, or inside a vacant period, counts as vacant. Striped means vacant; a dashed edge means open-ended.</value></data>
+  <data name="Range" xml:space="preserve"><value>Range</value></data>
+  <data name="RangeAll" xml:space="preserve"><value>All years</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>Year {0}</value></data>
+  <data name="Ownership" xml:space="preserve"><value>Ownership</value></data>
+  <data name="Residency" xml:space="preserve"><value>Residency</value></data>
+  <data name="Headcount" xml:space="preserve"><value>Headcount</value></data>
+  <data name="Vacant" xml:space="preserve"><value>Vacant</value></data>
+  <data name="VacantPeriods" xml:space="preserve"><value>Vacant periods</value></data>
+  <data name="NoOwnership" xml:space="preserve"><value>No ownership recorded.</value></data>
+  <data name="NoResidency" xml:space="preserve"><value>No residency recorded.</value></data>
+  <data name="NoHeadcount" xml:space="preserve"><value>No headcount recorded.</value></data>
+  <data name="NoVacancy" xml:space="preserve"><value>No vacant periods recorded.</value></data>
+  <data name="PersonCount" xml:space="preserve"><value>Persons</value></data>
+  <data name="PersonsN" xml:space="preserve"><value>{0} persons</value></data>
+  <data name="Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Owners" xml:space="preserve"><value>Owners</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="NameShare" xml:space="preserve"><value>{0} {1}%</value></data>
+  <data name="NoContactBadge" xml:space="preserve"><value>no contact</value></data>
+  <data name="NewOwnershipTitle" xml:space="preserve"><value>New ownership of apartment {0}</value></data>
+  <data name="NewResidencyTitle" xml:space="preserve"><value>New residency of apartment {0}</value></data>
+  <data name="CorrectOwnershipTitle" xml:space="preserve"><value>Correct ownership of apartment {0}</value></data>
+  <data name="CorrectResidencyTitle" xml:space="preserve"><value>Correct residency of apartment {0}</value></data>
+  <data name="EndOwnershipTitle" xml:space="preserve"><value>End ownership: {0}</value></data>
+  <data name="EndResidencyTitle" xml:space="preserve"><value>End residency: {0}</value></data>
+  <data name="LastDayIncluded" xml:space="preserve"><value>The last day is part of the period.</value></data>
+  <data name="EndTenureNote" xml:space="preserve"><value>Any balance left is listed among unsettled tenures (with balances in M4).</value></data>
+  <data name="EmptyMeansOpen" xml:space="preserve"><value>Empty: open-ended.</value></data>
+  <data name="OwnersAndShares" xml:space="preserve"><value>Owners and shares</value></data>
+  <data name="SharePercent" xml:space="preserve"><value>Share (%)</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveOwnerN" xml:space="preserve"><value>Remove owner {0}</value></data>
+  <data name="AddCoOwner" xml:space="preserve"><value>+ Another owner</value></data>
+  <data name="ShareTotal" xml:space="preserve"><value>Total: {0}%</value></data>
+  <data name="SharesTotalNow" xml:space="preserve"><value>The shares must total 100%; now they total {0}%.</value></data>
+  <data name="ChoosePerson" xml:space="preserve"><value>Choose…</value></data>
+  <data name="OwnerOccupied" xml:space="preserve"><value>The owner lives there (owner-occupied)</value></data>
+  <data name="OwnerOccupiedHint" xml:space="preserve"><value>The residency for the same period is recorded too, with the largest owner as its contact.</value></data>
+  <data name="ContactOptional" xml:space="preserve"><value>Contact person (optional)</value></data>
+  <data name="ContactHint" xml:space="preserve"><value>Without a contact this residency is called "Resident of apartment {0}". Residents are not listed; only their number, under Headcount.</value></data>
+  <data name="NoContact" xml:space="preserve"><value>— unknown —</value></data>
+  <data name="HeadcountTitle" xml:space="preserve"><value>Headcount of apartment {0}</value></data>
+  <data name="VacancyTitle" xml:space="preserve"><value>Vacant period of apartment {0}</value></data>
+  <data name="ZeroAllowedHint" xml:space="preserve"><value>Zero is allowed: the per-person share of this period is then zero.</value></data>
+  <data name="VacancyHint" xml:space="preserve"><value>Days without a residency are vacant anyway; record here a vacancy despite a residency, such as a long trip.</value></data>
+  <data name="ConfirmDeleteHeadcount" xml:space="preserve"><value>Delete this headcount period?</value></data>
+  <data name="ConfirmDeleteVacancy" xml:space="preserve"><value>Delete this vacant period?</value></data>
+  <data name="OwnershipSaved" xml:space="preserve"><value>The ownership is saved.</value></data>
+  <data name="ResidencySaved" xml:space="preserve"><value>The residency is saved.</value></data>
+  <data name="HeadcountSaved" xml:space="preserve"><value>The headcount is saved.</value></data>
+  <data name="VacancySaved" xml:space="preserve"><value>The vacant period is saved.</value></data>
+  <data name="TenureEnded" xml:space="preserve"><value>The period is ended.</value></data>
+  <data name="NoHomes" xml:space="preserve"><value>No apartment is linked to your account yet. Ask the building manager.</value></data>
+  <data name="Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Past" xml:space="preserve"><value>Past</value></data>
+  <data name="NothingShownAfter" xml:space="preserve"><value>Nothing of this apartment is shown after {0}.</value></data>
+  <data name="MyDetails" xml:space="preserve"><value>My details</value></data>
+  <data name="AskManagerToChange" xml:space="preserve"><value>To change your name or phone, ask the building manager.</value></data>
+  <data name="OwnerWithShare" xml:space="preserve"><value>Owner ({0}%)</value></data>
+  <data name="KindFrom" xml:space="preserve"><value>{0} from {1}</value></data>
+  <data name="KindFromTo" xml:space="preserve"><value>{0} from {1} to {2}</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
 </root>

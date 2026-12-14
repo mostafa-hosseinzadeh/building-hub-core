@@ -4,13 +4,11 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AmountLabel" xml:space="preserve"><value>مبلغ (ریال)</value></data>
-  <data name="AppTitle" xml:space="preserve"><value>بیلدینگ‌هاب</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>BuildingHub</value></data>
   <data name="CloseCalendar" xml:space="preserve"><value>بستن تقویم</value></data>
-  <data name="DateHint" xml:space="preserve"><value>سال/ماه/روز، مثلاً ۱۴۰۴/۰۲/۱۱</value></data>
-  <data name="DateLabel" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="DateHint" xml:space="preserve"><value>سال/ماه/روز، مثلاً 1404/02/11</value></data>
   <data name="InvalidAmount" xml:space="preserve"><value>مبلغ را به ریال و بدون اعشار وارد کنید.</value></data>
-  <data name="InvalidDate" xml:space="preserve"><value>تاریخی معتبر بین ۱۲۰۶/۰۱/۰۱ و ۱۴۹۸/۱۲/۲۹ وارد کنید.</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>تاریخی معتبر بین 1206/01/01 و 1498/12/29 وارد کنید.</value></data>
   <data name="Month1" xml:space="preserve"><value>فروردین</value></data>
   <data name="Month10" xml:space="preserve"><value>دی</value></data>
   <data name="Month11" xml:space="preserve"><value>بهمن</value></data>
@@ -27,8 +25,6 @@
   <data name="OpenCalendar" xml:space="preserve"><value>باز کردن تقویم</value></data>
   <data name="PreviousMonth" xml:space="preserve"><value>ماه قبل</value></data>
   <data name="Rial" xml:space="preserve"><value>ریال</value></data>
-  <data name="SelectedValue" xml:space="preserve"><value>مقدار انتخاب‌شده</value></data>
-  <data name="SpikeHeading" xml:space="preserve"><value>پرداخت‌ها</value></data>
   <data name="Weekday0" xml:space="preserve"><value>شنبه</value></data>
   <data name="Weekday1" xml:space="preserve"><value>یکشنبه</value></data>
   <data name="Weekday2" xml:space="preserve"><value>دوشنبه</value></data>
@@ -44,24 +40,6 @@
   <data name="WeekdayShort5" xml:space="preserve"><value>پ</value></data>
   <data name="WeekdayShort6" xml:space="preserve"><value>ج</value></data>
   <data name="SwitchLanguage" xml:space="preserve"><value>English</value></data>
-  <data name="SpikeNotice" xml:space="preserve"><value>صفحهٔ آزمایشی مرحلهٔ صفر: همهٔ داده‌ها ساختگی‌اند و چیزی ذخیره نمی‌شود.</value></data>
-  <data name="RecordPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
-  <data name="UnitLabel" xml:space="preserve"><value>واحد</value></data>
-  <data name="UnitNumber" xml:space="preserve"><value>واحد {0}</value></data>
-  <data name="ChooseUnit" xml:space="preserve"><value>یک واحد انتخاب کنید</value></data>
-  <data name="DescriptionLabel" xml:space="preserve"><value>شرح</value></data>
-  <data name="DescriptionPlaceholder" xml:space="preserve"><value>مثلاً: شارژ ثابت اردیبهشت</value></data>
-  <data name="AddPayment" xml:space="preserve"><value>افزودن به فهرست</value></data>
-  <data name="ClearForm" xml:space="preserve"><value>پاک کردن</value></data>
-  <data name="FormIncomplete" xml:space="preserve"><value>واحد، تاریخ و مبلغ را وارد کنید.</value></data>
-  <data name="PaymentAdded" xml:space="preserve"><value>پرداخت به فهرست زیر اضافه شد.</value></data>
-  <data name="Payments" xml:space="preserve"><value>پرداخت‌ها</value></data>
-  <data name="Total" xml:space="preserve"><value>جمع</value></data>
-  <data name="StoredDate" xml:space="preserve"><value>تاریخ ذخیره‌شده (میلادی)</value></data>
-  <data name="NoPayments" xml:space="preserve"><value>هنوز پرداختی ثبت نشده است.</value></data>
-  <data name="SamplePayment1" xml:space="preserve"><value>شارژ ثابت فروردین</value></data>
-  <data name="SamplePayment2" xml:space="preserve"><value>سهم قبض آب</value></data>
-  <data name="SamplePayment3" xml:space="preserve"><value>تعمیر آسانسور</value></data>
   <data name="MonthShort1" xml:space="preserve"><value>فروردین</value></data>
   <data name="MonthShort2" xml:space="preserve"><value>اردیبهشت</value></data>
   <data name="MonthShort3" xml:space="preserve"><value>خرداد</value></data>
@@ -88,4 +66,412 @@
   <data name="ResidentOfApartment" xml:space="preserve"><value>ساکن واحد {0}</value></data>
   <data name="OwnerOfApartment" xml:space="preserve"><value>مالک واحد {0}</value></data>
   <data name="NameSeparator" xml:space="preserve"><value>، </value></data>
+  <data name="Retry" xml:space="preserve"><value>دوباره</value></data>
+  <data name="Loading" xml:space="preserve"><value>در حال بارگیری…</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>رفتن به محتوا</value></data>
+  <data name="MainMenu" xml:space="preserve"><value>منوی اصلی</value></data>
+  <data name="MenuSystem" xml:space="preserve"><value>سامانه</value></data>
+  <data name="MenuDailyWork" xml:space="preserve"><value>کار روزانه</value></data>
+  <data name="MenuBuilding" xml:space="preserve"><value>ساختمان</value></data>
+  <data name="MenuMyHome" xml:space="preserve"><value>واحد من</value></data>
+  <data name="MenuMyAccount" xml:space="preserve"><value>حساب من</value></data>
+  <data name="NavUsers" xml:space="preserve"><value>کاربران و نقش‌ها</value></data>
+  <data name="NavApartments" xml:space="preserve"><value>واحدها</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>تنظیمات ساختمان</value></data>
+  <data name="NavPeople" xml:space="preserve"><value>اشخاص</value></data>
+  <data name="NavOccupancy" xml:space="preserve"><value>سکونت و مالکیت</value></data>
+  <data name="NavMyHome" xml:space="preserve"><value>واحدهای من</value></data>
+  <data name="NavAccount" xml:space="preserve"><value>تنظیمات من</value></data>
+  <data name="Role.Administrator" xml:space="preserve"><value>مدیر سامانه</value></data>
+  <data name="Role.Manager" xml:space="preserve"><value>مدیر ساختمان</value></data>
+  <data name="Role.IncomingManager" xml:space="preserve"><value>مدیر تازه</value></data>
+  <data name="Role.PastManager" xml:space="preserve"><value>مدیر پیشین</value></data>
+  <data name="Role.Auditor" xml:space="preserve"><value>حسابرس</value></data>
+  <data name="Role.Owner" xml:space="preserve"><value>مالک</value></data>
+  <data name="Role.Resident" xml:space="preserve"><value>ساکن</value></data>
+  <data name="SignOut" xml:space="preserve"><value>خروج</value></data>
+  <data name="NoAccessTitle" xml:space="preserve"><value>این صفحه برای شما نیست</value></data>
+  <data name="NoAccessText" xml:space="preserve"><value>نقش‌های شما این صفحه را در بر نمی‌گیرد. اگر به آن نیاز دارید، از مدیر سامانهٔ ساختمان بخواهید.</value></data>
+  <data name="BackToStart" xml:space="preserve"><value>بازگشت به صفحهٔ آغاز</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>صفحه پیدا نشد</value></data>
+  <data name="NotFoundText" xml:space="preserve"><value>در این نشانی صفحه‌ای نیست.</value></data>
+  <data name="InvalidGregorianDate" xml:space="preserve"><value>تاریخ را به شکل سال-ماه-روز بنویسید، مانند 2025-09-23.</value></data>
+  <data name="GregorianDateHint" xml:space="preserve"><value>سال-ماه-روز، مانند 2025-09-23</value></data>
+  <data name="Code" xml:space="preserve"><value>کد</value></data>
+  <data name="InvitationCodeIntro" xml:space="preserve"><value>این کد دعوت را حضوری یا تلفنی به {0} بدهید. او با این کد و شمارهٔ تلفنش در صفحهٔ ورود گذرواژه‌اش را می‌گذارد.</value></data>
+  <data name="ResetCodeIntro" xml:space="preserve"><value>این کد بازنشانی را حضوری یا تلفنی به {0} بدهید. او با آن در صفحهٔ ورود گذرواژهٔ تازه می‌گذارد.</value></data>
+  <data name="CodeExpires" xml:space="preserve"><value>معتبر تا {0}.</value></data>
+  <data name="CodeShownOnce" xml:space="preserve"><value>فقط همین حالا نشان داده می‌شود؛ اگر گم شد، کد تازه بسازید.</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>رونوشت کد</value></data>
+  <data name="Copied" xml:space="preserve"><value>رونوشت شد.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>مرورگر اجازهٔ رونوشت نداد؛ کد را انتخاب و رونوشت کنید.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>انصراف</value></data>
+  <data name="Save" xml:space="preserve"><value>ذخیره</value></data>
+  <data name="Close" xml:space="preserve"><value>بستن</value></data>
+  <data name="Edit" xml:space="preserve"><value>اصلاح</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Optional" xml:space="preserve"><value>(اختیاری)</value></data>
+  <data name="OpenEndHint" xml:space="preserve"><value>خالی: بی پایان</value></data>
+  <data name="From" xml:space="preserve"><value>از</value></data>
+  <data name="To" xml:space="preserve"><value>تا</value></data>
+  <data name="Actions" xml:space="preserve"><value>کارها</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>قبلی</value></data>
+  <data name="NextPage" xml:space="preserve"><value>بعدی</value></data>
+  <data name="PageOf" xml:space="preserve"><value>صفحهٔ {0} از {1}</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>از این صفحه بیرون می‌روید؟ تغییرها ذخیره نشده‌اند.</value></data>
+  <data name="Saved" xml:space="preserve"><value>ذخیره شد.</value></data>
+  <data name="Error.Unexpected" xml:space="preserve"><value>خطایی رخ داد. دوباره امتحان کنید؛ اگر باز هم رخ داد، به مدیر سامانه بگویید.</value></data>
+  <data name="Error.UnexpectedWithId" xml:space="preserve"><value>خطایی رخ داد. دوباره امتحان کنید؛ اگر باز هم رخ داد، این شناسه را به مدیر سامانه بدهید: {0}</value></data>
+  <data name="Error.client.network" xml:space="preserve"><value>به سرور دسترسی نیست. اتصال را بررسی کنید و دوباره امتحان کنید.</value></data>
+  <data name="Error.client.timeout" xml:space="preserve"><value>سرور به‌موقع پاسخ نداد. دوباره امتحان کنید.</value></data>
+  <data name="Error.validation.invalid_request" xml:space="preserve"><value>برخی خانه‌ها نیاز به اصلاح دارند؛ پیام زیر هر کدام را ببینید.</value></data>
+  <data name="Error.access.unauthenticated" xml:space="preserve"><value>نشست شما پایان یافته است. دوباره وارد شوید.</value></data>
+  <data name="Error.access.forbidden" xml:space="preserve"><value>نقش‌های شما اجازهٔ این کار را نمی‌دهد.</value></data>
+  <data name="Error.http.not_found" xml:space="preserve"><value>پیدا نشد؛ شاید حذف شده باشد.</value></data>
+  <data name="Error.http.too_many_requests" xml:space="preserve"><value>تلاش‌ها زیاد بود. یک دقیقه صبر کنید و دوباره امتحان کنید.</value></data>
+  <data name="Error.server.unavailable" xml:space="preserve"><value>سامانه اکنون در دسترس نیست. چند دقیقهٔ دیگر امتحان کنید.</value></data>
+  <data name="Error.concurrency.conflict" xml:space="preserve"><value>کس دیگری در این میان این را تغییر داد. دوباره بارگیری کنید و امتحان کنید.</value></data>
+  <data name="Error.access.invalid_credentials" xml:space="preserve"><value>شمارهٔ تلفن، نام کاربری یا گذرواژه نادرست است.</value></data>
+  <data name="Error.access.locked_out" xml:space="preserve"><value>گذرواژهٔ نادرست بیش از اندازه وارد شد: این حساب 15 دقیقه قفل است. مدیر ساختمان یا مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
+  <data name="Error.access.totp_invalid" xml:space="preserve"><value>کد نادرست است یا گذشته است. کد کنونی برنامه را وارد کنید.</value></data>
+  <data name="Error.access.totp_enrolment_required" xml:space="preserve"><value>نخست تأیید دومرحله‌ای را فعال کنید.</value></data>
+  <data name="Error.access.forbidden_role" xml:space="preserve"><value>نقش‌های شما اجازهٔ این کار را نمی‌دهد.</value></data>
+  <data name="Error.access.antiforgery_failed" xml:space="preserve"><value>صفحه کهنه شده است. آن را دوباره بارگیری کنید و امتحان کنید.</value></data>
+  <data name="Error.access.setup_code_invalid" xml:space="preserve"><value>کد راه‌اندازی نادرست است. آن را دوباره از گزارش سرور بردارید.</value></data>
+  <data name="Error.access.user_name_taken" xml:space="preserve"><value>این نام کاربری پیش‌تر به کار رفته است.</value></data>
+  <data name="Error.access.phone_taken" xml:space="preserve"><value>این شمارهٔ تلفن از آنِ حساب دیگری است.</value></data>
+  <data name="Error.access.use_handover" xml:space="preserve"><value>مدیر ساختمان فقط با تحویل کار عوض می‌شود (در نسخه‌های بعد).</value></data>
+  <data name="Error.access.role_not_assignable" xml:space="preserve"><value>این‌جا فقط نقش‌های مدیر سامانه و حسابرس داده می‌شوند.</value></data>
+  <data name="Error.access.totp_already_enabled" xml:space="preserve"><value>تأیید دومرحله‌ای از قبل فعال است.</value></data>
+  <data name="Error.access.totp_login_expired" xml:space="preserve"><value>ورود بیش از اندازه طول کشید. گذرواژه را دوباره وارد کنید.</value></data>
+  <data name="Error.access.role_already_assigned" xml:space="preserve"><value>این کاربر در آن دوره همین نقش را دارد.</value></data>
+  <data name="Error.access.last_administrator" xml:space="preserve"><value>ساختمان دست‌کم یک مدیر سامانه باید داشته باشد.</value></data>
+  <data name="Error.access.administrator_only" xml:space="preserve"><value>برای حسابی با نقش حساس، فقط مدیر سامانه این کار را می‌کند.</value></data>
+  <data name="Error.access.account_already_active" xml:space="preserve"><value>این حساب گذرواژه دارد؛ به جای دعوت، کد بازنشانی بدهید.</value></data>
+  <data name="Error.access.person_has_account" xml:space="preserve"><value>این شخص از قبل حساب دارد.</value></data>
+  <data name="Error.access.code_invalid" xml:space="preserve"><value>کد نادرست است یا به این شمارهٔ تلفن تعلق ندارد.</value></data>
+  <data name="Error.access.reset_code_expired" xml:space="preserve"><value>کد بازنشانی گذشته است (24 ساعت). کد تازه بخواهید.</value></data>
+  <data name="Error.access.invitation_expired" xml:space="preserve"><value>دعوت گذشته است (7 روز). دعوت تازه بخواهید.</value></data>
+  <data name="Error.access.reset_link_invalid" xml:space="preserve"><value>پیوند گذشته است یا پیش‌تر به کار رفته. پیوند تازه بخواهید.</value></data>
+  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>بازنشانی با ایمیل این‌جا راه‌اندازی نشده است. مدیر ساختمان یا مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
+  <data name="Error.access.wrong_password" xml:space="preserve"><value>گذرواژهٔ کنونی نادرست است.</value></data>
+  <data name="Error.building.already_exists" xml:space="preserve"><value>این سامانه از قبل راه‌اندازی شده است. وارد شوید.</value></data>
+  <data name="Error.building.not_set_up" xml:space="preserve"><value>ساختمان هنوز راه‌اندازی نشده است.</value></data>
+  <data name="Error.building.already_live" xml:space="preserve"><value>پس از شروع کار، تاریخ شروع عوض نمی‌شود.</value></data>
+  <data name="Error.building.apartment_number_taken" xml:space="preserve"><value>واحدی با این شماره از قبل هست.</value></data>
+  <data name="Error.building.effective_date_too_early" xml:space="preserve"><value>تاریخ نمی‌تواند پیش از آخرین مقدار ثبت‌شده باشد.</value></data>
+  <data name="Error.people.coowner_shares_not_100" xml:space="preserve"><value>جمع سهم مالکان باید 100٪ باشد.</value></data>
+  <data name="Error.people.tenure_overlap" xml:space="preserve"><value>این دوره با دورهٔ دیگری از همین نوع در این واحد هم‌پوشانی دارد. نخست آن را پایان دهید یا اصلاح کنید.</value></data>
+  <data name="Error.people.headcount_overlap" xml:space="preserve"><value>این دوره با جمعیت دیگری از این واحد هم‌پوشانی دارد.</value></data>
+  <data name="Error.people.vacancy_overlap" xml:space="preserve"><value>این دوره با دورهٔ خالی دیگری از این واحد هم‌پوشانی دارد.</value></data>
+  <data name="Field.invalid" xml:space="preserve"><value>این مقدار درست نیست.</value></data>
+  <data name="Field.validation.required" xml:space="preserve"><value>لازم است.</value></data>
+  <data name="Field.validation.too_long" xml:space="preserve"><value>بیش از اندازه بلند است.</value></data>
+  <data name="Field.validation.invalid_format" xml:space="preserve"><value>شکل آن درست نیست.</value></data>
+  <data name="Field.validation.invalid_time_zone" xml:space="preserve"><value>منطقهٔ زمانی ناشناخته است؛ نامی مانند Asia/Tehran بنویسید.</value></data>
+  <data name="Field.validation.password_too_short" xml:space="preserve"><value>دست‌کم 10 نویسه.</value></data>
+  <data name="Field.validation.password_too_common" xml:space="preserve"><value>بیش از اندازه رایج است؛ گذرواژهٔ دشوارتری برگزینید.</value></data>
+  <data name="Field.validation.must_be_positive" xml:space="preserve"><value>باید بیشتر از صفر باشد.</value></data>
+  <data name="Field.validation.out_of_range" xml:space="preserve"><value>بیرون از بازهٔ مجاز است.</value></data>
+  <data name="Field.validation.end_before_start" xml:space="preserve"><value>پایان پیش از آغاز است.</value></data>
+  <data name="Field.validation.duplicate" xml:space="preserve"><value>دو بار آمده است.</value></data>
+  <data name="Field.validation.not_applicable" xml:space="preserve"><value>این‌جا کاربرد ندارد.</value></data>
+  <data name="Field.validation.unknown_reference" xml:space="preserve"><value>پیدا نشد؛ شاید حذف شده باشد.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>ورود</value></data>
+  <data name="Back" xml:space="preserve"><value>بازگشت</value></data>
+  <data name="Continue" xml:space="preserve"><value>ادامه</value></data>
+  <data name="Steps" xml:space="preserve"><value>مراحل</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>راه‌اندازی BuildingHub</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>مراحل راه‌اندازی</value></data>
+  <data name="SetupStep.Code" xml:space="preserve"><value>کد راه‌اندازی</value></data>
+  <data name="SetupStep.Building" xml:space="preserve"><value>ساختمان</value></data>
+  <data name="SetupStep.Administrator" xml:space="preserve"><value>مدیر سامانه</value></data>
+  <data name="SetupStep.Manager" xml:space="preserve"><value>مدیر ساختمان</value></data>
+  <data name="SetupStep.Review" xml:space="preserve"><value>بازبینی</value></data>
+  <data name="SetupCodeIntro" xml:space="preserve"><value>کد راه‌اندازی را از گزارش سرور (یا تنظیم Setup__Code) بردارید. این کد فقط تا پایان راه‌اندازی کار می‌کند.</value></data>
+  <data name="SetupCode" xml:space="preserve"><value>کد راه‌اندازی</value></data>
+  <data name="SetupAlreadyDoneTitle" xml:space="preserve"><value>راه‌اندازی انجام شده است</value></data>
+  <data name="SetupAlreadyDoneText" xml:space="preserve"><value>این سامانه پیش‌تر راه‌اندازی شده و یک ساختمان دارد. به صفحهٔ ورود بروید.</value></data>
+  <data name="BuildingName" xml:space="preserve"><value>نام ساختمان</value></data>
+  <data name="AddressOptional" xml:space="preserve"><value>نشانی (اختیاری)</value></data>
+  <data name="GoLiveDate" xml:space="preserve"><value>تاریخ شروع کار با سامانه</value></data>
+  <data name="GoLiveHint" xml:space="preserve"><value>حساب‌ها از این تاریخ در سامانه نگه داشته می‌شوند؛ پیش از آن را با ورود داده‌های قدیمی می‌آورید.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>منطقهٔ زمانی</value></data>
+  <data name="TimeZoneHint" xml:space="preserve"><value>مانند Asia/Tehran</value></data>
+  <data name="DefaultCurrencyUnit" xml:space="preserve"><value>واحد نمایش مبلغ</value></data>
+  <data name="DefaultCurrencyHint" xml:space="preserve"><value>مبالغ همیشه به ریال ذخیره می‌شوند؛ هر کاربر می‌تواند واحد دیگری برگزیند.</value></data>
+  <data name="DefaultDigits" xml:space="preserve"><value>شکل پیش‌فرض ارقام</value></data>
+  <data name="DefaultDigitsHint" xml:space="preserve"><value>پیش‌فرض همهٔ کاربران؛ هر کاربر می‌تواند آن را برای خودش عوض کند. فقط شکل ارقام را با قلم عوض می‌کند؛ عددها همیشه با ارقام لاتین نوشته و ذخیره می‌شوند.</value></data>
+  <data name="FiscalYearNote" xml:space="preserve"><value>سال مالی از 1 فروردین آغاز می‌شود؛ تغییر آن با قواعد مالی می‌آید.</value></data>
+  <data name="CurrencyUnit.Irr" xml:space="preserve"><value>ریال</value></data>
+  <data name="CurrencyUnit.Irt" xml:space="preserve"><value>تومان</value></data>
+  <data name="DigitStyle.Western" xml:space="preserve"><value>لاتین (1234)</value></data>
+  <data name="DigitStyle.Persian" xml:space="preserve"><value>فارسی</value></data>
+  <data name="SetupAdministratorIntro" xml:space="preserve"><value>مدیر سامانه کاربران، واحدها و تنظیمات را اداره می‌کند ولی کار مالی نمی‌کند، مگر آن‌که مدیر ساختمان هم باشد.</value></data>
+  <data name="AdministratorIsManager" xml:space="preserve"><value>مدیر سامانه نخستین مدیر ساختمان هم هست</value></data>
+  <data name="SetupManagerTitle" xml:space="preserve"><value>نخستین مدیر ساختمان</value></data>
+  <data name="SetupManagerIntro" xml:space="preserve"><value>مدیر ساختمان کارهای روزانه و مالی را انجام می‌دهد. مدیرهای بعدی فقط با تحویل‌وتحول عوض می‌شوند.</value></data>
+  <data name="Display" xml:space="preserve"><value>نمایش</value></data>
+  <data name="SameAsAdministrator" xml:space="preserve"><value>همان مدیر سامانه</value></data>
+  <data name="SetUp" xml:space="preserve"><value>راه‌اندازی</value></data>
+  <data name="SetupDoneTitle" xml:space="preserve"><value>ساختمان راه‌اندازی شد</value></data>
+  <data name="SetupDoneText" xml:space="preserve"><value>اکنون وارد شوید. با نخستین ورود، تأیید دومرحله‌ای را فعال می‌کنید.</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>نام نمایشی</value></data>
+  <data name="MobilePhone" xml:space="preserve"><value>شمارهٔ تلفن همراه</value></data>
+  <data name="PhoneIsLoginHint" xml:space="preserve"><value>شناسهٔ اصلی حساب و نام ورود.</value></data>
+  <data name="UserNameOptional" xml:space="preserve"><value>نام کاربری (اختیاری)</value></data>
+  <data name="EmailOptional" xml:space="preserve"><value>ایمیل (اختیاری)</value></data>
+  <data name="EmailResetHint" xml:space="preserve"><value>برای بازنشانی گذرواژه با ایمیل.</value></data>
+  <data name="Password" xml:space="preserve"><value>گذرواژه</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>دست‌کم 10 نویسه. عبارتی بلند و به‌یادماندنی بهتر از رمز پیچیده و کوتاه است.</value></data>
+  <data name="LoginName" xml:space="preserve"><value>شمارهٔ تلفن یا نام کاربری</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>گذرواژه را فراموش کرده‌ام</value></data>
+  <data name="HaveACode" xml:space="preserve"><value>کد دعوت یا کد بازنشانی دارید؟</value></data>
+  <data name="SetPasswordWithCode" xml:space="preserve"><value>گذرواژه بگذارید</value></data>
+  <data name="TotpTitle" xml:space="preserve"><value>کد تأیید دومرحله‌ای</value></data>
+  <data name="TotpIntro" xml:space="preserve"><value>کد شش‌رقمی برنامهٔ احراز هویت (مثل Google Authenticator) را وارد کنید.</value></data>
+  <data name="TotpCodeHint" xml:space="preserve"><value>ارقام فارسی هم پذیرفته می‌شود.</value></data>
+  <data name="NoAccessToPhone" xml:space="preserve"><value>به گوشی دسترسی ندارم</value></data>
+  <data name="UseAppCode" xml:space="preserve"><value>کد برنامه را وارد می‌کنم</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>یکی از کدهای بازیابی</value></data>
+  <data name="Verify" xml:space="preserve"><value>تأیید</value></data>
+  <data name="TotpTimeLimit" xml:space="preserve"><value>پنج دقیقه برای وارد کردن کد فرصت دارید؛ پس از آن گذرواژه را دوباره وارد کنید.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>فراموشی گذرواژه</value></data>
+  <data name="NoEmailReset" xml:space="preserve"><value>در این ساختمان بازنشانی با ایمیل فعال نیست. از مدیر ساختمان یا مدیر سامانه بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد 24 ساعت اعتبار دارد.</value></data>
+  <data name="IHaveAResetCode" xml:space="preserve"><value>کد بازنشانی دارم</value></data>
+  <data name="ResetLinkRequested" xml:space="preserve"><value>اگر این حساب ایمیل داشته باشد، پیوند بازنشانی تا چند دقیقهٔ دیگر می‌رسد. پوشهٔ هرزنامه را هم ببینید.</value></data>
+  <data name="ResetLinkPrivacy" xml:space="preserve"><value>برای حفظ حریم خصوصی، این صفحه نمی‌گوید آیا چنین حسابی وجود دارد یا نه.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>بازگشت به ورود</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>اگر برای حساب شما ایمیل ثبت شده باشد، پیوند بازنشانی به آن فرستاده می‌شود. پیوند 24 ساعت اعتبار دارد.</value></data>
+  <data name="SendLink" xml:space="preserve"><value>فرستادن پیوند</value></data>
+  <data name="NoEmailAsk" xml:space="preserve"><value>ایمیل ندارید؟ از مدیر ساختمان یا مدیر سامانه کد بازنشانی بخواهید و</value></data>
+  <data name="EnterCodeHere" xml:space="preserve"><value>آن را این‌جا وارد کنید.</value></data>
+  <data name="RedeemTitle" xml:space="preserve"><value>گذاشتن گذرواژه با کد</value></data>
+  <data name="RedeemIntro" xml:space="preserve"><value>کد دعوت (برای حساب تازه) یا کد بازنشانی را که مدیر به شما داده است وارد کنید.</value></data>
+  <data name="CodeFormatHint" xml:space="preserve"><value>خط تیره و بزرگی و کوچکی حروف مهم نیست.</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>گذرواژهٔ تازه</value></data>
+  <data name="SetPassword" xml:space="preserve"><value>ثبت گذرواژه</value></data>
+  <data name="PasswordSetSignIn" xml:space="preserve"><value>گذرواژه ثبت شد. اکنون با شمارهٔ تلفن و گذرواژهٔ تازه وارد شوید؛ نشست‌های باز دیگر این حساب بسته شدند.</value></data>
+  <data name="ResetTitle" xml:space="preserve"><value>گذرواژهٔ تازه</value></data>
+  <data name="AskForNewLink" xml:space="preserve"><value>درخواست پیوند تازه</value></data>
+  <data name="TotpEnrolTitle" xml:space="preserve"><value>فعال‌سازی تأیید دومرحله‌ای</value></data>
+  <data name="TotpStepAdd" xml:space="preserve"><value>افزودن به برنامه</value></data>
+  <data name="TotpStepVerify" xml:space="preserve"><value>تأیید کد</value></data>
+  <data name="TotpStepRecovery" xml:space="preserve"><value>کدهای بازیابی</value></data>
+  <data name="TotpEnrolIntro" xml:space="preserve"><value>نقش شما به ورود دومرحله‌ای نیاز دارد. یک برنامهٔ احراز هویت (مثل Google Authenticator، Microsoft Authenticator یا FreeOTP) نصب کنید و یکی از این راه‌ها را به کار ببرید:</value></data>
+  <data name="OnThisPhone" xml:space="preserve"><value>روی همین گوشی</value></data>
+  <data name="OpenInAuthenticator" xml:space="preserve"><value>باز کردن در برنامهٔ احراز هویت</value></data>
+  <data name="OtpauthHint" xml:space="preserve"><value>پیوند otpauth:// مستقیم برنامه را باز می‌کند.</value></data>
+  <data name="EnterKeyByHand" xml:space="preserve"><value>وارد کردن دستی کلید</value></data>
+  <data name="Key" xml:space="preserve"><value>کلید</value></data>
+  <data name="CopyKey" xml:space="preserve"><value>رونوشت کلید</value></data>
+  <data name="FromAnotherPhone" xml:space="preserve"><value>از گوشی دیگر</value></data>
+  <data name="QrCodeAlt" xml:space="preserve"><value>کد QR کلید، برای اسکن با برنامهٔ احراز هویت گوشی دیگر</value></data>
+  <data name="SixDigitCode" xml:space="preserve"><value>کد شش‌رقمی برنامه</value></data>
+  <data name="TotpWrongCheckClock" xml:space="preserve"><value>کد درست نیست. ساعت گوشی را بررسی کنید؛ باید خودکار تنظیم شود.</value></data>
+  <data name="Activate" xml:space="preserve"><value>فعال‌سازی</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>کدهای بازیابی را نگه دارید</value></data>
+  <data name="RecoveryCodesWarning" xml:space="preserve"><value>این کدها فقط یک بار نشان داده می‌شوند. اگر گوشی گم شود، هر کد یک بار به جای کد برنامه کار می‌کند. آن‌ها را چاپ کنید یا در جای امنی جدا از گوشی بگذارید.</value></data>
+  <data name="RecoveryCodes" xml:space="preserve"><value>کدهای بازیابی</value></data>
+  <data name="Copy" xml:space="preserve"><value>رونوشت</value></data>
+  <data name="Print" xml:space="preserve"><value>چاپ</value></data>
+  <data name="KeptCodesContinue" xml:space="preserve"><value>آن‌ها را نگه داشتم، ادامه</value></data>
+  <data name="PreferencesSaved" xml:space="preserve"><value>تنظیمات ذخیره شد و در همهٔ صفحه‌ها به کار می‌رود.</value></data>
+  <data name="DisplayPreferences" xml:space="preserve"><value>نمایش</value></data>
+  <data name="Language" xml:space="preserve"><value>زبان</value></data>
+  <data name="CurrencyUnit" xml:space="preserve"><value>واحد مبلغ</value></data>
+  <data name="DigitStyle" xml:space="preserve"><value>شکل ارقام</value></data>
+  <data name="DigitStyleHint" xml:space="preserve"><value>فقط شکل ارقام روی صفحه عوض می‌شود؛ عددهایی که رونوشت می‌کنید همیشه ارقام لاتین دارند.</value></data>
+  <data name="ThemeNote" xml:space="preserve"><value>حالت روشن یا تیره در همین مرورگر نگه داشته می‌شود و از نوار بالا عوض می‌شود.</value></data>
+  <data name="BuildingDefault" xml:space="preserve"><value>پیش‌فرض ساختمان ({0})</value></data>
+  <data name="Language.Fa" xml:space="preserve"><value>فارسی</value></data>
+  <data name="Language.En" xml:space="preserve"><value>English</value></data>
+  <data name="Calendar.Jalali" xml:space="preserve"><value>خورشیدی</value></data>
+  <data name="Calendar.Gregorian" xml:space="preserve"><value>میلادی</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>تغییر گذرواژه</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>گذرواژهٔ کنونی</value></data>
+  <data name="OtherSessionsClosed" xml:space="preserve"><value>پس از تغییر، نشست‌های دیگر شما (مرورگرها و دستگاه‌های دیگر) بسته می‌شوند.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>گذرواژه عوض شد.</value></data>
+  <data name="Field.access.wrong_password" xml:space="preserve"><value>گذرواژهٔ کنونی نادرست است.</value></data>
+  <data name="Field.access.phone_taken" xml:space="preserve"><value>این شماره را حساب دیگری دارد.</value></data>
+  <data name="Field.access.user_name_taken" xml:space="preserve"><value>این نام کاربری پیش‌تر به کار رفته است.</value></data>
+  <data name="Field.access.role_not_assignable" xml:space="preserve"><value>این‌جا فقط مدیر سامانه و حسابرس داده می‌شود.</value></data>
+  <data name="Field.building.already_live" xml:space="preserve"><value>پس از شروع کار عوض نمی‌شود.</value></data>
+  <data name="Field.building.effective_date_too_early" xml:space="preserve"><value>نمی‌تواند پیش از آخرین مقدار ثبت‌شده باشد.</value></data>
+  <data name="Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غیرفعال</value></data>
+  <data name="Status" xml:space="preserve"><value>وضعیت</value></data>
+  <data name="ApartmentFilter.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="ApartmentFilter.Inactive" xml:space="preserve"><value>غیرفعال</value></data>
+  <data name="ApartmentFilter.All" xml:space="preserve"><value>همه</value></data>
+  <data name="AddApartment" xml:space="preserve"><value>افزودن واحد</value></data>
+  <data name="AddFirstApartment" xml:space="preserve"><value>افزودن نخستین واحد</value></data>
+  <data name="LoadingApartments" xml:space="preserve"><value>بارگذاری واحدها…</value></data>
+  <data name="NoApartments" xml:space="preserve"><value>هنوز واحدی این‌جا نیست.</value></data>
+  <data name="NoApartmentsHint" xml:space="preserve"><value>هر واحد را با متراژ، پارکینگ و انباری بیفزایید؛ سهم هزینه‌ها بر پایهٔ همین‌هاست.</value></data>
+  <data name="TodaysValues" xml:space="preserve"><value>{0} واحد؛ مقدارهای امروز.</value></data>
+  <data name="Apartment" xml:space="preserve"><value>واحد</value></data>
+  <data name="ApartmentTitle" xml:space="preserve"><value>واحد {0}</value></data>
+  <data name="ApartmentNumber" xml:space="preserve"><value>شمارهٔ واحد</value></data>
+  <data name="ApartmentNumberTaken" xml:space="preserve"><value>واحد {0} از پیش هست.</value></data>
+  <data name="Floor" xml:space="preserve"><value>طبقه</value></data>
+  <data name="FloorOptional" xml:space="preserve"><value>طبقه (اختیاری)</value></data>
+  <data name="AreaM2" xml:space="preserve"><value>متراژ (متر مربع)</value></data>
+  <data name="ParkingSpaces" xml:space="preserve"><value>پارکینگ</value></data>
+  <data name="StorageUnits" xml:space="preserve"><value>انباری</value></data>
+  <data name="NotANumber" xml:space="preserve"><value>عدد نیست.</value></data>
+  <data name="NotAWholeNumber" xml:space="preserve"><value>عدد درست نیست.</value></data>
+  <data name="Note" xml:space="preserve"><value>یادداشت</value></data>
+  <data name="NoteOptional" xml:space="preserve"><value>یادداشت (اختیاری)</value></data>
+  <data name="ValuesValidFrom" xml:space="preserve"><value>مقدارها از تاریخ</value></data>
+  <data name="ValuesValidFromHint" xml:space="preserve"><value>معمولاً تاریخ شروع کار ساختمان.</value></data>
+  <data name="AllApartments" xml:space="preserve"><value>همهٔ واحدها</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>ذخیرهٔ تغییرها</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>غیرفعال کردن</value></data>
+  <data name="ConfirmDeactivate" xml:space="preserve"><value>واحد {0} غیرفعال شود؟ پیشینه‌اش می‌ماند و سهم هزینهٔ تازه نمی‌گیرد.</value></data>
+  <data name="ApartmentActivated" xml:space="preserve"><value>واحد دوباره فعال شد.</value></data>
+  <data name="ApartmentDeactivated" xml:space="preserve"><value>واحد غیرفعال شد.</value></data>
+  <data name="AreaParkingStorage" xml:space="preserve"><value>متراژ، پارکینگ و انباری</value></data>
+  <data name="HistoryNotRewritten" xml:space="preserve"><value>مقدار تازه از تاریخ خودش به بعد اعمال می‌شود؛ دوره‌های پیشین دست نمی‌خورند.</value></data>
+  <data name="NewValues" xml:space="preserve"><value>مقدارهای تازه</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>از تاریخ</value></data>
+  <data name="ValidFromNotBeforeLatest" xml:space="preserve"><value>نه پیش از آخرین تغییر.</value></data>
+  <data name="Record" xml:space="preserve"><value>ثبت</value></data>
+  <data name="ValuesRecorded" xml:space="preserve"><value>مقدارهای تازه ثبت شد.</value></data>
+  <data name="GoLiveFixed" xml:space="preserve"><value>ساختمان از این تاریخ کار می‌کند و تاریخ دیگر عوض نمی‌شود.</value></data>
+  <data name="Search" xml:space="preserve"><value>جست‌وجو</value></data>
+  <data name="NoSearchResults" xml:space="preserve"><value>چیزی با این جست‌وجو پیدا نشد.</value></data>
+  <data name="PeopleSearchHint" xml:space="preserve"><value>نام، تلفن یا ایمیل</value></data>
+  <data name="UsersSearchHint" xml:space="preserve"><value>نام، نام کاربری یا تلفن</value></data>
+  <data name="AddPerson" xml:space="preserve"><value>افزودن شخص</value></data>
+  <data name="NoPeople" xml:space="preserve"><value>هنوز کسی ثبت نشده است.</value></data>
+  <data name="NoPeopleHint" xml:space="preserve"><value>نخست مالکان و ساکنان را بیفزایید، سپس در «سکونت و مالکیت» آن‌ها را به واحدها پیوند دهید.</value></data>
+  <data name="Name" xml:space="preserve"><value>نام</value></data>
+  <data name="Phone" xml:space="preserve"><value>تلفن</value></data>
+  <data name="Email" xml:space="preserve"><value>ایمیل</value></data>
+  <data name="UserName" xml:space="preserve"><value>نام کاربری</value></data>
+  <data name="UserAccount" xml:space="preserve"><value>حساب کاربری</value></data>
+  <data name="HasAccount" xml:space="preserve"><value>دارد</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>ندارد</value></data>
+  <data name="MobilePhoneOptional" xml:space="preserve"><value>تلفن همراه (اختیاری؛ برای ساختن حساب لازم است)</value></data>
+  <data name="PersonPhoneHint" xml:space="preserve"><value>شمارهٔ تلفن نام ورود حساب است.</value></data>
+  <data name="AllPeople" xml:space="preserve"><value>همهٔ اشخاص</value></data>
+  <data name="Details" xml:space="preserve"><value>مشخصات</value></data>
+  <data name="NoAccountExplained" xml:space="preserve"><value>این شخص حساب ندارد. با حساب، سهم‌ها و پرداخت‌های خودش را می‌بیند و رسید پرداخت می‌فرستد. حساب اختیاری است: همهٔ کارهای مالی بی حساب هم با مدیر انجام می‌شود.</value></data>
+  <data name="CreateAccountAndCode" xml:space="preserve"><value>ساختن حساب و کد دعوت</value></data>
+  <data name="ResetCode" xml:space="preserve"><value>کد بازنشانی گذرواژه</value></data>
+  <data name="NewInvitationCode" xml:space="preserve"><value>کد دعوت تازه</value></data>
+  <data name="ChangeAccountPhone" xml:space="preserve"><value>تغییر تلفن حساب</value></data>
+  <data name="ChangePhone" xml:space="preserve"><value>تغییر تلفن</value></data>
+  <data name="CurrentPhone" xml:space="preserve"><value>تلفن کنونی</value></data>
+  <data name="NewPhone" xml:space="preserve"><value>تلفن تازه</value></data>
+  <data name="PhoneChangeIntro" xml:space="preserve"><value>تلفن، نام ورود و شناسهٔ حساب است. اتصال‌های پیام‌رسانی که با تلفن قبلی ساخته شده‌اند معلق می‌شوند.</value></data>
+  <data name="PhoneChangeAudit" xml:space="preserve"><value>تغییر در گزارش رویدادها با چهار رقم آخر ثبت می‌شود. تلفن مدیر سامانه، مدیر ساختمان و حسابرس را فقط مدیر سامانه عوض می‌کند.</value></data>
+  <data name="PhoneChanged" xml:space="preserve"><value>تلفن عوض شد.</value></data>
+  <data name="InvitationCodeFor" xml:space="preserve"><value>کد دعوت {0}</value></data>
+  <data name="ResetCodeFor" xml:space="preserve"><value>کد بازنشانی گذرواژهٔ {0}</value></data>
+  <data name="NoTenuresForPerson" xml:space="preserve"><value>هنوز به واحدی پیوند نخورده است.</value></data>
+  <data name="Kind" xml:space="preserve"><value>نوع</value></data>
+  <data name="Share" xml:space="preserve"><value>سهم</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}٪</value></data>
+  <data name="TenureKind.Ownership" xml:space="preserve"><value>مالکیت</value></data>
+  <data name="TenureKind.Residency" xml:space="preserve"><value>سکونت</value></data>
+  <data name="NewUser" xml:space="preserve"><value>کاربر تازه</value></data>
+  <data name="NewUserIntro" xml:space="preserve"><value>برای مالکان و ساکنان، حساب را از صفحهٔ «اشخاص» بسازید تا به شخص پیوند بخورد. این‌جا برای حسابرس یا مدیر سامانهٔ دیگر است.</value></data>
+  <data name="CreateAndGetCode" xml:space="preserve"><value>ساختن و گرفتن کد دعوت</value></data>
+  <data name="AssignRoleAfterInvite" xml:space="preserve"><value>پس از ساختن حساب، نقش را در صفحهٔ کاربر بدهید.</value></data>
+  <data name="GoToUser" xml:space="preserve"><value>رفتن به صفحهٔ کاربر</value></data>
+  <data name="RolesToday" xml:space="preserve"><value>نقش‌های امروز</value></data>
+  <data name="TwoStep" xml:space="preserve"><value>تأیید دومرحله‌ای</value></data>
+  <data name="On" xml:space="preserve"><value>فعال</value></data>
+  <data name="Invited" xml:space="preserve"><value>دعوت شده</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>موقتاً قفل</value></data>
+  <data name="AllUsers" xml:space="preserve"><value>همهٔ کاربران</value></data>
+  <data name="OpenPerson" xml:space="preserve"><value>دیدن پروندهٔ شخص</value></data>
+  <data name="Roles" xml:space="preserve"><value>نقش‌ها</value></data>
+  <data name="Role" xml:space="preserve"><value>نقش</value></data>
+  <data name="NoRoleAssignments" xml:space="preserve"><value>نقش مدیر سامانه یا حسابرس ندارد.</value></data>
+  <data name="RoleChangeRefresh" xml:space="preserve"><value>تغییر نقش، نشست‌های باز کاربر را در یک دقیقه نو می‌کند.</value></data>
+  <data name="ManagerByHandover" xml:space="preserve"><value>مدیر ساختمان فقط با تحویل‌وتحول عوض می‌شود.</value></data>
+  <data name="ToOptional" xml:space="preserve"><value>تا (اختیاری)</value></data>
+  <data name="AssignRole" xml:space="preserve"><value>دادن نقش</value></data>
+  <data name="AddRole" xml:space="preserve"><value>+ دادن نقش</value></data>
+  <data name="RoleAssigned" xml:space="preserve"><value>نقش داده شد.</value></data>
+  <data name="End" xml:space="preserve"><value>پایان</value></data>
+  <data name="EndRole" xml:space="preserve"><value>پایان نقش</value></data>
+  <data name="EndRoleIntro" xml:space="preserve"><value>پایان نقش {0} برای {1}.</value></data>
+  <data name="LastDay" xml:space="preserve"><value>آخرین روز</value></data>
+  <data name="ConfirmEndOwnAdministrator" xml:space="preserve"><value>نقش مدیر سامانهٔ خودتان را پایان می‌دهید. ادامه می‌دهید؟</value></data>
+  <data name="RoleEnded" xml:space="preserve"><value>نقش پایان یافت.</value></data>
+  <data name="NewOwnership" xml:space="preserve"><value>مالکیت تازه</value></data>
+  <data name="NewResidency" xml:space="preserve"><value>سکونت تازه</value></data>
+  <data name="AddHeadcount" xml:space="preserve"><value>جمعیت</value></data>
+  <data name="AddVacancy" xml:space="preserve"><value>دورهٔ خالی</value></data>
+  <data name="NoApartmentsForOccupancy" xml:space="preserve"><value>نخست واحدها را بیفزایید (مدیر سامانه).</value></data>
+  <data name="Timeline" xml:space="preserve"><value>نوار زمانی</value></data>
+  <data name="TimelineLabel" xml:space="preserve"><value>نوار زمانی از {0} تا {1}؛ جدول‌های زیر همین دوره‌ها را فهرست می‌کنند.</value></data>
+  <data name="TimelineLegend" xml:space="preserve"><value>روزی که سکونت فعالی ندارد یا در دورهٔ خالی است، خالی حساب می‌شود. نوار راه‌راه یعنی خالی؛ لبهٔ خط‌چین یعنی بی پایان.</value></data>
+  <data name="Range" xml:space="preserve"><value>بازه</value></data>
+  <data name="RangeAll" xml:space="preserve"><value>همهٔ سال‌ها</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>سال {0}</value></data>
+  <data name="Ownership" xml:space="preserve"><value>مالکیت</value></data>
+  <data name="Residency" xml:space="preserve"><value>سکونت</value></data>
+  <data name="Headcount" xml:space="preserve"><value>جمعیت</value></data>
+  <data name="Vacant" xml:space="preserve"><value>خالی</value></data>
+  <data name="VacantPeriods" xml:space="preserve"><value>دوره‌های خالی</value></data>
+  <data name="NoOwnership" xml:space="preserve"><value>مالکیتی ثبت نشده است.</value></data>
+  <data name="NoResidency" xml:space="preserve"><value>سکونتی ثبت نشده است.</value></data>
+  <data name="NoHeadcount" xml:space="preserve"><value>جمعیتی ثبت نشده است.</value></data>
+  <data name="NoVacancy" xml:space="preserve"><value>دورهٔ خالی ثبت نشده است.</value></data>
+  <data name="PersonCount" xml:space="preserve"><value>تعداد نفر</value></data>
+  <data name="PersonsN" xml:space="preserve"><value>{0} نفر</value></data>
+  <data name="Correct" xml:space="preserve"><value>اصلاح</value></data>
+  <data name="Owners" xml:space="preserve"><value>مالکان</value></data>
+  <data name="Owner" xml:space="preserve"><value>مالک</value></data>
+  <data name="Resident" xml:space="preserve"><value>ساکن</value></data>
+  <data name="NameShare" xml:space="preserve"><value>{0} {1}٪</value></data>
+  <data name="NoContactBadge" xml:space="preserve"><value>بی شخص رابط</value></data>
+  <data name="NewOwnershipTitle" xml:space="preserve"><value>مالکیت تازهٔ واحد {0}</value></data>
+  <data name="NewResidencyTitle" xml:space="preserve"><value>سکونت تازهٔ واحد {0}</value></data>
+  <data name="CorrectOwnershipTitle" xml:space="preserve"><value>اصلاح مالکیت واحد {0}</value></data>
+  <data name="CorrectResidencyTitle" xml:space="preserve"><value>اصلاح سکونت واحد {0}</value></data>
+  <data name="EndOwnershipTitle" xml:space="preserve"><value>پایان مالکیت «{0}»</value></data>
+  <data name="EndResidencyTitle" xml:space="preserve"><value>پایان سکونت «{0}»</value></data>
+  <data name="LastDayIncluded" xml:space="preserve"><value>روز پایان هم جزو دوره است.</value></data>
+  <data name="EndTenureNote" xml:space="preserve"><value>اگر بدهی یا بستانکاری بماند، در فهرست «سکونت‌های تسویه‌نشده» می‌آید (با مانده‌ها در M4).</value></data>
+  <data name="EmptyMeansOpen" xml:space="preserve"><value>خالی: بی پایان.</value></data>
+  <data name="OwnersAndShares" xml:space="preserve"><value>مالکان و سهم‌ها</value></data>
+  <data name="SharePercent" xml:space="preserve"><value>سهم (٪)</value></data>
+  <data name="Remove" xml:space="preserve"><value>حذف</value></data>
+  <data name="RemoveOwnerN" xml:space="preserve"><value>حذف مالک {0}</value></data>
+  <data name="AddCoOwner" xml:space="preserve"><value>+ مالک دیگر</value></data>
+  <data name="ShareTotal" xml:space="preserve"><value>جمع: {0}٪</value></data>
+  <data name="SharesTotalNow" xml:space="preserve"><value>جمع سهم‌ها باید 100٪ باشد؛ اکنون {0}٪ است.</value></data>
+  <data name="ChoosePerson" xml:space="preserve"><value>انتخاب کنید…</value></data>
+  <data name="OwnerOccupied" xml:space="preserve"><value>مالک خودش ساکن است (مالک‌نشین)</value></data>
+  <data name="OwnerOccupiedHint" xml:space="preserve"><value>سکونت همین دوره هم ثبت می‌شود و مالکِ با بیشترین سهم، شخص رابط آن است.</value></data>
+  <data name="ContactOptional" xml:space="preserve"><value>شخص رابط (اختیاری)</value></data>
+  <data name="ContactHint" xml:space="preserve"><value>بی شخص رابط، این سکونت «ساکن واحد {0}» نامیده می‌شود. ساکنان فهرست نمی‌شوند؛ فقط شمارشان در «جمعیت» می‌آید.</value></data>
+  <data name="NoContact" xml:space="preserve"><value>— ناشناخته —</value></data>
+  <data name="HeadcountTitle" xml:space="preserve"><value>جمعیت واحد {0}</value></data>
+  <data name="VacancyTitle" xml:space="preserve"><value>دورهٔ خالی واحد {0}</value></data>
+  <data name="ZeroAllowedHint" xml:space="preserve"><value>صفر پذیرفته است: سهم نفری این دوره صفر می‌شود.</value></data>
+  <data name="VacancyHint" xml:space="preserve"><value>روزهای بی سکونت خودبه‌خود خالی‌اند؛ این‌جا خالی بودنِ با وجود سکونت (مثل سفر طولانی) را ثبت کنید.</value></data>
+  <data name="ConfirmDeleteHeadcount" xml:space="preserve"><value>این دورهٔ جمعیت حذف شود؟</value></data>
+  <data name="ConfirmDeleteVacancy" xml:space="preserve"><value>این دورهٔ خالی حذف شود؟</value></data>
+  <data name="OwnershipSaved" xml:space="preserve"><value>مالکیت ذخیره شد.</value></data>
+  <data name="ResidencySaved" xml:space="preserve"><value>سکونت ذخیره شد.</value></data>
+  <data name="HeadcountSaved" xml:space="preserve"><value>جمعیت ذخیره شد.</value></data>
+  <data name="VacancySaved" xml:space="preserve"><value>دورهٔ خالی ذخیره شد.</value></data>
+  <data name="TenureEnded" xml:space="preserve"><value>دوره پایان یافت.</value></data>
+  <data name="NoHomes" xml:space="preserve"><value>هنوز واحدی به حساب شما پیوند نخورده است. به مدیر ساختمان بگویید.</value></data>
+  <data name="Now" xml:space="preserve"><value>اکنون</value></data>
+  <data name="Past" xml:space="preserve"><value>پیشین</value></data>
+  <data name="NothingShownAfter" xml:space="preserve"><value>پس از {0} چیزی از این واحد نشان داده نمی‌شود.</value></data>
+  <data name="MyDetails" xml:space="preserve"><value>مشخصات من</value></data>
+  <data name="AskManagerToChange" xml:space="preserve"><value>برای تغییر نام یا تلفن به مدیر ساختمان بگویید.</value></data>
+  <data name="OwnerWithShare" xml:space="preserve"><value>مالک ({0}٪)</value></data>
+  <data name="KindFrom" xml:space="preserve"><value>{0} از {1}</value></data>
+  <data name="KindFromTo" xml:space="preserve"><value>{0} از {1} تا {2}</value></data>
+  <data name="Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
 </root>
