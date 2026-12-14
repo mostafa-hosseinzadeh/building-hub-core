@@ -21,24 +21,22 @@ public sealed class AppHost : IAsyncDisposable
 
     /// <summary>Starts the API; <paramref name="settings"/> and <paramref name="services"/> add to the test defaults.</summary>
     public static async Task<AppHost> StartAsync(
-        PostgresFixture postgres,
+        DatabaseFixture database,
         IReadOnlyDictionary<string, string?>? settings = null,
         Action<IServiceCollection>? services = null)
     {
-        ArgumentNullException.ThrowIfNull(postgres);
+        ArgumentNullException.ThrowIfNull(database);
         var clock = new TestClock();
-        var all = new Dictionary<string, string?>
-        {
-            ["Setup:Code"] = SetupCode,
-            ["RateLimiting:SensitivePermitsPerMinute"] = "1000",
-        };
+        var all = database.Settings();
+        all["Setup:Code"] = SetupCode;
+        all["RateLimiting:SensitivePermitsPerMinute"] = "1000";
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             all[key] = value;
         }
 
         var factory = new ApiFactory(
-            await postgres.CreateMigratedDatabaseAsync(),
+            await database.CreateMigratedDatabaseAsync(),
             all,
             collection =>
             {

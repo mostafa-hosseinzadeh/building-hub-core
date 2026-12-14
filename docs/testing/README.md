@@ -9,7 +9,7 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 | `BuildingHub.Domain.Tests` | Unit (most tests) | xUnit | Allocation engine (including property tests over random inputs, written with plain xUnit theories and a seeded random generator), ledger posting rules, rule versions, calendar, money formatting |
 | `BuildingHub.Application.Tests` | Unit with fakes | xUnit | Use case flows, authorization decisions, error codes (added with the first use case) |
 | `BuildingHub.Infrastructure.Tests` | Unit, no Docker | xUnit | Statement rendering (golden images, PDF), bidi line layout, parsers |
-| `BuildingHub.Integration.Tests` | API + real PostgreSQL | xUnit, `WebApplicationFactory`, Testcontainers | Endpoints per role, transactions, triggers, idempotency, concurrency, migrations up and down, trial balance zero after each test |
+| `BuildingHub.Integration.Tests` | API + real PostgreSQL or SQL Server | xUnit, `WebApplicationFactory`, Testcontainers | Endpoints per role, transactions, triggers, idempotency, concurrency, migrations up and down, trial balance zero after each test |
 | `BuildingHub.Architecture.Tests` | Rules | ArchUnitNET | Layer directions, endpoint metadata, route prefix, no `PersianCalendar`, no `DateTime.Now` |
 | `BuildingHub.Web.Client.Tests` | Component and integration (most frontend tests) | bUnit | Forms, validation, RTL layout classes, Jalali date picker, number input with Persian digits, screens with a fake API |
 | `BuildingHub.E2E.Tests` | End to end (few) | Playwright for .NET, Deque.AxeCore.Playwright | Main journeys in fa and en, axe checks per page, PNG and PDF statement smoke tests |
@@ -26,14 +26,14 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 
 ## Database tests
 
-Testcontainers starts PostgreSQL in Docker for integration tests; each test class gets a fresh database from a migrated template (TEST-26, TEST-27).
+Testcontainers starts PostgreSQL 17 in Docker for integration tests, or SQL Server 2022 when `BUILDINGHUB_TEST_DATABASE=SqlServer` (ADR 0017); each test class gets a fresh database from a migrated template (TEST-26, TEST-27).
 
 ## Gates
 
 | Gate | Runs |
 | --- | --- |
 | pre-push hook | format check, build, every test that needs no Docker |
-| `./build/ci.sh` | everything above plus integration, bUnit, E2E, licence and vulnerability scans, DCO check, WebAssembly size budget, migrations against a disposable database |
+| `./build/ci.sh` | everything above plus integration (on PostgreSQL, then again on SQL Server), bUnit, E2E, licence and vulnerability scans, DCO check, WebAssembly size budget, migrations against a disposable database |
 | `./build/release.sh` | clean checkout of the tag, full ci.sh inside a container, then image build |
 
 Test reports (`docs/test-reports/vX.Y.0.md`) are committed for minor releases only: summary per project, coverage, ASVS checklist result, performance numbers, accessibility manual pass.

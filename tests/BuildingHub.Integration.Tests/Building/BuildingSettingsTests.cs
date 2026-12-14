@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 namespace BuildingHub.Integration.Tests.Building;
 
 /// <summary>Building settings (R-0001 FR-1). Its own class, because it makes the building live.</summary>
-public sealed class BuildingSettingsTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class BuildingSettingsTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
     }
 
@@ -31,7 +31,7 @@ public sealed class BuildingSettingsTests(PostgresFixture postgres) : IAsyncLife
         Assert.Equal(("Renamed Tower", "Asia/Tehran", CurrencyUnit.Irr, DigitStyle.Persian), (changed.Name, changed.TimeZone, changed.DefaultCurrencyUnit, changed.DefaultDigits));
         Assert.True(await _host.WithDbAsync(db => db.AuditEvents.AnyAsync(e => e.Action == "building.settings_changed" && e.ActingRole == "Administrator")));
 
-        await _host.WithDbAsync(db => db.Database.ExecuteSqlRawAsync("""UPDATE "Building"."Building" SET "IsLive" = true""", TestContext.Current.CancellationToken));
+        await _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Building"."Building" SET "IsLive" = {true}""", TestContext.Current.CancellationToken));
         using var moved = await admin.PostAsync(
             "building/settings",
             new UpdateBuildingSettingsRequest("Renamed Tower", null, null, new DateOnly(2026, 5, 1), CurrencyUnit.Irr, DigitStyle.Persian));

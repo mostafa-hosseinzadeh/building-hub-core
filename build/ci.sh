@@ -38,8 +38,17 @@ if $fast; then
   exit 0
 fi
 
-step "All tests (integration tests need Docker)"
-dotnet test --solution BuildingHub.slnx -c Release --no-build
+step "All tests, integration tests on PostgreSQL (Docker needed)"
+BUILDINGHUB_TEST_DATABASE=PostgreSql dotnet test --solution BuildingHub.slnx -c Release --no-build
+
+step "Integration tests on SQL Server (ADR 0017)"
+BUILDINGHUB_TEST_DATABASE=SqlServer dotnet test --project tests/BuildingHub.Integration.Tests -c Release --no-build
+
+step "Both engines have a migration for every model change"
+dotnet tool restore >/dev/null
+for project in src/BuildingHub.Infrastructure.Migrations.PostgreSql src/BuildingHub.Infrastructure.Migrations.SqlServer; do
+  dotnet ef migrations has-pending-model-changes --project "$project" --startup-project "$project" --configuration Release --no-build
+done
 
 step "Known vulnerabilities (direct and transitive)"
 report="$(dotnet list BuildingHub.slnx package --vulnerable --include-transitive 2>&1)"

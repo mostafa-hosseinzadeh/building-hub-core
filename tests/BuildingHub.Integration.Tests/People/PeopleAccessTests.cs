@@ -10,7 +10,7 @@ namespace BuildingHub.Integration.Tests.People;
 
 /// <summary>Who may read and change people, tenures and occupancy, per role (R-0004 FR-3, FR-6, NFR-1). What past
 /// managers, owners and residents read is in <see cref="DataScopeTests"/>.</summary>
-public sealed class PeopleAccessTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
     private long _apartmentId;
@@ -47,7 +47,7 @@ public sealed class PeopleAccessTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         await StaffAccounts.CreateAsync(_host, "auditor", Role.Auditor);
         await StaffAccounts.CreateAsync(_host, "plainuser", null);

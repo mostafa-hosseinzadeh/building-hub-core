@@ -10,7 +10,7 @@ using Role = BuildingHub.Domain.Access.Role;
 namespace BuildingHub.Integration.Tests.Access;
 
 /// <summary>Accounts, invitations and reset codes (R-0003 FR-2, FR-5, FR-8 to FR-10). Synthetic data only.</summary>
-public sealed class AccountTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string NewPassword = "fresh-pass-6602-q";
     private AppHost _host = null!;
@@ -19,7 +19,7 @@ public sealed class AccountTests(PostgresFixture postgres) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         await StaffAccounts.CreateAsync(_host, "auditor", Role.Auditor);
         _admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);

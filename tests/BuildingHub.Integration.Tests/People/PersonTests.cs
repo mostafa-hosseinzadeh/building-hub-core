@@ -8,14 +8,14 @@ using Microsoft.EntityFrameworkCore;
 namespace BuildingHub.Integration.Tests.People;
 
 /// <summary>People the manager records (R-0002 FR-1, NFR-1).</summary>
-public sealed class PersonTests(PostgresFixture postgres) : IAsyncLifetime
+public sealed class PersonTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
     private ApiClient _manager = null!;
 
     public async ValueTask InitializeAsync()
     {
-        _host = await AppHost.StartAsync(postgres);
+        _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
         _manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
     }
