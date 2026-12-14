@@ -38,7 +38,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         var a = await PersonAsync(_manager, "Sample Owner A");
         var b = await PersonAsync(_manager, "Sample Owner B");
 
-        using var response = await _manager.PostAsync("people/tenures", Ownership(_apartment5, Farvardin1403, new(a, 50m), new(b, 40m)));
+        using var response = await _manager.PostAsync("buildings/sample-tower/people/tenures", Ownership(_apartment5, Farvardin1403, new(a, 50m), new(b, 40m)));
 
         await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "people.coowner_shares_not_100");
         Assert.Equal(0, await _host.WithDbAsync(db => db.Tenures.CountAsync()));
@@ -50,17 +50,17 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
     {
         var first = await CreateAsync(Residency(_apartment5, Farvardin1403));
 
-        using var refused = await _manager.PostAsync("people/tenures", Residency(_apartment5, Farvardin1404));
+        using var refused = await _manager.PostAsync("buildings/sample-tower/people/tenures", Residency(_apartment5, Farvardin1404));
         await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Conflict, "people.tenure_overlap");
 
-        var ended = await _manager.PostOkAsync<TenureSummary>($"people/tenures/{first.Id}/end", new EndTenureRequest(LastOf1403));
+        var ended = await _manager.PostOkAsync<TenureSummary>($"buildings/sample-tower/people/tenures/{first.Id}/end", new EndTenureRequest(LastOf1403));
         Assert.Equal(LastOf1403, ended.ToDate);
 
         var second = await CreateAsync(Residency(_apartment5, Farvardin1404));
         Assert.Null(second.ToDate);
 
         // Moving the second residency back into the first is refused as well.
-        using var moved = await _manager.PostAsync($"people/tenures/{second.Id}/update", new UpdateTenureRequest(LastOf1403, null, null, null));
+        using var moved = await _manager.PostAsync($"buildings/sample-tower/people/tenures/{second.Id}/update", new UpdateTenureRequest(LastOf1403, null, null, null));
         await ApiClient.AssertProblemAsync(moved, HttpStatusCode.Conflict, "people.tenure_overlap");
 
         var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "people.tenure_ended"));
@@ -84,8 +84,8 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         await CreateAsync(Residency(_apartment5, Farvardin1403));
 
         var error = await Assert.ThrowsAnyAsync<DbException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""
-            INSERT INTO "People"."Tenure" ("ApartmentId", "Kind", "FromDate", "CreatedAt")
-            VALUES ({_apartment5}, 'Residency', {Farvardin1404}, {DateTimeOffset.UtcNow})
+            INSERT INTO "People"."Tenure" ("TenantId", "ApartmentId", "Kind", "FromDate", "CreatedAt")
+            VALUES ((SELECT "Id" FROM "Tenancy"."Tenant"), {_apartment5}, 'Residency', {Farvardin1404}, {DateTimeOffset.UtcNow})
             """)));
 
         DatabaseErrors.AssertOverlap(error, "EX_Tenure_NoOverlap");
@@ -97,7 +97,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         var a = await PersonAsync(_manager, "Sample Owner A");
         var b = await PersonAsync(_manager, "Sample Owner B");
 
-        using var response = await _manager.PostAsync("people/tenures", Ownership(_apartment5, Farvardin1403, new(a, 40m), new(b, 60m)) with { OwnerOccupied = true });
+        using var response = await _manager.PostAsync("buildings/sample-tower/people/tenures", Ownership(_apartment5, Farvardin1403, new(a, 40m), new(b, 60m)) with { OwnerOccupied = true });
         Assert.True(response.IsSuccessStatusCode);
         var created = (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<CreateTenureResponse>(response.Content, TestContext.Current.CancellationToken))!;
 
@@ -113,7 +113,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
     {
         var created = await CreateAsync(Residency(_apartment5, Farvardin1403));
 
-        var read = await _manager.GetOkAsync<TenureSummary>($"people/tenures/{created.Id}");
+        var read = await _manager.GetOkAsync<TenureSummary>($"buildings/sample-tower/people/tenures/{created.Id}");
 
         Assert.Null(read.ContactPersonId);
         Assert.Null(read.ContactPersonName);
@@ -124,7 +124,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task Unknown_apartments_and_people_are_field_errors()
     {
-        using var response = await _manager.PostAsync("people/tenures", Ownership(999_999, Farvardin1403, new CoOwnerShare(888_888, 100m)));
+        using var response = await _manager.PostAsync("buildings/sample-tower/people/tenures", Ownership(999_999, Farvardin1403, new CoOwnerShare(888_888, 100m)));
 
         var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
         var fields = problem.GetProperty("errors").EnumerateArray().Select(e => (e.GetProperty("field").GetString(), e.GetProperty("code").GetString()));
@@ -138,8 +138,8 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         await CreateAsync(Residency(_apartment5, Farvardin1403, LastOf1403, contact));
         await CreateAsync(Residency(_apartment5, Farvardin1404));
 
-        var forPerson = await _manager.GetOkAsync<PagedList<TenureSummary>>($"people/tenures?personId={contact}");
-        var activeIn1404 = await _manager.GetOkAsync<PagedList<TenureSummary>>($"people/tenures?apartmentId={_apartment5}&activeOn={Farvardin1404:yyyy-MM-dd}");
+        var forPerson = await _manager.GetOkAsync<PagedList<TenureSummary>>($"buildings/sample-tower/people/tenures?personId={contact}");
+        var activeIn1404 = await _manager.GetOkAsync<PagedList<TenureSummary>>($"buildings/sample-tower/people/tenures?apartmentId={_apartment5}&activeOn={Farvardin1404:yyyy-MM-dd}");
 
         Assert.Equal(contact, Assert.Single(forPerson.Items).ContactPersonId);
         Assert.Equal(Farvardin1404, Assert.Single(activeIn1404.Items).FromDate);
@@ -160,12 +160,12 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         await CreateAsync(Ownership(_apartment5, today.AddDays(30), new CoOwnerShare(person, 100m)));
 
         using var client = await StaffAccounts.SignInAsync(_host, "resident", StaffAccounts.Password);
-        var session = await client.GetSessionAsync();
+        var session = await client.GetOkAsync<BuildingSessionResponse>("buildings/sample-tower/access/session");
 
         // The residency has ended and still gives the role (R-0004 FR-5); the ownership has not started yet.
         Assert.Equal([Role.Resident], session.Roles);
     }
 
     private async Task<TenureSummary> CreateAsync(CreateTenureRequest request) =>
-        Assert.Single((await _manager.PostOkAsync<CreateTenureResponse>("people/tenures", request)).Tenures);
+        Assert.Single((await _manager.PostOkAsync<CreateTenureResponse>("buildings/sample-tower/people/tenures", request)).Tenures);
 }

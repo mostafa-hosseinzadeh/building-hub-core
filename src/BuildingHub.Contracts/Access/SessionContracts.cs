@@ -27,17 +27,26 @@ public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
 /// it changes when the user signs in or out, so the client reads the session again after both.
 /// <paramref name="Preferences"/> is null when signed out. <paramref name="PasswordResetByEmail"/> says whether
 /// "forgot password" can send an email; when false, the page explains that a manager or administrator can issue a
-/// reset code (R-0003 AC-2).</summary>
+/// reset code (R-0003 AC-2). <paramref name="Roles"/> are the platform roles (the administrator);
+/// <paramref name="Buildings"/> lists the buildings the user holds a role in, whose roles come from
+/// <c>GET buildings/{route}/access/session</c> (ADR 0020).</summary>
 public sealed record SessionResponse(
     bool IsAuthenticated,
     long? UserId,
     string? DisplayName,
     IReadOnlyList<Role> Roles,
+    IReadOnlyList<SessionBuilding> Buildings,
     bool TotpEnrolmentRequired,
     bool SetupRequired,
     string AntiforgeryToken,
     UserPreferences? Preferences,
     bool PasswordResetByEmail);
+
+/// <summary>A building the user belongs to, for the building switcher (R-0023 FR-8).</summary>
+public sealed record SessionBuilding(string Route, string Name);
+
+/// <summary>The signed-in user in one building: the building's route and name, and the user's roles there.</summary>
+public sealed record BuildingSessionResponse(string Route, string Name, IReadOnlyList<Role> Roles);
 
 /// <summary>TOTP enrolment data. <c>SharedKey</c> is the secret in groups of four, for typing into an authenticator app
 /// by hand; <c>AuthenticatorUri</c> is the <c>otpauth://</c> link, which on a phone opens the authenticator app

@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Tenancy;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -29,23 +30,31 @@ internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<Rol
         entity.MapTracked();
         entity.MapEnumAsText(a => a.Role, nameof(RoleAssignment.Role));
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
-        entity.HasIndex(a => new { a.UserId, a.Role, a.FromDate });
-        // No overlapping assignments of one role to one user: the migration adds EX_RoleAssignment_NoOverlap.
+        entity.HasOne<Tenant>().WithMany().HasForeignKey(a => a.TenantId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(a => new { a.TenantId, a.UserId, a.Role, a.FromDate });
+        // The administrator is a platform role, held without a building; every other assigned role belongs to one
+        // building (ADR 0020).
+        entity.ToTable(t => t.HasCheckConstraint("CK_RoleAssignment_Tenant", "(\"Role\" = 'Administrator' AND \"TenantId\" IS NULL) OR (\"Role\" <> 'Administrator' AND \"TenantId\" IS NOT NULL)"));
+        // No overlapping assignments of one role to one user in one building: the migration adds EX_RoleAssignment_NoOverlap.
         entity.ToTable(t => t.HasCheckConstraint("CK_RoleAssignment_Dates", "\"ToDate\" IS NULL OR \"ToDate\" >= \"FromDate\""));
     }
 }
 
 internal sealed class ManagementTermConfiguration : IEntityTypeConfiguration<ManagementTerm>
 {
+    /// <summary>One open management term per building.</summary>
+    public const string OpenIndex = "IX_ManagementTerm_Open";
+
     public void Configure(EntityTypeBuilder<ManagementTerm> entity)
     {
         entity.ToTable("ManagementTerm", "Access");
-        entity.MapTracked();
+        entity.MapTenantOwned();
         entity.Ignore(t => t.IsOpen);
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(t => t.UserId);
+        // One open term per building (R-0004 FR-2).
+        entity.HasIndex(t => t.TenantId).IsUnique().HasFilter("\"EndedAt\" IS NULL").HasDatabaseName(OpenIndex);
         entity.ToTable(t => t.HasCheckConstraint("CK_ManagementTerm_Dates", "\"EndedAt\" IS NULL OR \"EndedAt\" >= \"StartedAt\""));
-        // One open term (R-0004 FR-2): the migration adds the unique index IX_ManagementTerm_Open on (true) WHERE "EndedAt" IS NULL.
     }
 }
 

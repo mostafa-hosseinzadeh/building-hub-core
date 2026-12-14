@@ -22,18 +22,18 @@ public sealed class BuildingSettingsTests(DatabaseFixture database) : IAsyncLife
     [Fact]
     public async Task Settings_changes_are_audited_and_the_go_live_date_is_fixed_once_live()
     {
-        using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
+        using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
 
-        var changed = await admin.PostOkAsync<BuildingResponse>(
-            "building/settings",
+        var changed = await manager.PostOkAsync<BuildingResponse>(
+            "buildings/sample-tower/settings",
             new UpdateBuildingSettingsRequest("Renamed Tower", null, null, new DateOnly(2026, 4, 1), CurrencyUnit.Irr, DigitStyle.Persian));
 
         Assert.Equal(("Renamed Tower", "Asia/Tehran", CurrencyUnit.Irr, DigitStyle.Persian), (changed.Name, changed.TimeZone, changed.DefaultCurrencyUnit, changed.DefaultDigits));
-        Assert.True(await _host.WithDbAsync(db => db.AuditEvents.AnyAsync(e => e.Action == "building.settings_changed" && e.ActingRole == "Administrator")));
+        Assert.True(await _host.WithDbAsync(db => db.AuditEvents.AnyAsync(e => e.Action == "building.settings_changed" && e.ActingRole == "Manager")));
 
         await _host.WithDbAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Building"."Building" SET "IsLive" = {true}""", TestContext.Current.CancellationToken));
-        using var moved = await admin.PostAsync(
-            "building/settings",
+        using var moved = await manager.PostAsync(
+            "buildings/sample-tower/settings",
             new UpdateBuildingSettingsRequest("Renamed Tower", null, null, new DateOnly(2026, 5, 1), CurrencyUnit.Irr, DigitStyle.Persian));
         var problem = await ApiClient.AssertProblemAsync(moved, HttpStatusCode.BadRequest, "validation.invalid_request");
         Assert.Contains("building.already_live", problem.GetRawText(), StringComparison.Ordinal);

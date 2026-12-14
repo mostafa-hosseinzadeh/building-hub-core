@@ -1,24 +1,27 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Building = BuildingHub.Domain.Buildings.Building;
 
 namespace BuildingHub.Application.Buildings;
 
 /// <summary>
-/// The setup wizard (R-0001 FR-4): creates the building, the first administrator and the first management term in one
-/// transaction. The fixed chart of accounts and the funds join this step in milestone 2 (plan step M2).
+/// The setup wizard (R-0001 FR-4): creates the first building (its tenant with the route, and its settings), the
+/// administrator and the building's first management term in one transaction. Refused once any building exists;
+/// step T.2 replaces it with the installation wizard and buildings created by the administrator (R-0023). The fixed chart of accounts and the funds join this step in milestone 2 (plan step M2).
 /// The caller checks the one-time setup code before calling.
 /// </summary>
-public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog audit, TimeProvider clock)
+public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog audit, TenantScope tenant, TimeProvider clock)
 {
-    /// <summary>The unique index that allows a single building row.</summary>
-    public const string SingleBuildingIndex = "IX_Building_Single";
+    /// <summary>The unique index on building routes: two setups racing with the same route meet here.</summary>
+    public const string RouteIndex = "IX_Tenant_Route";
 
     public async Task<Result<SetupResponse>> ExecuteAsync(SetupRequest request, CancellationToken cancellationToken)
     {
@@ -33,7 +36,7 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
         {
             return await db.InTransactionAsync(token => CreateAsync(request, token), cancellationToken);
         }
-        catch (DbUpdateException e) when (db.IsUniqueViolation(e, SingleBuildingIndex))
+        catch (DbUpdateException e) when (db.IsUniqueViolation(e, RouteIndex))
         {
             return new DomainError(BuildingErrors.AlreadyExists);
         }
@@ -50,6 +53,7 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
         {
             var building = CreateBuilding(request.Building);
             errors.AddRange(building.Errors.Select(e => e.Under("building")));
+            errors.AddRange(Tenant.Create(request.Building.Route).Errors.Select(e => e.Under("building")));
         }
 
         if (request.Administrator is null)
@@ -67,10 +71,15 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
 
     private async Task<Result<SetupResponse>> CreateAsync(SetupRequest request, CancellationToken token)
     {
-        if (await db.Buildings.AnyAsync(token))
+        if (await db.Tenants.AnyAsync(token))
         {
             return new DomainError(BuildingErrors.AlreadyExists);
         }
+
+        var created = Tenant.Create(request.Building.Route).Value;
+        db.Tenants.Add(created);
+        await db.SaveAsync(token);
+        tenant.Enter(created.Id, created.Route);
 
         var building = CreateBuilding(request.Building).Value;
         db.Buildings.Add(building);
@@ -100,6 +109,7 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
 
         audit.Record("building.setup", nameof(Building), building.Id, new
         {
+            created.Route,
             building.Name,
             building.TimeZone,
             building.GoLiveDate,
@@ -108,7 +118,7 @@ public sealed class SetupBuilding(IAppDb db, IUserAccounts accounts, AuditLog au
         });
         await db.SaveAsync(token);
 
-        return new SetupResponse(building.Id, administrator.Value, managerId);
+        return new SetupResponse(building.Id, created.Route, administrator.Value, managerId);
     }
 
     private static Result<Building> CreateBuilding(BuildingSetup input) => Building.Create(

@@ -12,6 +12,8 @@ internal static class Problems
         [ErrorCodes.BuildingNotSetUp] = StatusCodes.Status409Conflict,
         [ErrorCodes.ApartmentNumberTaken] = StatusCodes.Status409Conflict,
         [ErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [ErrorCodes.TenantBuildingNotFound] = StatusCodes.Status404NotFound,
+        [ErrorCodes.RouteTaken] = StatusCodes.Status409Conflict,
         [ErrorCodes.TenureOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.HeadcountOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.VacancyOverlap] = StatusCodes.Status409Conflict,

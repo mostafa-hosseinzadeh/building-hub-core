@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Integration.Tests.Access;
 
-/// <summary>The audit log is append-only and hash-chained (docs/security/README.md).</summary>
+/// <summary>The audit log is append-only and hash-chained, one chain per building and one for the platform
+/// (docs/security/README.md; ADR 0020).</summary>
 public sealed class AuditChainTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
@@ -21,17 +22,23 @@ public sealed class AuditChainTests(DatabaseFixture database) : IAsyncLifetime
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();
 
     [Fact]
-    public async Task Every_event_links_to_the_one_before_it()
+    [Trait("AC", "R-0023.AC-4")]
+    public async Task Every_event_links_to_the_one_before_it_in_its_own_chain()
     {
-        var events = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().OrderBy(e => e.Id).ToListAsync());
+        var events = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking().OrderBy(e => e.Id).ToListAsync());
 
-        Assert.True(events.Count >= 3);
-        Assert.Null(events[0].PreviousHash);
-        string? previous = null;
-        foreach (var audit in events)
+        // Setup writes to the building's chain, sign-in to the platform's (ADR 0020).
+        var chains = events.GroupBy(e => e.TenantId).ToList();
+        Assert.Equal(2, chains.Count);
+        foreach (var chain in chains)
         {
-            Assert.True(audit.Verify(previous), $"event {audit.Id} ({audit.Action}) does not verify");
-            previous = audit.Hash;
+            Assert.Null(chain.First().PreviousHash);
+            string? previous = null;
+            foreach (var audit in chain)
+            {
+                Assert.True(audit.Verify(previous), $"event {audit.Id} ({audit.Action}) does not verify in chain {chain.Key}");
+                previous = audit.Hash;
+            }
         }
     }
 

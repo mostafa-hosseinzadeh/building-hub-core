@@ -6,10 +6,13 @@ namespace BuildingHub.Infrastructure.Persistence.Configurations;
 
 internal sealed class BuildingConfiguration : IEntityTypeConfiguration<Building>
 {
+    /// <summary>One settings row per building.</summary>
+    public const string SingleIndex = "IX_Building_Single";
+
     public void Configure(EntityTypeBuilder<Building> entity)
     {
         entity.ToTable("Building", "Building");
-        entity.MapTracked();
+        entity.MapTenantOwned();
         entity.Property(b => b.Name).HasMaxLength(Building.NameMaxLength).IsRequired();
         entity.Property(b => b.Address).HasMaxLength(Building.AddressMaxLength);
         entity.Property(b => b.TimeZone).HasMaxLength(64).IsRequired();
@@ -20,23 +23,25 @@ internal sealed class BuildingConfiguration : IEntityTypeConfiguration<Building>
             t.HasCheckConstraint("CK_Building_FiscalYearStartMonth", "\"FiscalYearStartMonth\" BETWEEN 1 AND 12");
             t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 31");
         });
-        // A single building (R-0001 FR-1): the migration adds the unique index IX_Building_Single on (true).
+        // One settings row per building (ADR 0020).
+        entity.HasIndex(b => b.TenantId).IsUnique().HasDatabaseName(SingleIndex);
     }
 }
 
 internal sealed class ApartmentConfiguration : IEntityTypeConfiguration<Apartment>
 {
-    /// <summary>Unique apartment numbers (R-0001 AC-2).</summary>
+    /// <summary>Unique apartment numbers within a building (R-0001 AC-2).</summary>
     public const string NumberIndex = "IX_Apartment_Number";
 
     public void Configure(EntityTypeBuilder<Apartment> entity)
     {
         entity.ToTable("Apartment", "Building");
-        entity.MapTracked();
+        entity.MapTenantOwned();
         entity.Property(a => a.Number).HasMaxLength(Apartment.NumberMaxLength).IsRequired();
         entity.Property(a => a.Note).HasMaxLength(Apartment.NoteMaxLength);
-        entity.HasIndex(a => a.Number).IsUnique().HasDatabaseName(NumberIndex);
-        entity.HasMany(a => a.AttributeValues).WithOne().HasForeignKey(v => v.ApartmentId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(a => new { a.TenantId, a.Number }).IsUnique().HasDatabaseName(NumberIndex);
+        entity.HasMany(a => a.AttributeValues).WithOne()
+            .HasForeignKey(v => new { v.TenantId, v.ApartmentId }).HasPrincipalKey(a => new { a.TenantId, a.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.Navigation(a => a.AttributeValues).HasField("_attributeValues");
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_Apartment_Floor",
@@ -49,7 +54,7 @@ internal sealed class ApartmentAttributeValueConfiguration : IEntityTypeConfigur
     public void Configure(EntityTypeBuilder<ApartmentAttributeValue> entity)
     {
         entity.ToTable("ApartmentAttributeValue", "Building");
-        entity.MapTracked();
+        entity.MapTenantOwned();
         entity.MapEnumAsText(v => v.Attribute, nameof(ApartmentAttributeValue.Attribute));
         entity.Property(v => v.Value).HasPrecision(12, 2);
         entity.ToTable(t =>

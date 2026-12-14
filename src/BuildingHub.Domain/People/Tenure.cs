@@ -17,8 +17,11 @@ public sealed record CoOwnerShare(long PersonId, decimal SharePercent);
 /// application checks it and a database exclusion constraint guarantees it. <see cref="ToDate"/> is the last day,
 /// inclusive; null while the tenure runs.
 /// </summary>
-public sealed class Tenure : TrackedEntity
+public sealed class Tenure : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const decimal TotalShare = 100m;
 
     private readonly List<CoOwner> _coOwners = [];
@@ -174,8 +177,11 @@ public sealed class Tenure : TrackedEntity
 
 /// <summary>One owner of an ownership tenure and their share (R-0002 FR-2). Co-owners settle their internal split
 /// outside the system.</summary>
-public sealed class CoOwner : TrackedEntity
+public sealed class CoOwner : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     internal CoOwner(long personId, decimal sharePercent)
     {
         PersonId = personId;

@@ -1,4 +1,4 @@
-@page "/people/{Id:long}"
+@page "/{Building}/people/{Id:long}"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.People
 @using BuildingHub.Web.Client.Api
@@ -14,7 +14,7 @@
    given in person or by phone. *@
 <PageTitle>@(_person?.DisplayName ?? L["NavPeople"])</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
-  <p><a href="people">@L["AllPeople"]</a></p>
+  <p><a href="@Session.Href("people")">@L["AllPeople"]</a></p>
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_person is { } person)
     {
@@ -86,7 +86,7 @@
               {
                 var share = tenure.CoOwners.FirstOrDefault(c => c.PersonId == Id)?.SharePercent;
                 <tr>
-                  <td data-label="@L["Apartment"]"><a href="@($"occupancy?apartment={tenure.ApartmentId}")">@tenure.ApartmentNumber</a></td>
+                  <td data-label="@L["Apartment"]"><a href="@Session.Href($"occupancy?apartment={tenure.ApartmentId}")">@tenure.ApartmentNumber</a></td>
                   <td data-label="@L["Kind"]">@L["TenureKind." + tenure.Kind]</td>
                   <td data-label="@L["From"]">@DateText.Format(tenure.FromDate)</td>
                   <td data-label="@L["To"]">@DateText.Format(tenure.ToDate)</td>
@@ -125,6 +125,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private PersonSummary? _person;
     private PersonDraft _draft = new();
     private IReadOnlyList<TenureSummary> _tenures = [];

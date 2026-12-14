@@ -3,6 +3,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Common;
@@ -10,6 +11,9 @@ namespace BuildingHub.Application.Common;
 /// <summary>The database as use cases see it. Implemented by the DbContext in Infrastructure.</summary>
 public interface IAppDb
 {
+    /// <summary>Buildings as the platform sees them: central, not filtered by building.</summary>
+    DbSet<Tenant> Tenants { get; }
+
     DbSet<Building> Buildings { get; }
 
     DbSet<Apartment> Apartments { get; }

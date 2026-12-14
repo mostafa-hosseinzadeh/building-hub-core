@@ -6,13 +6,26 @@
 @inject SessionState Session
 
 @* The signed-in shell: top bar, menu by role and the page. Sends visitors to setup, sign-in or TOTP enrolment
-   first; the server refuses the calls anyway, this only saves a page of errors. *@
+   first; the server refuses the calls anyway, this only saves a page of errors. A page under a building's route
+   (/{route}/...) loads only after that building is entered; a route that is not one of the user's buildings shows
+   "not found", the same as the server says (ADR 0020). *@
 <div class="shell">
   <a class="skip-link" href="@SkipHref">@L["SkipToContent"]</a>
   <TopBar />
   @if (Session.LoadProblem is { } problem)
   {
     <main class="page" id="content"><ProblemBar Problem="problem" OnRetry="Reload" /></main>
+  }
+  else if (_notFound)
+  {
+    <div class="layout">
+      <NavMenu />
+      <main class="page" id="content">
+        <h1>@L["BuildingNotFoundTitle"]</h1>
+        <p>@L["BuildingNotFoundText"]</p>
+        <p><a href="">@L["BackToStart"]</a></p>
+      </main>
+    </div>
   }
   else if (_redirecting)
   {
@@ -31,12 +44,14 @@
 
 @code {
     private bool _redirecting;
+    private bool _notFound;
 
     private string SkipHref => Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0] + "#content";
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         _redirecting = false;
+        _notFound = false;
         if (Session.LoadProblem is not null || Session.Session is not { } session)
         {
             return;
@@ -53,6 +68,29 @@
         {
             _redirecting = true;
             Navigation.NavigateTo(target, replace: true);
+            return;
+        }
+
+        var segment = ClientRoutes.FirstSegment(Navigation.ToBaseRelativePath(Navigation.Uri));
+        if (ClientRoutes.IsGlobal(segment))
+        {
+            return;
+        }
+
+        if (Session.FindBuilding(segment) is not { } building)
+        {
+            // The menu must not keep offering a building the address no longer names.
+            Session.Leave();
+            _notFound = true;
+            return;
+        }
+
+        if (!string.Equals(Session.Route, building.Route, StringComparison.Ordinal))
+        {
+            _redirecting = true;
+            StateHasChanged();
+            _notFound = !await Session.EnterAsync(building.Route) && Session.LoadProblem is null;
+            _redirecting = false;
         }
     }
 

@@ -1,5 +1,7 @@
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.Infrastructure;
@@ -50,12 +52,31 @@ public sealed class AppHost : IAsyncDisposable
     public ApiClient CreateClient() =>
         new(Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true }));
 
-    /// <summary>Runs <paramref name="work"/> with a database context of the app.</summary>
+    /// <summary>Runs <paramref name="work"/> with a database context of the app, in the building of
+    /// <see cref="Access.SetupData"/> once it exists (ADR 0020): its rows and its audit chain. Platform rows, such as
+    /// the platform's audit chain, need <c>IgnoreQueryFilters</c>.</summary>
     public async Task<T> WithDbAsync<T>(Func<BuildingHubDbContext, Task<T>> work)
     {
         ArgumentNullException.ThrowIfNull(work);
         await using var scope = Factory.Services.CreateAsyncScope();
+        await EnterSampleBuildingAsync(scope.ServiceProvider, required: false);
         return await work(scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>());
+    }
+
+    /// <summary>Enters the building of <see cref="Access.SetupData"/> in this scope, as a request to its route would.</summary>
+    public static async Task EnterSampleBuildingAsync(IServiceProvider services, bool required = true)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var db = services.GetRequiredService<BuildingHubDbContext>();
+        var tenant = await db.Tenants.AsNoTracking().Where(t => t.Route == Access.SetupData.Route).Select(t => (long?)t.Id).SingleOrDefaultAsync();
+        if (tenant is { } id)
+        {
+            services.GetRequiredService<TenantScope>().Enter(id, Access.SetupData.Route);
+        }
+        else if (required)
+        {
+            throw new InvalidOperationException("Run the setup first: there is no sample building.");
+        }
     }
 
     public ValueTask DisposeAsync() => Factory.DisposeAsync();

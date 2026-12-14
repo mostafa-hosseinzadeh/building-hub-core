@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using BuildingHub.Api.Access;
 using BuildingHub.Api.Hosting;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Access;
@@ -82,26 +83,29 @@ internal static class AccessEndpoints
         IAppDb db,
         UserManager<UserAccount> users,
         PasswordResetEmails resetEmails,
+        UserRoles userRoles,
         CancellationToken cancellationToken)
     {
         var user = context.User;
         var token = antiforgery.GetAndStoreTokens(context).RequestToken ?? "";
-        var setupRequired = !await db.Buildings.AnyAsync(cancellationToken);
+        var setupRequired = !await db.Tenants.AnyAsync(cancellationToken);
         var account = user.Identity?.IsAuthenticated == true ? await users.GetUserAsync(user) : null;
         if (account is null)
         {
-            return TypedResults.Ok(new SessionResponse(false, null, null, [], false, setupRequired, token, null, resetEmails.IsAvailable));
+            return TypedResults.Ok(new SessionResponse(false, null, null, [], [], false, setupRequired, token, null, resetEmails.IsAvailable));
         }
 
         var roles = user.FindAll(ClaimTypes.Role)
             .Select(c => Enum.TryParse<Contracts.Access.Role>(c.Value, out var role) ? role : (Contracts.Access.Role?)null)
             .OfType<Contracts.Access.Role>()
             .ToList();
+        var buildings = await userRoles.GetBuildingsAsync(account.Id, cancellationToken);
         return TypedResults.Ok(new SessionResponse(
             true,
             long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture),
             user.FindFirstValue(AccessClaims.DisplayName),
             roles,
+            [.. buildings.Select(b => new SessionBuilding(b.Route, b.Name))],
             user.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired),
             setupRequired,
             token,

@@ -24,6 +24,9 @@ internal sealed class AuditEventConfiguration : IEntityTypeConfiguration<AuditEv
         entity.Property(e => e.Hash).HasMaxLength(64).IsRequired().ValueGeneratedOnAdd();
         entity.HasIndex(e => new { e.EntityType, e.EntityId });
         entity.HasIndex(e => e.OccurredAt);
+        // The chain of each building, and of the platform, is read in Id order (ADR 0020). No foreign key to the tenant,
+        // so an audit chain never has to change when its building is removed.
+        entity.HasIndex(e => new { e.TenantId, e.Id });
     }
 }
 

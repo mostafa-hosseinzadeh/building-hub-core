@@ -87,7 +87,7 @@ internal static class SafetyNetsSql
             IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
 
             DECLARE @lock int;
-            EXEC @lock = sp_getapplock @Resource = N'{{SqlServerSafetyNets.AuditChainLock}}', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+            EXEC @lock = sp_getapplock @Resource = N'Audit.AuditEvent chain', @LockMode = 'Exclusive', @LockOwner = 'Transaction';
             IF @lock < 0 THROW {{SqlServerSafetyNets.AppendOnlyError}}, N'The audit chain lock was not granted.', 1;
 
             DECLARE @first bigint = (SELECT MIN("Id") FROM inserted);
@@ -127,12 +127,14 @@ internal static class SafetyNetsSql
 
     /// <summary>
     /// No two rows with the same <paramref name="keys"/> cover a common day. The end date is inclusive; null is
-    /// open-ended. The range locks of UPDLOCK, HOLDLOCK keep a concurrent writer from slipping a row in; when two
-    /// collide, SQL Server picks a deadlock victim, which the execution strategy retries.
+    /// open-ended; a null in one of <paramref name="nullableKeys"/> equals another null. The range locks of UPDLOCK,
+    /// HOLDLOCK keep a concurrent writer from slipping a row in; when two collide, SQL Server picks a deadlock victim,
+    /// which the execution strategy retries.
     /// </summary>
-    private static string Overlap(string schema, string table, string trigger, string constraint, string[] keys, string from, string to)
+    internal static string Overlap(string schema, string table, string trigger, string constraint, string[] keys, string from, string to, string[] nullableKeys = null)
     {
-        var sameKeys = string.Join(" AND ", keys.Select(k => $"t.\"{k}\" = i.\"{k}\""));
+        var sameKeys = string.Join(" AND ", (nullableKeys ?? []).Select(k => $"ISNULL(t.\"{k}\", 0) = ISNULL(i.\"{k}\", 0)")
+            .Concat(keys.Select(k => $"t.\"{k}\" = i.\"{k}\"")));
         return $"""
             CREATE TRIGGER "{schema}"."{trigger}" ON "{schema}"."{table}"
             AFTER INSERT, UPDATE AS

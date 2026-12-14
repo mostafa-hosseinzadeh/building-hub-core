@@ -1,4 +1,4 @@
-@page "/settings"
+@page "/{Building}/settings"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Building
 @using BuildingHub.Web.Client.Api
@@ -13,7 +13,7 @@
 @* Building settings (R-0001 FR-1; R-0018 FR-3; ADR 0019), from prototypes/m1/settings.html. The start date is fixed
    once the building is live; the fiscal-year start changes with the ledger (R-0007). *@
 <PageTitle>@L["NavSettings"]</PageTitle>
-<RequireRole Roles="[Role.Administrator]">
+<RequireRole Roles="[Role.Manager]">
   <h1>@L["NavSettings"]</h1>
   <UnsavedChangesGuard Dirty="IsDirty" />
   @if (Saved && !IsDirty)
@@ -47,6 +47,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private BuildingResponse? _saved;
     private string? _name;
     private string? _address;
@@ -66,7 +69,7 @@
         (_name ?? string.Empty) != s.Name || (_address ?? string.Empty) != (s.Address ?? string.Empty) || _goLive != s.GoLiveDate
         || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits);
 
-    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+    protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {
@@ -112,6 +115,6 @@
         _tried = false;
         Session.Update(building);
         // The digit style and currency unit are chosen at startup; a reload applies new defaults.
-        Navigation.NavigateTo("settings?saved=true", forceLoad: defaultsChanged);
+        Navigation.NavigateTo(Session.Href("settings?saved=true"), forceLoad: defaultsChanged);
     }
 }

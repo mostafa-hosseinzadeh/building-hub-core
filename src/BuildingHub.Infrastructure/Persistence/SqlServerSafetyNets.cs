@@ -2,8 +2,7 @@ namespace BuildingHub.Infrastructure.Persistence;
 
 /// <summary>
 /// Names shared by the SQL Server model and the T-SQL of its migrations (ADR 0017; docs/database/README.md). SQL
-/// Server has no exclusion constraints, partial unique index on a constant or BEFORE triggers, so these rules are
-/// triggers there. A trigger refuses a row by raising <see cref="ConstraintError"/> with the PostgreSQL constraint's
+/// Server has no exclusion constraints or BEFORE triggers, so these rules are triggers there. A trigger refuses a row by raising <see cref="ConstraintError"/> with the PostgreSQL constraint's
 /// name as the message, so the application maps both engines to the same error.
 /// </summary>
 public static class SqlServerSafetyNets
@@ -14,8 +13,10 @@ public static class SqlServerSafetyNets
     /// <summary>The error number raised when audit events would be changed or deleted.</summary>
     public const int AppendOnlyError = 51001;
 
-    /// <summary>The application lock that orders the audit hash chain, as the advisory lock does on PostgreSQL.</summary>
-    public const string AuditChainLock = "Audit.AuditEvent chain";
+    /// <summary>The application lock that orders one audit hash chain, as the advisory lock does on PostgreSQL: one
+    /// per building and one for the platform (ADR 0020). The chain trigger builds the same name.</summary>
+    public static string AuditChainLock(long? tenantId) =>
+        tenantId is { } id ? $"Audit.AuditEvent chain {id.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : "Audit.AuditEvent chain";
 
     public const string AuditEventChainTrigger = "TR_AuditEvent_Chain";
     public const string AuditEventNoChangeTrigger = "TR_AuditEvent_NoChange";

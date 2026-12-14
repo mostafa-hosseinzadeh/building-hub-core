@@ -11,7 +11,8 @@
 @inject BrowserPage Browser
 
 @* One user (R-0003 FR-2, FR-5, FR-9; R-0004 FR-3), from prototypes/m1/users.html, user state. The administrator gives
-   and ends administrator and auditor roles; the manager changes only through the handover (R-0005). *@
+   and ends administrator roles; auditors are assigned per building and the manager changes only through the handover
+   (R-0005). *@
 <PageTitle>@(_user?.DisplayName ?? L["NavUsers"])</PageTitle>
 <RequireRole Roles="[Role.Administrator]">
   <p><a href="users">@L["AllUsers"]</a></p>
@@ -33,10 +34,6 @@
             <dt>@L["SignIn"]</dt><dd><UserStateBadge User="user" /></dd>
             <dt>@L["TwoStep"]</dt><dd>@(user.TotpEnabled ? L["On"] : DateText.Missing)</dd>
           </dl>
-          @if (user.PersonId is { } personId && Session.Has(Role.Manager))
-          {
-            <p><a href="@($"people/{personId}")">@L["OpenPerson"]</a></p>
-          }
           <ProblemBar Problem="_accountProblem" />
           <div class="actions" style="justify-content: start; flex-wrap: wrap">
             @if (!user.HasPassword)
@@ -145,7 +142,8 @@
 </RequireRole>
 
 @code {
-    private static readonly Role[] AssignableRoles = [Role.Auditor, Role.Administrator];
+    // The platform assigns administrators only; auditors are assigned in their building by its manager (ADR 0020).
+    private static readonly Role[] AssignableRoles = [Role.Administrator];
 
     private UserSummary? _user;
     private IReadOnlyList<RoleAssignmentItem> _assignments = [];

@@ -1,3 +1,5 @@
+using BuildingHub.Api.Access;
+
 namespace BuildingHub.Api.Endpoints;
 
 /// <summary>Every API route starts with <see cref="Prefix"/> (API-03); only GET and POST are used (API-02).</summary>
@@ -11,8 +13,13 @@ internal static class ApiRoutes
         api.MapSystemEndpoints();
         api.MapAccessEndpoints();
         api.MapAccountEndpoints();
-        api.MapBuildingEndpoints();
-        api.MapPeopleEndpoints();
+        api.MapSetupEndpoints();
+
+        // Everything of one building is reached under its route (ADR 0020, R-0023 FR-3).
+        var building = api.MapGroup($"/buildings/{{{BuildingScopeMiddleware.RouteParameter}}}").WithMetadata(new BuildingScopeMetadata());
+        building.MapBuildingEndpoints();
+        building.MapPeopleEndpoints();
+        building.MapBuildingAccessEndpoints();
         return app;
     }
 }

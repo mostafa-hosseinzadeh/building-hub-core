@@ -50,7 +50,7 @@ Secrets come from environment variables or Docker secrets only (on Windows share
 
 ## Audit
 
-Append-only `Audit.AuditEvent` with hash chain; records user, role acted as, channel (`Web`, `Telegram`, `Bale`, `System`), action, entity, changes (personal data masked where not needed: phone changes keep the last four digits), correlation ID. The hash covers the channel from the AccountsAndScopes migration on; events stored before it, in development databases only, keep their earlier hashes. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
+Append-only `Audit.AuditEvent` with one hash chain per building and one for the platform (ADR 0020); records user, role acted as, channel (`Web`, `Telegram`, `Bale`, `System`), action, entity, changes (personal data masked where not needed: phone changes keep the last four digits), correlation ID. The hash covers the channel from the AccountsAndScopes migration on; events stored before it, in development databases only, keep their earlier hashes. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
 
 ## Bank identifiers (R-0020)
 

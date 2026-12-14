@@ -6,7 +6,7 @@
 @inject SessionState Session
 
 <nav class="side" aria-label="@L["MainMenu"]">
-  @foreach (var group in Menu.For(Session.Roles))
+  @foreach (var group in Menu.For(Session.Roles, Session.Route))
   {
     <div class="group" aria-hidden="true">@L[group.TitleKey]</div>
     @foreach (var link in group.Links)

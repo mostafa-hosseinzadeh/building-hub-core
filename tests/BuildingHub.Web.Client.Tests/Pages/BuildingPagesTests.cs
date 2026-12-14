@@ -18,21 +18,21 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
     [Fact]
     public async Task Apartments_are_listed_with_todays_values_in_western_digits()
     {
-        await SignInAsync(1, Role.Administrator);
-        Api.Json("GET building/apartments", List(Five));
+        await SignInAsync(1, Role.Manager);
+        Api.Json("GET buildings/sample-tower/apartments", List(Five));
 
         var page = Render<ApartmentsPage>();
 
         page.WaitForAssertion(() => Assert.Contains("1 apartments; values valid today.", page.Markup, StringComparison.Ordinal));
         Assert.Contains("120.5", page.Find("tbody").TextContent, StringComparison.Ordinal);
-        Assert.Contains("active=true", Api.Requests.Last(r => r.Path.StartsWith("building/apartments", StringComparison.Ordinal)).Path, StringComparison.Ordinal);
+        Assert.Contains("active=true", Api.Requests.Last(r => r.Path.StartsWith("buildings/sample-tower/apartments", StringComparison.Ordinal)).Path, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task An_empty_list_says_so_and_offers_the_first_apartment()
     {
-        await SignInAsync(1, Role.Administrator);
-        Api.Json("GET building/apartments", List());
+        await SignInAsync(1, Role.Manager);
+        Api.Json("GET buildings/sample-tower/apartments", List());
 
         var page = Render<ApartmentsPage>();
 
@@ -45,7 +45,7 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
     {
         await SignInAsync(1, Role.Manager);
         var calls = 0;
-        Api.On("GET building/apartments", _ => ++calls == 1
+        Api.On("GET buildings/sample-tower/apartments", _ => ++calls == 1
             ? FakeApi.ProblemResponse(HttpStatusCode.InternalServerError, ErrorCodes.ServerError)
             : FakeApi.Respond(List(Five)));
 
@@ -57,10 +57,10 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
     }
 
     [Fact]
-    public async Task The_manager_reads_apartments_but_cannot_add_them()
+    public async Task The_auditor_reads_apartments_but_cannot_add_them()
     {
-        await SignInAsync(2, Role.Manager);
-        Api.Json("GET building/apartments", List(Five));
+        await SignInAsync(2, Role.Auditor);
+        Api.Json("GET buildings/sample-tower/apartments", List(Five));
 
         var page = Render<ApartmentsPage>();
 
@@ -71,9 +71,9 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
     [Fact]
     public async Task A_taken_number_is_reported_under_the_number_r0001_fr2()
     {
-        await SignInAsync(1, Role.Administrator);
-        Api.Json("GET building/apartments", List(Five))
-           .Problem("POST building/apartments", HttpStatusCode.Conflict, ErrorCodes.ApartmentNumberTaken);
+        await SignInAsync(1, Role.Manager);
+        Api.Json("GET buildings/sample-tower/apartments", List(Five))
+           .Problem("POST buildings/sample-tower/apartments", HttpStatusCode.Conflict, ErrorCodes.ApartmentNumberTaken);
         var page = Render<ApartmentsPage>();
         page.WaitForAssertion(() => Assert.Contains("120.5", page.Markup, StringComparison.Ordinal));
 
@@ -83,17 +83,17 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
         await ClickAsync(page, "Save");
 
         Assert.Contains("Apartment 5 already exists.", page.Markup, StringComparison.Ordinal);
-        Assert.Single(Api.Posts("building/apartments"));
+        Assert.Single(Api.Posts("buildings/sample-tower/apartments"));
     }
 
     [Fact]
-    public async Task Settings_are_for_the_administrator_only()
+    public async Task Settings_are_for_the_manager_only()
     {
-        await SignInAsync(2, Role.Manager);
+        await SignInAsync(2, Role.Auditor);
 
         var page = Render<SettingsPage>();
 
         Assert.Contains("Not available to you", page.Markup, StringComparison.Ordinal);
-        Assert.Single(Api.Requests, r => r is { Method: "GET", Path: "building" }); // the session's own read only
+        Assert.Single(Api.Requests, r => r is { Method: "GET", Path: "buildings/sample-tower" }); // the session's own read only
     }
 }

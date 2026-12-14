@@ -27,14 +27,15 @@ public sealed class LoginTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(LoginOutcome.TotpEnrolmentRequired, await client.LoginAsync("manager", SetupData.ManagerPassword));
         var session = await client.GetSessionAsync();
         Assert.True(session.TotpEnrolmentRequired);
-        Assert.Contains(Role.Manager, session.Roles);
-        await ApiClient.AssertProblemAsync(await client.GetAsync("building"), HttpStatusCode.Forbidden, "access.totp_enrolment_required");
+        Assert.Equal(SetupData.Route, Assert.Single(session.Buildings).Route);
+        await ApiClient.AssertProblemAsync(await client.GetAsync("buildings/sample-tower"), HttpStatusCode.Forbidden, "access.totp_enrolment_required");
 
         var codes = await EnrolAsync(client);
 
         Assert.Equal(10, codes.Count);
         Assert.False((await client.GetSessionAsync()).TotpEnrolmentRequired);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("building")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("buildings/sample-tower")).StatusCode);
+        Assert.Contains(Role.Manager, (await client.GetOkAsync<BuildingSessionResponse>("buildings/sample-tower/access/session")).Roles);
     }
 
     [Fact]
@@ -55,7 +56,7 @@ public sealed class LoginTests(DatabaseFixture database) : IAsyncLifetime
 
         Assert.Equal(LoginOutcome.SignedIn, signedIn.Outcome);
         Assert.True((await client.GetSessionAsync()).IsAuthenticated);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("building")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("buildings/sample-tower")).StatusCode);
     }
 
     [Fact]
@@ -116,7 +117,7 @@ public sealed class LoginTests(DatabaseFixture database) : IAsyncLifetime
         await ApiClient.AssertProblemAsync(withRightPassword, HttpStatusCode.Locked, "access.locked_out");
         var lockoutEnd = await _host.WithDbAsync(db => db.Users.Where(u => u.UserName == "manager").Select(u => u.LockoutEnd).SingleAsync());
         Assert.InRange(lockoutEnd!.Value - DateTimeOffset.UtcNow, TimeSpan.FromMinutes(14), TimeSpan.FromMinutes(15));
-        var actions = await _host.WithDbAsync(db => db.AuditEvents.OrderBy(e => e.Id).Select(e => e.Action).ToListAsync());
+        var actions = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().OrderBy(e => e.Id).Select(e => e.Action).ToListAsync());
         Assert.Equal(4, actions.Count(a => a == "access.login_failed"));
         Assert.Equal(2, actions.Count(a => a == "access.locked_out"));
     }
@@ -167,7 +168,7 @@ public sealed class LoginTests(DatabaseFixture database) : IAsyncLifetime
     {
         using var client = _host.CreateClient();
 
-        await ApiClient.AssertProblemAsync(await client.GetAsync("building"), HttpStatusCode.Unauthorized, "access.unauthenticated");
+        await ApiClient.AssertProblemAsync(await client.GetAsync("buildings/sample-tower"), HttpStatusCode.Unauthorized, "access.unauthenticated");
     }
 
     [Fact]

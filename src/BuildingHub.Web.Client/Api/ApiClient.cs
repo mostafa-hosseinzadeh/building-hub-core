@@ -25,8 +25,19 @@ public sealed partial class ApiClient(HttpClient http)
     /// <summary>How long one attempt may take before the page says so instead of waiting on.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>The route of the building the client works in; calls of one building go under it (ADR 0020).</summary>
+    public string? BuildingRoute { get; set; }
+
     /// <summary>The token from the last <c>GET access/session</c>; it changes when the user signs in or out.</summary>
     public string? AntiforgeryToken { get; set; }
+
+    /// <summary>A path inside the building entered: <c>buildings/{route}/{path}</c>.</summary>
+    private string InBuilding(string path)
+    {
+        var route = BuildingRoute ?? throw new InvalidOperationException("No building is entered.");
+        var root = "buildings/" + Uri.EscapeDataString(route);
+        return path.Length == 0 ? root : root + "/" + path;
+    }
 
     private Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default) =>
         SendAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, Prefix + path), retry: true, cancellationToken);

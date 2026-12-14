@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace BuildingHub.Integration.Tests.Database;
 
-/// <summary>Every migration applies up and down cleanly (plan step 0.7).</summary>
+/// <summary>Every migration applies up and down cleanly (plan step 0.7), and moves existing data along.</summary>
 public sealed class MigrationTests(DatabaseFixture database)
 {
     [Fact]
@@ -26,6 +26,49 @@ public sealed class MigrationTests(DatabaseFixture database)
 
         await db.Database.MigrateAsync(token);
         Assert.Empty(await db.Database.GetPendingMigrationsAsync(token));
+    }
+
+    [Fact]
+    public async Task The_building_of_an_existing_installation_becomes_its_first_tenant()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var db = new BuildingHubDbContext(database.Options(await database.CreateDatabaseAsync()));
+        var migrations = db.Database.GetMigrations().ToList();
+        var beforeTenancy = migrations[migrations.FindIndex(m => m.EndsWith("_Tenancy", StringComparison.Ordinal)) - 1];
+        await db.GetService<IMigrator>().MigrateAsync(beforeTenancy, cancellationToken: token);
+        var moment = new DateTimeOffset(2025, 3, 21, 8, 0, 0, TimeSpan.Zero);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."UserAccount" ("DisplayName", "CreatedAt", "EmailConfirmed", "PhoneNumber", "PhoneNumberConfirmed",
+                "TwoFactorEnabled", "LockoutEnabled", "AccessFailedCount")
+            VALUES ('Sample User', {moment}, {false}, '+989120000001', {false}, {false}, {true}, 0)
+            """, token);
+        var user = await db.Database.SqlQuery<long>($"""SELECT "Id" AS "Value" FROM "Access"."UserAccount" """).SingleAsync(token);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Building"."Building" ("Name", "TimeZone", "FiscalYearStartMonth", "FiscalYearStartDay", "GoLiveDate",
+                "DefaultCurrencyUnit", "DefaultDigits", "IsLive", "CreatedAt")
+            VALUES ('Sample Building', 'Asia/Tehran', 1, 1, {new DateOnly(2025, 3, 21)}, 'Irr', 'Western', {false}, {moment})
+            """, token);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Building"."Apartment" ("Number", "IsActive", "CreatedAt") VALUES ('1', {true}, {moment})
+            """, token);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."ManagementTerm" ("UserId", "StartedAt", "CreatedAt") VALUES ({user}, {moment}, {moment})
+            """, token);
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."RoleAssignment" ("UserId", "Role", "FromDate", "CreatedAt")
+            VALUES ({user}, 'Administrator', {new DateOnly(2025, 3, 21)}, {moment}), ({user}, 'Auditor', {new DateOnly(2025, 3, 21)}, {moment})
+            """, token);
+
+        await db.Database.MigrateAsync(token);
+
+        var tenant = await db.Tenants.SingleAsync(token);
+        Assert.Equal("building-1", tenant.Route);
+        Assert.Equal(tenant.Id, (await db.Buildings.IgnoreQueryFilters().SingleAsync(token)).TenantId);
+        Assert.Equal(tenant.Id, (await db.Apartments.IgnoreQueryFilters().SingleAsync(token)).TenantId);
+        Assert.Equal(tenant.Id, (await db.ManagementTerms.IgnoreQueryFilters().SingleAsync(token)).TenantId);
+        var roles = await db.RoleAssignments.IgnoreQueryFilters().ToDictionaryAsync(a => a.Role, a => a.TenantId, token);
+        Assert.Null(roles[Domain.Access.Role.Administrator]);
+        Assert.Equal(tenant.Id, roles[Domain.Access.Role.Auditor]);
     }
 
     /// <summary>The schemas the migrations made, without those each engine brings.</summary>

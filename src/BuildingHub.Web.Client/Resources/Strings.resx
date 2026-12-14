@@ -474,4 +474,17 @@
   <data name="KindFrom" xml:space="preserve"><value>{0} from {1}</value></data>
   <data name="KindFromTo" xml:space="preserve"><value>{0} from {1} to {2}</value></data>
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="BuildingRoute" xml:space="preserve"><value>Building web address</value></data>
+  <data name="BuildingRouteHint" xml:space="preserve"><value>Part of the web address, such as sample-tower: 3 to 40 lower-case English letters, digits and hyphens, starting with a letter.</value></data>
+  <data name="BuildingNotFoundTitle" xml:space="preserve"><value>Building not found</value></data>
+  <data name="BuildingNotFoundText" xml:space="preserve"><value>There is no building at this address, or you are not a member of it.</value></data>
+  <data name="ChooseBuilding" xml:space="preserve"><value>Choose a building</value></data>
+  <data name="NoBuildingsTitle" xml:space="preserve"><value>No buildings yet</value></data>
+  <data name="NoBuildingsText" xml:space="preserve"><value>You are not a member of any building. When a manager adds you, the building appears here.</value></data>
+  <data name="SwitchBuilding" xml:space="preserve"><value>Other buildings</value></data>
+  <data name="Error.tenancy.building_not_found" xml:space="preserve"><value>There is no building at this address, or you are not a member of it.</value></data>
+  <data name="Error.tenancy.route_taken" xml:space="preserve"><value>Another building already uses this address.</value></data>
+  <data name="Field.tenancy.route_invalid" xml:space="preserve"><value>Use 3 to 40 lower-case English letters, digits and hyphens, starting with a letter.</value></data>
+  <data name="Field.tenancy.route_reserved" xml:space="preserve"><value>This word is used by the system. Choose another address.</value></data>
+  <data name="Field.tenancy.route_taken" xml:space="preserve"><value>Another building already uses this address.</value></data>
 </root>

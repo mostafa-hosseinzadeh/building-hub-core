@@ -3,35 +3,47 @@ using BuildingHub.Web.Client.Layout;
 
 namespace BuildingHub.Web.Client.Tests.Session;
 
-/// <summary>The menu each role sees (prototypes/m1/index.html; R-0004 FR-1).</summary>
+/// <summary>The menu each role sees (prototypes/m1/index.html; R-0004 FR-1; ADR 0020).</summary>
 public sealed class MenuTests
 {
-    private static string[] Links(params Role[] roles) => [.. Menu.For(roles).SelectMany(g => g.Links).Select(l => l.Href)];
+    private const string Route = "sample-tower";
+
+    private static string[] Links(string? route, params Role[] roles) => [.. Menu.For(roles, route).SelectMany(g => g.Links).Select(l => l.Href)];
 
     [Fact]
-    public void The_administrator_manages_users_apartments_and_settings() =>
-        Assert.Equal(["users", "apartments", "settings", "account"], Links(Role.Administrator));
+    public void The_administrator_manages_the_platform_users() =>
+        Assert.Equal(["users", "account"], Links(null, Role.Administrator));
 
     [Fact]
-    public void The_manager_works_with_people_and_occupancy_and_reads_apartments() =>
-        Assert.Equal(["people", "occupancy", "apartments", "account"], Links(Role.Manager));
+    public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>
+        Assert.Equal(
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "sample-tower/settings", "account"],
+            Links(Route, Role.Manager));
 
     [Fact]
-    public void An_administrator_who_is_also_manager_sees_apartments_once()
+    public void The_auditor_reads_but_has_no_settings() =>
+        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "account"], Links(Route, Role.Auditor));
+
+    [Fact]
+    public void An_administrator_who_is_also_manager_sees_both()
     {
-        var links = Links(Role.Administrator, Role.Manager);
+        var links = Links(Route, Role.Administrator, Role.Manager);
 
-        Assert.Single(links, l => l == "apartments");
-        Assert.Contains("people", links);
+        Assert.Contains("users", links);
+        Assert.Contains("sample-tower/settings", links);
+        Assert.Equal("sample-tower/people", Menu.Home([Role.Administrator, Role.Manager], Route));
     }
 
     [Fact]
     public void Owners_and_residents_see_their_home_first()
     {
-        Assert.Equal(["my-home", "account"], Links(Role.Resident));
-        Assert.Equal("my-home", Menu.Home([Role.Owner]));
+        Assert.Equal(["sample-tower/my-home", "account"], Links(Route, Role.Resident));
+        Assert.Equal("sample-tower/my-home", Menu.Home([Role.Owner], Route));
     }
 
     [Fact]
-    public void A_user_without_roles_has_only_their_account() => Assert.Equal(["account"], Links());
+    public void Building_links_need_a_building() => Assert.Equal(["account"], Links(null, Role.Manager));
+
+    [Fact]
+    public void A_user_without_roles_has_only_their_account() => Assert.Equal(["account"], Links(Route));
 }

@@ -1,4 +1,4 @@
-@page "/my-home"
+@page "/{Building}/my-home"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.People
 @using BuildingHub.Web.Client.Api
@@ -79,6 +79,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private sealed record Home(long ApartmentId, string ApartmentNumber, IReadOnlyList<TenureSummary> Tenures, IReadOnlyList<HeadcountItem> Headcounts);
 
     private IReadOnlyList<Home> _homes = [];

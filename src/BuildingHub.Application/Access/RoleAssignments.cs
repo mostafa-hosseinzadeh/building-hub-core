@@ -10,19 +10,20 @@ using Role = BuildingHub.Domain.Access.Role;
 namespace BuildingHub.Application.Access;
 
 /// <summary>
-/// Administrator and auditor assignments, made by an administrator (R-0004 FR-1, FR-3). The manager changes only
-/// through a handover (AC-4); owner and resident come from tenures. A change ends the user's open sessions at their
+/// Role assignments (R-0004 FR-1, FR-3; ADR 0020): administrators on the platform, by an administrator, and auditors
+/// in a building, by its manager. Each place accepts only its own role, and lists and ends only its own assignments.
+/// The manager changes only through a handover (AC-4); owner and resident come from tenures. A change ends the user's open sessions at their
 /// next check, so new roles apply within a minute (docs/security/README.md). There is always an administrator: the
 /// last open administrator assignment cannot be ended.
 /// </summary>
-public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog audit)
+public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog audit, ITenantContext tenant)
 {
     /// <summary>The database constraint that keeps assignments of one role to one user from overlapping.</summary>
     public const string OverlapConstraint = "EX_RoleAssignment_NoOverlap";
 
     public async Task<IReadOnlyList<RoleAssignmentItem>> ListAsync(long? userId, CancellationToken cancellationToken)
     {
-        var query = db.RoleAssignments.AsNoTracking();
+        var query = Here(db.RoleAssignments.AsNoTracking());
         if (userId is not null)
         {
             query = query.Where(a => a.UserId == userId);
@@ -40,6 +41,11 @@ public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog aud
         if (!check.IsSuccess)
         {
             return Result.Failure<RoleAssignmentItem>(check.Errors);
+        }
+
+        if ((role == Role.Administrator) != (tenant.TenantId is null))
+        {
+            return new DomainError(AccessErrors.RoleNotAssignable, "role");
         }
 
         if (await users.FindAsync(input.UserId, cancellationToken) is null)
@@ -77,7 +83,7 @@ public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog aud
         return OverlapSafeAsync<RoleAssignmentItem>(
             async token =>
             {
-                var assignment = await db.RoleAssignments.SingleOrDefaultAsync(a => a.Id == id, token);
+                var assignment = await Here(db.RoleAssignments).SingleOrDefaultAsync(a => a.Id == id, token);
                 if (assignment is null)
                 {
                     return new DomainError(Contracts.Errors.ErrorCodes.NotFound);
@@ -90,7 +96,7 @@ public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog aud
                 }
 
                 if (assignment.Role == Role.Administrator
-                    && !await db.RoleAssignments.AnyAsync(a => a.Id != id && a.Role == Role.Administrator && a.ToDate == null, token))
+                    && !await db.RoleAssignments.AnyAsync(a => a.Id != id && a.TenantId == null && a.Role == Role.Administrator && a.ToDate == null, token))
                 {
                     return new DomainError(AccessErrors.LastAdministrator);
                 }
@@ -108,12 +114,16 @@ public sealed class RoleAssignments(IAppDb db, IUserAccounts users, AuditLog aud
             cancellationToken);
     }
 
+    /// <summary>The assignments of the place the request is in: the building's, or the platform's outside a building.</summary>
+    private IQueryable<RoleAssignment> Here(IQueryable<RoleAssignment> assignments) =>
+        tenant.TenantId is null ? assignments.Where(a => a.TenantId == null) : assignments.Where(a => a.TenantId != null);
+
     private static RoleAssignmentItem ToItem(RoleAssignment a) =>
         new(a.Id, a.UserId, Enum.Parse<Contracts.Access.Role>(a.Role.ToString()), a.FromDate, a.ToDate);
 
     private async Task<bool> OverlapsAsync(RoleAssignment assignment, CancellationToken cancellationToken)
     {
-        var others = await db.RoleAssignments.AsNoTracking()
+        var others = await Here(db.RoleAssignments.AsNoTracking())
             .Where(a => a.UserId == assignment.UserId && a.Role == assignment.Role)
             .ToListAsync(cancellationToken);
         return others.Any(assignment.Overlaps);

@@ -1,7 +1,9 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Buildings;
+using BuildingHub.Application.Common;
 using BuildingHub.Application.People;
+using BuildingHub.Application.Tenancy;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Application;
@@ -10,6 +12,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBuildingHubApplication(this IServiceCollection services)
     {
+        services.AddScoped<TenantScope>();
+        services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantScope>());
         services.AddScoped<AuditLog>();
         services.AddScoped<UserRoles>();
         services.AddScoped<DataScopes>();
