@@ -19,7 +19,11 @@ public static class DependencyInjection
         services.AddScoped<DataScopes>();
         services.AddScoped<Accounts>();
         services.AddScoped<RoleAssignments>();
-        services.AddScoped<SetupBuilding>();
+        services.AddScoped<Installation>();
+        services.AddScoped<CreateBuilding>();
+        services.AddScoped<BuildingRoutes>();
+        services.AddScoped<PlatformBuildings>();
+        services.AddScoped<PlatformSettingsService>();
         services.AddScoped<BuildingSettings>();
         services.AddScoped<Apartments>();
         services.AddScoped<Persons>();

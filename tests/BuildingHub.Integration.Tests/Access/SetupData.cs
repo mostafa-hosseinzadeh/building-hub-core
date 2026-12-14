@@ -1,7 +1,14 @@
+using BuildingHub.Application.Access;
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Integration.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.Access;
+
+/// <summary>The sample installation the tests start from: the administrator made by the installation wizard, and the
+/// building "sample-tower" with its manager.</summary>
+internal sealed record SampleSetup(long BuildingId, string Route, long AdministratorUserId, long ManagerUserId);
 
 /// <summary>Synthetic setup data; no real people.</summary>
 internal static class SetupData
@@ -9,20 +16,44 @@ internal static class SetupData
     public const string AdminPassword = "admin-pass-7319-x";
     public const string ManagerPassword = "manager-pass-5521-y";
 
-    /// <summary>The route of the building setup creates.</summary>
+    /// <summary>The route of the sample building.</summary>
     public const string Route = "sample-tower";
 
-    public static SetupRequest Request(bool administratorIsManager = false) => new(
-        AppHost.SetupCode,
-        new BuildingSetup(Route, "Sample Tower", "1 Sample Street", null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western),
-        new NewAccount("admin", "Sample Admin", "0912 000 0001", null, AdminPassword),
-        administratorIsManager,
-        administratorIsManager ? null : new NewAccount("manager", "Sample Manager", "+98 912 000 0002", "manager@example.org", ManagerPassword));
+    public static NewAccount Administrator => new("admin", "Sample Admin", "0912 000 0001", null, AdminPassword);
 
-    public static async Task<SetupResponse> RunAsync(AppHost host, bool administratorIsManager = false)
+    public static NewAccount Manager => new("manager", "Sample Manager", "+98 912 000 0002", "manager@example.org", ManagerPassword);
+
+    public static SetupRequest Request() => new(Administrator);
+
+    public static BuildingSetup Building(string? route = Route, string name = "Sample Tower") =>
+        new(route, name, "1 Sample Street", null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western);
+
+    /// <summary>Runs the installation wizard, then creates the sample building with its manager the way step T.3b's
+    /// building creation will (the administrator is the manager when <paramref name="administratorIsManager"/>).</summary>
+    public static async Task<SampleSetup> RunAsync(AppHost host, bool administratorIsManager = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         using var client = host.CreateClient();
-        return await client.PostOkAsync<SetupResponse>("building/setup", Request(administratorIsManager));
+        var administrator = (await client.PostOkAsync<SetupResponse>("setup", Request())).AdministratorUserId;
+        var manager = administratorIsManager ? administrator : await CreateAccountAsync(host, Manager);
+        var buildingId = await CreateBuildingAsync(host, manager, Building());
+        return new SampleSetup(buildingId, Route, administrator, manager);
+    }
+
+    /// <summary>Creates an account with a password and returns its id.</summary>
+    public static async Task<long> CreateAccountAsync(AppHost host, NewAccount account)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        return (await scope.ServiceProvider.GetRequiredService<IUserAccounts>().CreateAsync(account, CancellationToken.None)).Value;
+    }
+
+    /// <summary>Creates a building managed by <paramref name="managerUserId"/> and returns its id.</summary>
+    public static async Task<long> CreateBuildingAsync(AppHost host, long managerUserId, BuildingSetup building)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var created = await scope.ServiceProvider.GetRequiredService<CreateBuilding>().ExecuteAsync(managerUserId, building, CancellationToken.None);
+        return created.IsSuccess ? created.Value : throw new InvalidOperationException("Building not created: " + created.Errors[0].Code);
     }
 }

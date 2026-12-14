@@ -1,0 +1,89 @@
+using BuildingHub.Application.Audit;
+using BuildingHub.Application.Buildings;
+using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Building;
+using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Tenancy;
+using Microsoft.EntityFrameworkCore;
+using Building = BuildingHub.Domain.Buildings.Building;
+
+namespace BuildingHub.Application.Tenancy;
+
+/// <summary>
+/// Creates a building (R-0023 FR-2): its tenant, its settings, its route when one is given, and the first management
+/// term of its manager, in one transaction. Step T.3b offers it to users who verified their mobile in the platform bot,
+/// who become the manager; until then only tests and tools call it. The chart of accounts and the funds join in
+/// milestone 2.
+/// </summary>
+public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant, TimeProvider clock)
+{
+    public async Task<Result<long>> ExecuteAsync(long managerUserId, BuildingSetup input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var errors = new List<DomainError>(NewBuilding(input).Errors);
+        if (input.Route is not null)
+        {
+            errors.AddRange(Tenant.NormalizeRoute(input.Route, "route").Errors);
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure<long>(errors);
+        }
+
+        try
+        {
+            return await db.InTransactionAsync(token => CreateAsync(managerUserId, input, token), cancellationToken);
+        }
+        catch (DbUpdateException e) when (BuildingRoutes.IsRouteTaken(db, e))
+        {
+            return new DomainError(TenantErrors.RouteTaken, "route");
+        }
+    }
+
+    private async Task<Result<long>> CreateAsync(long managerUserId, BuildingSetup input, CancellationToken token)
+    {
+        var created = Tenant.Create();
+        if (input.Route is not null)
+        {
+            created.SetFirstRoute(input.Route);
+            if (await BuildingRoutes.IsTakenAsync(db, created.Route!, null, token))
+            {
+                return new DomainError(TenantErrors.RouteTaken, "route");
+            }
+        }
+
+        db.Tenants.Add(created);
+        await db.SaveAsync(token);
+        tenant.Enter(created.Id, created.Route);
+        if (created.Route is not null)
+        {
+            db.TenantRoutes.Add(TenantRoute.Record(created.Id, created.Route));
+        }
+
+        var building = NewBuilding(input).Value;
+        db.Buildings.Add(building);
+        db.ManagementTerms.Add(ManagementTerm.StartFirst(managerUserId, clock.GetUtcNow()));
+        await db.SaveAsync(token);
+
+        audit.Record("tenancy.building_created", nameof(Building), building.Id, new
+        {
+            created.Route,
+            building.Name,
+            building.TimeZone,
+            building.GoLiveDate,
+            ManagerUserId = managerUserId,
+        });
+        await db.SaveAsync(token);
+        return created.Id;
+    }
+
+    private static Result<Building> NewBuilding(BuildingSetup input) => Building.Create(
+        input.Name,
+        input.Address,
+        input.TimeZone,
+        input.GoLiveDate,
+        BuildingSettings.ToDomain(input.DefaultCurrencyUnit),
+        BuildingSettings.ToDomain(input.DefaultDigits));
+}

@@ -42,11 +42,14 @@ public sealed record SessionResponse(
     UserPreferences? Preferences,
     bool PasswordResetByEmail);
 
-/// <summary>A building the user belongs to, for the building switcher (R-0023 FR-8).</summary>
-public sealed record SessionBuilding(string Route, string Name);
+/// <summary>A building the user belongs to, for the building switcher (R-0023 FR-8). <c>Route</c> is null until its
+/// manager sets it (<c>POST access/buildings/{id}/route</c>).</summary>
+public sealed record SessionBuilding(long Id, string? Route, string Name, Tenancy.BuildingStatus Status);
 
-/// <summary>The signed-in user in one building: the building's route and name, and the user's roles there.</summary>
-public sealed record BuildingSessionResponse(string Route, string Name, IReadOnlyList<Role> Roles);
+/// <summary>The signed-in user in one building: the building's route and name, and the user's roles there.
+/// <c>ReadOnly</c> is true when the building is archived, or when the user reads it as the administrator without a role
+/// in it (R-0023 FR-5, FR-10): every change is then refused with <c>tenancy.building_read_only</c>.</summary>
+public sealed record BuildingSessionResponse(string Route, string Name, IReadOnlyList<Role> Roles, Tenancy.BuildingStatus Status, bool ReadOnly);
 
 /// <summary>TOTP enrolment data. <c>SharedKey</c> is the secret in groups of four, for typing into an authenticator app
 /// by hand; <c>AuthenticatorUri</c> is the <c>otpauth://</c> link, which on a phone opens the authenticator app

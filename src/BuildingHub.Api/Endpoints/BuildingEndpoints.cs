@@ -1,48 +1,13 @@
 using BuildingHub.Api.Access;
-using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Buildings;
-using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
-using BuildingHub.Contracts.Errors;
-using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Api.Endpoints;
 
-/// <summary>The setup wizard, and a building's settings and apartments (R-0001).</summary>
+/// <summary>A building's settings and apartments (R-0001).</summary>
 internal static class BuildingEndpoints
 {
-    /// <summary>The setup wizard, outside any building: it creates the first one (until step T.2).</summary>
-    public static RouteGroupBuilder MapSetupEndpoints(this RouteGroupBuilder api)
-    {
-        var setupGroup = api.MapGroup("/building").WithTags("Building");
-
-        setupGroup.MapPost("/setup", async (SetupRequest request, SetupCode setupCode, IAppDb db, SetupBuilding setup, CancellationToken cancellationToken) =>
-            {
-                // An installed system refuses a second setup whatever code is sent (R-0001 AC-1).
-                if (await db.Tenants.AnyAsync(cancellationToken))
-                {
-                    return Problems.Of(ErrorCodes.BuildingAlreadyExists);
-                }
-
-                if (!setupCode.Matches(request.SetupCode))
-                {
-                    return Problems.Of(ErrorCodes.SetupCodeInvalid);
-                }
-
-                var result = await setup.ExecuteAsync(request, cancellationToken);
-                return result.IsSuccess ? TypedResults.Ok(result.Value) : Problems.From(result.Errors);
-            })
-            .AllowAnonymous()
-            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
-            .WithName("SetupBuilding")
-            .Produces<SetupResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status409Conflict);
-        return setupGroup;
-    }
-
     /// <summary>The building's settings and apartments, under <c>/buildings/{route}</c>. Its manager configures it
     /// (R-0004 FR-3).</summary>
     public static RouteGroupBuilder MapBuildingEndpoints(this RouteGroupBuilder building)

@@ -95,8 +95,6 @@ internal static class AccessSetup
         services.AddAuthorization(options => options.AddBuildingHubPolicies());
         services.AddSingleton<IAuthorizationHandler, TotpCompleteRequirement>();
         services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
-        services.AddSingleton<SetupCode>();
-        services.AddHostedService<SetupCodeAnnouncer>();
         return services;
     }
 

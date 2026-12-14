@@ -14,7 +14,7 @@ Managers raise tickets to the administrator and follow them to an answer; every 
 
 ## Functional requirements
 
-- **FR-1:** A manager (or incoming manager) must be able to open a ticket for their building, with a category, a subject, a message and up to 5 attachments (R-0017 rules). The categories are: route change, number release, account recovery, backup restore, subscription and payment, support access, bug, other.
+- **FR-1:** A manager (or incoming manager) must be able to open a ticket for their building, with a category, a subject, a message and up to 5 attachments (R-0017 rules). The categories are: route change, number release, account recovery, backup restore, subscription and payment, bug, other.
 - **FR-2:** A ticket must have the states open, waiting for the manager, waiting for the administrator, resolved and closed, and a thread of messages. Both sides can reply; the manager can close, and can reopen within 14 days.
 - **FR-3:** Typed tickets must carry the data the administrator needs and offer the action in the ticket, so that it is done and audited from there:
   - route change: the new route, checked against R-0023 FR-3;
@@ -22,13 +22,13 @@ Managers raise tickets to the administrator and follow them to an answer; every 
   - subscription: the payment claim (R-0026).
 - **FR-4:** The administrator must see all tickets, with filters by state, category and building, and the age of the oldest unanswered ticket.
 - **FR-5:** Every signed-in user must be able to send feedback (kind: idea, problem, praise; a message; optionally the page it concerns and a screenshot). It goes to the administrator; the sender sees their own feedback and any reply. Building data is not attached automatically.
-- **FR-6:** Support access: in a ticket, the manager may grant the administrator read access to their building for 1 to 72 hours. Every access is audited in the building's chain and shown to the manager. The manager can revoke the grant at any time.
+- **FR-6:** Removed (2026-12-14): the administrator reads every building without a grant (R-0023 FR-5, R-0004 FR-3).
 - **FR-7:** New tickets, replies and state changes must notify the other side in the app, and by email or a messenger bot where configured.
 
 ## Acceptance criteria
 
 - **AC-1 (FR-3):** Given a route-change ticket, when the administrator approves it, then the route changes, the redirect is created (R-0023 FR-4), the ticket is resolved, and all three are audited.
-- **AC-2 (FR-6, security):** Given no grant, when the administrator opens the building's ledger, then the answer is 403 with `tenancy.support_access_required`.
+- **AC-2:** Removed with FR-6.
 - **AC-3 (FR-5):** Given a resident, when they send feedback, then they see it in their list and cannot see anyone else's.
 
 ## Non-functional requirements
@@ -54,3 +54,4 @@ Managers raise tickets to the administrator and follow them to an answer; every 
 | --- | --- | --- | --- |
 | 2026-12-14 | Created as draft | Owner's decision | — |
 | 2026-12-14 | Owner's answers recorded; status agreed | Owner's review | Project owner, 2026-12-14 |
+| 2026-12-14 | FR-1 "support access" category, FR-6 and AC-2 removed | The administrator reads every building, read-only (owner's decision at the start of step T.2) | Project owner, 2026-12-14 |

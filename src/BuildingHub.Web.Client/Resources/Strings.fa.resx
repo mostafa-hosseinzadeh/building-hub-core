@@ -137,7 +137,6 @@
   <data name="Error.access.totp_enrolment_required" xml:space="preserve"><value>نخست تأیید دومرحله‌ای را فعال کنید.</value></data>
   <data name="Error.access.forbidden_role" xml:space="preserve"><value>نقش‌های شما اجازهٔ این کار را نمی‌دهد.</value></data>
   <data name="Error.access.antiforgery_failed" xml:space="preserve"><value>صفحه کهنه شده است. آن را دوباره بارگیری کنید و امتحان کنید.</value></data>
-  <data name="Error.access.setup_code_invalid" xml:space="preserve"><value>کد راه‌اندازی نادرست است. آن را دوباره از گزارش سرور بردارید.</value></data>
   <data name="Error.access.user_name_taken" xml:space="preserve"><value>این نام کاربری پیش‌تر به کار رفته است.</value></data>
   <data name="Error.access.phone_taken" xml:space="preserve"><value>این شمارهٔ تلفن از آنِ حساب دیگری است.</value></data>
   <data name="Error.access.use_handover" xml:space="preserve"><value>مدیر ساختمان فقط با تحویل کار عوض می‌شود (در نسخه‌های بعد).</value></data>
@@ -155,7 +154,6 @@
   <data name="Error.access.reset_link_invalid" xml:space="preserve"><value>پیوند گذشته است یا پیش‌تر به کار رفته. پیوند تازه بخواهید.</value></data>
   <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>بازنشانی با ایمیل این‌جا راه‌اندازی نشده است. مدیر ساختمان یا مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
   <data name="Error.access.wrong_password" xml:space="preserve"><value>گذرواژهٔ کنونی نادرست است.</value></data>
-  <data name="Error.building.already_exists" xml:space="preserve"><value>این سامانه از قبل راه‌اندازی شده است. وارد شوید.</value></data>
   <data name="Error.building.not_set_up" xml:space="preserve"><value>ساختمان هنوز راه‌اندازی نشده است.</value></data>
   <data name="Error.building.already_live" xml:space="preserve"><value>پس از شروع کار، تاریخ شروع عوض نمی‌شود.</value></data>
   <data name="Error.building.apartment_number_taken" xml:space="preserve"><value>واحدی با این شماره از قبل هست.</value></data>
@@ -183,15 +181,9 @@
   <data name="Steps" xml:space="preserve"><value>مراحل</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>راه‌اندازی BuildingHub</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>مراحل راه‌اندازی</value></data>
-  <data name="SetupStep.Code" xml:space="preserve"><value>کد راه‌اندازی</value></data>
-  <data name="SetupStep.Building" xml:space="preserve"><value>ساختمان</value></data>
   <data name="SetupStep.Administrator" xml:space="preserve"><value>مدیر سامانه</value></data>
-  <data name="SetupStep.Manager" xml:space="preserve"><value>مدیر ساختمان</value></data>
-  <data name="SetupStep.Review" xml:space="preserve"><value>بازبینی</value></data>
-  <data name="SetupCodeIntro" xml:space="preserve"><value>کد راه‌اندازی را از گزارش سرور (یا تنظیم Setup__Code) بردارید. این کد فقط تا پایان راه‌اندازی کار می‌کند.</value></data>
-  <data name="SetupCode" xml:space="preserve"><value>کد راه‌اندازی</value></data>
   <data name="SetupAlreadyDoneTitle" xml:space="preserve"><value>راه‌اندازی انجام شده است</value></data>
-  <data name="SetupAlreadyDoneText" xml:space="preserve"><value>این سامانه پیش‌تر راه‌اندازی شده و یک ساختمان دارد. به صفحهٔ ورود بروید.</value></data>
+  <data name="SetupAlreadyDoneText" xml:space="preserve"><value>این سامانه پیش‌تر مدیر سامانه دارد. به صفحهٔ ورود بروید.</value></data>
   <data name="BuildingName" xml:space="preserve"><value>نام ساختمان</value></data>
   <data name="AddressOptional" xml:space="preserve"><value>نشانی (اختیاری)</value></data>
   <data name="GoLiveDate" xml:space="preserve"><value>تاریخ شروع کار با سامانه</value></data>
@@ -207,14 +199,9 @@
   <data name="CurrencyUnit.Irt" xml:space="preserve"><value>تومان</value></data>
   <data name="DigitStyle.Western" xml:space="preserve"><value>لاتین (1234)</value></data>
   <data name="DigitStyle.Persian" xml:space="preserve"><value>فارسی</value></data>
-  <data name="SetupAdministratorIntro" xml:space="preserve"><value>مدیر سامانه کاربران، واحدها و تنظیمات را اداره می‌کند ولی کار مالی نمی‌کند، مگر آن‌که مدیر ساختمان هم باشد.</value></data>
-  <data name="AdministratorIsManager" xml:space="preserve"><value>مدیر سامانه نخستین مدیر ساختمان هم هست</value></data>
-  <data name="SetupManagerTitle" xml:space="preserve"><value>نخستین مدیر ساختمان</value></data>
-  <data name="SetupManagerIntro" xml:space="preserve"><value>مدیر ساختمان کارهای روزانه و مالی را انجام می‌دهد. مدیرهای بعدی فقط با تحویل‌وتحول عوض می‌شوند.</value></data>
-  <data name="Display" xml:space="preserve"><value>نمایش</value></data>
-  <data name="SameAsAdministrator" xml:space="preserve"><value>همان مدیر سامانه</value></data>
+  <data name="SetupAdministratorIntro" xml:space="preserve"><value>مدیر سامانه نصب را اداره می‌کند: تنظیمات سامانه، وضعیت و نشانی ساختمان‌ها و دیگر مدیران سامانه. او داده‌های ساختمان‌ها را می‌بیند ولی تغییر نمی‌دهد. شمارهٔ همراه نام ورود است.</value></data>
   <data name="SetUp" xml:space="preserve"><value>راه‌اندازی</value></data>
-  <data name="SetupDoneTitle" xml:space="preserve"><value>ساختمان راه‌اندازی شد</value></data>
+  <data name="SetupDoneTitle" xml:space="preserve"><value>مدیر سامانه ساخته شد</value></data>
   <data name="SetupDoneText" xml:space="preserve"><value>اکنون وارد شوید. با نخستین ورود، تأیید دومرحله‌ای را فعال می‌کنید.</value></data>
   <data name="DisplayName" xml:space="preserve"><value>نام نمایشی</value></data>
   <data name="MobilePhone" xml:space="preserve"><value>شمارهٔ تلفن همراه</value></data>
@@ -474,8 +461,6 @@
   <data name="KindFrom" xml:space="preserve"><value>{0} از {1}</value></data>
   <data name="KindFromTo" xml:space="preserve"><value>{0} از {1} تا {2}</value></data>
   <data name="Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
-  <data name="BuildingRoute" xml:space="preserve"><value>نشانی وب ساختمان</value></data>
-  <data name="BuildingRouteHint" xml:space="preserve"><value>بخشی از نشانی وب، مانند sample-tower: ۳ تا ۴۰ حرف کوچک انگلیسی، رقم و خط تیره، که با حرف شروع شود.</value></data>
   <data name="BuildingNotFoundTitle" xml:space="preserve"><value>ساختمان پیدا نشد</value></data>
   <data name="BuildingNotFoundText" xml:space="preserve"><value>ساختمانی با این نشانی نیست، یا شما عضو آن نیستید.</value></data>
   <data name="ChooseBuilding" xml:space="preserve"><value>انتخاب ساختمان</value></data>
@@ -487,4 +472,13 @@
   <data name="Field.tenancy.route_invalid" xml:space="preserve"><value>از ۳ تا ۴۰ حرف کوچک انگلیسی، رقم و خط تیره استفاده کنید و با حرف شروع کنید.</value></data>
   <data name="Field.tenancy.route_reserved" xml:space="preserve"><value>این واژه را خود سامانه به کار می‌برد. نشانی وب دیگری انتخاب کنید.</value></data>
   <data name="Field.tenancy.route_taken" xml:space="preserve"><value>ساختمان دیگری این نشانی را دارد.</value></data>
+  <data name="SetupStep.Welcome" xml:space="preserve"><value>خوش‌آمد</value></data>
+  <data name="SetupWelcomeText" xml:space="preserve"><value>این سامانه هنوز مدیر سامانه ندارد. با این راهنما نخستین مدیر سامانه را می‌سازید. ساختمان‌ها را بعداً مدیرانشان می‌سازند، پس از آن‌که شمارهٔ همراهشان را در بازوی پیام‌رسان سامانه تأیید کنند.</value></data>
+  <data name="SetupWelcomeWarning" xml:space="preserve"><value>همین حالا نصب را کامل کنید: تا وقتی مدیر سامانه ساخته نشده، هر کسی که این نشانی را باز کند می‌تواند مدیر سامانه شود. اگر سایت پیش از نصب در دسترس دیگران بوده، Setup__WizardEnabled=false را بگذارید و مدیر سامانه را با فرمان --create-admin روی سرور بسازید.</value></data>
+  <data name="Error.tenancy.route_fixed" xml:space="preserve"><value>نشانی ساختمان پیش‌تر تعیین شده است. فقط مدیر سامانه، با تیکت، می‌تواند آن را عوض کند.</value></data>
+  <data name="Error.tenancy.redirect_not_found" xml:space="preserve"><value>این نشانی به این ساختمان هدایت نمی‌شود.</value></data>
+  <data name="Error.tenancy.building_suspended" xml:space="preserve"><value>این ساختمان معلق است. اعضا تا فعال‌سازی دوباره به دست مدیر سامانه نمی‌توانند از آن استفاده کنند.</value></data>
+  <data name="Error.tenancy.building_read_only" xml:space="preserve"><value>این ساختمان فقط‌خواندنی است: چیزی در آن تغییر نمی‌کند.</value></data>
+  <data name="Error.tenancy.status_change_not_allowed" xml:space="preserve"><value>وضعیت ساختمان این تغییر را نمی‌پذیرد.</value></data>
+  <data name="Field.tenancy.route_unchanged" xml:space="preserve"><value>نشانی کنونی ساختمان همین است.</value></data>
 </root>

@@ -4,6 +4,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
 using BuildingHub.Infrastructure.Access;
 using BuildingHub.Infrastructure.Persistence.Configurations;
@@ -36,6 +37,10 @@ public sealed class BuildingHubDbContext(
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<TenantRoute> TenantRoutes => Set<TenantRoute>();
+
+    public DbSet<PlatformSettings> PlatformSettings => Set<PlatformSettings>();
 
     public DbSet<Building> Buildings => Set<Building>();
 
@@ -219,6 +224,8 @@ public sealed class BuildingHubDbContext(
         // The default collation ignores case, so the lower-case rule compares the binary text.
         builder.Entity<Tenant>().ToTable(t => t.HasCheckConstraint(
             TenantConfiguration.RouteCheck, "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")"));
+        builder.Entity<TenantRoute>().ToTable(t => t.HasCheckConstraint(
+            TenantRouteConfiguration.RouteCheck, "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")"));
 
         builder.Entity<AuditEvent>(entity =>
         {

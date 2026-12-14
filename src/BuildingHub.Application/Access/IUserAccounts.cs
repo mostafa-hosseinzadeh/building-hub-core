@@ -18,6 +18,9 @@ public interface IUserAccounts
     /// <summary>The account, or null when there is none.</summary>
     Task<AccountInfo?> FindAsync(long userId, CancellationToken cancellationToken);
 
+    /// <summary>The accounts of <paramref name="userIds"/> that exist, by id.</summary>
+    Task<IReadOnlyDictionary<long, AccountInfo>> FindManyAsync(IReadOnlyCollection<long> userIds, CancellationToken cancellationToken);
+
     /// <summary>The account whose phone number or user name is <paramref name="login"/>, or null.</summary>
     Task<AccountInfo?> FindByLoginAsync(string? login, CancellationToken cancellationToken);
 
@@ -44,4 +47,5 @@ public sealed record AccountInfo(
     string? Email,
     bool HasPassword,
     bool TotpEnabled,
-    bool IsLockedOut);
+    bool IsLockedOut,
+    DateTimeOffset? LastSignInAt);

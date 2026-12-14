@@ -25,7 +25,6 @@ public static class ErrorCodes
     public const string TotpEnrolmentRequired = "access.totp_enrolment_required";
     public const string ForbiddenRole = "access.forbidden_role";
     public const string AntiforgeryFailed = "access.antiforgery_failed";
-    public const string SetupCodeInvalid = "access.setup_code_invalid";
     public const string UserNameTaken = "access.user_name_taken";
     public const string PhoneTaken = "access.phone_taken";
     public const string UseHandover = "access.use_handover";
@@ -45,7 +44,6 @@ public static class ErrorCodes
     public const string WrongPassword = "access.wrong_password";
 
     // Building (R-0001)
-    public const string BuildingAlreadyExists = "building.already_exists";
     public const string BuildingNotSetUp = "building.not_set_up";
     public const string BuildingAlreadyLive = "building.already_live";
     public const string ApartmentNumberTaken = "building.apartment_number_taken";
@@ -55,7 +53,13 @@ public static class ErrorCodes
     public const string RouteInvalid = "tenancy.route_invalid";
     public const string RouteReserved = "tenancy.route_reserved";
     public const string RouteTaken = "tenancy.route_taken";
+    public const string RouteFixed = "tenancy.route_fixed";
+    public const string RouteUnchanged = "tenancy.route_unchanged";
+    public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";
+    public const string BuildingSuspended = "tenancy.building_suspended";
+    public const string BuildingReadOnly = "tenancy.building_read_only";
+    public const string StatusChangeNotAllowed = "tenancy.status_change_not_allowed";
 
     // People (R-0002)
     public const string CoOwnerSharesNot100 = "people.coowner_shares_not_100";

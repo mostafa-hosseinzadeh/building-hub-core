@@ -2,12 +2,13 @@ using BuildingHub.Application.Common;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Access;
 
 /// <summary>A building a user belongs to, for the building switcher (R-0023 FR-8).</summary>
-public sealed record UserBuilding(long TenantId, string Route, string Name);
+public sealed record UserBuilding(long TenantId, string? Route, string Name, TenantStatus Status);
 
 /// <summary>
 /// The roles a user holds now (R-0004 FR-1, FR-5; ADR 0020). The administrator is a platform role, held without a
@@ -113,10 +114,13 @@ public sealed class UserRoles(IAppDb db, ITenantContext tenant, TimeProvider clo
                       join b in db.Buildings.IgnoreQueryFilters().AsNoTracking() on t.Id equals b.TenantId
                       where ids.Contains(t.Id)
                       orderby b.Name
-                      select new UserBuilding(t.Id, t.Route, b.Name)).ToListAsync(cancellationToken);
+                      select new UserBuilding(t.Id, t.Route, b.Name, t.Status)).ToListAsync(cancellationToken);
     }
 
-    /// <summary>Today outside any building, in the default time zone of buildings, for platform roles.</summary>
-    private DateOnly PlatformToday() =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(Building.DefaultTimeZone)).DateTime);
+    /// <summary>The date of <paramref name="now"/> outside any building, in the default time zone of buildings, for
+    /// platform roles.</summary>
+    public static DateOnly PlatformDate(DateTimeOffset now) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Building.DefaultTimeZone)).DateTime);
+
+    private DateOnly PlatformToday() => PlatformDate(clock.GetUtcNow());
 }

@@ -52,12 +52,12 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
         using var refused = await auditor.PostAsync(Path(path), Body(kind));
         await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
 
-        // Neither the platform's administrator nor a user without a role here learns that the building exists.
-        foreach (var outsider in new[] { admin, plain })
-        {
-            using var hidden = await outsider.PostAsync(Path(path), Body(kind));
-            await ApiClient.AssertProblemAsync(hidden, HttpStatusCode.NotFound, "tenancy.building_not_found");
-        }
+        // A user without a role here does not learn that the building exists; the administrator reads it but changes
+        // nothing (R-0004 AC-1, ADR 0020 revised).
+        using var hidden = await plain.PostAsync(Path(path), Body(kind));
+        await ApiClient.AssertProblemAsync(hidden, HttpStatusCode.NotFound, "tenancy.building_not_found");
+        using var readOnly = await admin.PostAsync(Path(path), Body(kind));
+        await ApiClient.AssertProblemAsync(readOnly, HttpStatusCode.Forbidden, "tenancy.building_read_only");
 
         using var unauthenticated = await anonymous.PostAsync(Path(path), Body(kind));
         await ApiClient.AssertProblemAsync(unauthenticated, HttpStatusCode.Unauthorized, "access.unauthenticated");
@@ -67,13 +67,13 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
 
     [Theory]
     [MemberData(nameof(Reads))]
-    public async Task Members_read_the_building_and_others_find_nothing(string path)
+    public async Task Members_and_the_administrator_read_the_building_and_others_find_nothing(string path)
     {
         foreach (var (login, password, member) in new[]
         {
             ("manager", SetupData.ManagerPassword, true),
             ("auditor", StaffAccounts.Password, true),
-            ("admin", SetupData.AdminPassword, false),
+            ("admin", SetupData.AdminPassword, true),
             ("plainuser", StaffAccounts.Password, false),
         })
         {

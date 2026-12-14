@@ -6,6 +6,7 @@ public interface ITenantContext
 {
     long? TenantId { get; }
 
-    /// <summary>The building's route, lower case; null outside a building.</summary>
+    /// <summary>The building's route, lower case; null outside a building, and in a building whose manager has not set
+    /// its route yet (R-0023 FR-3).</summary>
     string? Route { get; }
 }

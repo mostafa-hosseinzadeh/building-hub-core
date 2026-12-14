@@ -17,6 +17,9 @@ public sealed class UserAccount : IdentityUser<long>
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>When the user last completed a sign-in, for the administrator's building list (R-0023 FR-9).</summary>
+    public DateTimeOffset? LastSignInAt { get; set; }
+
     /// <summary>Display preferences (R-0003 FR-6); null follows the building's default.</summary>
     public UiLanguage? PreferredLanguage { get; set; }
 

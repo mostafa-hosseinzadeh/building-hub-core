@@ -6,12 +6,12 @@ using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using QRCoder;
 
 namespace BuildingHub.Api.Endpoints;
@@ -80,15 +80,16 @@ internal static class AccessEndpoints
     private static async Task<IResult> GetSessionAsync(
         HttpContext context,
         IAntiforgery antiforgery,
-        IAppDb db,
         UserManager<UserAccount> users,
         PasswordResetEmails resetEmails,
         UserRoles userRoles,
+        Installation installation,
+        IConfiguration configuration,
         CancellationToken cancellationToken)
     {
         var user = context.User;
         var token = antiforgery.GetAndStoreTokens(context).RequestToken ?? "";
-        var setupRequired = !await db.Tenants.AnyAsync(cancellationToken);
+        var setupRequired = await installation.IsWizardOpenAsync(TenancyEndpoints.WizardEnabled(configuration), cancellationToken);
         var account = user.Identity?.IsAuthenticated == true ? await users.GetUserAsync(user) : null;
         if (account is null)
         {
@@ -105,7 +106,7 @@ internal static class AccessEndpoints
             long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture),
             user.FindFirstValue(AccessClaims.DisplayName),
             roles,
-            [.. buildings.Select(b => new SessionBuilding(b.Route, b.Name))],
+            [.. buildings.Select(b => new SessionBuilding(b.TenantId, b.Route, b.Name, Enum.Parse<Contracts.Tenancy.BuildingStatus>(b.Status.ToString())))],
             user.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired),
             setupRequired,
             token,
@@ -140,6 +141,7 @@ internal static class AccessEndpoints
         if (result.Succeeded)
         {
             var outcome = await NeedsTotpEnrolmentAsync(signIn, user) ? LoginOutcome.TotpEnrolmentRequired : LoginOutcome.SignedIn;
+            user.LastSignInAt = clock.GetUtcNow();
             audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Outcome = outcome.ToString() }, user.Id);
             await db.SaveAsync(cancellationToken);
             return TypedResults.Ok(new LoginResponse(outcome));
@@ -186,6 +188,7 @@ internal static class AccessEndpoints
 
         if (result.Succeeded)
         {
+            user.LastSignInAt = clock.GetUtcNow();
             audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Method = method }, user.Id);
             await db.SaveAsync(cancellationToken);
             return TypedResults.Ok(new LoginResponse(LoginOutcome.SignedIn));

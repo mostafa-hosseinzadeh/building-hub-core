@@ -58,7 +58,7 @@ public sealed record TenureWindow(long TenureId, long ApartmentId, DateOnly From
 /// <summary>
 /// What the signed-in user may read of people and occupancy (R-0004 FR-4 to FR-6, docs/security/README.md):
 /// <list type="bullet">
-/// <item>the active manager and the auditor: everything, with contact details;</item>
+/// <item>the active manager, the auditor and the administrator: everything, with contact details;</item>
 /// <item>a past manager: what overlaps their terms, by the building's dates, without contact details;</item>
 /// <item>an owner or resident: their own tenures, and each tenure's apartment within its dates, with contact details
 /// of their own person record only.</item>
@@ -138,7 +138,8 @@ public sealed class DataScopes(IAppDb db, IRequestContext request, TimeProvider 
         }
 
         var roles = request.Roles;
-        if (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor))
+        // The administrator reads every building, as the auditor does (ADR 0020, revised 2026-12-14).
+        if (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.Administrator))
         {
             return _scope = DataScope.Everything;
         }

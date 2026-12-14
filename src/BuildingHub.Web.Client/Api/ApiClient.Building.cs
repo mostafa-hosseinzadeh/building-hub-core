@@ -6,7 +6,8 @@ namespace BuildingHub.Web.Client.Api;
 /// <summary>Setup, and the settings and apartments of the building entered (R-0001).</summary>
 public sealed partial class ApiClient
 {
-    public Task<ApiResult<SetupResponse>> SetUpBuildingAsync(SetupRequest request) => PostAsync<SetupResponse>("building/setup", request);
+    /// <summary>The installation wizard: creates the first administrator (R-0023 FR-1).</summary>
+    public Task<ApiResult<SetupResponse>> SetUpAsync(SetupRequest request) => PostAsync<SetupResponse>("setup", request);
 
     public Task<ApiResult<BuildingResponse>> GetBuildingAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BuildingResponse>(InBuilding(""), cancellationToken);
