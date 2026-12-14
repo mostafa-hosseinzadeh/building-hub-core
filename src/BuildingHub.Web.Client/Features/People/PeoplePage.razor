@@ -1,4 +1,4 @@
-@page "/people"
+@page "/{Building}/people"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Common
 @using BuildingHub.Contracts.People
@@ -53,7 +53,7 @@
           @foreach (var person in _list!.Items)
           {
             <tr>
-              <td data-label="@L["Name"]"><a href="@($"people/{person.Id}")">@person.DisplayName</a></td>
+              <td data-label="@L["Name"]"><a href="@Session.Href($"people/{person.Id}")">@person.DisplayName</a></td>
               <td data-label="@L["Phone"]">@if (person.Phone is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
               <td data-label="@L["Email"]">@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</td>
               <td data-label="@L["UserAccount"]"><span class="badge @(person.HasAccount ? "ok" : null)">@(person.HasAccount ? L["HasAccount"] : L["NoAccount"])</span></td>
@@ -78,6 +78,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private const int PageSize = 50;
 
     private PagedList<PersonSummary>? _list;
@@ -140,7 +143,7 @@
         if (result.Value is { } person)
         {
             _createOpen = false;
-            Navigation.NavigateTo($"people/{person.Id}");
+            Navigation.NavigateTo(Session.Href($"people/{person.Id}"));
         }
     }
 }

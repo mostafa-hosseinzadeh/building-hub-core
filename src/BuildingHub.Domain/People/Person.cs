@@ -8,8 +8,11 @@ namespace BuildingHub.Domain.People;
 /// building deals with are recorded; residents are counted, not listed (NFR-1). A person links to at most one user
 /// account, which gives the account the owner and resident roles of the person's tenures (R-0004 FR-5).
 /// </summary>
-public sealed class Person : TrackedEntity
+public sealed class Person : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const int DisplayNameMaxLength = AccountRules.DisplayNameMaxLength;
 
     private Person()

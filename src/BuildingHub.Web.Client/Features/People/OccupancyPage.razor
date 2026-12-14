@@ -1,4 +1,4 @@
-@page "/occupancy"
+@page "/{Building}/occupancy"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Building
 @using BuildingHub.Contracts.People
@@ -166,6 +166,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private static readonly string[] RangeChoices = ["all", "year"];
 
     private IReadOnlyList<ApartmentSummary> _apartments = [];
@@ -264,7 +267,7 @@
 
     private async Task ApartmentChangedAsync(long id)
     {
-        Navigation.NavigateTo($"occupancy?apartment={id}", replace: true);
+        Navigation.NavigateTo(Session.Href($"occupancy?apartment={id}"), replace: true);
         await SelectAsync(id);
     }
 

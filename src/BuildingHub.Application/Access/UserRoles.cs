@@ -1,18 +1,32 @@
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Access;
 
-/// <summary>The roles a user holds now: assigned roles active today, manager while a term is open, past manager after
-/// a term ended, and owner or resident from the tenures of the person linked to the account (R-0004 FR-5). A tenure
-/// gives its role from its first day on and keeps it after it ends, while the account is active, so people who moved
-/// out still see their own period; the queries limit what they see to the tenure's dates.</summary>
-public sealed class UserRoles(IAppDb db, TimeProvider clock)
+/// <summary>A building a user belongs to, for the building switcher (R-0023 FR-8).</summary>
+public sealed record UserBuilding(long TenantId, string Route, string Name);
+
+/// <summary>
+/// The roles a user holds now (R-0004 FR-1, FR-5; ADR 0020). The administrator is a platform role, held without a
+/// building. In a building: assigned auditor roles active today, manager while a term is open, past manager after a
+/// term ended, and owner or resident from the tenures of the person linked to the account. A tenure gives its role from
+/// its first day on and keeps it after it ends, while the account is active, so people who moved out still see their
+/// own period; the queries limit what they see to the tenure's dates. A user belongs to a building while they hold
+/// any role in it.
+/// </summary>
+public sealed class UserRoles(IAppDb db, ITenantContext tenant, TimeProvider clock)
 {
+    /// <summary>The user's roles in the building of the request; none outside a building.</summary>
     public async Task<IReadOnlyList<Role>> GetAsync(long userId, CancellationToken cancellationToken)
     {
+        if (tenant.TenantId is null)
+        {
+            return [];
+        }
+
         var building = await db.Buildings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
         if (building is null)
         {
@@ -21,7 +35,7 @@ public sealed class UserRoles(IAppDb db, TimeProvider clock)
 
         var today = building.DateOf(clock.GetUtcNow());
         var roles = new SortedSet<Role>(await db.RoleAssignments.AsNoTracking()
-            .Where(a => a.UserId == userId && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
+            .Where(a => a.TenantId != null && a.UserId == userId && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
             .Select(a => a.Role)
             .ToListAsync(cancellationToken));
 
@@ -53,4 +67,56 @@ public sealed class UserRoles(IAppDb db, TimeProvider clock)
 
         return [.. roles];
     }
+
+    /// <summary>The user's platform roles: the administrator while an assignment is active.</summary>
+    public async Task<IReadOnlyList<Role>> GetPlatformAsync(long userId, CancellationToken cancellationToken)
+    {
+        var today = PlatformToday();
+        var administrator = await db.RoleAssignments.AsNoTracking()
+            .AnyAsync(a => a.TenantId == null && a.UserId == userId && a.Role == Role.Administrator && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today), cancellationToken);
+        return administrator ? [Role.Administrator] : [];
+    }
+
+    /// <summary>True when the user must use TOTP (R-0003 FR-4): they hold the administrator role, or a manager or
+    /// auditor role in any building.</summary>
+    public async Task<bool> RequiresTotpAsync(long userId, CancellationToken cancellationToken)
+    {
+        if ((await GetPlatformAsync(userId, cancellationToken)).Any(RoleRules.RequiresTotp))
+        {
+            return true;
+        }
+
+        // Across buildings on purpose: a second factor protects the account in every building it reaches.
+        var today = PlatformToday();
+        return await db.ManagementTerms.IgnoreQueryFilters().AsNoTracking().AnyAsync(t => t.UserId == userId && t.EndedAt == null, cancellationToken)
+            || await db.RoleAssignments.IgnoreQueryFilters().AsNoTracking().AnyAsync(
+                a => a.UserId == userId && a.Role == Role.Auditor && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today),
+                cancellationToken);
+    }
+
+    /// <summary>The buildings the user holds a role in (R-0023 FR-8). Read across buildings on purpose: it lists only
+    /// each building's route and name, to the user themself.</summary>
+    public async Task<IReadOnlyList<UserBuilding>> GetBuildingsAsync(long userId, CancellationToken cancellationToken)
+    {
+        var today = PlatformToday();
+        var managed = db.ManagementTerms.IgnoreQueryFilters().Where(t => t.UserId == userId).Select(t => t.TenantId);
+        var assigned = db.RoleAssignments.IgnoreQueryFilters()
+            .Where(a => a.TenantId != null && a.UserId == userId && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
+            .Select(a => a.TenantId!.Value);
+        var people = db.Persons.IgnoreQueryFilters().Where(p => p.UserAccountId == userId);
+        var tenured = db.Tenures.IgnoreQueryFilters()
+            .Where(t => t.FromDate <= today && (people.Any(p => p.TenantId == t.TenantId && p.Id == t.ContactPersonId)
+                || t.CoOwners.Any(c => people.Any(p => p.TenantId == c.TenantId && p.Id == c.PersonId))))
+            .Select(t => t.TenantId);
+        var ids = managed.Union(assigned).Union(tenured);
+        return await (from t in db.Tenants.AsNoTracking()
+                      join b in db.Buildings.IgnoreQueryFilters().AsNoTracking() on t.Id equals b.TenantId
+                      where ids.Contains(t.Id)
+                      orderby b.Name
+                      select new UserBuilding(t.Id, t.Route, b.Name)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Today outside any building, in the default time zone of buildings, for platform roles.</summary>
+    private DateOnly PlatformToday() =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(Building.DefaultTimeZone)).DateTime);
 }

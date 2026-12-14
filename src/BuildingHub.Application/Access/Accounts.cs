@@ -127,7 +127,8 @@ public sealed class Accounts(
         return await db.InTransactionAsync(token => IssueAsync(userId, purpose, token), cancellationToken);
     }
 
-    /// <summary>Changes the phone number of an account, and of the person linked to it (R-0003 FR-9). The audit event
+    /// <summary>Changes the phone number of an account (R-0003 FR-9), by the administrator outside any building. The
+    /// people the account is linked to keep the mobile their building recorded (ADR 0021, revised). The audit event
     /// keeps the last four digits of both numbers.</summary>
     public async Task<Result<UserSummary>> ChangePhoneAsync(long userId, ChangePhoneRequest input, CancellationToken cancellationToken)
     {
@@ -154,13 +155,10 @@ public sealed class Accounts(
 
                 if (changed.Value != account.Phone)
                 {
-                    var person = await db.Persons.SingleOrDefaultAsync(p => p.UserAccountId == userId, token);
-                    _ = person?.Change(person.DisplayName, changed.Value, person.Email);
                     audit.Record("access.phone_changed", "UserAccount", userId, new
                     {
                         Before = AccountRules.MaskPhone(account.Phone),
                         After = AccountRules.MaskPhone(changed.Value),
-                        PersonId = person?.Id,
                     });
                     await db.SaveAsync(token);
                 }
@@ -243,14 +241,13 @@ public sealed class Accounts(
             return null;
         }
 
-        var held = await roles.GetAsync(userId, cancellationToken);
-        return held.Any(RoleRules.RequiresTotp) ? new DomainError(AccessErrors.AdministratorOnly) : null;
+        return await roles.RequiresTotpAsync(userId, cancellationToken) ? new DomainError(AccessErrors.AdministratorOnly) : null;
     }
 
     private async Task<UserSummary> SummarizeAsync(AccountInfo account, CancellationToken cancellationToken)
     {
         var personId = await db.Persons.AsNoTracking().Where(p => p.UserAccountId == account.Id).Select(p => (long?)p.Id).SingleOrDefaultAsync(cancellationToken);
-        var held = await roles.GetAsync(account.Id, cancellationToken);
+        var held = (await roles.GetPlatformAsync(account.Id, cancellationToken)).Concat(await roles.GetAsync(account.Id, cancellationToken)).Distinct().Order();
         return new UserSummary(
             account.Id,
             account.DisplayName,

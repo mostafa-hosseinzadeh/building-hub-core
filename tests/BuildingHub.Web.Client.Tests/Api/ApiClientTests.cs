@@ -16,14 +16,14 @@ public sealed class ApiClientTests : IDisposable
     public ApiClientTests()
     {
         _http = new HttpClient(_api) { BaseAddress = new Uri("https://building.test/") };
-        _client = new ApiClient(_http);
+        _client = new ApiClient(_http) { BuildingRoute = "sample-tower" };
     }
 
     [Fact]
     public async Task A_read_is_tried_again_after_a_temporary_failure()
     {
         var calls = 0;
-        _api.On("GET building", _ => ++calls < 2
+        _api.On("GET buildings/sample-tower", _ => ++calls < 2
             ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
             : FakeApi.Respond(ClientTestContext.SampleBuilding));
 
@@ -36,19 +36,19 @@ public sealed class ApiClientTests : IDisposable
     [Fact]
     public async Task A_write_is_never_repeated()
     {
-        _api.On("POST building/settings", _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        _api.On("POST buildings/sample-tower/settings", _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
 
         var result = await _client.SaveBuildingSettingsAsync(new UpdateBuildingSettingsRequest(
             "Sample Tower", null, null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western));
 
         Assert.False(result.IsSuccess);
-        Assert.Single(_api.Posts("building/settings"));
+        Assert.Single(_api.Posts("buildings/sample-tower/settings"));
     }
 
     [Fact]
     public async Task A_post_carries_the_antiforgery_token_of_the_session()
     {
-        _api.Json("GET access/session", new SessionResponse(false, null, null, [], false, false, "token-1", null, false))
+        _api.Json("GET access/session", new SessionResponse(false, null, null, [], [], false, false, "token-1", null, false))
             .Json("POST access/session/login", new LoginResponse(LoginOutcome.SignedIn));
 
         await _client.GetSessionAsync(TestContext.Current.CancellationToken);
@@ -60,7 +60,7 @@ public sealed class ApiClientTests : IDisposable
     [Fact]
     public async Task A_problem_keeps_its_code_field_errors_and_correlation_id()
     {
-        _api.Problem("POST building/apartments", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("area", ErrorCodes.MustBePositive));
+        _api.Problem("POST buildings/sample-tower/apartments", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("area", ErrorCodes.MustBePositive));
 
         var result = await _client.CreateApartmentAsync(new CreateApartmentRequest("5", null, null, 0, 0, 0, new DateOnly(2026, 3, 21)));
 
@@ -74,7 +74,7 @@ public sealed class ApiClientTests : IDisposable
     [Fact]
     public async Task A_response_that_is_not_a_problem_becomes_a_client_problem()
     {
-        _api.On("GET building", _ => new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = new StringContent("<html>") });
+        _api.On("GET buildings/sample-tower", _ => new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = new StringContent("<html>") });
 
         var result = await _client.GetBuildingAsync(TestContext.Current.CancellationToken);
 

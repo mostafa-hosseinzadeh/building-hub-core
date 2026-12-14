@@ -61,6 +61,8 @@
         <h1>@L["SetupStep.Building"]</h1>
         <TextField Label="@L["BuildingName"]" @bind-Value="_buildingName" Required="true"
                    Error="@(ProblemText.Required(_tried, _buildingName, L) ?? FieldError("building.name"))" />
+        <TextField Label="@L["BuildingRoute"]" @bind-Value="_route" Ltr="true" AutoComplete="off" Required="true" MaxLength="40" Hint="@L["BuildingRouteHint"]"
+                   Error="@(ProblemText.Required(_tried, _route, L) ?? FieldError("building.route"))" />
         <TextField Label="@L["AddressOptional"]" @bind-Value="_address" Error="@FieldError("building.address")" />
         <div class="row">
           <DateField Label="@L["GoLiveDate"]" @bind-Value="_goLive" Required="true" Hint="@L["GoLiveHint"]"
@@ -106,6 +108,7 @@
         <table class="data">
           <tbody>
             <tr><th scope="row">@L["SetupStep.Building"]</th><td>@_buildingName@(string.IsNullOrWhiteSpace(_address) ? null : L["NameSeparator"] + _address)</td></tr>
+            <tr><th scope="row">@L["BuildingRoute"]</th><td><span class="ltr">@_route?.Trim().ToLowerInvariant()</span></td></tr>
             <tr><th scope="row">@L["GoLiveDate"]</th><td>@DateText.Format(_goLive)@L["NameSeparator"]<span class="ltr">@TimeZoneOrDefault</span></td></tr>
             <tr><th scope="row">@L["Display"]</th><td>@L["CurrencyUnit." + _currency]@L["NameSeparator"]@L["DigitStyle." + _digits]</td></tr>
             <tr><th scope="row">@L["Role.Administrator"]</th><td>@_administrator.DisplayName@L["NameSeparator"]<span class="ltr">@_administrator.Phone</span></td></tr>
@@ -150,6 +153,7 @@
     private Step _step;
     private string? _code;
     private string? _buildingName;
+    private string? _route;
     private string? _address;
     private DateOnly? _goLive;
     private string? _timeZone = "Asia/Tehran";
@@ -174,7 +178,7 @@
         var complete = _step switch
         {
             Step.Code => !string.IsNullOrWhiteSpace(_code),
-            Step.Building => !string.IsNullOrWhiteSpace(_buildingName) && _goLive is not null,
+            Step.Building => !string.IsNullOrWhiteSpace(_buildingName) && !string.IsNullOrWhiteSpace(_route) && _goLive is not null,
             Step.Administrator => _administrator.IsComplete,
             Step.Manager => _manager.IsComplete,
             _ => true,
@@ -198,7 +202,7 @@
         _problem = null;
         var request = new SetupRequest(
             _code!.Trim(),
-            new BuildingSetup(_buildingName!.Trim(), Blank(_address), TimeZoneOrDefault, _goLive!.Value, _currency, _digits),
+            new BuildingSetup(_route!.Trim(), _buildingName!.Trim(), Blank(_address), TimeZoneOrDefault, _goLive!.Value, _currency, _digits),
             _administrator.ToAccount(),
             _administratorIsManager,
             _administratorIsManager ? null : _manager.ToAccount());

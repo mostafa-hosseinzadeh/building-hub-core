@@ -30,6 +30,19 @@ var session = host.Services.GetRequiredService<SessionState>();
 var browser = host.Services.GetRequiredService<BrowserPage>();
 await session.LoadAsync();
 
+// Enter the building of the address, or the user's only building, so its display defaults apply from the first
+// render (ADR 0020). The layout enters it again when the address changes.
+var navigation = host.Services.GetRequiredService<NavigationManager>();
+var firstSegment = ClientRoutes.FirstSegment(navigation.ToBaseRelativePath(navigation.Uri));
+if (session.FindBuilding(firstSegment) is { } addressed)
+{
+    await session.EnterAsync(addressed.Route);
+}
+else if (session.Buildings.Count == 1)
+{
+    await session.EnterAsync(session.Buildings[0].Route);
+}
+
 var query = new Uri(host.Services.GetRequiredService<NavigationManager>().Uri).Query;
 InterfaceLanguage? requested = query.Contains("lang=en", StringComparison.OrdinalIgnoreCase) ? InterfaceLanguage.En
     : query.Contains("lang=fa", StringComparison.OrdinalIgnoreCase) ? InterfaceLanguage.Fa

@@ -41,6 +41,7 @@ app.UseRateLimiter();
 app.UseBlazorFrameworkFiles();
 app.UseRouting();
 app.UseAuthentication();
+app.UseMiddleware<BuildingScopeMiddleware>();
 app.UseMiddleware<AntiforgeryMiddleware>();
 app.UseAuthorization();
 

@@ -44,6 +44,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<NoContent>> RedeemCodeAsync(RedeemCodeRequest request) =>
         PostAsync<NoContent>("access/password/redeem", request);
 
+    public Task<ApiResult<BuildingSessionResponse>> GetBuildingSessionAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<BuildingSessionResponse>(InBuilding("access/session"), cancellationToken);
+
     public Task<ApiResult<PagedList<UserSummary>>> ListUsersAsync(string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
         GetAsync<PagedList<UserSummary>>("access/users" + Query(("search", search), ("page", page), ("pageSize", pageSize)), cancellationToken);
 

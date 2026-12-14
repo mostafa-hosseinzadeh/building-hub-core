@@ -474,4 +474,17 @@
   <data name="KindFrom" xml:space="preserve"><value>{0} از {1}</value></data>
   <data name="KindFromTo" xml:space="preserve"><value>{0} از {1} تا {2}</value></data>
   <data name="Pages" xml:space="preserve"><value>صفحه‌ها</value></data>
+  <data name="BuildingRoute" xml:space="preserve"><value>نشانی وب ساختمان</value></data>
+  <data name="BuildingRouteHint" xml:space="preserve"><value>بخشی از نشانی وب، مانند sample-tower: ۳ تا ۴۰ حرف کوچک انگلیسی، رقم و خط تیره، که با حرف شروع شود.</value></data>
+  <data name="BuildingNotFoundTitle" xml:space="preserve"><value>ساختمان پیدا نشد</value></data>
+  <data name="BuildingNotFoundText" xml:space="preserve"><value>ساختمانی با این نشانی نیست، یا شما عضو آن نیستید.</value></data>
+  <data name="ChooseBuilding" xml:space="preserve"><value>انتخاب ساختمان</value></data>
+  <data name="NoBuildingsTitle" xml:space="preserve"><value>هنوز ساختمانی ندارید</value></data>
+  <data name="NoBuildingsText" xml:space="preserve"><value>شما عضو هیچ ساختمانی نیستید. وقتی مدیری شما را اضافه کند، ساختمان اینجا دیده می‌شود.</value></data>
+  <data name="SwitchBuilding" xml:space="preserve"><value>ساختمان‌های دیگر</value></data>
+  <data name="Error.tenancy.building_not_found" xml:space="preserve"><value>ساختمانی با این نشانی نیست، یا شما عضو آن نیستید.</value></data>
+  <data name="Error.tenancy.route_taken" xml:space="preserve"><value>ساختمان دیگری این نشانی وب را دارد.</value></data>
+  <data name="Field.tenancy.route_invalid" xml:space="preserve"><value>از ۳ تا ۴۰ حرف کوچک انگلیسی، رقم و خط تیره استفاده کنید و با حرف شروع کنید.</value></data>
+  <data name="Field.tenancy.route_reserved" xml:space="preserve"><value>این واژه را خود سامانه به کار می‌برد. نشانی وب دیگری انتخاب کنید.</value></data>
+  <data name="Field.tenancy.route_taken" xml:space="preserve"><value>ساختمان دیگری این نشانی را دارد.</value></data>
 </root>

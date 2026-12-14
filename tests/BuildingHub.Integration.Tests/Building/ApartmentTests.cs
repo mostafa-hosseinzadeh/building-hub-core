@@ -18,23 +18,23 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     private static readonly DateOnly Mehr1404 = new(2025, 9, 23);
 
     private AppHost _host = null!;
-    private ApiClient _admin = null!;
+    private ApiClient _manager = null!;
 
     public async ValueTask InitializeAsync()
     {
         _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
-        _admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
+        _manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
     }
 
     public async ValueTask DisposeAsync()
     {
-        _admin.Dispose();
+        _manager.Dispose();
         await _host.DisposeAsync();
     }
 
     [Fact]
-    public async Task The_administrator_creates_an_apartment_and_the_action_is_audited()
+    public async Task The_manageristrator_creates_an_apartment_and_the_action_is_audited()
     {
         var created = await CreateAsync("۱۲a", area: 112.35m);
 
@@ -42,7 +42,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(112.35m, created.Apartment.Area);
         Assert.Equal(3, created.History.Count);
         var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "building.apartment_created"));
-        Assert.Equal("Administrator", audit.ActingRole);
+        Assert.Equal("Manager", audit.ActingRole);
         Assert.Equal(created.Apartment.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), audit.EntityId);
     }
 
@@ -52,11 +52,11 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     {
         await CreateAsync("5");
 
-        using var duplicate = await _admin.PostAsync("building/apartments", Request(" ۵ "));
+        using var duplicate = await _manager.PostAsync("buildings/sample-tower/apartments", Request(" ۵ "));
         await ApiClient.AssertProblemAsync(duplicate, HttpStatusCode.Conflict, "building.apartment_number_taken");
 
         var other = await CreateAsync("6");
-        using var renamed = await _admin.PostAsync($"building/apartments/{other.Apartment.Id}/update", new UpdateApartmentRequest("5", 1, null));
+        using var renamed = await _manager.PostAsync($"buildings/sample-tower/apartments/{other.Apartment.Id}/update", new UpdateApartmentRequest("5", 1, null));
         await ApiClient.AssertProblemAsync(renamed, HttpStatusCode.Conflict, "building.apartment_number_taken");
     }
 
@@ -66,7 +66,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     [InlineData(-10)]
     public async Task An_area_of_zero_or_less_is_a_field_error(decimal area)
     {
-        using var response = await _admin.PostAsync("building/apartments", Request("7", area));
+        using var response = await _manager.PostAsync("buildings/sample-tower/apartments", Request("7", area));
 
         var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
         var error = Assert.Single(problem.GetProperty("errors").EnumerateArray());
@@ -80,16 +80,16 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     {
         var apartment = await CreateAsync("8", area: 80m);
 
-        await _admin.PostOkAsync<ApartmentDetails>(
-            $"building/apartments/{apartment.Apartment.Id}/attributes",
+        await _manager.PostOkAsync<ApartmentDetails>(
+            $"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes",
             new SetApartmentAttributesRequest(95m, 1, 0, Mehr1404));
 
         Assert.Equal(80m, (await GetAsync(apartment.Apartment.Id, LastOfShahrivar1404)).Apartment.Area);
         var mehr = await GetAsync(apartment.Apartment.Id, Mehr1404);
         Assert.Equal(95m, mehr.Apartment.Area);
         Assert.Contains(mehr.History, h => h.Measure == ApartmentMeasure.Area && h.Value == 80m && h.EffectiveTo == LastOfShahrivar1404);
-        var list = await _admin.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
-            "/api/buildinghub/v1/building/apartments?sort=number&asOf=2025-09-22",
+        var list = await _manager.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
+            "/api/buildinghub/v1/buildings/sample-tower/apartments?sort=number&asOf=2025-09-22",
             TestContext.Current.CancellationToken);
         Assert.Equal(80m, list!.Items.Single(a => a.Number == "8").Area);
     }
@@ -98,10 +98,10 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     public async Task Attribute_history_is_extended_but_not_rewritten()
     {
         var apartment = await CreateAsync("9");
-        await _admin.PostOkAsync<ApartmentDetails>($"building/apartments/{apartment.Apartment.Id}/attributes", new SetApartmentAttributesRequest(90m, 1, 0, Mehr1404));
+        await _manager.PostOkAsync<ApartmentDetails>($"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes", new SetApartmentAttributesRequest(90m, 1, 0, Mehr1404));
 
-        using var earlier = await _admin.PostAsync(
-            $"building/apartments/{apartment.Apartment.Id}/attributes",
+        using var earlier = await _manager.PostAsync(
+            $"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes",
             new SetApartmentAttributesRequest(85m, 1, 0, Mehr1404.AddDays(-10)));
 
         var problem = await ApiClient.AssertProblemAsync(earlier, HttpStatusCode.BadRequest, "validation.invalid_request");
@@ -115,8 +115,8 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
 
         var error = await Assert.ThrowsAnyAsync<DbException>(() => _host.WithDbAsync(db => db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO "Building"."ApartmentAttributeValue" ("ApartmentId", "Attribute", "Value", "EffectiveFrom", "CreatedAt")
-            VALUES ({apartment.Apartment.Id}, 'Area', 70, {Mehr1404}, {DateTimeOffset.UtcNow})
+            INSERT INTO "Building"."ApartmentAttributeValue" ("TenantId", "ApartmentId", "Attribute", "Value", "EffectiveFrom", "CreatedAt")
+            VALUES ((SELECT "Id" FROM "Tenancy"."Tenant"), {apartment.Apartment.Id}, 'Area', 70, {Mehr1404}, {DateTimeOffset.UtcNow})
             """,
             TestContext.Current.CancellationToken)));
 
@@ -128,13 +128,13 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     {
         var apartment = await CreateAsync("11");
 
-        var deactivated = await _admin.PostOkAsync<ApartmentDetails>($"building/apartments/{apartment.Apartment.Id}/deactivate", null);
-        var again = await _admin.PostOkAsync<ApartmentDetails>($"building/apartments/{apartment.Apartment.Id}/deactivate", null);
+        var deactivated = await _manager.PostOkAsync<ApartmentDetails>($"buildings/sample-tower/apartments/{apartment.Apartment.Id}/deactivate", null);
+        var again = await _manager.PostOkAsync<ApartmentDetails>($"buildings/sample-tower/apartments/{apartment.Apartment.Id}/deactivate", null);
 
         Assert.False(deactivated.Apartment.IsActive);
         Assert.False(again.Apartment.IsActive);
-        var active = await _admin.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
-            "/api/buildinghub/v1/building/apartments?active=true&pageSize=200",
+        var active = await _manager.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
+            "/api/buildinghub/v1/buildings/sample-tower/apartments?active=true&pageSize=200",
             TestContext.Current.CancellationToken);
         Assert.DoesNotContain(active!.Items, a => a.Id == apartment.Apartment.Id);
         Assert.Equal(1, await _host.WithDbAsync(db => db.AuditEvents.CountAsync(e => e.Action == "building.apartment_deactivated")));
@@ -148,14 +148,14 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
             await CreateAsync(number);
         }
 
-        var page = await _admin.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
-            "/api/buildinghub/v1/building/apartments?sort=number&dir=asc&page=1&pageSize=2",
+        var page = await _manager.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
+            "/api/buildinghub/v1/buildings/sample-tower/apartments?sort=number&dir=asc&page=1&pageSize=2",
             TestContext.Current.CancellationToken);
 
         Assert.True(page!.Total >= 3);
         Assert.Equal(2, page.Items.Count);
-        var all = await _admin.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
-            "/api/buildinghub/v1/building/apartments?sort=number&pageSize=200",
+        var all = await _manager.Http.GetFromJsonAsync<PagedList<ApartmentSummary>>(
+            "/api/buildinghub/v1/buildings/sample-tower/apartments?sort=number&pageSize=200",
             TestContext.Current.CancellationToken);
         var numbers = all!.Items.Select(a => a.Number).Where(n => n is "102" or "21" or "3").ToList();
         Assert.Equal(["3", "21", "102"], numbers);
@@ -168,7 +168,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     [InlineData("page=0")]
     public async Task Bad_list_parameters_are_field_errors(string query)
     {
-        using var response = await _admin.GetAsync("building/apartments?" + query);
+        using var response = await _manager.GetAsync("buildings/sample-tower/apartments?" + query);
 
         await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
     }
@@ -176,7 +176,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task An_unknown_apartment_is_not_found()
     {
-        using var response = await _admin.GetAsync("building/apartments/999999");
+        using var response = await _manager.GetAsync("buildings/sample-tower/apartments/999999");
 
         await ApiClient.AssertProblemAsync(response, HttpStatusCode.NotFound, "http.not_found");
     }
@@ -185,10 +185,10 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
         new(number, 1, null, area, 1, 0, Farvardin1404);
 
     private Task<ApartmentDetails> CreateAsync(string number, decimal area = 80m) =>
-        _admin.PostOkAsync<ApartmentDetails>("building/apartments", Request(number, area));
+        _manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", Request(number, area));
 
     private async Task<ApartmentDetails> GetAsync(long id, DateOnly asOf) =>
-        (await _admin.Http.GetFromJsonAsync<ApartmentDetails>(
-            $"/api/buildinghub/v1/building/apartments/{id}?asOf={asOf:yyyy-MM-dd}",
+        (await _manager.Http.GetFromJsonAsync<ApartmentDetails>(
+            $"/api/buildinghub/v1/buildings/sample-tower/apartments/{id}?asOf={asOf:yyyy-MM-dd}",
             TestContext.Current.CancellationToken))!;
 }

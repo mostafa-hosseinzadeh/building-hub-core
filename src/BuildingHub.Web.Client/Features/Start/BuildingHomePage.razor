@@ -1,0 +1,23 @@
+@page "/{Building}"
+@using BuildingHub.Web.Client.Layout
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* A building's address leads to the first page of the user's menu in it. The layout has entered the building. *@
+<PageTitle>@L["AppTitle"]</PageTitle>
+<p class="muted" role="status">@L["Loading"]</p>
+
+@code {
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (Session.Route is { } route && string.Equals(route, Building, StringComparison.OrdinalIgnoreCase))
+        {
+            Navigation.NavigateTo(Menu.Home(Session.Roles, route), replace: true);
+        }
+    }
+}

@@ -1,4 +1,4 @@
-@page "/apartments"
+@page "/{Building}/apartments"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Building
 @using BuildingHub.Contracts.Common
@@ -11,10 +11,10 @@
 @inject SessionState Session
 @inject NavigationManager Navigation
 
-@* Apartments (R-0001 FR-2, FR-3, AC-2 to AC-4), from prototypes/m1/apartments.html. The administrator creates and
-   edits them; the manager and the auditor read them. Values shown are today's. *@
+@* Apartments (R-0001 FR-2, FR-3, AC-2 to AC-4), from prototypes/m1/apartments.html. The manager creates and
+   edits them; the auditor and past managers read them. Values shown are today's. *@
 <PageTitle>@L["NavApartments"]</PageTitle>
-<RequireRole Roles="[Role.Administrator, Role.Manager, Role.Auditor, Role.PastManager]">
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
   <h1>@L["NavApartments"]</h1>
   <div class="toolbar">
     <div>
@@ -55,7 +55,7 @@
           @foreach (var apartment in _list.Items)
           {
             <tr>
-              <td data-label="@L["Apartment"]"><a href="@($"apartments/{apartment.Id}")">@apartment.Number</a></td>
+              <td data-label="@L["Apartment"]"><a href="@Session.Href($"apartments/{apartment.Id}")">@apartment.Number</a></td>
               <td class="num" data-label="@L["Floor"]">@NumberText.Format(apartment.Floor)</td>
               <td class="num" data-label="@L["AreaM2"]">@NumberText.Format(apartment.Area)</td>
               <td class="num" data-label="@L["ParkingSpaces"]">@NumberText.Format(apartment.ParkingSpaces)</td>
@@ -90,6 +90,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private const int PageSize = 50;
     private static readonly string[] Filters = ["Active", "Inactive", "All"];
 
@@ -104,7 +107,7 @@
     private bool _tried;
     private ApiProblem? _problem;
 
-    private bool CanEdit => Session.Has(Role.Administrator);
+    private bool CanEdit => Session.Has(Role.Manager);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -157,7 +160,7 @@
         if (result.Value is { } created)
         {
             _createOpen = false;
-            Navigation.NavigateTo($"apartments/{created.Apartment.Id}");
+            Navigation.NavigateTo(Session.Href($"apartments/{created.Apartment.Id}"));
         }
     }
 }

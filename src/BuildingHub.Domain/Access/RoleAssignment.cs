@@ -3,7 +3,8 @@ using BuildingHub.Domain.People;
 
 namespace BuildingHub.Domain.Access;
 
-/// <summary>An assigned role for a date range. Only the administrator and auditor roles are assigned; the manager roles
+/// <summary>An assigned role for a date range. Only the administrator (a platform role) and auditor (held in one
+/// building) roles are assigned; the manager roles
 /// come from management terms and handovers, owner and resident from tenures (R-0004 FR-5). Assignments of one role
 /// to one user never overlap; the database enforces it with an exclusion constraint.</summary>
 public sealed class RoleAssignment : TrackedEntity
@@ -11,6 +12,10 @@ public sealed class RoleAssignment : TrackedEntity
     private RoleAssignment()
     {
     }
+
+    /// <summary>The building the role is held in; null for the platform role administrator (ADR 0020). Set by the
+    /// persistence layer from the current building when a building role is added.</summary>
+    public long? TenantId { get; private set; }
 
     public long UserId { get; private set; }
 

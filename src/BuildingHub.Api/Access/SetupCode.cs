@@ -37,7 +37,7 @@ internal sealed partial class SetupCodeAnnouncer(IServiceScopeFactory scopes, Se
         {
             using var scope = scopes.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>();
-            if (await db.Buildings.AnyAsync(cancellationToken))
+            if (await db.Tenants.AnyAsync(cancellationToken))
             {
                 return;
             }

@@ -24,7 +24,7 @@ internal static class AccountEndpoints
         MapOwnAccount(access.MapGroup("/account"));
         MapRecovery(access.MapGroup("/password"));
         MapUsers(access.MapGroup("/users"));
-        MapRoleAssignments(access.MapGroup("/role-assignments"));
+        MapRoleAssignments(access.MapGroup("/role-assignments"), Policies.Administration, "");
         return access;
     }
 
@@ -149,19 +149,22 @@ internal static class AccountEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    private static void MapRoleAssignments(RouteGroupBuilder assignments)
+    /// <summary>Role assignments: administrators on the platform (<see cref="Policies.Administration"/>), auditors in
+    /// a building by its manager (<see cref="Policies.BuildingConfiguration"/>). The use case accepts only the role of
+    /// the place it is called in.</summary>
+    internal static void MapRoleAssignments(RouteGroupBuilder assignments, string policy, string namePrefix)
     {
         assignments.MapGet("/", async (long? userId, RoleAssignments service, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await service.ListAsync(userId, cancellationToken)))
-            .RequirePolicy(Policies.Administration)
-            .WithName("ListRoleAssignments")
+            .RequirePolicy(policy)
+            .WithName($"List{namePrefix}RoleAssignments")
             .Produces<IReadOnlyList<RoleAssignmentItem>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
         assignments.MapPost("/", async (AssignRoleRequest request, RoleAssignments service, CancellationToken cancellationToken) =>
                 Problems.From(await service.AssignAsync(request, cancellationToken)))
-            .RequirePolicy(Policies.Administration)
-            .WithName("AssignRole")
+            .RequirePolicy(policy)
+            .WithName($"Assign{namePrefix}Role")
             .Produces<RoleAssignmentItem>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -169,8 +172,8 @@ internal static class AccountEndpoints
 
         assignments.MapPost("/{id:long}/end", async (long id, EndRoleAssignmentRequest request, RoleAssignments service, CancellationToken cancellationToken) =>
                 Problems.From(await service.EndAsync(id, request, cancellationToken)))
-            .RequirePolicy(Policies.Administration)
-            .WithName("EndRoleAssignment")
+            .RequirePolicy(policy)
+            .WithName($"End{namePrefix}RoleAssignment")
             .Produces<RoleAssignmentItem>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

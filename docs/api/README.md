@@ -8,6 +8,8 @@ Status: accepted in planning, 2026-12-11. Decision: ADR 0010.
 
 Areas: `building`, `people`, `access`, `rules`, `ledger`, `charges`, `payments`, `treasury`, `bankimport`, `handover`, `reports`, `files`, `importing`, `exports`, `system`.
 
+The data of one building is under its route (ADR 0020): `/api/buildinghub/v1/buildings/{route}/{area}/...`, for example `GET buildings/sample-tower/people/persons`. The building is resolved before authorization; a building that does not exist, is not active, or that the caller holds no role in answers 404 `tenancy.building_not_found`, so routes cannot be probed. `GET buildings/{route}/access/session` gives the caller's roles there. Sign-in, the own account, the session (which lists the caller's buildings) and the platform's administration (`access/users`, `access/role-assignments` for administrators) stay outside any building.
+
 ## Methods
 
 Only GET and POST (API-02). GET reads; POST commands, named by action:

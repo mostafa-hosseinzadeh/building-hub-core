@@ -1,4 +1,4 @@
-@page "/apartments/{Id:long}"
+@page "/{Building}/apartments/{Id:long}"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Building
 @using BuildingHub.Web.Client.Api
@@ -13,8 +13,8 @@
 @* One apartment (R-0001 FR-2, FR-3, AC-3, AC-4), from prototypes/m1/apartments.html, detail state. The history of
    area, parking and storage is never rewritten: a new value applies from its date on. *@
 <PageTitle>@Title</PageTitle>
-<RequireRole Roles="[Role.Administrator, Role.Manager, Role.Auditor, Role.PastManager]">
-  <p><a href="apartments">@L["AllApartments"]</a></p>
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+  <p><a href="@Session.Href("apartments")">@L["AllApartments"]</a></p>
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_details is { } details)
     {
@@ -95,6 +95,9 @@
 </RequireRole>
 
 @code {
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
     private ApartmentDetails? _details;
     private ApartmentDraft _edit = new();
     private ApartmentDraft _values = new();
@@ -109,7 +112,7 @@
 
     [Parameter] public long Id { get; set; }
 
-    private bool CanEdit => Session.Has(Role.Administrator);
+    private bool CanEdit => Session.Has(Role.Manager);
 
     private string Title => _details is { } d ? L["ApartmentTitle", d.Apartment.Number] : L["NavApartments"];
 

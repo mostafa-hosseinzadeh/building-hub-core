@@ -3,34 +3,34 @@ using BuildingHub.Contracts.Common;
 
 namespace BuildingHub.Web.Client.Api;
 
-/// <summary>Setup, building settings and apartments (R-0001).</summary>
+/// <summary>Setup, and the settings and apartments of the building entered (R-0001).</summary>
 public sealed partial class ApiClient
 {
     public Task<ApiResult<SetupResponse>> SetUpBuildingAsync(SetupRequest request) => PostAsync<SetupResponse>("building/setup", request);
 
     public Task<ApiResult<BuildingResponse>> GetBuildingAsync(CancellationToken cancellationToken = default) =>
-        GetAsync<BuildingResponse>("building", cancellationToken);
+        GetAsync<BuildingResponse>(InBuilding(""), cancellationToken);
 
     public Task<ApiResult<BuildingResponse>> SaveBuildingSettingsAsync(UpdateBuildingSettingsRequest request) =>
-        PostAsync<BuildingResponse>("building/settings", request);
+        PostAsync<BuildingResponse>(InBuilding("settings"), request);
 
     public Task<ApiResult<PagedList<ApartmentSummary>>> ListApartmentsAsync(bool? active, int page, int pageSize, CancellationToken cancellationToken = default) =>
         GetAsync<PagedList<ApartmentSummary>>(
-            "building/apartments" + Query(("active", active), ("sort", "number"), ("page", page), ("pageSize", pageSize)),
+            InBuilding("apartments") + Query(("active", active), ("sort", "number"), ("page", page), ("pageSize", pageSize)),
             cancellationToken);
 
     public Task<ApiResult<ApartmentDetails>> GetApartmentAsync(long id, CancellationToken cancellationToken = default) =>
-        GetAsync<ApartmentDetails>($"building/apartments/{id}", cancellationToken);
+        GetAsync<ApartmentDetails>(InBuilding($"apartments/{id}"), cancellationToken);
 
     public Task<ApiResult<ApartmentDetails>> CreateApartmentAsync(CreateApartmentRequest request) =>
-        PostAsync<ApartmentDetails>("building/apartments", request);
+        PostAsync<ApartmentDetails>(InBuilding("apartments"), request);
 
     public Task<ApiResult<ApartmentDetails>> UpdateApartmentAsync(long id, UpdateApartmentRequest request) =>
-        PostAsync<ApartmentDetails>($"building/apartments/{id}/update", request);
+        PostAsync<ApartmentDetails>(InBuilding($"apartments/{id}/update"), request);
 
     public Task<ApiResult<ApartmentDetails>> SetApartmentAttributesAsync(long id, SetApartmentAttributesRequest request) =>
-        PostAsync<ApartmentDetails>($"building/apartments/{id}/attributes", request);
+        PostAsync<ApartmentDetails>(InBuilding($"apartments/{id}/attributes"), request);
 
     public Task<ApiResult<ApartmentDetails>> SetApartmentActiveAsync(long id, bool active) =>
-        PostAsync<ApartmentDetails>($"building/apartments/{id}/{(active ? "activate" : "deactivate")}");
+        PostAsync<ApartmentDetails>(InBuilding($"apartments/{id}/{(active ? "activate" : "deactivate")}"));
 }

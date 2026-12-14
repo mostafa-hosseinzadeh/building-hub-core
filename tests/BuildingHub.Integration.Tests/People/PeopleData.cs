@@ -13,16 +13,16 @@ internal static class PeopleData
     public static readonly DateOnly LastOf1403 = new(2025, 3, 19);
     public static readonly DateOnly Farvardin1404 = new(2025, 3, 21);
 
-    /// <summary>Creates an apartment as the administrator and returns its id.</summary>
+    /// <summary>Creates an apartment as the building's manager and returns its id.</summary>
     public static async Task<long> ApartmentAsync(AppHost host, string number)
     {
-        using var admin = await StaffAccounts.SignInAsync(host, "admin", SetupData.AdminPassword);
-        var created = await admin.PostOkAsync<ApartmentDetails>("building/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, Farvardin1403));
+        using var manager = await StaffAccounts.SignInAsync(host, "manager", SetupData.ManagerPassword);
+        var created = await manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, Farvardin1403));
         return created.Apartment.Id;
     }
 
     public static async Task<long> PersonAsync(ApiClient manager, string name, string? phone = null) =>
-        (await manager.PostOkAsync<PersonSummary>("people/persons", new SavePersonRequest(name, phone, null))).Id;
+        (await manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest(name, phone, null))).Id;
 
     public static CreateTenureRequest Residency(long apartmentId, DateOnly from, DateOnly? to = null, long? contactId = null) =>
         new(apartmentId, TenureKind.Residency, from, to, contactId, null);

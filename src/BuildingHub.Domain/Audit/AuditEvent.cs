@@ -16,8 +16,8 @@ public enum AuditChannel
 }
 
 /// <summary>
-/// One append-only audit record (docs/security/README.md). Events form a hash chain: each hash covers the event's
-/// fields and the previous event's hash, so a changed or removed row breaks every later hash. A database trigger
+/// One append-only audit record (docs/security/README.md). Events form one hash chain per building and one for the
+/// platform: each hash covers the event's fields and the previous hash in the same chain, so a changed or removed row breaks every later hash. A database trigger
 /// assigns the identity, <see cref="PreviousHash"/> and <see cref="Hash"/> under a lock, so the chain follows the
 /// order of <see cref="Id"/> whoever inserts; it rejects updates and deletes. <see cref="Verify"/> recomputes the
 /// same hash for the nightly check (milestone 7). Keep both formulas identical.
@@ -32,6 +32,11 @@ public sealed class AuditEvent
     }
 
     public long Id { get; private set; }
+
+    /// <summary>The building whose chain the event belongs to, or null for the platform chain (ADR 0020). Set by the
+    /// persistence layer from the current building. Not covered by the hash, so a building's chain still verifies
+    /// after a restore into a new tenant (ADR 0022).</summary>
+    public long? TenantId { get; private set; }
 
     /// <summary>When it happened, UTC, to the microsecond (the database precision, so the hash survives a round trip).</summary>
     public DateTimeOffset OccurredAt { get; private set; }

@@ -6,8 +6,11 @@ namespace BuildingHub.Domain.People;
 /// The number of people living in an apartment for a period (R-0002 FR-5). Zero is allowed: resident-based shares
 /// for that period are then zero (AC-5). Periods of one apartment never overlap (FR-8).
 /// </summary>
-public sealed class Headcount : TrackedEntity
+public sealed class Headcount : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const int MaxCount = 100;
 
     private Headcount()
@@ -49,8 +52,11 @@ public sealed class Headcount : TrackedEntity
 
 /// <summary>A period the manager marks an apartment as vacant (R-0002 FR-6), for example while a residency exists
 /// but nobody lives there. Days without an active residency are vacant without one.</summary>
-public sealed class VacancyPeriod : TrackedEntity
+public sealed class VacancyPeriod : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const int NoteMaxLength = 500;
 
     private VacancyPeriod()

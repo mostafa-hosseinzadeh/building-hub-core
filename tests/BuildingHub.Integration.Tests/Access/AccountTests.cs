@@ -67,20 +67,20 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task The_manager_invites_a_recorded_person_whose_phone_becomes_the_account()
     {
-        var person = await _manager.PostOkAsync<PersonSummary>("people/persons", new SavePersonRequest("Sample Tenant", "0912 000 0102", "tenant@example.org"));
+        var person = await _manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest("Sample Tenant", "0912 000 0102", "tenant@example.org"));
         var noPhone = await PersonAsync(_manager, "Sample Without Phone");
 
-        var invitation = await _manager.PostOkAsync<IssuedCodeResponse>($"people/persons/{person.Id}/invite", null);
+        var invitation = await _manager.PostOkAsync<IssuedCodeResponse>($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
 
-        var linked = await _manager.GetOkAsync<PersonSummary>($"people/persons/{person.Id}");
+        var linked = await _manager.GetOkAsync<PersonSummary>($"buildings/sample-tower/people/persons/{person.Id}");
         Assert.True(linked.HasAccount);
         Assert.Equal(invitation.UserId, linked.UserAccountId);
         var account = await _admin.GetOkAsync<UserSummary>($"access/users/{invitation.UserId}");
-        Assert.Equal(("Sample Tenant", "+989120000102", "tenant@example.org", person.Id), (account.DisplayName, account.Phone, account.Email, account.PersonId));
+        Assert.Equal(("Sample Tenant", "+989120000102", "tenant@example.org"), (account.DisplayName, account.Phone, account.Email));
 
-        using var twice = await _manager.PostAsync($"people/persons/{person.Id}/invite", null);
+        using var twice = await _manager.PostAsync($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
         await ApiClient.AssertProblemAsync(twice, HttpStatusCode.Conflict, "access.person_has_account");
-        using var withoutPhone = await _manager.PostAsync($"people/persons/{noPhone}/invite", null);
+        using var withoutPhone = await _manager.PostAsync($"buildings/sample-tower/people/persons/{noPhone}/invite", null);
         var problem = await ApiClient.AssertProblemAsync(withoutPhone, HttpStatusCode.BadRequest, "validation.invalid_request");
         Assert.Equal("phone", problem.GetProperty("errors")[0].GetProperty("field").GetString());
     }
@@ -90,7 +90,7 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     public async Task A_reset_code_older_than_24_hours_is_refused()
     {
         var userId = await StaffAccounts.CreateAsync(_host, "resetlate", null);
-        var code = await _manager.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
+        var code = await _admin.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
         Assert.Equal(AccessCodePurpose.PasswordReset, code.Purpose);
 
         _host.Clock.Advance(TimeSpan.FromHours(24));
@@ -110,8 +110,8 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     public async Task A_reset_code_sets_a_new_password_once_and_a_newer_code_replaces_it()
     {
         var userId = await StaffAccounts.CreateAsync(_host, "resetme", null);
-        var first = await _manager.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
-        var second = await _manager.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
+        var first = await _admin.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
+        var second = await _admin.PostOkAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code", null);
         using var anonymous = _host.CreateClient();
 
         using var replaced = await anonymous.PostAsync("access/password/redeem", new RedeemCodeRequest("resetme", first.Code, NewPassword));
@@ -126,7 +126,7 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, redeemed.StatusCode);
         Assert.Equal(LoginOutcome.SignedIn, await anonymous.LoginAsync("resetme", NewPassword));
 
-        var actions = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking()
+        var actions = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking()
             .Where(e => e.Action.StartsWith("access.code_")).Select(e => e.Action).ToListAsync());
         Assert.Contains("access.code_issued", actions);
         Assert.Contains("access.code_failed", actions);
@@ -134,13 +134,12 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Only_an_administrator_issues_codes_for_privileged_accounts()
+    public async Task Only_the_administrator_issues_reset_codes_until_step_t3()
     {
         var auditor = (await _admin.GetOkAsync<PagedList<UserSummary>>("access/users?search=auditor")).Items.Single();
-        Assert.Contains(Contracts.Access.Role.Auditor, auditor.Roles);
 
         using var refused = await _manager.PostAsync($"access/users/{auditor.Id}/reset-code", null);
-        await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.administrator_only");
+        await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
         var code = await _admin.PostOkAsync<IssuedCodeResponse>($"access/users/{auditor.Id}/reset-code", null);
         Assert.Matches("^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$", code.Code);
     }

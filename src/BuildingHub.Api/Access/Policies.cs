@@ -12,8 +12,12 @@ internal static class Policies
     /// <summary>Signed in with TOTP enrolled where the roles require it. Data scopes still apply in the queries.</summary>
     public const string Authenticated = "Authenticated";
 
-    /// <summary>Configuration: settings, apartments, users and roles (R-0004 FR-3). Never financial operations.</summary>
+    /// <summary>The platform: accounts and administrator assignments (R-0004 FR-3). Never a building's data.</summary>
     public const string Administration = "Administration";
+
+    /// <summary>A building's configuration: its settings, apartments and auditors, by its active manager (R-0004 FR-3,
+    /// owner's decision 2026-12-14).</summary>
+    public const string BuildingConfiguration = "BuildingConfiguration";
 
     /// <summary>The active manager's day-to-day work: people, tenures and occupancy (R-0002); money joins in M3.</summary>
     public const string Management = "Management";
@@ -26,18 +30,20 @@ internal static class Policies
     /// everything; past managers their terms; owners and residents their tenures.</summary>
     public const string ScopedRead = "ScopedRead";
 
-    /// <summary>Invitation and reset codes and phone changes (R-0003 FR-2, FR-5, FR-9): the administrator, and the
-    /// manager for accounts without a privileged role, a rule the use case checks.</summary>
+    /// <summary>Reset codes, invitation codes for accounts and phone changes on accounts (R-0003 FR-5, FR-9): the
+    /// administrator, outside any building. Managers invite the people of their building from the person page; codes
+    /// by managers end with step T.3 (ADR 0021).</summary>
     public const string AccountSupport = "AccountSupport";
 
     /// <summary>The roles each role policy accepts, in the order used to pick the acting role of audit events.</summary>
     private static readonly Dictionary<string, Role[]> RolesByPolicy = new(StringComparer.Ordinal)
     {
         [Administration] = [Role.Administrator],
+        [BuildingConfiguration] = [Role.Manager],
         [Management] = [Role.Manager],
         [ManagementRead] = [Role.Manager, Role.Auditor],
         [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident],
-        [AccountSupport] = [Role.Administrator, Role.Manager],
+        [AccountSupport] = [Role.Administrator],
     };
 
     public static AuthorizationOptions AddBuildingHubPolicies(this AuthorizationOptions options)

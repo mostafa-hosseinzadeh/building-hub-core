@@ -2,9 +2,12 @@ using BuildingHub.Domain.Common;
 
 namespace BuildingHub.Domain.Buildings;
 
-/// <summary>The one building of this installation (R-0001 FR-1). The database allows a single row.</summary>
-public sealed class Building : TrackedEntity
+/// <summary>A building's own settings (R-0001 FR-1): one row per tenant, which the database enforces (ADR 0020).</summary>
+public sealed class Building : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const string DefaultTimeZone = "Asia/Tehran";
     public const int NameMaxLength = 200;
     public const int AddressMaxLength = 500;

@@ -9,9 +9,12 @@ internal static class SetupData
     public const string AdminPassword = "admin-pass-7319-x";
     public const string ManagerPassword = "manager-pass-5521-y";
 
+    /// <summary>The route of the building setup creates.</summary>
+    public const string Route = "sample-tower";
+
     public static SetupRequest Request(bool administratorIsManager = false) => new(
         AppHost.SetupCode,
-        new BuildingSetup("Sample Tower", "1 Sample Street", null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western),
+        new BuildingSetup(Route, "Sample Tower", "1 Sample Street", null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western),
         new NewAccount("admin", "Sample Admin", "0912 000 0001", null, AdminPassword),
         administratorIsManager,
         administratorIsManager ? null : new NewAccount("manager", "Sample Manager", "+98 912 000 0002", "manager@example.org", ManagerPassword));

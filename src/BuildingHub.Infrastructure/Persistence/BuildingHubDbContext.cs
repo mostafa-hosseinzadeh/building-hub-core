@@ -4,7 +4,9 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Tenancy;
 using BuildingHub.Infrastructure.Access;
+using BuildingHub.Infrastructure.Persistence.Configurations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
@@ -16,18 +18,24 @@ namespace BuildingHub.Infrastructure.Persistence;
 /// <summary>The single database context (docs/database/README.md). Names are PascalCase, as EF Core produces them.
 /// Identity keeps its user tables in the <c>Access</c> schema; roles come from BuildingHub's own tables, so the
 /// Identity role tables are not used.</summary>
+/// <remarks>Building-owned tables are filtered by the building of the request (<see cref="ITenantContext"/>, ADR 0020):
+/// outside a building they read as empty. Saving stamps the building on new rows and refuses rows of another building.
+/// Platform code that must see across buildings uses <c>IgnoreQueryFilters</c> and says why.</remarks>
 public sealed class BuildingHubDbContext(
     DbContextOptions<BuildingHubDbContext> options,
     IRequestContext? request = null,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null,
+    ITenantContext? tenant = null)
     : IdentityUserContext<UserAccount, long>(options), IAppDb
 {
     /// <summary>The schemas created by the first migration, one per feature area.</summary>
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy",
     ];
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
 
     public DbSet<Building> Buildings => Set<Building>();
 
@@ -50,6 +58,9 @@ public sealed class BuildingHubDbContext(
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    /// <summary>The building of the current request, read by the query filters at query time.</summary>
+    public long? CurrentTenantId => tenant?.TenantId;
 
     private bool OnSqlServer => Database.IsSqlServer();
 
@@ -160,6 +171,7 @@ public sealed class BuildingHubDbContext(
         builder.Entity<IdentityUserLogin<long>>().ToTable("UserLogin", "Access");
         builder.Entity<IdentityUserToken<long>>().ToTable("UserToken", "Access");
         builder.ApplyConfigurationsFromAssembly(typeof(BuildingHubDbContext).Assembly);
+        AddTenantFilters(builder);
         if (OnSqlServer)
         {
             ConfigureSqlServer(builder);
@@ -174,6 +186,24 @@ public sealed class BuildingHubDbContext(
         }
     }
 
+    /// <summary>The building of a tenant-owned row must be the request's building (ADR 0020). Role assignments show
+    /// the building's and the platform's; audit events the chain of the building, or the platform's outside a building.</summary>
+    private void AddTenantFilters(ModelBuilder builder)
+    {
+        var method = typeof(BuildingHubDbContext).GetMethod(nameof(FilterByTenant), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        foreach (var type in builder.Model.GetEntityTypes().Select(e => e.ClrType).Where(t => t.IsAssignableTo(typeof(ITenantOwned))).ToList())
+        {
+            method.MakeGenericMethod(type).Invoke(this, [builder]);
+        }
+
+        builder.Entity<RoleAssignment>().HasQueryFilter(a => a.TenantId == null || a.TenantId == CurrentTenantId);
+        builder.Entity<AuditEvent>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+    }
+
+    private void FilterByTenant<T>(ModelBuilder builder)
+        where T : class, ITenantOwned =>
+        builder.Entity<T>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+
     private static List<Type> TrackedEntities(ModelBuilder builder) =>
         builder.Model.GetEntityTypes().Select(e => e.ClrType).Where(t => t.IsAssignableTo(typeof(TrackedEntity))).ToList();
 
@@ -185,6 +215,10 @@ public sealed class BuildingHubDbContext(
         {
             builder.Entity(entity).Property<byte[]>("Version").IsRowVersion();
         }
+
+        // The default collation ignores case, so the lower-case rule compares the binary text.
+        builder.Entity<Tenant>().ToTable(t => t.HasCheckConstraint(
+            TenantConfiguration.RouteCheck, "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")"));
 
         builder.Entity<AuditEvent>(entity =>
         {
@@ -211,15 +245,29 @@ public sealed class BuildingHubDbContext(
 
     private bool AddsAuditEvents() => ChangeTracker.Entries<AuditEvent>().Any(e => e.State == EntityState.Added);
 
-    /// <summary>Takes the chain lock for the rest of the transaction, so audit identities follow the chain order.</summary>
-    private void LockAuditChain() =>
-        Database.ExecuteSql(
-            $"EXEC sp_getapplock @Resource = {SqlServerSafetyNets.AuditChainLock}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'");
+    /// <summary>Takes the lock of each chain the new events join, for the rest of the transaction, so audit identities
+    /// follow the chain order. Locks are taken in a fixed order, so two saves cannot deadlock on them.</summary>
+    private void LockAuditChain()
+    {
+        foreach (var resource in AuditChainLocks())
+        {
+            Database.ExecuteSql($"EXEC sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'");
+        }
+    }
 
-    private Task<int> LockAuditChainAsync(CancellationToken cancellationToken) =>
-        Database.ExecuteSqlAsync(
-            $"EXEC sp_getapplock @Resource = {SqlServerSafetyNets.AuditChainLock}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
-            cancellationToken);
+    private async Task LockAuditChainAsync(CancellationToken cancellationToken)
+    {
+        foreach (var resource in AuditChainLocks())
+        {
+            await Database.ExecuteSqlAsync(
+                $"EXEC sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
+                cancellationToken);
+        }
+    }
+
+    private List<string> AuditChainLocks() =>
+        [.. ChangeTracker.Entries<AuditEvent>().Where(e => e.State == EntityState.Added)
+            .Select(e => SqlServerSafetyNets.AuditChainLock(e.Entity.TenantId)).Distinct().Order(StringComparer.Ordinal)];
 
     /// <summary>An error raised in a SQL Server trigger has already ended the transaction; rolling back again would
     /// fail, so that is not treated as an error.</summary>
@@ -236,6 +284,7 @@ public sealed class BuildingHubDbContext(
 
     private void StampChangeMetadata()
     {
+        StampTenant();
         var now = (clock ?? TimeProvider.System).GetUtcNow();
         var userId = request?.UserId;
         foreach (var entry in ChangeTracker.Entries<TrackedEntity>())
@@ -250,6 +299,58 @@ public sealed class BuildingHubDbContext(
                 entry.Property(e => e.ModifiedAt).CurrentValue = now;
                 entry.Property(e => e.ModifiedBy).CurrentValue = userId;
             }
+        }
+    }
+
+    /// <summary>Gives new rows the request's building and refuses any change to a row of another building, or to a
+    /// building-owned row outside a building (ADR 0020). The query filters already keep other buildings' rows out of
+    /// queries; this also covers rows attached by hand.</summary>
+    private void StampTenant()
+    {
+        var current = CurrentTenantId;
+        foreach (var entry in ChangeTracker.Entries<ITenantOwned>().Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+        {
+            var property = entry.Property(e => e.TenantId);
+            if (current is null)
+            {
+                throw new InvalidOperationException($"{entry.Metadata.ClrType.Name} belongs to a building, and this request works in none.");
+            }
+
+            // A new row's key to its building holds 0, or a temporary value EF Core gives it as a key that refers to
+            // the generated key of Tenant.
+            if (entry.State == EntityState.Added && (property.IsTemporary || property.CurrentValue == 0))
+            {
+                property.CurrentValue = current.Value;
+                property.IsTemporary = false;
+            }
+            else if (property.CurrentValue != current.Value || (entry.State == EntityState.Modified && property.OriginalValue != current.Value))
+            {
+                throw new InvalidOperationException($"{entry.Metadata.ClrType.Name} belongs to building {property.CurrentValue}, and this request works in building {current}.");
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<RoleAssignment>().Where(e => e.State == EntityState.Added))
+        {
+            var platform = entry.Entity.Role == Role.Administrator;
+            if (!platform && current is null)
+            {
+                throw new InvalidOperationException("A building role is assigned in a building, and this request works in none.");
+            }
+
+            entry.Property(e => e.TenantId).CurrentValue = platform ? null : current;
+        }
+
+        foreach (var entry in ChangeTracker.Entries<RoleAssignment>().Where(e => e.State is EntityState.Modified or EntityState.Deleted))
+        {
+            if (entry.Property(e => e.TenantId).OriginalValue is { } owner && owner != current)
+            {
+                throw new InvalidOperationException("The role assignment belongs to another building.");
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<AuditEvent>().Where(e => e.State == EntityState.Added))
+        {
+            entry.Property(e => e.TenantId).CurrentValue = current;
         }
     }
 }

@@ -62,18 +62,22 @@ public sealed class OwnAccountTests(DatabaseFixture database) : IAsyncLifetime
 
     [Fact]
     [Trait("Test", "phone change audit")]
-    public async Task The_manager_changes_a_residents_phone_and_the_change_is_audited_masked()
+    public async Task The_administrator_changes_a_residents_phone_and_the_change_is_audited_masked()
     {
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
-        var person = await manager.PostOkAsync<PersonSummary>("people/persons", new SavePersonRequest("Sample Mover", "0912 000 0301", null));
-        var invitation = await manager.PostOkAsync<IssuedCodeResponse>($"people/persons/{person.Id}/invite", null);
+        using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
+        var person = await manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest("Sample Mover", "0912 000 0301", null));
+        var invitation = await manager.PostOkAsync<IssuedCodeResponse>($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
 
-        var changed = await manager.PostOkAsync<UserSummary>($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("0912 000 0302"));
+        using var byManager = await manager.PostAsync($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("0912 000 0302"));
+        await ApiClient.AssertProblemAsync(byManager, HttpStatusCode.Forbidden, "access.forbidden_role");
+        var changed = await admin.PostOkAsync<UserSummary>($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("0912 000 0302"));
 
         Assert.Equal("+989120000302", changed.Phone);
-        Assert.Equal("+989120000302", (await manager.GetOkAsync<PersonSummary>($"people/persons/{person.Id}")).Phone);
-        var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "access.phone_changed"));
-        Assert.Equal("Manager", audit.ActingRole);
+        // The building keeps the mobile it recorded (ADR 0021, revised).
+        Assert.Equal("+989120000301", (await manager.GetOkAsync<PersonSummary>($"buildings/sample-tower/people/persons/{person.Id}")).Phone);
+        var audit = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking().SingleAsync(e => e.Action == "access.phone_changed"));
+        Assert.Equal("Administrator", audit.ActingRole);
         Assert.Equal(Domain.Audit.AuditChannel.Web, audit.Channel);
         Assert.Equal(invitation.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture), audit.EntityId);
         var changes = System.Text.Json.JsonDocument.Parse(audit.Changes!).RootElement;
@@ -81,26 +85,26 @@ public sealed class OwnAccountTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal("…0302", changes.GetProperty("after").GetString());
         Assert.DoesNotContain("9120000", audit.Changes, StringComparison.Ordinal);
 
-        using var taken = await manager.PostAsync($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("+98 912 000 0001"));
+        using var taken = await admin.PostAsync($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("+98 912 000 0001"));
         Assert.Equal("access.phone_taken", (await ApiClient.AssertProblemAsync(taken, HttpStatusCode.BadRequest, "validation.invalid_request"))
             .GetProperty("errors")[0].GetProperty("code").GetString());
     }
 
     [Fact]
-    public async Task Only_an_administrator_changes_the_phone_of_a_privileged_account()
+    public async Task Only_the_administrator_changes_phones_until_step_t3()
     {
         var setup = await _host.WithDbAsync(db => db.Users.AsNoTracking().Where(u => u.UserName == "admin" || u.UserName == "manager").ToDictionaryAsync(u => u.UserName!, u => u.Id));
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
         using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
 
         using var own = await manager.PostAsync($"access/users/{setup["manager"]}/phone", new ChangePhoneRequest("0912 000 0399"));
-        await ApiClient.AssertProblemAsync(own, HttpStatusCode.Forbidden, "access.administrator_only");
+        await ApiClient.AssertProblemAsync(own, HttpStatusCode.Forbidden, "access.forbidden_role");
         using var ofAdmin = await manager.PostAsync($"access/users/{setup["admin"]}/phone", new ChangePhoneRequest("0912 000 0399"));
-        await ApiClient.AssertProblemAsync(ofAdmin, HttpStatusCode.Forbidden, "access.administrator_only");
+        await ApiClient.AssertProblemAsync(ofAdmin, HttpStatusCode.Forbidden, "access.forbidden_role");
 
         var changed = await admin.PostOkAsync<UserSummary>($"access/users/{setup["manager"]}/phone", new ChangePhoneRequest("0912 000 0399"));
         Assert.Equal("+989120000399", changed.Phone);
-        var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().OrderBy(e => e.Id).LastAsync(e => e.Action == "access.phone_changed"));
+        var audit = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking().OrderBy(e => e.Id).LastAsync(e => e.Action == "access.phone_changed"));
         Assert.Equal("Administrator", audit.ActingRole);
     }
 }

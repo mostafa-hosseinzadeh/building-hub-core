@@ -6,8 +6,11 @@ namespace BuildingHub.Domain.Buildings;
 /// An apartment of the building (R-0001 FR-2). Number, floor and note are plain fields; the attributes charge rules
 /// use (area, parking spaces, storage units) are dated values, so a past period uses the value valid then (FR-3).
 /// </summary>
-public sealed class Apartment : TrackedEntity
+public sealed class Apartment : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     public const int NumberMaxLength = 20;
     public const int NoteMaxLength = 1000;
     public const int MinFloor = -20;
@@ -178,8 +181,11 @@ public sealed record ApartmentAttributes(decimal Area, int ParkingSpaces, int St
 
 /// <summary>One dated value of an apartment attribute. Values of one attribute never overlap (database exclusion
 /// constraint), and <see cref="EffectiveTo"/> is the last day the value applies, inclusive.</summary>
-public sealed class ApartmentAttributeValue : TrackedEntity
+public sealed class ApartmentAttributeValue : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     internal ApartmentAttributeValue(ApartmentMeasure attribute, decimal value, DateOnly effectiveFrom)
     {
         Attribute = attribute;

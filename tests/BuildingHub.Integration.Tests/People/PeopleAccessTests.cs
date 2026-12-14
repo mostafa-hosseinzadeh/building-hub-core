@@ -21,28 +21,28 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
 
     public static TheoryData<string> Writes => new()
     {
-        "people/persons",
-        "people/persons/{person}/update",
-        "people/tenures",
-        "people/tenures/{tenure}/update",
-        "people/tenures/{tenure}/end",
-        "people/headcounts",
-        "people/headcounts/{headcount}/update",
-        "people/headcounts/{headcount}/delete",
-        "people/vacancies",
-        "people/vacancies/{vacancy}/update",
-        "people/vacancies/{vacancy}/delete",
+        "buildings/sample-tower/people/persons",
+        "buildings/sample-tower/people/persons/{person}/update",
+        "buildings/sample-tower/people/tenures",
+        "buildings/sample-tower/people/tenures/{tenure}/update",
+        "buildings/sample-tower/people/tenures/{tenure}/end",
+        "buildings/sample-tower/people/headcounts",
+        "buildings/sample-tower/people/headcounts/{headcount}/update",
+        "buildings/sample-tower/people/headcounts/{headcount}/delete",
+        "buildings/sample-tower/people/vacancies",
+        "buildings/sample-tower/people/vacancies/{vacancy}/update",
+        "buildings/sample-tower/people/vacancies/{vacancy}/delete",
     };
 
     public static TheoryData<string> Reads => new()
     {
-        "people/persons",
-        "people/persons/{person}",
-        "people/tenures",
-        "people/tenures/{tenure}",
-        "people/headcounts?apartmentId={apartment}",
-        "people/vacancies?apartmentId={apartment}",
-        "people/occupancy?apartmentId={apartment}&from=2025-03-21&to=2025-04-20",
+        "buildings/sample-tower/people/persons",
+        "buildings/sample-tower/people/persons/{person}",
+        "buildings/sample-tower/people/tenures",
+        "buildings/sample-tower/people/tenures/{tenure}",
+        "buildings/sample-tower/people/headcounts?apartmentId={apartment}",
+        "buildings/sample-tower/people/vacancies?apartmentId={apartment}",
+        "buildings/sample-tower/people/occupancy?apartmentId={apartment}&from=2025-03-21&to=2025-04-20",
     };
 
     public async ValueTask InitializeAsync()
@@ -54,9 +54,9 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
         _apartmentId = await ApartmentAsync(_host, "1");
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
         _personId = await PersonAsync(manager, "Sample Person");
-        _tenureId = (await manager.PostOkAsync<CreateTenureResponse>("people/tenures", Residency(_apartmentId, Farvardin1403, null, _personId))).Tenures[0].Id;
-        _headcountId = (await manager.PostOkAsync<HeadcountItem>("people/headcounts", new CreateHeadcountRequest(_apartmentId, Farvardin1403, LastOf1403, 2))).Id;
-        _vacancyId = (await manager.PostOkAsync<VacancyItem>("people/vacancies", new CreateVacancyRequest(_apartmentId, Farvardin1403, Farvardin1403, null))).Id;
+        _tenureId = (await manager.PostOkAsync<CreateTenureResponse>("buildings/sample-tower/people/tenures", Residency(_apartmentId, Farvardin1403, null, _personId))).Tenures[0].Id;
+        _headcountId = (await manager.PostOkAsync<HeadcountItem>("buildings/sample-tower/people/headcounts", new CreateHeadcountRequest(_apartmentId, Farvardin1403, LastOf1403, 2))).Id;
+        _vacancyId = (await manager.PostOkAsync<VacancyItem>("buildings/sample-tower/people/vacancies", new CreateVacancyRequest(_apartmentId, Farvardin1403, Farvardin1403, null))).Id;
     }
 
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();
@@ -71,10 +71,14 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
         using var anonymous = _host.CreateClient();
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
 
-        foreach (var denied in new[] { admin, auditor, plain })
+        using var refused = await auditor.PostAsync(Path(path), Body(path));
+        await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
+
+        // The platform's administrator and users without a role here do not see the building (ADR 0020).
+        foreach (var outsider in new[] { admin, plain })
         {
-            using var refused = await denied.PostAsync(Path(path), Body(path));
-            await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
+            using var hidden = await outsider.PostAsync(Path(path), Body(path));
+            await ApiClient.AssertProblemAsync(hidden, HttpStatusCode.NotFound, "tenancy.building_not_found");
         }
 
         using var unauthenticated = await anonymous.PostAsync(Path(path), Body(path));
@@ -103,7 +107,7 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
             }
             else
             {
-                await ApiClient.AssertProblemAsync(response, HttpStatusCode.Forbidden, "access.forbidden_role");
+                await ApiClient.AssertProblemAsync(response, HttpStatusCode.NotFound, "tenancy.building_not_found");
             }
         }
 
@@ -123,14 +127,14 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
     /// <summary>A valid body for each write. Each runs once per test host, so creates use dates nothing else uses.</summary>
     private object? Body(string path) => path switch
     {
-        "people/persons" or "people/persons/{person}/update" => new SavePersonRequest("Sample Person", null, null),
-        "people/tenures" => Residency(_apartmentId, Farvardin1404.AddYears(5)) with { Kind = TenureKind.Ownership, CoOwners = [new(_personId, 100m)] },
-        "people/tenures/{tenure}/update" => new UpdateTenureRequest(Farvardin1403, null, _personId, null),
-        "people/tenures/{tenure}/end" => new EndTenureRequest(Farvardin1404.AddYears(1)),
-        "people/headcounts" => new CreateHeadcountRequest(_apartmentId, Farvardin1404.AddYears(20), null, 1),
-        "people/headcounts/{headcount}/update" => new UpdateHeadcountRequest(Farvardin1403, LastOf1403, 2),
-        "people/vacancies" => new CreateVacancyRequest(_apartmentId, Farvardin1404.AddYears(20), null, null),
-        "people/vacancies/{vacancy}/update" => new UpdateVacancyRequest(Farvardin1403, Farvardin1403.AddDays(1), null),
+        "buildings/sample-tower/people/persons" or "buildings/sample-tower/people/persons/{person}/update" => new SavePersonRequest("Sample Person", null, null),
+        "buildings/sample-tower/people/tenures" => Residency(_apartmentId, Farvardin1404.AddYears(5)) with { Kind = TenureKind.Ownership, CoOwners = [new(_personId, 100m)] },
+        "buildings/sample-tower/people/tenures/{tenure}/update" => new UpdateTenureRequest(Farvardin1403, null, _personId, null),
+        "buildings/sample-tower/people/tenures/{tenure}/end" => new EndTenureRequest(Farvardin1404.AddYears(1)),
+        "buildings/sample-tower/people/headcounts" => new CreateHeadcountRequest(_apartmentId, Farvardin1404.AddYears(20), null, 1),
+        "buildings/sample-tower/people/headcounts/{headcount}/update" => new UpdateHeadcountRequest(Farvardin1403, LastOf1403, 2),
+        "buildings/sample-tower/people/vacancies" => new CreateVacancyRequest(_apartmentId, Farvardin1404.AddYears(20), null, null),
+        "buildings/sample-tower/people/vacancies/{vacancy}/update" => new UpdateVacancyRequest(Farvardin1403, Farvardin1403.AddDays(1), null),
         _ => null,
     };
 }

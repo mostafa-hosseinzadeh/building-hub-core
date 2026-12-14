@@ -1,14 +1,14 @@
 using System.Security.Claims;
 using BuildingHub.Application.Access;
-using BuildingHub.Domain.Access;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 
 namespace BuildingHub.Api.Access;
 
-/// <summary>Adds the user's current roles to the session. The security stamp validator calls it again every minute,
-/// so role changes reach open sessions quickly.</summary>
+/// <summary>Adds the user's platform roles to the session, and the TOTP enrolment requirement when a role in any
+/// building needs it. Building roles are added per request by <see cref="BuildingScopeMiddleware"/> (ADR 0020). The
+/// security stamp validator calls it again every minute, so role changes reach open sessions quickly.</summary>
 internal sealed class BuildingHubClaimsFactory(UserManager<UserAccount> users, IOptions<IdentityOptions> options, UserRoles roles)
     : UserClaimsPrincipalFactory<UserAccount>(users, options)
 {
@@ -32,13 +32,12 @@ internal sealed class BuildingHubClaimsFactory(UserManager<UserAccount> users, I
         identity.AddClaim(new Claim(Options.ClaimsIdentity.SecurityStampClaimType, await UserManager.GetSecurityStampAsync(user)));
         identity.AddClaims(await UserManager.GetClaimsAsync(user));
         identity.AddClaim(new Claim(AccessClaims.DisplayName, user.DisplayName));
-        var held = await roles.GetAsync(user.Id, CancellationToken.None);
-        foreach (var role in held)
+        foreach (var role in await roles.GetPlatformAsync(user.Id, CancellationToken.None))
         {
             identity.AddClaim(new Claim(Options.ClaimsIdentity.RoleClaimType, role.ToString()));
         }
 
-        if (!user.TwoFactorEnabled && held.Any(RoleRules.RequiresTotp))
+        if (!user.TwoFactorEnabled && await roles.RequiresTotpAsync(user.Id, CancellationToken.None))
         {
             identity.AddClaim(new Claim(AccessClaims.Totp, AccessClaims.EnrolmentRequired));
         }

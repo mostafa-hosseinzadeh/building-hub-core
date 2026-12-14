@@ -6,16 +6,59 @@
 @inject NavigationManager Navigation
 @inject SessionState Session
 
-@* The start address leads to the first page of the user's menu. The layout sends visitors to setup or sign-in. *@
+@* The start address leads into the user's building, or lets them choose when they belong to several (R-0023 FR-8);
+   the administrator without a building goes to the users. The layout sends visitors to setup or sign-in. *@
 <PageTitle>@L["AppTitle"]</PageTitle>
-<p class="muted" role="status">@L["Loading"]</p>
+@if (_choose)
+{
+  <h1>@L["ChooseBuilding"]</h1>
+  <ul class="building-list">
+    @foreach (var building in Session.Buildings)
+    {
+      <li><a href="@building.Route">@building.Name</a> <span class="ltr muted small">@building.Route</span></li>
+    }
+  </ul>
+}
+else if (_none)
+{
+  <h1>@L["NoBuildingsTitle"]</h1>
+  <p>@L["NoBuildingsText"]</p>
+}
+else
+{
+  <p class="muted" role="status">@L["Loading"]</p>
+}
 
 @code {
+    private bool _choose;
+    private bool _none;
+
     protected override void OnInitialized()
     {
-        if (Session.Session is { IsAuthenticated: true, TotpEnrolmentRequired: false })
+        if (Session.Session is not { IsAuthenticated: true, TotpEnrolmentRequired: false })
         {
-            Navigation.NavigateTo(Menu.Home(Session.Roles), replace: true);
+            return;
+        }
+
+        switch (Session.Buildings.Count)
+        {
+            case 1:
+                Navigation.NavigateTo(Session.Buildings[0].Route, replace: true);
+                break;
+            case > 1:
+                _choose = true;
+                break;
+            default:
+                if (Session.Has(BuildingHub.Contracts.Access.Role.Administrator))
+                {
+                    Navigation.NavigateTo(Menu.Home(Session.Roles, null), replace: true);
+                }
+                else
+                {
+                    _none = true;
+                }
+
+                break;
         }
     }
 }

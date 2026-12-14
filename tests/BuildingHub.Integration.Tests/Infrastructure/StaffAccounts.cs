@@ -21,7 +21,8 @@ public static class StaffAccounts
     /// <summary>TOTP keys of the accounts this helper enrolled, per app host.</summary>
     private static readonly ConditionalWeakTable<AppHost, ConcurrentDictionary<string, string>> Keys = new();
 
-    /// <summary>Creates an account with <paramref name="role"/> assigned (or no role when null) and returns its id.</summary>
+    /// <summary>Creates an account with <paramref name="role"/> assigned (or no role when null) and returns its id. A
+    /// building role is assigned in the building of <see cref="Access.SetupData"/>.</summary>
     public static async Task<long> CreateAsync(AppHost host, string userName, Role? role)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -30,6 +31,11 @@ public static class StaffAccounts
         var id = (await accounts.CreateAsync(new NewAccount(userName, "Sample " + userName, NextPhone(), null, Password), CancellationToken.None)).Value;
         if (role is not null)
         {
+            if (role != Role.Administrator)
+            {
+                await AppHost.EnterSampleBuildingAsync(scope.ServiceProvider);
+            }
+
             var db = scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>();
             db.RoleAssignments.Add(RoleAssignment.Create(id, role.Value, new DateOnly(2000, 1, 1)).Value);
             await db.SaveChangesAsync();

@@ -51,6 +51,12 @@ public static class ErrorCodes
     public const string ApartmentNumberTaken = "building.apartment_number_taken";
     public const string EffectiveDateTooEarly = "building.effective_date_too_early";
 
+    // Tenancy (R-0023, ADR 0020)
+    public const string RouteInvalid = "tenancy.route_invalid";
+    public const string RouteReserved = "tenancy.route_reserved";
+    public const string RouteTaken = "tenancy.route_taken";
+    public const string TenantBuildingNotFound = "tenancy.building_not_found";
+
     // People (R-0002)
     public const string CoOwnerSharesNot100 = "people.coowner_shares_not_100";
     public const string TenureOverlap = "people.tenure_overlap";

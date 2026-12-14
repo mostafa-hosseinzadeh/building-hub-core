@@ -2,10 +2,14 @@ using BuildingHub.Domain.Common;
 
 namespace BuildingHub.Domain.Access;
 
-/// <summary>The period one manager is active. Exactly one term is open at a time (R-0004 FR-2); the database enforces
-/// it with a partial unique index. The first term starts at setup; later ones only through a handover.</summary>
-public sealed class ManagementTerm : TrackedEntity
+/// <summary>The period one manager is active in a building. Exactly one term per building is open at a time (R-0004
+/// FR-2); the database enforces it with a partial unique index. The first term starts with the building; later ones
+/// only through a handover.</summary>
+public sealed class ManagementTerm : TrackedEntity, ITenantOwned
 {
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
     private ManagementTerm()
     {
     }

@@ -37,18 +37,28 @@ public abstract class ClientTestContext : BunitContext
 
     protected FakeApi Api { get; } = new();
 
-    /// <summary>Signs in with the given roles, as the session endpoint would report it.</summary>
+    /// <summary>The route of the sample building the signed-in user works in.</summary>
+    public const string SampleRoute = "sample-tower";
+
+    /// <summary>Signs in with the given roles, as the session endpoints would report them: the administrator on the
+    /// platform, the others in the sample building, which the user has entered.</summary>
     protected async Task SignInAsync(long userId = 1, params Role[] roles)
     {
-        Api.Json("GET access/session", new SessionResponse(true, userId, "Sample User", roles, false, false, "csrf-token", null, false))
-           .Json("GET building", SampleBuilding);
-        await Services.GetRequiredService<SessionState>().LoadAsync();
+        Role[] platform = [.. roles.Where(r => r == Role.Administrator)];
+        Role[] building = [.. roles.Where(r => r != Role.Administrator)];
+        Api.Json("GET access/session", new SessionResponse(
+                true, userId, "Sample User", platform, [new SessionBuilding(SampleRoute, "Sample Tower")], false, false, "csrf-token", null, false))
+           .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", building))
+           .Json($"GET buildings/{SampleRoute}", SampleBuilding);
+        var session = Services.GetRequiredService<SessionState>();
+        await session.LoadAsync();
+        await session.EnterAsync(SampleRoute);
     }
 
     /// <summary>A visitor who is not signed in.</summary>
     protected async Task SignedOutAsync(bool setupRequired = false)
     {
-        Api.Json("GET access/session", new SessionResponse(false, null, null, [], false, setupRequired, "csrf-token", null, false));
+        Api.Json("GET access/session", new SessionResponse(false, null, null, [], [], false, setupRequired, "csrf-token", null, false));
         await Services.GetRequiredService<SessionState>().LoadAsync();
     }
 

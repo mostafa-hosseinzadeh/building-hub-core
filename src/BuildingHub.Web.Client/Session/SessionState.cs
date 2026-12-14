@@ -5,41 +5,95 @@ using BuildingHub.Web.Client.Api;
 namespace BuildingHub.Web.Client.Session;
 
 /// <summary>
-/// The signed-in user and the building, read once at startup and again after signing in or out (the antiforgery token
-/// changes with the identity). The one source of truth for roles and display options in the client (FE-08); the server
-/// still checks every call.
+/// The signed-in user, the buildings they belong to and the building they work in, read at startup and again after
+/// signing in or out (the antiforgery token changes with the identity). The one source of truth for roles and display
+/// options in the client (FE-08); the server still checks every call. Pages of one building live under its route
+/// (<c>/{route}/...</c>, ADR 0020); the layout enters the building of the address before such a page loads.
 /// </summary>
 public sealed class SessionState(ApiClient api)
 {
     public SessionResponse? Session { get; private set; }
 
+    /// <summary>The building entered, or null.</summary>
     public BuildingResponse? Building { get; private set; }
+
+    /// <summary>The user in the building entered: its route, name and the user's roles there.</summary>
+    public BuildingSessionResponse? BuildingSession { get; private set; }
 
     /// <summary>Why the session could not be read, or null.</summary>
     public ApiProblem? LoadProblem { get; private set; }
 
     public bool IsAuthenticated => Session?.IsAuthenticated == true;
 
-    public IReadOnlyList<Role> Roles => Session?.Roles ?? [];
+    /// <summary>The buildings the user belongs to.</summary>
+    public IReadOnlyList<SessionBuilding> Buildings => Session?.Buildings ?? [];
+
+    /// <summary>The route of the building entered, or null.</summary>
+    public string? Route => BuildingSession?.Route;
+
+    /// <summary>The platform roles and the roles in the building entered.</summary>
+    public IReadOnlyList<Role> Roles => [.. (Session?.Roles ?? []).Concat(BuildingSession?.Roles ?? []).Distinct()];
 
     public bool Has(Role role) => Roles.Contains(role);
 
     public bool HasAny(params Role[] roles) => roles.Any(Has);
 
-    /// <summary>Reads the session and, for a fully signed-in user, the building.</summary>
+    /// <summary>The address of a page of the building entered.</summary>
+    public string Href(string path) => Route is null ? path : $"{Route}/{path}";
+
+    /// <summary>The user's building with this route (case ignored), or null.</summary>
+    public SessionBuilding? FindBuilding(string route) =>
+        Buildings.FirstOrDefault(b => string.Equals(b.Route, route, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Reads the session. A building entered before stays entered while the user still belongs to it.</summary>
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
         var session = await api.GetSessionAsync(cancellationToken);
         LoadProblem = session.Problem;
         Session = session.Value;
-        Building = null;
-        if (Session is { IsAuthenticated: true, TotpEnrolmentRequired: false, SetupRequired: false })
+        var route = Route;
+        Leave();
+        if (route is not null && FindBuilding(route) is not null)
         {
-            // The building name and defaults are nice to have; a failure here does not stop the page.
-            Building = (await api.GetBuildingAsync(cancellationToken)).Value;
+            await EnterAsync(route, cancellationToken);
         }
+    }
+
+    /// <summary>Enters one of the user's buildings: reads the user's roles there and the building. False when the
+    /// building could not be read; <see cref="LoadProblem"/> says why, unless the building was not found.</summary>
+    public async Task<bool> EnterAsync(string route, CancellationToken cancellationToken = default)
+    {
+        if (string.Equals(Route, route, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        Leave();
+        api.BuildingRoute = route.ToLowerInvariant();
+        var session = await api.GetBuildingSessionAsync(cancellationToken);
+        if (!session.IsSuccess)
+        {
+            api.BuildingRoute = null;
+            // A building the user no longer belongs to reads as not found; other failures show with a retry.
+            LoadProblem = session.Problem?.Status == 404 ? null : session.Problem;
+            return false;
+        }
+
+        BuildingSession = session.Value;
+        // The building's defaults are nice to have; a failure here does not stop the page. Before TOTP enrolment the
+        // building cannot be read yet.
+        Building = Session?.TotpEnrolmentRequired == true ? null : (await api.GetBuildingAsync(cancellationToken)).Value;
+        return true;
     }
 
     /// <summary>Takes the building as saved by the settings page, so the top bar shows the new name.</summary>
     public void Update(BuildingResponse building) => Building = building;
+
+    /// <summary>Leaves the building entered; the user keeps the platform roles.</summary>
+    public void Leave()
+    {
+        api.BuildingRoute = null;
+        BuildingSession = null;
+        Building = null;
+    }
 }

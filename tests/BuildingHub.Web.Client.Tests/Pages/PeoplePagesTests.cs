@@ -18,12 +18,12 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
 
     private void Occupancy(params TenureSummary[] tenures)
     {
-        Api.Json("GET building/apartments", new PagedList<ApartmentSummary>([Five], 1, 200, 1))
-           .Json("GET people/persons", new PagedList<PersonSummary>([Maryam], 1, 200, 1))
-           .Json("GET people/tenures", new PagedList<TenureSummary>(tenures, 1, 100, tenures.Length))
-           .Json("GET people/headcounts", Array.Empty<HeadcountItem>())
-           .Json("GET people/vacancies", Array.Empty<VacancyItem>())
-           .Json("GET people/occupancy", new OccupancyResponse(5, []));
+        Api.Json("GET buildings/sample-tower/apartments", new PagedList<ApartmentSummary>([Five], 1, 200, 1))
+           .Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 200, 1))
+           .Json("GET buildings/sample-tower/people/tenures", new PagedList<TenureSummary>(tenures, 1, 100, tenures.Length))
+           .Json("GET buildings/sample-tower/people/headcounts", Array.Empty<HeadcountItem>())
+           .Json("GET buildings/sample-tower/people/vacancies", Array.Empty<VacancyItem>())
+           .Json("GET buildings/sample-tower/people/occupancy", new OccupancyResponse(5, []));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
     {
         await SignInAsync(2, Role.Manager);
         Occupancy(new TenureSummary(1, 5, "5", TenureKind.Residency, Start, null, null, null, []));
-        Api.Problem("POST people/tenures", HttpStatusCode.Conflict, ErrorCodes.TenureOverlap);
+        Api.Problem("POST buildings/sample-tower/people/tenures", HttpStatusCode.Conflict, ErrorCodes.TenureOverlap);
         var page = Render<OccupancyPage>();
         page.WaitForAssertion(() => Assert.Contains("Resident of apartment 5", page.Markup, StringComparison.Ordinal));
 
@@ -66,15 +66,15 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
 
         page.WaitForAssertion(() => Assert.Contains("Resident of apartment 5", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("New residency", page.Markup, StringComparison.Ordinal);
-        Assert.DoesNotContain(Api.Requests, r => r.Path.StartsWith("people/persons", StringComparison.Ordinal));
+        Assert.DoesNotContain(Api.Requests, r => r.Path.StartsWith("buildings/sample-tower/people/persons", StringComparison.Ordinal));
     }
 
     [Fact]
     public async Task A_phone_taken_by_another_person_is_reported_under_the_phone()
     {
         await SignInAsync(2, Role.Manager);
-        Api.Json("GET people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
-           .Problem("POST people/persons", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("phone", ErrorCodes.PhoneTaken));
+        Api.Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
+           .Problem("POST buildings/sample-tower/people/persons", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("phone", ErrorCodes.PhoneTaken));
         var page = Render<PeoplePage>();
         page.WaitForAssertion(() => Assert.Contains("Maryam Sample", page.Markup, StringComparison.Ordinal));
 
@@ -90,13 +90,13 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
     public async Task A_resident_sees_only_their_own_apartments_r0004_fr5()
     {
         await SignInAsync(21, Role.Resident);
-        Api.Json("GET people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
-           .Json("GET people/tenures", new PagedList<TenureSummary>(
+        Api.Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
+           .Json("GET buildings/sample-tower/people/tenures", new PagedList<TenureSummary>(
            [
                new(1, 5, "5", TenureKind.Residency, Start, new DateOnly(2026, 6, 21), 11, "Maryam Sample", []),
                new(2, 8, "8", TenureKind.Residency, new DateOnly(2026, 6, 22), null, 99, "Someone Else", []),
            ], 1, 100, 2))
-           .Json("GET people/headcounts", new[] { new HeadcountItem(1, 5, Start, null, 3) });
+           .Json("GET buildings/sample-tower/people/headcounts", new[] { new HeadcountItem(1, 5, Start, null, 3) });
 
         var page = Render<MyHomePage>();
 
