@@ -6,6 +6,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 - ASP.NET Core Identity; passwords hashed with Identity's PBKDF2 defaults; minimum 10 characters, checked against a bundled list of common passwords.
 - Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, 8-hour sliding expiry, 7-day absolute; session invalidated on password or role change.
+- Cookies (session, TOTP step, antiforgery) carry the `__Host-` prefix and are always `Secure`. Only in the `Development` environment do they follow the request and drop the prefix, which browsers allow only on Secure cookies, so the local stack works over plain HTTP (owner's approval, 2026-12-14).
 - Antiforgery: POSTs require the `X-CSRF` header carrying the antiforgery token from `GET access/session`. The token is bound to the signed-in user, so the client reads the session again after login, TOTP login and logout.
 - Setup: the setup wizard needs a one-time setup code (`Setup:Code`, or a random code written to the log at start-up while the building is not set up), so reaching a fresh installation first is not enough to claim it.
 - TOTP required for administrator, manager, incoming manager and auditor; until enrolled, such a user's session reaches only the session and enrolment endpoints (403 `access.totp_enrolment_required`). Enrolment shows the key as text, as an `otpauth://` link (opens the authenticator app on the same phone) and as a QR code (for another screen); 10 recovery codes are issued.
