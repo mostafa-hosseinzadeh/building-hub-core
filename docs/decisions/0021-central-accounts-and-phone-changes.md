@@ -1,51 +1,95 @@
-# 0021 — Central accounts, building memberships and phone-number changes
+# 0021 — Parties, central accounts, building memberships and phone-number changes
 
-- **Status:** proposed (2026-12-14)
+- **Status:** accepted (2026-12-14)
 - **Date:** 2026-12-14
 - **Deciders:** Project owner
-- **Requirements:** R-0023, R-0003 (FR-2, FR-5, FR-8 to FR-10), R-0004, R-0021
+- **Requirements:** R-0023, R-0027, R-0002, R-0003 (FR-2, FR-5, FR-8 to FR-10), R-0004, R-0020, R-0021
 - **Amends:** ADR 0018 (phone as identity), R-0003 FR-9
 
 ## Context
 
-The owner decided (2026-12-14) that accounts live in one central table shared by all buildings. A manager cannot search accounts, but may reuse an existing account when adding a person to their building. When a phone number changes hands, the manager records the person's new number, which may create a new account.
+The owner decided (2026-12-14) that:
 
-The phone number is every account's identity (ADR 0018), and the system sends no SMS, so it cannot prove by itself who holds a number. Letting managers write to a shared identity creates these faults:
+- user accounts live in one central table shared by all buildings;
+- a person is identified by their mobile number; the national code is part of their identity but is not required;
+- individuals are shared between buildings, as resident, owner, manager, auditor or service provider, with the same person data as users have;
+- companies are kept per building, and managers find them by name;
+- a manager cannot search people across buildings, but when adding someone whose mobile number is known, the existing record is reused;
+- when a number changes hands, the manager records the person's new number, which may create a new person and account.
+
+The system sends no SMS, so it cannot prove by itself who holds a number. Shared records written by managers of different buildings can fail in these ways:
 
 | # | Fault | Effect |
 | --- | --- | --- |
-| 1 | A manager changes a shared account's phone to a number they control, then issues a reset code | Account takeover, including the person's roles in other buildings and possibly the administrator |
-| 2 | Building A changes the phone of an account also used in building B | B's view and the person's sign-in change without B's or the person's consent |
-| 3 | A recycled number already belongs to an old account; the new holder is "added" by phone | The new holder is linked to the old account and sees the old person's data in every building |
-| 4 | Adding by phone answers "found" with a name | Anyone with manager rights can probe which numbers are registered and to whom (enumeration) |
-| 5 | The new number already has an account of another person | Two people merged, or a duplicate account created silently |
-| 6 | The old account keeps sessions, messenger links and pending reset codes after the number is reassigned | The previous holder, or the new one, keeps access they should not have |
-| 7 | Two managers record different numbers for the same person | Last write wins on a shared record |
+| 1 | A manager changes a shared person's mobile to a number they control, then issues a reset code | Account takeover, including the person's roles in other buildings and possibly the administrator |
+| 2 | Building A edits the name, mobile or national code of a person also known in building B | B's records and the person's sign-in change without B's or the person's consent |
+| 3 | A recycled number already belongs to an old person; the new holder is "added" by that number | The new holder is merged with the old person and could reach the old person's data |
+| 4 | Adding by mobile shows the existing record | Anyone with manager rights can learn the name behind a number (limited enumeration) |
+| 5 | The new number already belongs to another person | Two people merged, or a duplicate created silently |
+| 6 | The old account keeps sessions, messenger links and reset codes after the number is reassigned | The previous holder, or the new one, keeps access they should not have |
+| 7 | Two managers record different details for the same person | Last write wins on a shared record |
 | 8 | A person removed from a building keeps a session in it | Access after removal |
 
 ## Options considered
 
-1. **Managers edit the central account** (R-0003 FR-9 as written) — Bad: faults 1, 2, 3, 6 and 7.
-2. **Building records separate from accounts, accounts linked only with the holder's consent, global changes only by the holder or the administrator** — Good: no manager action can change what another building sees or take over an account. Bad: more steps when a number changes; some cases need an administrator ticket.
+1. **Managers edit shared records freely** (R-0003 FR-9 as written) — Bad: faults 1, 2, 3, 6 and 7.
+2. **Shared identity, building-owned links, access only with the holder's consent, changes to shared identity only by the holder, by the only building that uses it, or by the administrator** — Good: no manager action can take over an account or change another building's records unseen. Bad: a number that changed hands sometimes needs an administrator ticket.
 3. **Verify every number by SMS** — Rejected: SMS is out of scope (paid notifications).
 
 ## Decision
 
 Option 2.
 
-1. **Three records.** `Access.UserAccount` is central: phone, password, TOTP, email, display name, owned by the person. `Tenancy.Membership (TenantId, UserId, Status)` links an account to a building: `Pending`, `Active` or `Removed`. `People.Person` is the building's own record, with the name and contact phone the manager keeps; it links to an account only through an active membership. Tenures and debts belong to the `Person`, never to the account (ADR 0005), so history stays when an account link changes.
-2. **Managers never write to `UserAccount`.** They edit their `Person` records and their building's memberships and role assignments. R-0003 FR-9 changes accordingly.
-3. **Adding by phone is an invitation, not a lookup.** The manager enters a phone number. The answer is the same whether or not an account exists: "invitation created". Nothing from the central account is shown. The person accepts in one of three ways: by signing in (on the web or in a bot) to the account that holds that number, by sharing their own contact in a messenger bot (ADR 0018), or by redeeming the invitation code the manager hands over. Only then is the membership `Active` and the account linked to the `Person`. If no account holds the number, accepting creates one. Unaccepted invitations expire after 14 days. Invitations are rate-limited per manager and audited. This settles faults 3, 4 and 5: a stranger holding a recycled number cannot accept on the old account, because accepting needs that account's password, its messenger link or a code the manager handed to the right person.
-4. **"This number no longer belongs to this person"** is a building action. The manager records the new number on the `Person`, the building's membership of the old account is `Removed` (sessions in this building end at once), and an invitation goes to the new number (point 3). The old account is not touched. The manager may raise a **number-release ticket** for the administrator (R-0024).
-5. **Global phone changes**:
-   - **By the holder.** The person changes their own number after signing in, with their password, and TOTP if privileged. They prove the new number by sharing their contact in a linked bot. Without a bot, they use an administrator ticket.
-   - **Number release by the administrator** (ticket from the person or a manager, with evidence). The number is marked released on the old account: its sessions and messenger links end, outstanding reset codes are revoked, and the number is free for a new account. The old account keeps its password and TOTP, so its holder can still sign in and verify a new number. The account loses sign-in by phone until then; sign-in by user name or email still works.
-6. **Reset codes.** A manager may issue a reset code only for an account whose only active membership is in that manager's building, and that holds no privileged role anywhere. In every other case only the administrator issues it, through a ticket. This settles fault 1.
-7. **Merging duplicates.** The administrator can merge two accounts after the person proves both (signs in to both in one session). Memberships and links move to the survivor, the other account is closed, and the merge is audited in both chains.
-8. **Uniqueness.** The phone is unique among accounts whose number is not released (a filtered unique index). Released numbers are kept in the audit log, not in the account.
-9. **Notice and audit.** Membership, invitation, release, reset and merge events are audited in the tenant's chain and the platform chain. The person is told on their next sign-in and through linked bots. A manager sees only their own building's side.
-10. **Sessions.** Authorization checks the active membership on every request: the tenant context reads it through a short-lived per-request lookup, and a membership change updates the security stamp. Removal therefore takes effect at once, which settles fault 8.
+1. **Records.**
+   - `Parties.Party` holds identity, with a kind:
+     - **Real** (a natural person, حقیقی). Central, with no `TenantId`, identified by mobile number. It holds the name, the mobile and an optional national code (validated, unique when given).
+     - **Legal** (a company or organisation, حقوقی). Kept per building, with a `TenantId`. It holds the name and an optional national ID. Duplicates are accepted.
+   - `Access.UserAccount` holds credentials: password, TOTP, optional email and user name. It links to one Real party, whose name and mobile are the account's person data.
+   - `People.BuildingParty (TenantId, PartyId)` is the building's own link to a party. It carries the building's notes, contact details, bank identifiers (R-0020), payment details (R-0027) and service categories (R-0027). Tenures, co-owners, headcounts and expenses all point to it. History therefore stays with the building whatever happens to the shared record.
+   - `Tenancy.Membership (TenantId, UserId, Status)` gives an account access to a building: `Pending`, `Active` or `Removed`. Roles per building attach to it (ADR 0020).
+2. **Real parties without a mobile number.** Past owners in an import (R-0015) or people whose number is unknown can be recorded as Real parties kept in one building (`TenantId` set). When a mobile is added, the manager either links to the existing shared party with that number or makes this one shared.
+3. **Adding a person by mobile reuses the existing record.** The manager enters the mobile number.
+   - **If a Real party has that number**, the building links to it, and the manager sees its name and whether a national code is recorded (not the code itself). Nothing about other buildings, roles, accounts or contact details is shown. This disclosure is accepted to allow reuse (fault 4). It is limited: lookups are by exact number only, never by name; there are at most 30 a day per manager; and each one is audited.
+   - **If the name the manager expected differs**, they choose "not this person" (point 6) instead of linking.
+   - **If no party has the number**, a new one is created.
+   - **Access is separate from linking.** Giving the person access (membership, roles) is an invitation that the account holder accepts: by signing in, by sharing their own contact in a messenger bot (ADR 0018), or with a code the manager hands over. If the person has no account, accepting creates one. Unaccepted invitations expire after 14 days.
+4. **Who may change shared identity** (name, mobile, national code of a Real party):
+   - the holder of the linked account, after signing in (a new mobile is proven by sharing their contact in a linked bot, or through an administrator ticket);
+   - the manager of a building, only while the party has no account and is linked to no other building;
+   - otherwise the administrator, on a ticket.
+
+   This settles faults 1, 2 and 7: when a building cannot edit the shared record, it keeps its own contact details on its `BuildingParty`.
+5. **Reset codes.** A manager may issue a reset code only for an account whose only active membership is in that manager's building and that holds no privileged role anywhere. Otherwise only the administrator issues it, through a ticket (fault 1).
+6. **"This number no longer belongs to this person"** is a building action:
+   - the building's membership of the old account is removed, with immediate effect (fault 8);
+   - the building keeps its `BuildingParty`, history and tenures, marked "number lost";
+   - the manager records the new number: it links to the party that holds it, or creates one (point 3), and the building's `BuildingParty` is moved to that party, with the move audited;
+   - the shared record of the old number is not changed by the manager.
+
+   If someone else now holds the old number, the manager raises a **number-release ticket**. The administrator then marks the number released on the old party and account:
+   - its sessions and messenger links end, and outstanding reset codes are revoked (fault 6);
+   - the number is free for a new party (faults 3 and 5);
+   - the old account keeps its password and TOTP, so its holder can still sign in by user name or email and verify a new number.
+7. **Merging duplicates.**
+   - **Real parties:** the administrator merges two Real parties or accounts after the person proves both, or after both buildings' managers agree. Links and memberships move to the survivor, and the merge is audited in every chain involved.
+   - **Legal parties:** the building's manager merges its own duplicate companies.
+8. **Uniqueness.** The mobile is unique among Real parties whose number is not released (a filtered unique index). The national code is unique when given. Released numbers are kept in the audit log.
+9. **Notice and audit.** Each event (linking, invitation, identity edit, release, reset, merge) is audited in the tenant's chain and in the platform chain. The person is told on their next sign-in and through linked bots. A manager sees only their own building's side.
+10. **Sessions.** Authorization checks the active membership on every request, and a membership change updates the security stamp, so removal takes effect at once.
 
 ## Consequences
 
-Easy: no manager action can affect another building or take over an account; a recycled number cannot open the old person's data. Harder: a lost number without a linked bot needs an administrator ticket; duplicates are possible and need the merge tool; R-0003 FR-2, FR-5 and FR-9 and ADR 0018 change. Accounts stay optional for owners and residents (R-0003 FR-1): a `Person` without an account works as before.
+Easy:
+
+- one person is one record across buildings, whether owner, resident, manager, auditor or provider;
+- no manager action can take over an account or silently change another building's records;
+- a recycled number is caught by the name shown on linking.
+
+Harder:
+
+- linking shows the name behind a mobile number (accepted, limited and audited);
+- a lost number may need an administrator ticket;
+- the M1 `People.Person` records become parties with building links in step T.3;
+- R-0002, R-0003 FR-2, FR-5 and FR-9, R-0020 and ADR 0018 change wording accordingly.
+
+Accounts stay optional (R-0003 FR-1): a party without an account works as before.

@@ -1,6 +1,6 @@
 # 0022 — Building backups made and restored by the manager
 
-- **Status:** proposed (the owner's direction of 2026-12-14; the mechanisms below await the owner's acceptance)
+- **Status:** accepted (2026-12-14)
 - **Date:** 2026-12-14
 - **Deciders:** Project owner
 - **Requirements:** R-0025, R-0016, R-0017, R-0019

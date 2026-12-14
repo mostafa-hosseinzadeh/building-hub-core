@@ -1,6 +1,6 @@
 # R-0024 — Tickets for managers and feedback from all users
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0023, R-0025, R-0026, ADR 0020, ADR 0021
 
@@ -42,13 +42,15 @@ Managers raise tickets to the administrator and follow them to an answer; every 
 ## Out of scope
 
 - SLA timers, ticket assignment to several administrators, a public status page.
+- Requests from owners and residents to their own manager: they contact the manager outside the app (owner's decision, 2026-12-14).
 
 ## Open questions
 
-- Should residents also be able to send requests to their building's manager (a building-level ticket box)? Recommended: later, after M4B.
+- None.
 
 ## Revision history
 
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-14 | Created as draft | Owner's decision | — |
+| 2026-12-14 | Owner's answers recorded; status agreed | Owner's review | Project owner, 2026-12-14 |

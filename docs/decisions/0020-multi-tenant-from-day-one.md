@@ -1,6 +1,6 @@
 # 0020 — Multi-tenant from day one, one building per tenant
 
-- **Status:** proposed (the owner's direction of 2026-12-14; the mechanisms below await the owner's acceptance)
+- **Status:** accepted (2026-12-14)
 - **Date:** 2026-12-14
 - **Deciders:** Project owner
 - **Requirements:** R-0023, R-0024, R-0025, R-0026, R-0001, R-0003, R-0004
@@ -21,7 +21,7 @@ ADR 0001 made one installation serve one building. On 2026-12-14 the owner decid
 Option 1, with defence in depth:
 
 - **[C]** A tenant is one building. `Tenancy.Tenant` holds the route, status, trial and subscription state; `Building.Building` becomes one row per tenant (`IX_Building_Single` becomes unique on `TenantId`).
-- **[C]** Every table that holds building data has a non-null `TenantId`. Central tables have none: `Access.UserAccount` and its Identity tables, `Tenancy.*`, platform tickets, feedback and subscription tables, `System.*`.
+- **[C]** Every table that holds building data has a non-null `TenantId`. Central tables have none: `Access.UserAccount` and its Identity tables, shared Real parties in `Parties.Party` (ADR 0021; Legal parties and unshared Real parties carry a `TenantId`), `Tenancy.*` apart from memberships, platform tickets, feedback and subscription tables, `System.*`.
 - **[R]** The tenant comes from the route (R-0023), never from the request body. A scoped `ITenantContext` resolves it once per request and checks the caller's membership; EF Core global query filters add `"TenantId" = @tenant` to every tenant-owned entity; the save pipeline stamps `TenantId` on new rows and refuses a row of another tenant.
 - **[R]** The database stops cross-tenant references by itself: tenant-owned tables have a unique key `("TenantId", "Id")`, and foreign keys between tenant-owned tables include `TenantId`. Unique rules become per tenant (apartment number, fiscal-year entry numbers, open management term, single active bank account). Exclusion constraints and the T-SQL overlap triggers add `TenantId` to their keys.
 - **[R]** The audit hash chain is per tenant (lock per tenant), plus one platform chain for events with no tenant, so a building backup carries a chain that verifies on its own (ADR 0022).

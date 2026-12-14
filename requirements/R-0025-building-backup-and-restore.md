@@ -1,6 +1,6 @@
 # R-0025 — Building backup and restore by the manager
 
-- **Status:** draft
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0016, R-0017, R-0019, R-0023, R-0024, ADR 0022
 
@@ -44,3 +44,4 @@ The manager backs up and restores their own building, lists backups, downloads t
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-14 | Created as draft | Owner's decision; supersedes the "in-app backup and restore" exclusion | — |
+| 2026-12-14 | Owner's answers recorded; status agreed | Owner's review | Project owner, 2026-12-14 |

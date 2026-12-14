@@ -1,6 +1,6 @@
 # 0001 — Single-tenant layered monolith, grouped by feature
 
-- **Status:** accepted; single-tenant part superseded by ADR 0020 when accepted (2026-12-14)
+- **Status:** accepted; single-tenant part superseded by ADR 0020 (2026-12-14)
 - **Date:** 2026-12-11
 - **Deciders:** Project owner
 - **Requirements:** R-0001, R-0007, R-0019
