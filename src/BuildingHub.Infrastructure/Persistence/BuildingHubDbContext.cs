@@ -3,6 +3,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
@@ -33,7 +34,7 @@ public sealed class BuildingHubDbContext(
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity",
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -46,7 +47,11 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Apartment> Apartments => Set<Apartment>();
 
-    public DbSet<Person> Persons => Set<Person>();
+    public DbSet<BuildingParty> Parties => Set<BuildingParty>();
+
+    public DbSet<VerifiedPerson> VerifiedPersons => Set<VerifiedPerson>();
+
+    public DbSet<MobileLookupDay> MobileLookupDays => Set<MobileLookupDay>();
 
     public DbSet<Tenure> Tenures => Set<Tenure>();
 
@@ -148,6 +153,8 @@ public sealed class BuildingHubDbContext(
             },
             cancellationToken);
     }
+
+    public void Detach(object entity) => Entry(entity).State = EntityState.Detached;
 
     public bool IsUniqueViolation(DbUpdateException exception, string constraintName) =>
         exception?.InnerException switch

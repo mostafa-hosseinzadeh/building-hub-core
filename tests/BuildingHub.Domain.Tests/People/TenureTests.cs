@@ -61,7 +61,7 @@ public sealed class TenureTests
 
         var ownership = Tenure.CreateOwnership(1, Farvardin1403, null, [new(10, 100m)]).Value;
         var errors = ownership.Change(Farvardin1403, null, 10, [new(10, 100m)]);
-        Assert.Contains(errors, e => e.Field == "contactPersonId" && e.Code == "validation.not_applicable");
+        Assert.Contains(errors, e => e.Field == "contactPartyId" && e.Code == "validation.not_applicable");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class TenureTests
     {
         var residency = Tenure.CreateResidency(1, Farvardin1403, null, null).Value;
 
-        Assert.Null(residency.ContactPersonId);
+        Assert.Null(residency.ContactPartyId);
         var errors = residency.Change(Farvardin1403, null, null, [new(10, 100m)]);
         Assert.Contains(errors, e => e.Field == "coOwners" && e.Code == "validation.not_applicable");
     }
@@ -106,12 +106,12 @@ public sealed class TenureTests
     public void Changing_co_owners_keeps_those_who_stay()
     {
         var tenure = Tenure.CreateOwnership(1, Farvardin1403, null, [new(10, 50m), new(11, 50m)]).Value;
-        var kept = tenure.CoOwners.Single(c => c.PersonId == 10);
+        var kept = tenure.CoOwners.Single(c => c.PartyId == 10);
 
         Assert.Empty(tenure.Change(Farvardin1403, null, null, [new(10, 60m), new(12, 40m)]));
 
-        Assert.Same(kept, tenure.CoOwners.Single(c => c.PersonId == 10));
+        Assert.Same(kept, tenure.CoOwners.Single(c => c.PartyId == 10));
         Assert.Equal(60m, kept.SharePercent);
-        Assert.Equal([10L, 12L], tenure.CoOwners.Select(c => c.PersonId).Order());
+        Assert.Equal([10L, 12L], tenure.CoOwners.Select(c => c.PartyId).Order());
     }
 }

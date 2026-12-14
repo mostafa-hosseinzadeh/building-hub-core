@@ -102,9 +102,9 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         var created = (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<CreateTenureResponse>(response.Content, TestContext.Current.CancellationToken))!;
 
         Assert.Equal([TenureKind.Ownership, TenureKind.Residency], created.Tenures.Select(t => t.Kind));
-        Assert.Equal([b, a], created.Tenures[0].CoOwners.Select(c => c.PersonId));
-        Assert.Equal(b, created.Tenures[1].ContactPersonId);
-        Assert.Equal("Sample Owner B", created.Tenures[1].ContactPersonName);
+        Assert.Equal([b, a], created.Tenures[0].CoOwners.Select(c => c.PartyId));
+        Assert.Equal(b, created.Tenures[1].ContactPartyId);
+        Assert.Equal("Sample Owner B", created.Tenures[1].ContactPartyName);
     }
 
     [Fact]
@@ -115,8 +115,8 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
 
         var read = await _manager.GetOkAsync<TenureSummary>($"buildings/sample-tower/people/tenures/{created.Id}");
 
-        Assert.Null(read.ContactPersonId);
-        Assert.Null(read.ContactPersonName);
+        Assert.Null(read.ContactPartyId);
+        Assert.Null(read.ContactPartyName);
         Assert.Equal("5", read.ApartmentNumber);
         Assert.Empty(read.CoOwners);
     }
@@ -128,7 +128,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
 
         var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
         var fields = problem.GetProperty("errors").EnumerateArray().Select(e => (e.GetProperty("field").GetString(), e.GetProperty("code").GetString()));
-        Assert.Equal([("apartmentId", "validation.unknown_reference"), ("coOwners[0].personId", "validation.unknown_reference")], fields);
+        Assert.Equal([("apartmentId", "validation.unknown_reference"), ("coOwners[0].partyId", "validation.unknown_reference")], fields);
     }
 
     [Fact]
@@ -138,10 +138,10 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
         await CreateAsync(Residency(_apartment5, Farvardin1403, LastOf1403, contact));
         await CreateAsync(Residency(_apartment5, Farvardin1404));
 
-        var forPerson = await _manager.GetOkAsync<PagedList<TenureSummary>>($"buildings/sample-tower/people/tenures?personId={contact}");
+        var forPerson = await _manager.GetOkAsync<PagedList<TenureSummary>>($"buildings/sample-tower/people/tenures?partyId={contact}");
         var activeIn1404 = await _manager.GetOkAsync<PagedList<TenureSummary>>($"buildings/sample-tower/people/tenures?apartmentId={_apartment5}&activeOn={Farvardin1404:yyyy-MM-dd}");
 
-        Assert.Equal(contact, Assert.Single(forPerson.Items).ContactPersonId);
+        Assert.Equal(contact, Assert.Single(forPerson.Items).ContactPartyId);
         Assert.Equal(Farvardin1404, Assert.Single(activeIn1404.Items).FromDate);
     }
 
@@ -150,11 +150,7 @@ public sealed class TenureTests(DatabaseFixture database) : IAsyncLifetime
     {
         var userId = await StaffAccounts.CreateAsync(_host, "resident", null);
         var person = await PersonAsync(_manager, "Sample Resident");
-        await _host.WithDbAsync(async db =>
-        {
-            (await db.Persons.SingleAsync(p => p.Id == person)).LinkAccount(userId);
-            return await db.SaveChangesAsync();
-        });
+        await LinkAsync(_host, person, userId);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         await CreateAsync(Residency(_apartment5, today.AddDays(-30), today.AddDays(-1), person));
         await CreateAsync(Ownership(_apartment5, today.AddDays(30), new CoOwnerShare(person, 100m)));

@@ -80,7 +80,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         foreach (var path in new[]
         {
             $"apartments/{_ids["apartment"]}",
-            $"people/persons/{_ids["person"]}",
+            $"people/parties/{_ids["person"]}",
             $"people/tenures/{_ids["tenure"]}",
         })
         {
@@ -91,7 +91,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
             $"buildings/{OtherRoute}/apartments/{_ids["apartment"]}/update", new UpdateApartmentRequest("1", 1, "moved"));
         await ApiClient.AssertProblemAsync(update, HttpStatusCode.NotFound, "http.not_found");
         Assert.Equal(0, (await _otherManager.GetOkAsync<PagedList<ApartmentSummary>>($"buildings/{OtherRoute}/apartments")).Total);
-        Assert.Equal(0, (await _otherManager.GetOkAsync<PagedList<PersonSummary>>($"buildings/{OtherRoute}/people/persons")).Total);
+        Assert.Equal(0, (await _otherManager.GetOkAsync<PagedList<PartySummary>>($"buildings/{OtherRoute}/people/parties")).Total);
         Assert.Equal(0, (await _otherManager.GetOkAsync<PagedList<TenureSummary>>($"buildings/{OtherRoute}/people/tenures")).Total);
     }
 
@@ -119,7 +119,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
 
         Assert.Empty(wrong);
         Assert.Equal(1, (await admin.GetOkAsync<PagedList<ApartmentSummary>>($"buildings/{SetupData.Route}/apartments")).Total);
-        Assert.Equal(1, (await admin.GetOkAsync<PagedList<PersonSummary>>($"buildings/{SetupData.Route}/people/persons")).Total);
+        Assert.Equal(1, (await admin.GetOkAsync<PagedList<PartySummary>>($"buildings/{SetupData.Route}/people/parties")).Total);
         var session = await admin.GetOkAsync<BuildingHub.Contracts.Access.BuildingSessionResponse>($"buildings/{OtherRoute}/access/session");
         Assert.True(session.ReadOnly);
         Assert.Empty(session.Roles);
@@ -143,10 +143,10 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         Assert.Equal([SetupData.Route], (await _manager.GetSessionAsync()).Buildings.Select(b => b.Route));
         Assert.Equal([OtherRoute], (await _otherManager.GetSessionAsync()).Buildings.Select(b => b.Route));
 
-        await _otherManager.PostOkAsync<PersonSummary>($"buildings/{OtherRoute}/people/persons", new SavePersonRequest("Sample Neighbour", null, null));
+        await _otherManager.PostOkAsync<SavePartyResponse>($"buildings/{OtherRoute}/people/parties", People.PeopleData.Real("Sample Neighbour"));
 
         var chains = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking()
-            .Where(e => e.Action == "people.person_created").Select(e => e.TenantId).ToListAsync());
+            .Where(e => e.Action == "parties.party_created").Select(e => e.TenantId).ToListAsync());
         Assert.Equal(2, chains.Distinct().Count());
         Assert.DoesNotContain(null, chains);
     }

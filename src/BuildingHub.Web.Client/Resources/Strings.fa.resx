@@ -147,7 +147,6 @@
   <data name="Error.access.last_administrator" xml:space="preserve"><value>ساختمان دست‌کم یک مدیر سامانه باید داشته باشد.</value></data>
   <data name="Error.access.administrator_only" xml:space="preserve"><value>برای حسابی با نقش حساس، فقط مدیر سامانه این کار را می‌کند.</value></data>
   <data name="Error.access.account_already_active" xml:space="preserve"><value>این حساب گذرواژه دارد؛ به جای دعوت، کد بازنشانی بدهید.</value></data>
-  <data name="Error.access.person_has_account" xml:space="preserve"><value>این شخص از قبل حساب دارد.</value></data>
   <data name="Error.access.code_invalid" xml:space="preserve"><value>کد نادرست است یا به این شمارهٔ تلفن تعلق ندارد.</value></data>
   <data name="Error.access.reset_code_expired" xml:space="preserve"><value>کد بازنشانی گذشته است (24 ساعت). کد تازه بخواهید.</value></data>
   <data name="Error.access.invitation_expired" xml:space="preserve"><value>دعوت گذشته است (7 روز). دعوت تازه بخواهید.</value></data>
@@ -338,14 +337,10 @@
   <data name="Email" xml:space="preserve"><value>ایمیل</value></data>
   <data name="UserName" xml:space="preserve"><value>نام کاربری</value></data>
   <data name="UserAccount" xml:space="preserve"><value>حساب کاربری</value></data>
-  <data name="HasAccount" xml:space="preserve"><value>دارد</value></data>
-  <data name="NoAccount" xml:space="preserve"><value>ندارد</value></data>
   <data name="MobilePhoneOptional" xml:space="preserve"><value>تلفن همراه (اختیاری؛ برای ساختن حساب لازم است)</value></data>
-  <data name="PersonPhoneHint" xml:space="preserve"><value>شمارهٔ تلفن نام ورود حساب است.</value></data>
+  <data name="PersonPhoneHint" xml:space="preserve"><value>شماره همراه تأیید نشده است. وقتی شخص آن را در بات سامانه تأیید کند، می‌تواند دعوت ساختمان را بپذیرد.</value></data>
   <data name="AllPeople" xml:space="preserve"><value>همهٔ اشخاص</value></data>
   <data name="Details" xml:space="preserve"><value>مشخصات</value></data>
-  <data name="NoAccountExplained" xml:space="preserve"><value>این شخص حساب ندارد. با حساب، سهم‌ها و پرداخت‌های خودش را می‌بیند و رسید پرداخت می‌فرستد. حساب اختیاری است: همهٔ کارهای مالی بی حساب هم با مدیر انجام می‌شود.</value></data>
-  <data name="CreateAccountAndCode" xml:space="preserve"><value>ساختن حساب و کد دعوت</value></data>
   <data name="ResetCode" xml:space="preserve"><value>کد بازنشانی گذرواژه</value></data>
   <data name="NewInvitationCode" xml:space="preserve"><value>کد دعوت تازه</value></data>
   <data name="ChangeAccountPhone" xml:space="preserve"><value>تغییر تلفن حساب</value></data>
@@ -481,4 +476,25 @@
   <data name="Error.tenancy.building_read_only" xml:space="preserve"><value>این ساختمان فقط‌خواندنی است: چیزی در آن تغییر نمی‌کند.</value></data>
   <data name="Error.tenancy.status_change_not_allowed" xml:space="preserve"><value>وضعیت ساختمان این تغییر را نمی‌پذیرد.</value></data>
   <data name="Field.tenancy.route_unchanged" xml:space="preserve"><value>نشانی کنونی ساختمان همین است.</value></data>
+  <data name="Error.tenancy.lookup_limit" xml:space="preserve"><value>سقف جست‌وی شماره همراه برای امروز پر شده است. فردا دوباره امتحان کنید.</value></data>
+  <data name="Error.parties.name_change_not_allowed" xml:space="preserve"><value>این شخص دعوت ساختمان را پذیرفته است و فقط خودش می‌تواند نامش را عوض کند.</value></data>
+  <data name="Field.parties.name_change_not_allowed" xml:space="preserve"><value>پس از پذیرفتن دعوت، فقط خود شخص می‌تواند نامش را عوض کند.</value></data>
+  <data name="Error.parties.linked_change_not_allowed" xml:space="preserve"><value>این شخص دعوت ساختمان را پذیرفته است؛ شماره همراه و نوع او را اینجا نمی‌توان عوض کرد.</value></data>
+  <data name="Field.parties.linked_change_not_allowed" xml:space="preserve"><value>پس از پذیرفتن دعوت، این مورد عوض نمی‌شود.</value></data>
+  <data name="Error.parties.merge_not_allowed" xml:space="preserve"><value>این دو پرونده را نمی‌توان یکی کرد.</value></data>
+  <data name="Field.parties.merge_not_allowed" xml:space="preserve"><value>پرونده دیگری از همین نوع انتخاب کنید که به شخص دیگری پیوند نخورده باشد.</value></data>
+  <data name="PartyKindLabel" xml:space="preserve"><value>نوع</value></data>
+  <data name="PartyKind.Real" xml:space="preserve"><value>شخص حقیقی</value></data>
+  <data name="PartyKind.Legal" xml:space="preserve"><value>شخص حقوقی</value></data>
+  <data name="FirstName" xml:space="preserve"><value>نام</value></data>
+  <data name="LastName" xml:space="preserve"><value>نام خانوادگی</value></data>
+  <data name="LegalName" xml:space="preserve"><value>نام شرکت یا سازمان</value></data>
+  <data name="LinkedFieldsHint" xml:space="preserve"><value>این شخص دعوت ساختمان را پذیرفته است؛ نام و شماره همراه را فقط خودش عوض می‌کند.</value></data>
+  <data name="NationalCodeOptional" xml:space="preserve"><value>کد ملی (اختیاری)</value></data>
+  <data name="LegalIdOptional" xml:space="preserve"><value>شناسه ملی (اختیاری)</value></data>
+  <data name="Mobile" xml:space="preserve"><value>شماره همراه</value></data>
+  <data name="Invitation" xml:space="preserve"><value>دعوت</value></data>
+  <data name="PartyLinked" xml:space="preserve"><value>پذیرفته</value></data>
+  <data name="PartyNotLinked" xml:space="preserve"><value>پذیرفته نشده</value></data>
+  <data name="SameNationalCode" xml:space="preserve"><value>پرونده‌های دیگری در این ساختمان همین کد ملی را دارند: {0}. بررسی کنید که همان شخص نباشند.</value></data>
 </root>

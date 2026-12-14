@@ -8,7 +8,7 @@ Status: accepted in planning, 2026-12-11. Decision: ADR 0010.
 
 Areas: `building`, `people`, `access`, `rules`, `ledger`, `charges`, `payments`, `treasury`, `bankimport`, `handover`, `reports`, `files`, `importing`, `exports`, `system`.
 
-The data of one building is under its route (ADR 0020): `/api/buildinghub/v1/buildings/{route}/{area}/...`, for example `GET buildings/sample-tower/people/persons`. The building is resolved before authorization; a building that does not exist or that the caller holds no role in answers 404 `tenancy.building_not_found`, so routes cannot be probed. The administrator enters every building read-only; a suspended building answers its members 403 `tenancy.building_suspended`; in an archived building, and for the administrator without a role there, every POST answers 403 `tenancy.building_read_only`. An old route answers 308 to the same path under the building's current route until the administrator removes the redirect (pages answer 301; R-0023 FR-4). `GET buildings/{route}/access/session` gives the caller's roles there. Sign-in, the own account, the session (which lists the caller's buildings, those without a route included, by id), the installation wizard (`POST setup`), the manager's first route (`POST access/buildings/{id}/route`) and the platform's administration (`access/users`, `access/role-assignments`, `platform/buildings`, `platform/settings`) stay outside any building.
+The data of one building is under its route (ADR 0020): `/api/buildinghub/v1/buildings/{route}/{area}/...`, for example `GET buildings/sample-tower/people/parties`. The building is resolved before authorization; a building that does not exist or that the caller holds no role in answers 404 `tenancy.building_not_found`, so routes cannot be probed. The administrator enters every building read-only; a suspended building answers its members 403 `tenancy.building_suspended`; in an archived building, and for the administrator without a role there, every POST answers 403 `tenancy.building_read_only`. An old route answers 308 to the same path under the building's current route until the administrator removes the redirect (pages answer 301; R-0023 FR-4). `GET buildings/{route}/access/session` gives the caller's roles there. Sign-in, the own account, the session (which lists the caller's buildings, those without a route included, by id), the installation wizard (`POST setup`), the manager's first route (`POST access/buildings/{id}/route`) and the platform's administration (`access/users`, `access/role-assignments`, `platform/buildings`, `platform/settings`) stay outside any building.
 
 ## Methods
 
@@ -41,11 +41,21 @@ The client reads `GET access/session` first: it says whether the user is signed 
 | `POST access/password/reset` | anyone | New password with the emailed link's user id and token |
 | `POST access/password/redeem` | anyone | New password with an invitation or reset code |
 | `GET access/users`, `GET access/users/{id}`, `POST access/users` | administrator | Accounts; a new account gets an invitation code |
-| `POST people/persons/{id}/invite` | manager | Account for a recorded person, with an invitation code |
-| `POST access/users/{id}/invitation`, `.../reset-code`, `.../phone` | administrator; manager for accounts without a privileged role | Codes and phone changes (R-0003 FR-9) |
+| `POST access/users/{id}/invitation`, `.../reset-code`, `.../phone` | administrator; manager for accounts without a privileged role (until step T.3a) | Codes and phone changes (R-0003 FR-9) |
 | `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator and auditor roles (R-0004 FR-3) |
 
 Codes are returned once, in `IssuedCodeResponse`; they never appear in URLs.
+
+## Building records
+
+A building's people and companies (ADR 0021), under `buildings/{route}/people/parties`:
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET parties`, `GET parties/{id}` | members, by data scope | Records; contact details only for the manager, the auditor and one's own record |
+| `POST parties`, `POST parties/{id}/update` | manager | Real (first and last name) or Legal (legal name); the answer lists other records with the same national code as a warning |
+| `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures and link move, the duplicate is deleted |
+| `POST parties/lookup` | manager | Whether a verified person holds one exact mobile, with their name only; daily limit, 429 `tenancy.lookup_limit` |
 
 ## Errors
 

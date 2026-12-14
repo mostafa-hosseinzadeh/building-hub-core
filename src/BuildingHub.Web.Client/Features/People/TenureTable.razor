@@ -32,7 +32,7 @@ else
             else
             {
               @TenureTitle.Format(tenure, L)
-              @if (tenure.ContactPersonId is null)
+              @if (tenure.ContactPartyId is null)
               {
                 <span class="badge" style="margin-inline-start: 0.4rem">@L["NoContactBadge"]</span>
               }

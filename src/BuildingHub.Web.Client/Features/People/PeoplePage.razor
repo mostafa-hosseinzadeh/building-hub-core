@@ -44,9 +44,9 @@
         <thead>
           <tr>
             <th scope="col">@L["Name"]</th>
-            <th scope="col">@L["Phone"]</th>
+            <th scope="col">@L["Mobile"]</th>
             <th scope="col">@L["Email"]</th>
-            <th scope="col">@L["UserAccount"]</th>
+            <th scope="col">@L["Invitation"]</th>
           </tr>
         </thead>
         <tbody>
@@ -54,9 +54,9 @@
           {
             <tr>
               <td data-label="@L["Name"]"><a href="@Session.Href($"people/{person.Id}")">@person.DisplayName</a></td>
-              <td data-label="@L["Phone"]">@if (person.Phone is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
+              <td data-label="@L["Mobile"]">@if (person.Mobile is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
               <td data-label="@L["Email"]">@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</td>
-              <td data-label="@L["UserAccount"]"><span class="badge @(person.HasAccount ? "ok" : null)">@(person.HasAccount ? L["HasAccount"] : L["NoAccount"])</span></td>
+              <td data-label="@L["Invitation"]"><span class="badge @(person.Linked ? "ok" : null)">@(person.Linked ? L["PartyLinked"] : L["PartyNotLinked"])</span></td>
             </tr>
           }
         </tbody>
@@ -83,7 +83,7 @@
 
     private const int PageSize = 50;
 
-    private PagedList<PersonSummary>? _list;
+    private PagedList<PartySummary>? _list;
     private string? _search;
     private string? _searched;
     private int _page = 1;
@@ -130,7 +130,7 @@
     private async Task CreateAsync()
     {
         _tried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_draft.DisplayName))
+        if (_busy || !_draft.IsComplete)
         {
             return;
         }
@@ -140,10 +140,10 @@
         var result = await Api.CreatePersonAsync(_draft.ToRequest());
         _busy = false;
         _problem = result.Problem;
-        if (result.Value is { } person)
+        if (result.Value is { } saved)
         {
             _createOpen = false;
-            Navigation.NavigateTo(Session.Href($"people/{person.Id}"));
+            Navigation.NavigateTo(Session.Href($"people/{saved.Party.Id}"));
         }
     }
 }

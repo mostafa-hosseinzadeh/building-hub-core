@@ -1,10 +1,8 @@
 using System.Net;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
-using BuildingHub.Contracts.People;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
-using static BuildingHub.Integration.Tests.People.PeopleData;
 using Role = BuildingHub.Domain.Access.Role;
 
 namespace BuildingHub.Integration.Tests.Access;
@@ -62,27 +60,6 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
         await ApiClient.AssertProblemAsync(again, HttpStatusCode.BadRequest, "access.code_invalid");
         using var invitedAgain = await _admin.PostAsync($"access/users/{invitation.UserId}/invitation", null);
         await ApiClient.AssertProblemAsync(invitedAgain, HttpStatusCode.Conflict, "access.account_already_active");
-    }
-
-    [Fact]
-    public async Task The_manager_invites_a_recorded_person_whose_phone_becomes_the_account()
-    {
-        var person = await _manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest("Sample Tenant", "0912 000 0102", "tenant@example.org"));
-        var noPhone = await PersonAsync(_manager, "Sample Without Phone");
-
-        var invitation = await _manager.PostOkAsync<IssuedCodeResponse>($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
-
-        var linked = await _manager.GetOkAsync<PersonSummary>($"buildings/sample-tower/people/persons/{person.Id}");
-        Assert.True(linked.HasAccount);
-        Assert.Equal(invitation.UserId, linked.UserAccountId);
-        var account = await _admin.GetOkAsync<UserSummary>($"access/users/{invitation.UserId}");
-        Assert.Equal(("Sample Tenant", "+989120000102", "tenant@example.org"), (account.DisplayName, account.Phone, account.Email));
-
-        using var twice = await _manager.PostAsync($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
-        await ApiClient.AssertProblemAsync(twice, HttpStatusCode.Conflict, "access.person_has_account");
-        using var withoutPhone = await _manager.PostAsync($"buildings/sample-tower/people/persons/{noPhone}/invite", null);
-        var problem = await ApiClient.AssertProblemAsync(withoutPhone, HttpStatusCode.BadRequest, "validation.invalid_request");
-        Assert.Equal("phone", problem.GetProperty("errors")[0].GetProperty("field").GetString());
     }
 
     [Fact]

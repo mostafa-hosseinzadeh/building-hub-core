@@ -9,7 +9,7 @@ public enum TenureKind
 }
 
 /// <summary>A co-owner's share of an ownership tenure, in percent with at most two decimals.</summary>
-public sealed record CoOwnerShare(long PersonId, decimal SharePercent);
+public sealed record CoOwnerShare(long PartyId, decimal SharePercent);
 
 /// <summary>
 /// An ownership or residency of one apartment for a period (R-0002 FR-2, FR-3, ADR 0005). Debts and credit attach to
@@ -40,7 +40,7 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
 
     /// <summary>The known contact of a residency; null when the residents are not named (statements then say
     /// "Resident of apartment 5", R-0002 AC-4). Always null for an ownership.</summary>
-    public long? ContactPersonId { get; private set; }
+    public long? ContactPartyId { get; private set; }
 
     /// <summary>The co-owners of an ownership; empty for a residency.</summary>
     public IReadOnlyCollection<CoOwner> CoOwners => _coOwners;
@@ -52,21 +52,21 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
         return errors.Count > 0 ? Result.Failure<Tenure>(errors) : tenure;
     }
 
-    public static Result<Tenure> CreateResidency(long apartmentId, DateOnly fromDate, DateOnly? toDate, long? contactPersonId)
+    public static Result<Tenure> CreateResidency(long apartmentId, DateOnly fromDate, DateOnly? toDate, long? contactPartyId)
     {
         var tenure = new Tenure { ApartmentId = apartmentId, Kind = TenureKind.Residency };
-        var errors = tenure.Apply(fromDate, toDate, contactPersonId, null);
+        var errors = tenure.Apply(fromDate, toDate, contactPartyId, null);
         return errors.Count > 0 ? Result.Failure<Tenure>(errors) : tenure;
     }
 
     /// <summary>Corrects the dates and the people. Changes nothing when any value is invalid.</summary>
-    public IReadOnlyList<DomainError> Change(DateOnly fromDate, DateOnly? toDate, long? contactPersonId, IReadOnlyList<CoOwnerShare>? coOwners)
+    public IReadOnlyList<DomainError> Change(DateOnly fromDate, DateOnly? toDate, long? contactPartyId, IReadOnlyList<CoOwnerShare>? coOwners)
     {
         var check = new Tenure { ApartmentId = ApartmentId, Kind = Kind };
-        var errors = check.Apply(fromDate, toDate, contactPersonId, coOwners);
+        var errors = check.Apply(fromDate, toDate, contactPartyId, coOwners);
         if (errors.Count == 0)
         {
-            Apply(fromDate, toDate, contactPersonId, coOwners);
+            Apply(fromDate, toDate, contactPartyId, coOwners);
         }
 
         return errors;
@@ -74,7 +74,7 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
 
     /// <summary>Ends the tenure on <paramref name="lastDay"/>, inclusive (a move-out or a sale).</summary>
     public IReadOnlyList<DomainError> End(DateOnly lastDay) =>
-        Change(FromDate, lastDay, ContactPersonId, [.. _coOwners.Select(c => new CoOwnerShare(c.PersonId, c.SharePercent))]);
+        Change(FromDate, lastDay, ContactPartyId, [.. _coOwners.Select(c => new CoOwnerShare(c.PartyId, c.SharePercent))]);
 
     public bool IsActiveOn(DateOnly date) => DatedPeriod.Contains(FromDate, ToDate, date);
 
@@ -86,9 +86,9 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
 
     /// <summary>The person an owner-occupied apartment's residency names: the co-owner with the largest share, the
     /// first one listed on a tie.</summary>
-    public long? MainOwnerId() => _coOwners.OrderByDescending(c => c.SharePercent).FirstOrDefault()?.PersonId;
+    public long? MainOwnerId() => _coOwners.OrderByDescending(c => c.SharePercent).FirstOrDefault()?.PartyId;
 
-    private List<DomainError> Apply(DateOnly fromDate, DateOnly? toDate, long? contactPersonId, IReadOnlyList<CoOwnerShare>? coOwners)
+    private List<DomainError> Apply(DateOnly fromDate, DateOnly? toDate, long? contactPartyId, IReadOnlyList<CoOwnerShare>? coOwners)
     {
         var errors = new List<DomainError>();
         DatedPeriod.Validate(fromDate, toDate, "toDate", errors);
@@ -101,9 +101,9 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
         }
         else
         {
-            if (contactPersonId is not null)
+            if (contactPartyId is not null)
             {
-                errors.Add(new DomainError(PeopleErrors.NotApplicable, "contactPersonId"));
+                errors.Add(new DomainError(PeopleErrors.NotApplicable, "contactPartyId"));
             }
 
             ValidateShares(coOwners ?? [], errors);
@@ -116,7 +116,7 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
 
         FromDate = fromDate;
         ToDate = toDate;
-        ContactPersonId = contactPersonId;
+        ContactPartyId = contactPartyId;
         if (Kind == TenureKind.Ownership)
         {
             ReplaceCoOwners(coOwners!);
@@ -145,7 +145,7 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
             }
         }
 
-        if (coOwners.Select(c => c.PersonId).Distinct().Count() != coOwners.Count)
+        if (coOwners.Select(c => c.PartyId).Distinct().Count() != coOwners.Count)
         {
             errors.Add(new DomainError(PeopleErrors.Duplicate, "coOwners"));
         }
@@ -159,13 +159,13 @@ public sealed class Tenure : TrackedEntity, ITenantOwned
     /// <summary>Keeps the rows of people who stay (with their new share), removes the others and adds new ones.</summary>
     private void ReplaceCoOwners(IReadOnlyList<CoOwnerShare> coOwners)
     {
-        _coOwners.RemoveAll(existing => coOwners.All(c => c.PersonId != existing.PersonId));
+        _coOwners.RemoveAll(existing => coOwners.All(c => c.PartyId != existing.PartyId));
         foreach (var share in coOwners)
         {
-            var existing = _coOwners.SingleOrDefault(c => c.PersonId == share.PersonId);
+            var existing = _coOwners.SingleOrDefault(c => c.PartyId == share.PartyId);
             if (existing is null)
             {
-                _coOwners.Add(new CoOwner(share.PersonId, share.SharePercent));
+                _coOwners.Add(new CoOwner(share.PartyId, share.SharePercent));
             }
             else
             {
@@ -182,9 +182,9 @@ public sealed class CoOwner : TrackedEntity, ITenantOwned
     /// <inheritdoc/>
     public long TenantId { get; private set; }
 
-    internal CoOwner(long personId, decimal sharePercent)
+    internal CoOwner(long partyId, decimal sharePercent)
     {
-        PersonId = personId;
+        PartyId = partyId;
         SharePercent = sharePercent;
     }
 
@@ -194,7 +194,7 @@ public sealed class CoOwner : TrackedEntity, ITenantOwned
 
     public long TenureId { get; private set; }
 
-    public long PersonId { get; private set; }
+    public long PartyId { get; private set; }
 
     public decimal SharePercent { get; private set; }
 

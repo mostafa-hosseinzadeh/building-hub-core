@@ -1,7 +1,5 @@
 using BuildingHub.Api.Access;
-using BuildingHub.Application.Access;
 using BuildingHub.Application.People;
-using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
 
@@ -14,7 +12,7 @@ internal static class PeopleEndpoints
     public static RouteGroupBuilder MapPeopleEndpoints(this RouteGroupBuilder api)
     {
         var people = api.MapGroup("/people").WithTags("People");
-        MapPersons(people.MapGroup("/persons"));
+        MapParties(people.MapGroup("/parties"));
         MapTenures(people.MapGroup("/tenures"));
         MapHeadcounts(people.MapGroup("/headcounts"));
         MapVacancies(people.MapGroup("/vacancies"));
@@ -30,64 +28,74 @@ internal static class PeopleEndpoints
         return people;
     }
 
-    private static void MapPersons(RouteGroupBuilder persons)
+    private static void MapParties(RouteGroupBuilder parties)
     {
-        persons.MapGet("/", async (
+        parties.MapGet("/", async (
                 string? search,
                 string? sort,
                 string? dir,
                 int? page,
                 int? pageSize,
-                Persons service,
+                Parties service,
                 CancellationToken cancellationToken) =>
                 Problems.From(await service.ListAsync(search, sort, dir, page, pageSize, cancellationToken)))
             .RequirePolicy(Policies.ScopedRead)
-            .WithName("ListPersons")
-            .Produces<PagedList<PersonSummary>>()
+            .WithName("ListParties")
+            .Produces<PagedList<PartySummary>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
-        persons.MapGet("/{id:long}", async (long id, Persons service, CancellationToken cancellationToken) =>
+        parties.MapGet("/{id:long}", async (long id, Parties service, CancellationToken cancellationToken) =>
                 Problems.From(await service.GetAsync(id, cancellationToken)))
             .RequirePolicy(Policies.ScopedRead)
-            .WithName("GetPerson")
-            .Produces<PersonSummary>()
+            .WithName("GetParty")
+            .Produces<PartySummary>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        persons.MapPost("/", async (SavePersonRequest request, Persons service, CancellationToken cancellationToken) =>
+        parties.MapPost("/", async (SavePartyRequest request, Parties service, CancellationToken cancellationToken) =>
                 Problems.From(await service.CreateAsync(request, cancellationToken)))
             .RequirePolicy(Policies.Management)
-            .WithName("CreatePerson")
-            .Produces<PersonSummary>()
+            .WithName("CreateParty")
+            .Produces<SavePartyResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
-        persons.MapPost("/{id:long}/update", async (long id, SavePersonRequest request, Persons service, CancellationToken cancellationToken) =>
+        parties.MapPost("/{id:long}/update", async (long id, SavePartyRequest request, Parties service, CancellationToken cancellationToken) =>
                 Problems.From(await service.UpdateAsync(id, request, cancellationToken)))
             .RequirePolicy(Policies.Management)
-            .WithName("UpdatePerson")
-            .Produces<PersonSummary>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-
-        persons.MapPost("/{id:long}/invite", async (long id, Accounts accounts, CancellationToken cancellationToken) =>
-                Problems.From(await accounts.InvitePersonAsync(id, cancellationToken)))
-            .RequirePolicy(Policies.Management)
-            .WithName("InvitePerson")
-            .Produces<IssuedCodeResponse>()
+            .WithName("UpdateParty")
+            .Produces<SavePartyResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        parties.MapPost("/{id:long}/merge", async (long id, MergePartiesRequest request, Parties service, CancellationToken cancellationToken) =>
+                Problems.From(await service.MergeAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("MergeParties")
+            .Produces<PartySummary>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        parties.MapPost("/lookup", async (MobileLookupRequest request, Parties service, CancellationToken cancellationToken) =>
+                Problems.From(await service.LookUpAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("LookUpMobile")
+            .Produces<MobileLookupResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
     }
 
     private static void MapTenures(RouteGroupBuilder tenures)
     {
         tenures.MapGet("/", async (
                 long? apartmentId,
-                long? personId,
+                long? partyId,
                 TenureKind? kind,
                 DateOnly? activeOn,
                 string? sort,
@@ -96,7 +104,7 @@ internal static class PeopleEndpoints
                 int? pageSize,
                 Tenures service,
                 CancellationToken cancellationToken) =>
-                Problems.From(await service.ListAsync(apartmentId, personId, kind, activeOn, sort, dir, page, pageSize, cancellationToken)))
+                Problems.From(await service.ListAsync(apartmentId, partyId, kind, activeOn, sort, dir, page, pageSize, cancellationToken)))
             .RequirePolicy(Policies.ScopedRead)
             .WithName("ListTenures")
             .Produces<PagedList<TenureSummary>>()

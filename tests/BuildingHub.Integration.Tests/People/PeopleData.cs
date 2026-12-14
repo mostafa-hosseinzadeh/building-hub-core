@@ -1,7 +1,11 @@
+using BuildingHub.Application.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.People;
+using BuildingHub.Domain.Identity;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.People;
 
@@ -21,8 +25,58 @@ internal static class PeopleData
         return created.Apartment.Id;
     }
 
+    public const string Parties = "buildings/sample-tower/people/parties";
+
+    /// <summary>A person's record: the first word of <paramref name="name"/> is the first name, the rest the last.</summary>
+    public static SavePartyRequest Real(string name, string? mobile = null, string? email = null, string? nationalCode = null)
+    {
+        var space = name.IndexOf(' ', StringComparison.Ordinal);
+        return space < 0
+            ? new(PartyKind.Real, name, null, null, mobile, nationalCode, email)
+            : new(PartyKind.Real, name[..space], name[(space + 1)..], null, mobile, nationalCode, email);
+    }
+
     public static async Task<long> PersonAsync(ApiClient manager, string name, string? phone = null) =>
-        (await manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest(name, phone, null))).Id;
+        (await manager.PostOkAsync<SavePartyResponse>(Parties, Real(name, phone))).Party.Id;
+
+    /// <summary>Makes the account's holder a verified person with the account's phone and links the record to them,
+    /// as accepting an invitation will (ADR 0021; the flow comes in step T.3a).</summary>
+    public static Task LinkAsync(AppHost host, long partyId, long userId) => host.WithDbAsync(async db =>
+    {
+        var party = await db.Parties.SingleAsync(p => p.Id == partyId);
+        var user = await db.Users.SingleAsync(u => u.Id == userId);
+        var person = await db.VerifiedPersons.SingleOrDefaultAsync(v => v.UserAccountId == userId);
+        if (person is null)
+        {
+            person = VerifiedPerson.Create(user.PhoneNumber, party.FirstName ?? "Sample", party.LastName ?? "Person", DateTimeOffset.UtcNow).Value;
+            person.AttachAccount(userId);
+            db.VerifiedPersons.Add(person);
+            await db.SaveChangesAsync();
+        }
+
+        party.Link(person.Id, person.FirstName, person.LastName, person.Mobile);
+        return await db.SaveChangesAsync();
+    });
+
+    /// <summary>Creates a verified person who has no account, for lookups.</summary>
+    public static Task<long> VerifiedPersonAsync(AppHost host, string mobile, string firstName, string lastName) => host.WithDbAsync(async db =>
+    {
+        var person = VerifiedPerson.Create(mobile, firstName, lastName, DateTimeOffset.UtcNow).Value;
+        db.VerifiedPersons.Add(person);
+        await db.SaveChangesAsync();
+        return person.Id;
+    });
+
+    /// <summary>Creates an account with a password for the holder of <paramref name="phone"/> and links the record to
+    /// it; returns the account's id.</summary>
+    public static async Task<long> AccountForAsync(AppHost host, long partyId, string phone, string password)
+    {
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var accounts = scope.ServiceProvider.GetRequiredService<IUserAccounts>();
+        var id = (await accounts.CreateAsync(new NewAccount(null, "Sample Holder", phone, null, password), CancellationToken.None)).Value;
+        await LinkAsync(host, partyId, id);
+        return id;
+    }
 
     public static CreateTenureRequest Residency(long apartmentId, DateOnly from, DateOnly? to = null, long? contactId = null) =>
         new(apartmentId, TenureKind.Residency, from, to, contactId, null);

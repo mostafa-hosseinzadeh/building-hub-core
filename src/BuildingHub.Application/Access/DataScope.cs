@@ -67,12 +67,12 @@ public sealed record TenureWindow(long TenureId, long ApartmentId, DateOnly From
 /// </summary>
 public sealed class DataScope
 {
-    private DataScope(bool all, IReadOnlyList<DateWindow> terms, IReadOnlyList<TenureWindow> tenures, IReadOnlySet<long> ownPersonIds)
+    private DataScope(bool all, IReadOnlyList<DateWindow> terms, IReadOnlyList<TenureWindow> tenures, IReadOnlySet<long> ownPartyIds)
     {
         All = all;
         Terms = terms;
         Tenures = tenures;
-        OwnPersonIds = ownPersonIds;
+        OwnPartyIds = ownPartyIds;
     }
 
     public static DataScope Everything { get; } = new(true, [], [], new HashSet<long>());
@@ -85,13 +85,13 @@ public sealed class DataScope
     public IReadOnlyList<TenureWindow> Tenures { get; }
 
     /// <summary>The person records linked to the user's account.</summary>
-    public IReadOnlySet<long> OwnPersonIds { get; }
+    public IReadOnlySet<long> OwnPartyIds { get; }
 
-    public static DataScope Limited(IEnumerable<DateWindow> terms, IEnumerable<TenureWindow> tenures, IEnumerable<long> ownPersonIds) =>
-        new(false, DateWindow.Merge(terms), [.. tenures], ownPersonIds.ToHashSet());
+    public static DataScope Limited(IEnumerable<DateWindow> terms, IEnumerable<TenureWindow> tenures, IEnumerable<long> ownPartyIds) =>
+        new(false, DateWindow.Merge(terms), [.. tenures], ownPartyIds.ToHashSet());
 
-    /// <summary>Contact details (phone, email) of <paramref name="personId"/> may be shown.</summary>
-    public bool SeesContactsOf(long personId) => All || OwnPersonIds.Contains(personId);
+    /// <summary>Contact details (phone, email) of <paramref name="partyId"/> may be shown.</summary>
+    public bool SeesContactsOf(long partyId) => All || OwnPartyIds.Contains(partyId);
 
     /// <summary>The days of <paramref name="apartmentId"/> the user may see, merged; one open window for everything.</summary>
     public IReadOnlyList<DateWindow> WindowsFor(long apartmentId) => All
@@ -161,19 +161,19 @@ public sealed class DataScopes(IAppDb db, IRequestContext request, TimeProvider 
             terms.AddRange(closed.Select(t => new DateWindow(building.DateOf(t.StartedAt), building.DateOf(t.EndedAt!.Value))));
         }
 
-        var ownPersons = await db.Persons.AsNoTracking().Where(p => p.UserAccountId == userId).Select(p => p.Id).ToListAsync(cancellationToken);
+        var ownParties = await db.Parties.AsNoTracking().Where(p => p.PersonId != null && db.VerifiedPersons.Any(v => v.Id == p.PersonId && v.UserAccountId == userId)).Select(p => p.Id).ToListAsync(cancellationToken);
         var tenures = new List<TenureWindow>();
-        if (ownPersons.Count > 0 && (roles.Contains(Role.Owner) || roles.Contains(Role.Resident)))
+        if (ownParties.Count > 0 && (roles.Contains(Role.Owner) || roles.Contains(Role.Resident)))
         {
             var today = building.DateOf(clock.GetUtcNow());
             tenures.AddRange(await db.Tenures.AsNoTracking()
                 .Where(t => t.FromDate <= today
-                    && ((t.ContactPersonId != null && ownPersons.Contains(t.ContactPersonId.Value)) || t.CoOwners.Any(c => ownPersons.Contains(c.PersonId))))
+                    && ((t.ContactPartyId != null && ownParties.Contains(t.ContactPartyId.Value)) || t.CoOwners.Any(c => ownParties.Contains(c.PartyId))))
                 .Select(t => new TenureWindow(t.Id, t.ApartmentId, t.FromDate, t.ToDate))
                 .ToListAsync(cancellationToken));
         }
 
-        return _scope = DataScope.Limited(terms, tenures, ownPersons);
+        return _scope = DataScope.Limited(terms, tenures, ownParties);
     }
 }
 

@@ -172,7 +172,7 @@
     private static readonly string[] RangeChoices = ["all", "year"];
 
     private IReadOnlyList<ApartmentSummary> _apartments = [];
-    private IReadOnlyList<PersonSummary> _persons = [];
+    private IReadOnlyList<PartySummary> _persons = [];
     private IReadOnlyList<TenureSummary> _tenures = [];
     private IReadOnlyList<HeadcountItem> _headcounts = [];
     private IReadOnlyList<VacancyItem> _vacancies = [];
@@ -232,9 +232,9 @@
     }
 
     // People to choose from as owners and contacts; a building has far fewer than a few pages of them.
-    private async Task<IReadOnlyList<PersonSummary>> LoadPersonsAsync()
+    private async Task<IReadOnlyList<PartySummary>> LoadPersonsAsync()
     {
-        var persons = new List<PersonSummary>();
+        var persons = new List<PartySummary>();
         for (var page = 1; page <= 20; page++)
         {
             var result = await Api.ListPersonsAsync(null, page, 200);
@@ -281,7 +281,7 @@
     {
         var id = _apartmentId;
         _loading = true;
-        var tenures = Api.ListTenuresAsync(id, personId: null);
+        var tenures = Api.ListTenuresAsync(id, partyId: null);
         var headcounts = Api.ListHeadcountsAsync(id);
         var vacancies = Api.ListVacanciesAsync(id);
         var (t, h, v) = (await tenures, await headcounts, await vacancies);

@@ -21,8 +21,8 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
 
     public static TheoryData<string> Writes => new()
     {
-        "buildings/sample-tower/people/persons",
-        "buildings/sample-tower/people/persons/{person}/update",
+        "buildings/sample-tower/people/parties",
+        "buildings/sample-tower/people/parties/{person}/update",
         "buildings/sample-tower/people/tenures",
         "buildings/sample-tower/people/tenures/{tenure}/update",
         "buildings/sample-tower/people/tenures/{tenure}/end",
@@ -36,8 +36,8 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
 
     public static TheoryData<string> Reads => new()
     {
-        "buildings/sample-tower/people/persons",
-        "buildings/sample-tower/people/persons/{person}",
+        "buildings/sample-tower/people/parties",
+        "buildings/sample-tower/people/parties/{person}",
         "buildings/sample-tower/people/tenures",
         "buildings/sample-tower/people/tenures/{tenure}",
         "buildings/sample-tower/people/headcounts?apartmentId={apartment}",
@@ -53,7 +53,7 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
         await StaffAccounts.CreateAsync(_host, "plainuser", null);
         _apartmentId = await ApartmentAsync(_host, "1");
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
-        _personId = await PersonAsync(manager, "Sample Person");
+        _personId = await PersonAsync(manager, "Sample BuildingParty");
         _tenureId = (await manager.PostOkAsync<CreateTenureResponse>("buildings/sample-tower/people/tenures", Residency(_apartmentId, Farvardin1403, null, _personId))).Tenures[0].Id;
         _headcountId = (await manager.PostOkAsync<HeadcountItem>("buildings/sample-tower/people/headcounts", new CreateHeadcountRequest(_apartmentId, Farvardin1403, LastOf1403, 2))).Id;
         _vacancyId = (await manager.PostOkAsync<VacancyItem>("buildings/sample-tower/people/vacancies", new CreateVacancyRequest(_apartmentId, Farvardin1403, Farvardin1403, null))).Id;
@@ -127,7 +127,7 @@ public sealed class PeopleAccessTests(DatabaseFixture database) : IAsyncLifetime
     /// <summary>A valid body for each write. Each runs once per test host, so creates use dates nothing else uses.</summary>
     private object? Body(string path) => path switch
     {
-        "buildings/sample-tower/people/persons" or "buildings/sample-tower/people/persons/{person}/update" => new SavePersonRequest("Sample Person", null, null),
+        "buildings/sample-tower/people/parties" or "buildings/sample-tower/people/parties/{person}/update" => PeopleData.Real("Sample Party"),
         "buildings/sample-tower/people/tenures" => Residency(_apartmentId, Farvardin1404.AddYears(5)) with { Kind = TenureKind.Ownership, CoOwners = [new(_personId, 100m)] },
         "buildings/sample-tower/people/tenures/{tenure}/update" => new UpdateTenureRequest(Farvardin1403, null, _personId, null),
         "buildings/sample-tower/people/tenures/{tenure}/end" => new EndTenureRequest(Farvardin1404.AddYears(1)),

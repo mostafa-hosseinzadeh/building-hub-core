@@ -2,6 +2,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
@@ -25,7 +26,11 @@ public interface IAppDb
 
     DbSet<Apartment> Apartments { get; }
 
-    DbSet<Person> Persons { get; }
+    DbSet<BuildingParty> Parties { get; }
+
+    DbSet<VerifiedPerson> VerifiedPersons { get; }
+
+    DbSet<MobileLookupDay> MobileLookupDays { get; }
 
     DbSet<Tenure> Tenures { get; }
 
@@ -50,6 +55,9 @@ public interface IAppDb
     /// unit with an empty change tracker, so <paramref name="work"/> must load and create everything it uses itself.
     /// </summary>
     Task<Result<T>> InTransactionAsync<T>(Func<CancellationToken, Task<Result<T>>> work, CancellationToken cancellationToken);
+
+    /// <summary>Stops tracking <paramref name="entity"/>, for example after a save of it failed.</summary>
+    void Detach(object entity);
 
     /// <summary>True when <paramref name="exception"/> is a unique violation of the named index or constraint.</summary>
     bool IsUniqueViolation(DbUpdateException exception, string constraintName);

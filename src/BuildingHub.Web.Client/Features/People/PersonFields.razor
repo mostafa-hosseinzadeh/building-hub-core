@@ -1,17 +1,36 @@
+@using BuildingHub.Contracts.People
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
 @inject IStringLocalizer<Strings> L
 
-@* A person's name, phone and email (R-0002 FR-1). The phone is optional for a person but needed for an account. *@
-<TextField Label="@L["DisplayName"]" @bind-Value="Draft.DisplayName" Required="true" Disabled="Disabled"
-           Error="@(ProblemText.Required(Tried, Draft.DisplayName, L) ?? ProblemText.ForField(Problem, "displayName", L))" />
-<TextField Label="@L["MobilePhoneOptional"]" @bind-Value="Draft.Phone" Ltr="true" Type="TextInputType.Telephone" Disabled="Disabled"
-           Hint="@L["PersonPhoneHint"]" Error="@ProblemText.ForField(Problem, "phone", L)" />
+@* A building record's fields (ADR 0021, R-0002 FR-1): a person's first and last name or a company's legal name, and
+   an optional mobile, national code and email. Once a person accepts the building's invitation (Linked), their name
+   and mobile are theirs and are shown read-only. *@
+<ChoiceField TValue="PartyKind" Label="@L["PartyKindLabel"]" @bind-Value="Draft.Kind" Items="Kinds" Text="@(k => L["PartyKind." + k])"
+             Disabled="@(Disabled || Linked)" Error="@ProblemText.ForField(Problem, "kind", L)" />
+@if (Draft.Kind == PartyKind.Real)
+{
+  <TextField Label="@L["FirstName"]" @bind-Value="Draft.FirstName" Required="true" Disabled="@(Disabled || Linked)"
+             Error="@(ProblemText.Required(Tried, Draft.FirstName, L) ?? ProblemText.ForField(Problem, "firstName", L))" />
+  <TextField Label="@L["LastName"]" @bind-Value="Draft.LastName" Required="true" Disabled="@(Disabled || Linked)"
+             Error="@(ProblemText.Required(Tried, Draft.LastName, L) ?? ProblemText.ForField(Problem, "lastName", L))" />
+}
+else
+{
+  <TextField Label="@L["LegalName"]" @bind-Value="Draft.LegalName" Required="true" Disabled="Disabled"
+             Error="@(ProblemText.Required(Tried, Draft.LegalName, L) ?? ProblemText.ForField(Problem, "legalName", L))" />
+}
+<TextField Label="@L["MobilePhoneOptional"]" @bind-Value="Draft.Mobile" Ltr="true" Type="TextInputType.Telephone" Disabled="@(Disabled || Linked)"
+           Hint="@(Linked ? L["LinkedFieldsHint"] : L["PersonPhoneHint"])" Error="@ProblemText.ForField(Problem, "mobile", L)" />
+<TextField Label="@(Draft.Kind == PartyKind.Real ? L["NationalCodeOptional"] : L["LegalIdOptional"])" @bind-Value="Draft.NationalCode" Ltr="true"
+           Disabled="Disabled" Error="@ProblemText.ForField(Problem, "nationalCode", L)" />
 <TextField Label="@L["EmailOptional"]" @bind-Value="Draft.Email" Ltr="true" Type="TextInputType.Email" Disabled="Disabled"
            Error="@ProblemText.ForField(Problem, "email", L)" />
 
 @code {
+    private static readonly PartyKind[] Kinds = [PartyKind.Real, PartyKind.Legal];
+
     [Parameter, EditorRequired] public PersonDraft Draft { get; set; } = default!;
 
     [Parameter] public ApiProblem? Problem { get; set; }
@@ -19,4 +38,7 @@
     [Parameter] public bool Tried { get; set; }
 
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>The record is linked to a verified person: kind, name and mobile cannot change.</summary>
+    [Parameter] public bool Linked { get; set; }
 }

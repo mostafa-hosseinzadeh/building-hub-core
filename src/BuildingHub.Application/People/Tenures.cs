@@ -25,7 +25,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
     /// on. <paramref name="sort"/> is <c>fromDate</c> or <c>changedAt</c> (default, newest first).</summary>
     public async Task<Result<PagedList<TenureSummary>>> ListAsync(
         long? apartmentId,
-        long? personId,
+        long? partyId,
         Contracts.People.TenureKind? kind,
         DateOnly? activeOn,
         string? sort,
@@ -47,9 +47,9 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
             query = query.Where(t => t.ApartmentId == apartmentId);
         }
 
-        if (personId is not null)
+        if (partyId is not null)
         {
-            query = query.Where(t => t.ContactPersonId == personId || t.CoOwners.Any(c => c.PersonId == personId));
+            query = query.Where(t => t.ContactPartyId == partyId || t.CoOwners.Any(c => c.PartyId == partyId));
         }
 
         if (kind is not null)
@@ -130,7 +130,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
         return ChangeAsync(
             id,
             "people.tenure_updated",
-            tenure => tenure.Change(request.FromDate, request.ToDate, request.ContactPersonId, Shares(request.CoOwners)),
+            tenure => tenure.Change(request.FromDate, request.ToDate, request.ContactPartyId, Shares(request.CoOwners)),
             cancellationToken);
     }
 
@@ -149,7 +149,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
                 return new DomainError(PeopleErrors.NotApplicable, "ownerOccupied");
             }
 
-            var residency = Tenure.CreateResidency(request.ApartmentId, request.FromDate, request.ToDate, request.ContactPersonId);
+            var residency = Tenure.CreateResidency(request.ApartmentId, request.FromDate, request.ToDate, request.ContactPartyId);
             return residency.IsSuccess ? new List<Tenure> { residency.Value } : Result.Failure<List<Tenure>>(residency.Errors);
         }
 
@@ -170,7 +170,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
     }
 
     private static List<CoOwnerShare>? Shares(IReadOnlyList<Contracts.People.CoOwnerShare>? shares) =>
-        shares?.Select(s => new CoOwnerShare(s.PersonId, s.SharePercent)).ToList();
+        shares?.Select(s => new CoOwnerShare(s.PartyId, s.SharePercent)).ToList();
 
     private static TenureKind ToDomain(Contracts.People.TenureKind kind) =>
         kind == Contracts.People.TenureKind.Ownership ? TenureKind.Ownership : TenureKind.Residency;
@@ -181,8 +181,8 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
         Kind = tenure.Kind.ToString(),
         tenure.FromDate,
         tenure.ToDate,
-        tenure.ContactPersonId,
-        CoOwners = tenure.CoOwners.Select(c => new { c.PersonId, c.SharePercent }),
+        tenure.ContactPartyId,
+        CoOwners = tenure.CoOwners.Select(c => new { c.PartyId, c.SharePercent }),
     };
 
     private async Task<Result<TenureSummary>> ChangeAsync(
@@ -232,19 +232,19 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
             errors.Add(new DomainError(PeopleErrors.UnknownReference, "apartmentId"));
         }
 
-        var personIds = tenure.CoOwners.Select(c => c.PersonId).Append(tenure.ContactPersonId ?? 0).Where(id => id != 0).Distinct().ToList();
-        var known = await db.Persons.AsNoTracking().Where(p => personIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
-        if (tenure.ContactPersonId is { } contact && !known.Contains(contact))
+        var partyIds = tenure.CoOwners.Select(c => c.PartyId).Append(tenure.ContactPartyId ?? 0).Where(id => id != 0).Distinct().ToList();
+        var known = await db.Parties.AsNoTracking().Where(p => partyIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
+        if (tenure.ContactPartyId is { } contact && !known.Contains(contact))
         {
-            errors.Add(new DomainError(PeopleErrors.UnknownReference, "contactPersonId"));
+            errors.Add(new DomainError(PeopleErrors.UnknownReference, "contactPartyId"));
         }
 
         var index = 0;
         foreach (var coOwner in tenure.CoOwners)
         {
-            if (!known.Contains(coOwner.PersonId))
+            if (!known.Contains(coOwner.PartyId))
             {
-                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"coOwners[{index}].personId"));
+                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"coOwners[{index}].partyId"));
             }
 
             index++;
@@ -268,9 +268,9 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
         var numbers = await db.Apartments.AsNoTracking()
             .Where(a => apartmentIds.Contains(a.Id))
             .ToDictionaryAsync(a => a.Id, a => a.Number, cancellationToken);
-        var personIds = tenures.SelectMany(t => t.CoOwners.Select(c => c.PersonId).Append(t.ContactPersonId ?? 0)).Distinct().ToList();
-        var names = await db.Persons.AsNoTracking()
-            .Where(p => personIds.Contains(p.Id))
+        var partyIds = tenures.SelectMany(t => t.CoOwners.Select(c => c.PartyId).Append(t.ContactPartyId ?? 0)).Distinct().ToList();
+        var names = await db.Parties.AsNoTracking()
+            .Where(p => partyIds.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id, p => p.DisplayName, cancellationToken);
         return [.. tenures.Select(t => new TenureSummary(
             t.Id,
@@ -279,10 +279,10 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
             t.Kind == TenureKind.Ownership ? Contracts.People.TenureKind.Ownership : Contracts.People.TenureKind.Residency,
             t.FromDate,
             t.ToDate,
-            t.ContactPersonId,
-            t.ContactPersonId is { } contact ? names[contact] : null,
-            [.. t.CoOwners.OrderByDescending(c => c.SharePercent).ThenBy(c => c.PersonId)
-                .Select(c => new CoOwnerItem(c.PersonId, names[c.PersonId], c.SharePercent))]))];
+            t.ContactPartyId,
+            t.ContactPartyId is { } contact ? names[contact] : null,
+            [.. t.CoOwners.OrderByDescending(c => c.SharePercent).ThenBy(c => c.PartyId)
+                .Select(c => new CoOwnerItem(c.PartyId, names[c.PartyId], c.SharePercent))]))];
     }
 
     /// <summary>Runs a command in one transaction; a concurrent overlapping write still gives the domain error.</summary>
