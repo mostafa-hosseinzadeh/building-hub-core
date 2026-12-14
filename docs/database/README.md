@@ -19,7 +19,7 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | Business dates | `date` (Gregorian); date filters cover whole days (DATA-03) |
 | Moments | `timestamptz`, stored UTC |
 | Change metadata | `CreatedAt`, `CreatedBy`, `ModifiedAt`, `ModifiedBy` on mutable tables; lists default to newest change first (DATA-02) |
-| Concurrency | `xmin` mapped as row version on mutable aggregates |
+| Concurrency | `xmin` mapped as row version on mutable aggregates (`rowversion` on SQL Server) |
 | Enums | `text` with `CHECK` constraint listing allowed values |
 | Files | Metadata only in `Files.StoredFile`; content in file storage (DATA-05) |
 | Identity tables | ASP.NET Core Identity user tables in schema `Access`: `UserAccount`, `UserClaim`, `UserLogin`, `UserToken`. Identity role tables are not used; roles come from `RoleAssignment`, `ManagementTerm` and tenures. Phone numbers are required, in international form and unique (the main identity, R-0003 FR-8); `PasswordHash` is null for bot-only accounts. |
@@ -103,12 +103,12 @@ With one database user, these triggers are the main protection against direct ta
 
 ## Migrations
 
-- EF Core migrations in `BuildingHub.Infrastructure.Migrations.PostgreSql`; raw SQL for triggers and constraints inside the migration (DBC-01).
+- EF Core migrations in `BuildingHub.Infrastructure.Migrations.PostgreSql` and `BuildingHub.Infrastructure.Migrations.SqlServer`; raw SQL for triggers and constraints inside the migration (DBC-01).
 - Never edit an applied migration (DBC-02); expand, then contract (DBC-03); data migrations separate and idempotent (DBC-04).
 - Each migration has a tested down step or a documented forward fix (DBC-05).
 - Containers: applied by `deploy/migrate.sh` (a one-shot run of the app image with `--migrate`) before the new app starts, first against a disposable database in ci.sh (DBC-06); the app does not migrate at start-up.
 - Windows shared hosting: `Database:MigrateOnStartup=true` applies pending migrations at start-up under an application lock behind a maintenance page, or the operator runs the idempotent script shipped in the package (ADR 0017).
-- Every migration exists for both engines; a test checks that both projects have the same migration names in the same order.
+- Every migration exists for both engines; a test checks that both projects have the same migration names in the same order. SQL Server starts from one `Baseline` migration (step 1.6) that stands for the PostgreSQL migrations up to `AccountsAndScopes`, made before it was supported; the names match from there on. ci.sh also fails when either project lags behind the model (`dotnet ef migrations has-pending-model-changes`).
 - Seed data (chart of accounts, funds, cost categories) as migrations (DBC-07). A schema test compares the model with the migrations.
 
 ## Engine equivalents (SQL Server)
@@ -119,9 +119,10 @@ With one database user, these triggers are the main protection against direct ta
 | `timestamptz`, `date`, `text` | `datetimeoffset`, `date`, `nvarchar` |
 | `jsonb`, `json` | `nvarchar(max)` with `ISJSON` check (exact text kept for the audit hash) |
 | `xmin` row version | `rowversion` column |
-| Advisory lock (audit chain) | `sp_getapplock` in the insert trigger |
-| `EXCLUDE USING gist` on `daterange` | Insert and update trigger checking overlaps with `UPDLOCK, HOLDLOCK` |
+| Advisory lock (audit chain) | `sp_getapplock`. SQL Server has no BEFORE trigger, so the identity is assigned before the insert trigger runs: the application takes the lock before it inserts audit events, and the trigger refuses a row inserted out of chain order rather than break the chain |
+| Append-only audit trigger | After update and delete trigger raising error 51001; it lets through only the chain trigger's own update of the new row's hashes. TRUNCATE fires no trigger, so the always-empty table `Audit.AuditEventTruncateGuard` holds a foreign key to `AuditEvent`, which makes SQL Server refuse it |
+| `EXCLUDE USING gist` on `daterange` | After insert and update trigger checking overlaps with `UPDLOCK, HOLDLOCK`; it raises error 51000 with the PostgreSQL constraint's name as the message, so the application maps both engines to the same error. Two writers that collide deadlock and one is retried by the execution strategy |
 | Partial unique index | Filtered unique index |
-| Unique index on `(true)` | Filtered unique index on a constant computed column |
-| Deferred constraint trigger (fund balance) | Check when the posting service seals the entry in the same transaction; unsealed entries are a nightly consistency failure (design fixed in step 1.6) |
+| Unique index on `(true)` | Unique index (filtered where PostgreSQL's is partial) on a persisted constant computed column (`SingleRow`, `OpenTerm`) that the application never reads |
+| Deferred constraint trigger (fund balance) | No deferred triggers (decided in step 1.6): the posting service checks that each fund balances before it commits, in the same transaction; an unbalanced entry found by the nightly consistency job is an incident. The SQL Server form of the remaining ledger triggers arrives with them in M2 |
 | `FOR UPDATE` on the entry counter | `UPDLOCK, ROWLOCK` |
