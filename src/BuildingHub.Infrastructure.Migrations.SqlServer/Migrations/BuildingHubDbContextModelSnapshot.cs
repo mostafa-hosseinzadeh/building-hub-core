@@ -807,7 +807,120 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Platform.PlatformSettings", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BotMessenger")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("BotUserName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("InstalledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("LookupLimitPerDay")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlatformSettings", "System", t =>
+                        {
+                            t.HasCheckConstraint("CK_PlatformSettings_BotMessenger", "\"BotMessenger\" IN ('Bale', 'Telegram')");
+
+                            t.HasCheckConstraint("CK_PlatformSettings_LookupLimitPerDay", "\"LookupLimitPerDay\" BETWEEN 1 AND 1000");
+
+                            t.HasCheckConstraint("CK_PlatformSettings_Single", "\"Id\" = 1");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Tenancy.Tenant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DeleteAfter")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Route")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("StatusReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Route")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Tenant_Route")
+                        .HasFilter("\"Route\" IS NOT NULL");
+
+                    b.ToTable("Tenant", "Tenancy", t =>
+                        {
+                            t.HasCheckConstraint("CK_Tenant_Route", "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")");
+
+                            t.HasCheckConstraint("CK_Tenant_Status", "\"Status\" IN ('Active', 'Suspended', 'Archived')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Tenancy.TenantRoute", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -828,15 +941,16 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("RedirectRemovedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Route")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
@@ -847,13 +961,14 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     b.HasIndex("Route")
                         .IsUnique()
-                        .HasDatabaseName("IX_Tenant_Route");
+                        .HasDatabaseName("IX_TenantRoute_Route")
+                        .HasFilter("\"RedirectRemovedAt\" IS NULL");
 
-                    b.ToTable("Tenant", "Tenancy", t =>
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("TenantRoute", "Tenancy", t =>
                         {
-                            t.HasCheckConstraint("CK_Tenant_Route", "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")");
-
-                            t.HasCheckConstraint("CK_Tenant_Status", "\"Status\" IN ('Active', 'Suspended', 'Archived')");
+                            t.HasCheckConstraint("CK_TenantRoute_Route", "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")");
                         });
                 });
 
@@ -888,6 +1003,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LastFailedLoginAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastSignInAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<bool>("LockoutEnabled")
@@ -1214,6 +1332,15 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId", "ApartmentId")
                         .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Tenancy.TenantRoute", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

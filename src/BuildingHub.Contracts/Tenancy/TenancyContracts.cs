@@ -1,0 +1,67 @@
+using System.Text.Json.Serialization;
+
+namespace BuildingHub.Contracts.Tenancy;
+
+/// <summary>Where a building is in its life (R-0023 FR-9, FR-10).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BuildingStatus>))]
+public enum BuildingStatus
+{
+    Active,
+    Suspended,
+    Archived,
+}
+
+/// <summary>The messengers the platform bot can run on (R-0021).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Messenger>))]
+public enum Messenger
+{
+    Bale,
+    Telegram,
+}
+
+/// <summary>A building's route (R-0023 FR-3): 3 to 40 Latin lower-case letters, digits and hyphens, starting with a
+/// letter; upper case is accepted and lowered.</summary>
+public sealed record RouteRequest(string Route);
+
+/// <summary>The route that was set, in lower case.</summary>
+public sealed record RouteResponse(long BuildingId, string Route);
+
+/// <summary>A building in the administrator's list (R-0023 FR-9). <c>Route</c> is null until the manager sets it;
+/// <c>StorageBytes</c> counts files and backups, which join in milestones 2 and 6.</summary>
+public sealed record PlatformBuildingSummary(
+    long Id,
+    string? Route,
+    string Name,
+    BuildingStatus Status,
+    string? ManagerName,
+    int Apartments,
+    int Members,
+    long StorageBytes,
+    DateTimeOffset? ManagerLastSignInAt);
+
+/// <summary>A route the building holds or held. An old route redirects to the current one while
+/// <c>RedirectRemovedAt</c> is null (R-0023 FR-4).</summary>
+public sealed record BuildingRouteItem(string Route, bool Current, DateTimeOffset CreatedAt, DateTimeOffset? RedirectRemovedAt);
+
+/// <summary>One building for the administrator: the list's columns, the suspension reason, the archive dates and the
+/// route history, newest first.</summary>
+public sealed record PlatformBuildingDetails(
+    PlatformBuildingSummary Building,
+    string? StatusReason,
+    DateTimeOffset? ArchivedAt,
+    DateTimeOffset? DeleteAfter,
+    IReadOnlyList<BuildingRouteItem> Routes);
+
+/// <summary>Suspends a building (R-0023 FR-10); the reason is shown to its manager.</summary>
+public sealed record SuspendBuildingRequest(string Reason);
+
+/// <summary>Archives a building (R-0023 FR-10); it is deleted after 1, 2 or 5 years.</summary>
+public sealed record ArchiveBuildingRequest(int RetentionYears);
+
+/// <summary>The installation's settings (R-0023 FR-6, FR-11). <c>BotLink</c> is the link users open to start the
+/// platform bot, or null while no bot user name is set.</summary>
+public sealed record PlatformSettingsResponse(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, string? BotLink);
+
+/// <summary>Changes the installation's settings. <c>LookupLimitPerDay</c> is 1 to 1000; <c>BotUserName</c> is the
+/// bot's messenger user name, with or without <c>@</c>, or null.</summary>
+public sealed record UpdatePlatformSettingsRequest(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName);

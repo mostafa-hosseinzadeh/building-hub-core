@@ -1,13 +1,9 @@
 using System.Globalization;
 using System.Net;
 using BuildingHub.Api.Access;
-using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
-using BuildingHub.Domain.Access;
-using BuildingHub.Domain.Tenancy;
-using BuildingHub.Infrastructure.Persistence;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.AspNetCore.Routing;
@@ -100,6 +96,36 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
     }
 
     [Fact]
+    [Trait("AC", "R-0023.AC-12")]
+    [Trait("AC", "R-0004.AC-1")]
+    public async Task The_administrator_reads_every_building_and_changes_nothing_in_it()
+    {
+        using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
+        var endpoints = BuildingEndpoints();
+
+        var wrong = new List<string>();
+        foreach (var (method, pattern) in endpoints)
+        {
+            var path = Fill(pattern, SetupData.Route);
+            using var response = method == "GET" ? await admin.GetAsync(path) : await admin.PostAsync(path, new { });
+            var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            var refusedAsReadOnly = response.StatusCode == HttpStatusCode.Forbidden && body.Contains("tenancy.building_read_only", StringComparison.Ordinal);
+            // A read the auditor may not make either (the manager's own lists) is refused by role, not by building.
+            if (method == "GET" ? body.Contains("tenancy.", StringComparison.Ordinal) : !refusedAsReadOnly)
+            {
+                wrong.Add($"{method} {path}: {(int)response.StatusCode} {body}");
+            }
+        }
+
+        Assert.Empty(wrong);
+        Assert.Equal(1, (await admin.GetOkAsync<PagedList<ApartmentSummary>>($"buildings/{SetupData.Route}/apartments")).Total);
+        Assert.Equal(1, (await admin.GetOkAsync<PagedList<PersonSummary>>($"buildings/{SetupData.Route}/people/persons")).Total);
+        var session = await admin.GetOkAsync<BuildingHub.Contracts.Access.BuildingSessionResponse>($"buildings/{OtherRoute}/access/session");
+        Assert.True(session.ReadOnly);
+        Assert.Empty(session.Roles);
+    }
+
+    [Fact]
     public async Task A_building_cannot_refer_to_the_rows_of_another()
     {
         using var tenure = await _otherManager.PostAsync($"buildings/{OtherRoute}/people/tenures", Residency(_ids["apartment"], Farvardin1404, null, _ids["person"]));
@@ -125,21 +151,11 @@ public sealed class TenantIsolationTests(DatabaseFixture database) : IAsyncLifet
         Assert.DoesNotContain(null, chains);
     }
 
-    /// <summary>The second building, made the way step T.2's building creation will: its tenant, its settings and the
-    /// first term of its manager.</summary>
+    /// <summary>The second building, with its own manager.</summary>
     private async Task CreateOtherBuildingAsync()
     {
         var managerId = await StaffAccounts.CreateAsync(_host, "othermanager", null);
-        await using var scope = _host.Factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>();
-        var tenant = Tenant.Create(OtherRoute).Value;
-        db.Tenants.Add(tenant);
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        scope.ServiceProvider.GetRequiredService<TenantScope>().Enter(tenant.Id, tenant.Route);
-        db.Buildings.Add(Domain.Buildings.Building.Create(
-            "Other Tower", null, null, new DateOnly(2026, 3, 21), Domain.Buildings.CurrencyUnit.Irr, Domain.Buildings.DigitStyle.Western).Value);
-        db.ManagementTerms.Add(ManagementTerm.StartFirst(managerId, DateTimeOffset.UtcNow));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await SetupData.CreateBuildingAsync(_host, managerId, SetupData.Building(OtherRoute, "Other Tower"));
     }
 
     /// <summary>Every endpoint under <c>/buildings/{route}</c>, as method and route pattern.</summary>

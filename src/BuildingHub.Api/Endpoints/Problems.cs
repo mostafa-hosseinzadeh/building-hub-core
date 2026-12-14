@@ -8,12 +8,16 @@ internal static class Problems
 {
     private static readonly Dictionary<string, int> StatusByCode = new(StringComparer.Ordinal)
     {
-        [ErrorCodes.BuildingAlreadyExists] = StatusCodes.Status409Conflict,
         [ErrorCodes.BuildingNotSetUp] = StatusCodes.Status409Conflict,
         [ErrorCodes.ApartmentNumberTaken] = StatusCodes.Status409Conflict,
         [ErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.TenantBuildingNotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.RouteTaken] = StatusCodes.Status409Conflict,
+        [ErrorCodes.RouteFixed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.RedirectNotFound] = StatusCodes.Status404NotFound,
+        [ErrorCodes.BuildingSuspended] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.BuildingReadOnly] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.StatusChangeNotAllowed] = StatusCodes.Status409Conflict,
         [ErrorCodes.TenureOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.HeadcountOverlap] = StatusCodes.Status409Conflict,
         [ErrorCodes.VacancyOverlap] = StatusCodes.Status409Conflict,
@@ -23,7 +27,6 @@ internal static class Problems
         [ErrorCodes.TotpInvalid] = StatusCodes.Status401Unauthorized,
         [ErrorCodes.TotpLoginExpired] = StatusCodes.Status401Unauthorized,
         [ErrorCodes.LockedOut] = StatusCodes.Status423Locked,
-        [ErrorCodes.SetupCodeInvalid] = StatusCodes.Status403Forbidden,
         [ErrorCodes.ForbiddenRole] = StatusCodes.Status403Forbidden,
         [ErrorCodes.AdministratorOnly] = StatusCodes.Status403Forbidden,
         [ErrorCodes.RoleAlreadyAssigned] = StatusCodes.Status409Conflict,

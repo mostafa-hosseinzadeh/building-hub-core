@@ -3,6 +3,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,12 @@ public interface IAppDb
 {
     /// <summary>Buildings as the platform sees them: central, not filtered by building.</summary>
     DbSet<Tenant> Tenants { get; }
+
+    /// <summary>Every route each building holds or held (R-0023 FR-4); central.</summary>
+    DbSet<TenantRoute> TenantRoutes { get; }
+
+    /// <summary>The installation's single settings row; central.</summary>
+    DbSet<PlatformSettings> PlatformSettings { get; }
 
     DbSet<Building> Buildings { get; }
 

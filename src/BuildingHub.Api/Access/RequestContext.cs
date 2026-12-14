@@ -32,7 +32,8 @@ internal sealed class RequestContext(IHttpContextAccessor accessor) : IRequestCo
         }
     }
 
-    public AuditChannel Channel => AuditChannel.Web;
+    /// <summary>The web, or the system for server commands, which run without a request.</summary>
+    public AuditChannel Channel => accessor.HttpContext is null ? AuditChannel.System : AuditChannel.Web;
 
     public IReadOnlySet<Role> Roles =>
         accessor.HttpContext?.User.FindAll(ClaimTypes.Role)

@@ -27,8 +27,8 @@ public sealed class SessionStateTests() : ClientTestContext("en")
     public async Task Before_totp_enrolment_the_building_itself_is_not_read()
     {
         Api.Json("GET access/session", new SessionResponse(
-                true, 1, "Sample User", [], [new SessionBuilding(SampleRoute, "Sample Tower")], true, false, "csrf-token", null, false))
-           .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", [Role.Auditor]));
+                true, 1, "Sample User", [], [new SessionBuilding(1, SampleRoute, "Sample Tower", BuildingHub.Contracts.Tenancy.BuildingStatus.Active)], true, false, "csrf-token", null, false))
+           .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", [Role.Auditor], BuildingHub.Contracts.Tenancy.BuildingStatus.Active, false));
         var session = Services.GetRequiredService<SessionState>();
         await session.LoadAsync(TestContext.Current.CancellationToken);
 

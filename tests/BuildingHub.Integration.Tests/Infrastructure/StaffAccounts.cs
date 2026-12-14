@@ -49,11 +49,11 @@ public static class StaffAccounts
         "+98913" + Interlocked.Increment(ref _phones).ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>A client signed in as <paramref name="login"/>, with TOTP enrolled when the roles require it.</summary>
-    public static async Task<ApiClient> SignInAsync(AppHost host, string login, string password)
+    public static async Task<ApiClient> SignInAsync(AppHost host, string login, string password, bool followRedirects = true)
     {
         ArgumentNullException.ThrowIfNull(host);
         var keys = Keys.GetOrCreateValue(host);
-        var client = host.CreateClient();
+        var client = host.CreateClient(followRedirects);
         switch (await client.LoginAsync(login, password))
         {
             case LoginOutcome.TotpEnrolmentRequired:

@@ -21,6 +21,8 @@ public sealed class TenancyTests
     private static readonly Dictionary<Type, string> Central = new()
     {
         [typeof(Tenant)] = "the buildings themselves",
+        [typeof(TenantRoute)] = "routes are looked up before any building is entered, and are unique across buildings",
+        [typeof(BuildingHub.Domain.Platform.PlatformSettings)] = "the installation's own settings",
         [typeof(UserAccount)] = "accounts are central; people are kept per building (ADR 0021, revised)",
         [typeof(IdentityUserClaim<long>)] = "part of the central account",
         [typeof(IdentityUserLogin<long>)] = "part of the central account",

@@ -6,11 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.Infrastructure;
 
-/// <summary>The API on its own migrated database, with a fixed setup code and a clock tests can move.</summary>
+/// <summary>The API on its own migrated database, with a clock tests can move.</summary>
 public sealed class AppHost : IAsyncDisposable
 {
-    public const string SetupCode = "TESTSETUP234";
-
     private AppHost(ApiFactory factory, TestClock clock)
     {
         Factory = factory;
@@ -30,7 +28,6 @@ public sealed class AppHost : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(database);
         var clock = new TestClock();
         var all = database.Settings();
-        all["Setup:Code"] = SetupCode;
         all["RateLimiting:SensitivePermitsPerMinute"] = "1000";
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
@@ -48,9 +45,15 @@ public sealed class AppHost : IAsyncDisposable
         return new AppHost(factory, clock);
     }
 
-    /// <summary>A new browser-like client: HTTPS (the cookies are Secure), its own cookie jar.</summary>
-    public ApiClient CreateClient() =>
-        new(Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true }));
+    /// <summary>A new browser-like client: HTTPS (the cookies are Secure), its own cookie jar. It follows redirects
+    /// unless <paramref name="followRedirects"/> is false.</summary>
+    public ApiClient CreateClient(bool followRedirects = true) =>
+        new(Factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true,
+            AllowAutoRedirect = followRedirects,
+        }));
 
     /// <summary>Runs <paramref name="work"/> with a database context of the app, in the building of
     /// <see cref="Access.SetupData"/> once it exists (ADR 0020): its rows and its audit chain. Platform rows, such as

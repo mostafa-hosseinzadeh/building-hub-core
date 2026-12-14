@@ -31,6 +31,12 @@ if (args.Contains("--migrate"))
     return;
 }
 
+if (args.Contains(CreateAdminCommand.Name))
+{
+    Environment.ExitCode = await CreateAdminCommand.RunAsync(app.Services, args);
+    return;
+}
+
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -38,6 +44,7 @@ app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRateLimiter();
+app.UseMiddleware<PageRoutesMiddleware>();
 app.UseBlazorFrameworkFiles();
 app.UseRouting();
 app.UseAuthentication();

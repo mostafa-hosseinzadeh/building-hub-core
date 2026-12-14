@@ -13,7 +13,7 @@ internal static class ApiRoutes
         api.MapSystemEndpoints();
         api.MapAccessEndpoints();
         api.MapAccountEndpoints();
-        api.MapSetupEndpoints();
+        api.MapTenancyEndpoints();
 
         // Everything of one building is reached under its route (ADR 0020, R-0023 FR-3).
         var building = api.MapGroup($"/buildings/{{{BuildingScopeMiddleware.RouteParameter}}}").WithMetadata(new BuildingScopeMetadata());

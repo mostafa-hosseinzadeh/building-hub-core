@@ -22,12 +22,12 @@ internal static class Policies
     /// <summary>The active manager's day-to-day work: people, tenures and occupancy (R-0002); money joins in M3.</summary>
     public const string Management = "Management";
 
-    /// <summary>Reading what the active manager manages without a data scope: the manager and the auditor, who reads
-    /// everything (R-0004 FR-6).</summary>
+    /// <summary>Reading what the active manager manages without a data scope: the manager, the auditor, who reads
+    /// everything (R-0004 FR-6), and the administrator, who reads every building (R-0004 FR-3).</summary>
     public const string ManagementRead = "ManagementRead";
 
-    /// <summary>Reads filtered by the user's data scope (R-0004 FR-4 to FR-6): the manager and the auditor see
-    /// everything; past managers their terms; owners and residents their tenures.</summary>
+    /// <summary>Reads filtered by the user's data scope (R-0004 FR-4 to FR-6): the manager, the auditor and the
+    /// administrator see everything; past managers their terms; owners and residents their tenures.</summary>
     public const string ScopedRead = "ScopedRead";
 
     /// <summary>Reset codes, invitation codes for accounts and phone changes on accounts (R-0003 FR-5, FR-9): the
@@ -41,8 +41,8 @@ internal static class Policies
         [Administration] = [Role.Administrator],
         [BuildingConfiguration] = [Role.Manager],
         [Management] = [Role.Manager],
-        [ManagementRead] = [Role.Manager, Role.Auditor],
-        [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident],
+        [ManagementRead] = [Role.Manager, Role.Auditor, Role.Administrator],
+        [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident, Role.Administrator],
         [AccountSupport] = [Role.Administrator],
     };
 

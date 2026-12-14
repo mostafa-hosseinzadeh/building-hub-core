@@ -69,6 +69,13 @@ public sealed class MigrationTests(DatabaseFixture database)
         var roles = await db.RoleAssignments.IgnoreQueryFilters().ToDictionaryAsync(a => a.Role, a => a.TenantId, token);
         Assert.Null(roles[Domain.Access.Role.Administrator]);
         Assert.Equal(tenant.Id, roles[Domain.Access.Role.Auditor]);
+
+        // Step T.2: the route joins the route history, and an installation with an administrator is installed.
+        var route = await db.TenantRoutes.SingleAsync(token);
+        Assert.Equal((tenant.Id, "building-1", (DateTimeOffset?)null), (route.TenantId, route.Route, route.RedirectRemovedAt));
+        var settings = await db.PlatformSettings.SingleAsync(token);
+        Assert.NotNull(settings.InstalledAt);
+        Assert.Equal(60, settings.LookupLimitPerDay);
     }
 
     /// <summary>The schemas the migrations made, without those each engine brings.</summary>

@@ -42,6 +42,13 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
     public async Task<AccountInfo?> FindAsync(long userId, CancellationToken cancellationToken) =>
         await users.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken) is { } user ? Describe(user) : null;
 
+    public async Task<IReadOnlyDictionary<long, AccountInfo>> FindManyAsync(IReadOnlyCollection<long> userIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(userIds);
+        var found = await users.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToListAsync(cancellationToken);
+        return found.ToDictionary(u => u.Id, Describe);
+    }
+
     public async Task<AccountInfo?> FindByLoginAsync(string? login, CancellationToken cancellationToken) =>
         await FindUserByLoginAsync(users, login, cancellationToken) is { } user ? Describe(user) : null;
 
@@ -214,7 +221,8 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.Email,
         user.PasswordHash is not null,
         user.TwoFactorEnabled,
-        user.LockoutEnd > clock.GetUtcNow());
+        user.LockoutEnd > clock.GetUtcNow(),
+        user.LastSignInAt);
 
     private static void Succeeded(IdentityResult result)
     {

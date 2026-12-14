@@ -124,7 +124,7 @@ public sealed class RoleAssignmentTests(DatabaseFixture database) : IAsyncLifeti
         using var auditorInBuilding = await auditor.PostAsync(Building, new AssignRoleRequest(_ids.Manager, Role.Auditor, From, null));
         await ApiClient.AssertProblemAsync(auditorInBuilding, HttpStatusCode.Forbidden, "access.forbidden_role");
         using var adminInBuilding = await _admin.PostAsync(Building, new AssignRoleRequest(_ids.Manager, Role.Auditor, From, null));
-        await ApiClient.AssertProblemAsync(adminInBuilding, HttpStatusCode.NotFound, "tenancy.building_not_found");
+        await ApiClient.AssertProblemAsync(adminInBuilding, HttpStatusCode.Forbidden, "tenancy.building_read_only");
     }
 
     private sealed record SetupResponseIds(long Administrator, long Manager);

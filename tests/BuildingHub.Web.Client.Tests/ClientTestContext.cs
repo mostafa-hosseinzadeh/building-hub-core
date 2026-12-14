@@ -47,8 +47,8 @@ public abstract class ClientTestContext : BunitContext
         Role[] platform = [.. roles.Where(r => r == Role.Administrator)];
         Role[] building = [.. roles.Where(r => r != Role.Administrator)];
         Api.Json("GET access/session", new SessionResponse(
-                true, userId, "Sample User", platform, [new SessionBuilding(SampleRoute, "Sample Tower")], false, false, "csrf-token", null, false))
-           .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", building))
+                true, userId, "Sample User", platform, [new SessionBuilding(1, SampleRoute, "Sample Tower", BuildingHub.Contracts.Tenancy.BuildingStatus.Active)], false, false, "csrf-token", null, false))
+           .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", building, BuildingHub.Contracts.Tenancy.BuildingStatus.Active, false))
            .Json($"GET buildings/{SampleRoute}", SampleBuilding);
         var session = Services.GetRequiredService<SessionState>();
         await session.LoadAsync();

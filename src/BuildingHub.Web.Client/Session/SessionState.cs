@@ -25,8 +25,10 @@ public sealed class SessionState(ApiClient api)
 
     public bool IsAuthenticated => Session?.IsAuthenticated == true;
 
-    /// <summary>The buildings the user belongs to.</summary>
-    public IReadOnlyList<SessionBuilding> Buildings => Session?.Buildings ?? [];
+    /// <summary>The buildings the user belongs to that have a route, so their pages can be reached. The page where a
+    /// manager sets the first route comes with step T.6 (R-0023 FR-3).</summary>
+    public IReadOnlyList<RoutedBuilding> Buildings =>
+        [.. (Session?.Buildings ?? []).Where(b => b.Route is not null).Select(b => new RoutedBuilding(b.Route!, b.Name, b.Status))];
 
     /// <summary>The route of the building entered, or null.</summary>
     public string? Route => BuildingSession?.Route;
@@ -42,7 +44,7 @@ public sealed class SessionState(ApiClient api)
     public string Href(string path) => Route is null ? path : $"{Route}/{path}";
 
     /// <summary>The user's building with this route (case ignored), or null.</summary>
-    public SessionBuilding? FindBuilding(string route) =>
+    public RoutedBuilding? FindBuilding(string route) =>
         Buildings.FirstOrDefault(b => string.Equals(b.Route, route, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Reads the session. A building entered before stays entered while the user still belongs to it.</summary>
@@ -97,3 +99,6 @@ public sealed class SessionState(ApiClient api)
         Building = null;
     }
 }
+
+/// <summary>A building of the user that has a route.</summary>
+public sealed record RoutedBuilding(string Route, string Name, BuildingHub.Contracts.Tenancy.BuildingStatus Status);

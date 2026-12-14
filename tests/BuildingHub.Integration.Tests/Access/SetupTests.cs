@@ -1,12 +1,14 @@
 using System.Net;
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.Access;
 
-/// <summary>The setup wizard (R-0001 FR-1, FR-4).</summary>
+/// <summary>The installation wizard and the <c>--create-admin</c> command (R-0023 FR-1).</summary>
 public sealed class SetupTests(DatabaseFixture database) : IAsyncLifetime
 {
     private AppHost _host = null!;
@@ -16,111 +18,82 @@ public sealed class SetupTests(DatabaseFixture database) : IAsyncLifetime
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();
 
     [Fact]
-    public async Task Setup_creates_the_building_the_administrator_and_the_first_manager_term()
+    [Trait("AC", "R-0023.AC-1")]
+    public async Task The_wizard_creates_the_first_administrator_and_then_closes_for_good()
     {
         using var client = _host.CreateClient();
         Assert.True((await client.GetSessionAsync()).SetupRequired);
 
-        var result = await client.PostOkAsync<SetupResponse>("building/setup", SetupData.Request());
+        var result = await client.PostOkAsync<SetupResponse>("setup", SetupData.Request());
 
         Assert.False((await client.GetSessionAsync()).SetupRequired);
-        var (assignments, terms, users, audit) = await _host.WithDbAsync(async db => (
+        var (assignments, users, audit, settings) = await _host.WithDbAsync(async db => (
             await db.RoleAssignments.ToListAsync(),
-            await db.ManagementTerms.ToListAsync(),
-            await db.Users.OrderBy(u => u.Id).ToListAsync(),
-            await db.AuditEvents.Select(e => e.Action).ToListAsync()));
+            await db.Users.ToListAsync(),
+            await db.AuditEvents.Select(e => new { e.Action, e.TenantId }).ToListAsync(),
+            await db.PlatformSettings.SingleAsync()));
         var assignment = Assert.Single(assignments);
-        Assert.Equal((result.AdministratorUserId, Role.Administrator), (assignment.UserId, assignment.Role));
-        var term = Assert.Single(terms);
-        Assert.Equal(result.ManagerUserId, term.UserId);
-        Assert.Null(term.EndedAt);
-        Assert.Equal(["admin", "manager"], users.Select(u => u.UserName));
-        Assert.Equal(["+989120000001", "+989120000002"], users.Select(u => u.PhoneNumber));
-        Assert.Contains("building.setup", audit);
+        Assert.Equal((result.AdministratorUserId, Role.Administrator, (long?)null), (assignment.UserId, assignment.Role, assignment.TenantId));
+        Assert.Equal("+989120000001", Assert.Single(users).PhoneNumber);
+        Assert.Contains(new { Action = "platform.administrator_created", TenantId = (long?)null }, audit);
+        Assert.NotNull(settings.InstalledAt);
+        Assert.Equal(0, await _host.WithDbAsync(db => db.Tenants.CountAsync()));
+
+        using var again = await client.PostAsync("setup", SetupData.Request() with { Administrator = SetupData.Manager });
+        await ApiClient.AssertProblemAsync(again, HttpStatusCode.NotFound, "http.not_found");
+        using var page = await client.Http.GetAsync(new Uri("/setup", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, page.StatusCode);
+        Assert.Single(await _host.WithDbAsync(db => db.Users.ToListAsync()));
     }
 
     [Fact]
-    public async Task The_administrator_can_be_the_first_manager()
+    [Trait("AC", "R-0023.AC-1")]
+    public async Task A_disabled_wizard_is_not_found()
     {
-        var result = await SetupData.RunAsync(_host, administratorIsManager: true);
+        await using var host = await AppHost.StartAsync(database, new Dictionary<string, string?> { ["Setup:WizardEnabled"] = "false" });
+        using var client = host.CreateClient();
 
-        Assert.Equal(result.AdministratorUserId, result.ManagerUserId);
+        Assert.False((await client.GetSessionAsync()).SetupRequired);
+        using var response = await client.PostAsync("setup", SetupData.Request());
+
+        await ApiClient.AssertProblemAsync(response, HttpStatusCode.NotFound, "http.not_found");
+        Assert.Equal(0, await host.WithDbAsync(db => db.Users.CountAsync()));
     }
 
     [Fact]
-    [Trait("AC", "R-0001.AC-1")]
-    public async Task A_second_building_is_refused()
-    {
-        await SetupData.RunAsync(_host);
-        using var client = _host.CreateClient();
-
-        var second = await client.PostAsync("building/setup", SetupData.Request() with { SetupCode = "anything" });
-
-        await ApiClient.AssertProblemAsync(second, HttpStatusCode.Conflict, "building.already_exists");
-        Assert.Equal(1, await _host.WithDbAsync(db => db.Buildings.CountAsync()));
-    }
-
-    [Fact]
-    public async Task A_wrong_setup_code_is_refused()
-    {
-        using var client = _host.CreateClient();
-
-        var response = await client.PostAsync("building/setup", SetupData.Request() with { SetupCode = "WRONGCODE000" });
-
-        await ApiClient.AssertProblemAsync(response, HttpStatusCode.Forbidden, "access.setup_code_invalid");
-        Assert.True((await client.GetSessionAsync()).SetupRequired);
-    }
-
-    [Fact]
-    public async Task Invalid_input_returns_field_errors_and_creates_nothing()
-    {
-        using var client = _host.CreateClient();
-        var request = SetupData.Request();
-        request = request with
-        {
-            Building = request.Building with { Name = " ", TimeZone = "Mars/Olympus" },
-            Administrator = request.Administrator with { UserName = "9120000001", Password = "short" },
-            Manager = request.Manager! with { Password = "passwordpassword" },
-        };
-
-        var response = await client.PostAsync("building/setup", request);
-
-        var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
-        var errors = problem.GetProperty("errors").EnumerateArray()
-            .Select(e => (e.GetProperty("field").GetString(), e.GetProperty("code").GetString())).ToList();
-        Assert.Contains(("building.name", "validation.required"), errors);
-        Assert.Contains(("building.timeZone", "validation.invalid_time_zone"), errors);
-        Assert.Equal(0, await _host.WithDbAsync(db => db.Users.CountAsync()));
-    }
-
-    [Fact]
-    public async Task Account_errors_are_reported_per_account()
+    public async Task Invalid_input_returns_field_errors_and_leaves_the_wizard_open()
     {
         using var client = _host.CreateClient();
         var request = SetupData.Request();
         request = request with { Administrator = request.Administrator with { UserName = "9120000001", Password = "passwordpassword" } };
 
-        var response = await client.PostAsync("building/setup", request);
+        using var response = await client.PostAsync("setup", request);
 
         var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
         var errors = problem.GetProperty("errors").EnumerateArray()
             .Select(e => (e.GetProperty("field").GetString(), e.GetProperty("code").GetString())).ToList();
         Assert.Contains(("administrator.userName", "validation.invalid_format"), errors);
         Assert.Contains(("administrator.password", "validation.password_too_common"), errors);
+        Assert.Equal(0, await _host.WithDbAsync(db => db.Users.CountAsync()));
+        Assert.Null((await _host.WithDbAsync(db => db.PlatformSettings.SingleAsync())).InstalledAt);
+        Assert.True((await client.GetSessionAsync()).SetupRequired);
     }
 
     [Fact]
-    public async Task A_failure_after_the_first_account_rolls_back_everything()
+    public async Task The_server_command_adds_an_administrator_when_the_wizard_is_closed()
     {
-        using var client = _host.CreateClient();
-        var request = SetupData.Request();
-        request = request with { Manager = request.Manager! with { Phone = "09120000001" } };
+        await SetupData.RunAsync(_host);
+        await using var scope = _host.Factory.Services.CreateAsyncScope();
+        var installation = scope.ServiceProvider.GetRequiredService<Installation>();
 
-        var response = await client.PostAsync("building/setup", request);
+        var wizard = await installation.CreateAdministratorAsync(SetupData.Manager, AdministratorSource.Wizard, CancellationToken.None);
+        var command = await installation.CreateAdministratorAsync(
+            new NewAccount(null, "Second Admin", "0912 000 0099", null, "second-admin-pass-4410"), AdministratorSource.Command, CancellationToken.None);
 
-        var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
-        Assert.Equal("manager.phone", problem.GetProperty("errors")[0].GetProperty("field").GetString());
-        Assert.Equal(0, await _host.WithDbAsync(db => db.Buildings.CountAsync()));
-        Assert.Equal(0, await _host.WithDbAsync(db => db.Users.CountAsync()));
+        Assert.Equal("http.not_found", Assert.Single(wizard.Errors).Code);
+        Assert.True(command.IsSuccess);
+        var administrators = await _host.WithDbAsync(db => db.RoleAssignments.Where(a => a.Role == Role.Administrator).Select(a => a.UserId).ToListAsync());
+        Assert.Contains(command.Value, administrators);
+        Assert.Equal(2, administrators.Count);
     }
 }
