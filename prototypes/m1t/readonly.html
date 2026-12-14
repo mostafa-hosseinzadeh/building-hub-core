@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساختمان فقط‌خواندنی — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="resident manager-write suspended" data-label-resident="دید ساکن" data-label-manager-write="مدیر، ثبت رد می‌شود" data-label-suspended="ساختمان معلق"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <a class="building" href="switcher.html">برج قدیمی نمونه ▾</a>
+  <span class="spacer"></span>
+  <span class="user" data-state="resident suspended"><span class="avatar" aria-hidden="true">زن</span> زهرا نمونه <span class="badge">ساکن</span></span>
+  <span class="user" data-state="manager-write"><span class="avatar" aria-hidden="true">زن</span> زهرا نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0026 FR-8، AC-1، AC-2؛ R-0023 FR-10. پس از مهلت پرداخت، ساختمان فقط‌خواندنی می‌شود (تصمیم مالک، 2026-12-14): خواندن برای همه به اندازهٔ نقششان می‌ماند و هر ثبت با 402 و <code class="ltr">billing.subscription_inactive</code> رد می‌شود؛ جز ثبت پرداخت اشتراک، تیکت و برون‌بری برای مدیر.</div>
+
+  <div class="message warning" role="status" data-state="resident manager-write">اشتراک این ساختمان پرداخت نشده و ساختمان فعلاً فقط‌خواندنی است. هزینهٔ اشتراک خرج میزبانی و نگه‌داری سامانه می‌شود. برای پرداخت با مدیر ساختمان تماس بگیرید.</div>
+
+  <div data-state="resident">
+    <h1>واحدهای من</h1>
+    <p>همان صفحهٔ <a href="../m1/my-home.html">واحدهای من</a> M1، با همهٔ اطلاعات؛ دکمه‌های ثبت (مانند فرستادن رسید پرداخت، از M4) غیرفعال‌اند و کنارشان نوشته شده که چرا.</p>
+  </div>
+
+  <div data-state="manager-write">
+    <h1>واحد 7</h1>
+    <div class="message error" role="alert">ساختمان فقط‌خواندنی است، چون اشتراک پرداخت نشده؛ ثبت انجام نشد. <a href="subscription.html">ثبت پرداخت اشتراک</a></div>
+    <p class="muted">هر فرم ثبت همین پیام را نشان می‌دهد؛ دکمه‌ها از پیش غیرفعال و با همین توضیح نشان داده می‌شوند.</p>
+  </div>
+
+  <section class="card" data-state="suspended">
+    <h1>برج قدیمی نمونه معلق است</h1>
+    <p>مدیر سامانه این ساختمان را معلق کرده است: «درخواست مدیر ساختمان در تیکت 22». داده‌ها پاک نشده‌اند. برای پرسش با مدیر ساختمان تماس بگیرید.</p>
+    <p><a href="switcher.html">ساختمان‌های دیگر من</a></p>
+  </section>
+</main>
+</body>
+</html>

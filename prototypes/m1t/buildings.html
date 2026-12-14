@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساختمان‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="list empty create create-known create-new create-other building suspend archive" data-label-list="فهرست" data-label-empty="خالی" data-label-create="ساختمان تازه" data-label-create-known="مدیر شناخته‌شده" data-label-create-new="مدیر تازه" data-label-create-other="شخص دیگر" data-label-building="یک ساختمان" data-label-suspend="تعلیق" data-label-archive="بایگانی"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="buildings.html" aria-current="page">ساختمان‌ها</a>
+  <a href="admin-tickets.html">تیکت‌ها</a>
+  <a href="feedback.html">بازخوردها</a>
+  <a href="billing.html">اشتراک‌ها</a>
+  <a href="announcements.html">اطلاعیه‌ها</a>
+  <div class="group">حساب من</div>
+  <a href="../m1/account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0023 FR-2، FR-4، FR-9، FR-10؛ R-0026 FR-3؛ ADR 0020، ADR 0021. مدیر سامانه داده‌های درون ساختمان‌ها را نمی‌بیند، مگر با دسترسی پشتیبانی که مدیر ساختمان در تیکت می‌دهد.</div>
+
+<div data-state="list empty create create-known create-new create-other">
+  <h1>ساختمان‌ها</h1>
+  <div class="toolbar">
+    <div class="grow"><label for="b-search">جست‌وجو</label><input id="b-search" placeholder="نام یا نشانی ساختمان"></div>
+    <div><label for="b-status">وضعیت</label><select id="b-status"><option>همه</option><option>آزمایشی</option><option>فعال</option><option>مهلت پرداخت</option><option>فقط‌خواندنی</option><option>معلق</option><option>بایگانی</option></select></div>
+    <button class="primary" type="button" data-go="create">ساختمان تازه</button>
+  </div>
+  <div class="card" data-state="empty"><p><strong>هنوز ساختمانی نیست.</strong></p><p class="muted">ساختمان بسازید و مدیرش را با شمارهٔ همراه دعوت کنید. مدیر، نشانی ساختمان، واحدها، اشخاص و سکونت و مالکیت را خودش وارد می‌کند.</p></div>
+  <table class="responsive" data-state="list create create-known create-new create-other">
+    <thead><tr><th>ساختمان</th><th>نشانی</th><th>وضعیت</th><th>مدیر</th><th class="num">واحد</th><th class="num">عضو</th><th class="num">فضای مصرفی</th><th>آخرین ورود مدیر</th></tr></thead>
+    <tbody>
+      <tr><td data-label="ساختمان"><a href="#" data-go="building">برج نمونه</a></td><td data-label="نشانی"><span class="ltr">/sample-tower</span></td><td data-label="وضعیت"><span class="badge ok">فعال تا 1405/12/29</span></td><td data-label="مدیر">مریم نمونه</td><td class="num" data-label="واحد">24</td><td class="num" data-label="عضو">31</td><td class="num" data-label="فضا">120 MB از 2 GB</td><td data-label="آخرین ورود">امروز</td></tr>
+      <tr><td data-label="ساختمان"><a href="#" data-go="building">مجتمع آزمایش</a></td><td data-label="نشانی"><span class="ltr">/test-complex</span></td><td data-label="وضعیت"><span class="badge brand">آزمایشی، 12 روز مانده</span></td><td data-label="مدیر">رضا آزمایشی</td><td class="num" data-label="واحد">60</td><td class="num" data-label="عضو">8</td><td class="num" data-label="فضا">15 MB از 2 GB</td><td data-label="آخرین ورود">دیروز</td></tr>
+      <tr><td data-label="ساختمان"><a href="#" data-go="building">ساختمان فرضی</a></td><td data-label="نشانی">هنوز تعیین نشده</td><td data-label="وضعیت"><span class="badge">دعوت مدیر در انتظار</span></td><td data-label="مدیر">سارا فرضی (دعوت‌شده)</td><td class="num" data-label="واحد">0</td><td class="num" data-label="عضو">0</td><td class="num" data-label="فضا">0</td><td data-label="آخرین ورود">—</td></tr>
+      <tr><td data-label="ساختمان"><a href="#" data-go="building">آپارتمان کوچک نمونه</a></td><td data-label="نشانی"><span class="ltr">/small-sample</span></td><td data-label="وضعیت"><span class="badge ok">رایگان (کمتر از 6 واحد)</span></td><td data-label="مدیر">علی نمونه</td><td class="num" data-label="واحد">4</td><td class="num" data-label="عضو">5</td><td class="num" data-label="فضا">3 MB از 2 GB</td><td data-label="آخرین ورود">هفتهٔ پیش</td></tr>
+      <tr><td data-label="ساختمان"><a href="#" data-go="building">برج قدیمی نمونه</a></td><td data-label="نشانی"><span class="ltr">/old-tower</span></td><td data-label="وضعیت"><span class="badge off">فقط‌خواندنی، پرداخت نشده</span></td><td data-label="مدیر">زهرا نمونه</td><td class="num" data-label="واحد">18</td><td class="num" data-label="عضو">20</td><td class="num" data-label="فضا">80 MB از 2 GB</td><td data-label="آخرین ورود">2 ماه پیش</td></tr>
+    </tbody>
+  </table>
+  <div class="pager" data-state="list create create-known create-new create-other"><span class="muted small">1 تا 5 از 5</span></div>
+</div>
+
+<div class="dialog-backdrop" data-state="create create-known create-new create-other">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <h2 id="create-title" style="margin-block-start: 0">ساختمان تازه</h2>
+    <div class="field"><label for="c-name">نام ساختمان</label><input id="c-name" value="برج تازهٔ نمونه"></div>
+    <div class="field"><label for="c-mobile">شمارهٔ همراه مدیر ساختمان</label><input id="c-mobile" class="ltr" inputmode="tel" value="0912 000 0120"></div>
+    <p class="small muted" data-state="create">پس از وارد کردن شماره، اگر این شخص پیش‌تر در سامانه ثبت شده باشد نامش نشان داده می‌شود.</p>
+    <div class="message info" data-state="create-known create-other" role="status">این شماره به نام <strong>مریم نمونه</strong> ثبت است. همین شخص را مدیر این ساختمان می‌کنید؟</div>
+    <div class="actions" data-state="create-known" style="justify-content: start"><button type="button" aria-pressed="true">بله، همین شخص</button><button type="button" data-go="create-other">نه، شخص دیگری است</button></div>
+    <div class="message warning" data-state="create-other" role="alert">شماره به شخص دیگری تعلق دارد. اگر شمارهٔ همراه مدیر درست است، احتمالاً شماره دست‌به‌دست شده: آن را در <a href="admin-tickets.html">تیکت آزادسازی شماره</a> بررسی و آزاد کنید، سپس دوباره دعوت کنید.</div>
+    <div data-state="create-new">
+      <div class="message info" role="status">این شماره در سامانه نیست. شخص تازه‌ای ساخته می‌شود.</div>
+      <div class="row">
+        <div class="field"><label for="c-first">نام</label><input id="c-first" value="سارا"></div>
+        <div class="field"><label for="c-last">نام خانوادگی</label><input id="c-last" value="فرضی"></div>
+      </div>
+    </div>
+    <div class="field" data-state="create create-known create-new"><label for="c-trial">دورهٔ آزمایشی (روز)</label><input id="c-trial" inputmode="numeric" value="30"><div class="hint">از تنظیمات اشتراک؛ برای این ساختمان قابل تغییر است.</div></div>
+    <p class="small muted" data-state="create create-known create-new">مدیر با دعوتی که در ورود بعدی یا در بازوی پیام‌رسان می‌بیند (یا با کدی که به او می‌دهید) مدیر این ساختمان می‌شود. دعوت 14 روز اعتبار دارد.</p>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="building">ساختن و دعوت مدیر</button></div>
+  </div>
+</div>
+
+<div data-state="building suspend archive">
+  <p><a href="#" data-go="list">→ همهٔ ساختمان‌ها</a></p>
+  <h1>برج نمونه</h1>
+  <div class="row">
+    <div class="card">
+      <h2 style="margin-block-start: 0">وضعیت</h2>
+      <dl class="facts">
+        <dt>نشانی</dt><dd><span class="ltr">/sample-tower</span></dd>
+        <dt>وضعیت</dt><dd><span class="badge ok">فعال</span></dd>
+        <dt>اشتراک</dt><dd>سه‌ماهه تا 1405/12/29 (<a href="billing.html">جزئیات</a>)</dd>
+        <dt>مدیر ساختمان</dt><dd>مریم نمونه، از 1404/07/01</dd>
+        <dt>واحدها و اعضا</dt><dd>24 واحد، 31 عضو</dd>
+        <dt>فضای مصرفی</dt><dd>120 MB از سهمیهٔ 2 GB (پرونده‌ها و پشتیبان‌ها)</dd>
+        <dt>دسترسی پشتیبانی</dt><dd>ندارد</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2 style="margin-block-start: 0">کارها</h2>
+      <div class="actions" style="justify-content: start; flex-wrap: wrap">
+        <button type="button">تمدید دورهٔ آزمایشی</button>
+        <button type="button">سهمیهٔ فضا</button>
+        <button type="button" data-go="suspend">تعلیق</button>
+        <button type="button" class="danger" data-go="archive">بایگانی</button>
+      </div>
+      <p class="small muted">تغییر نشانی فقط از تیکت «تغییر نشانی» مدیر ساختمان انجام می‌شود. هر کار مدیر سامانه روی این ساختمان در گزارش رویدادهای خود ساختمان هم ثبت می‌شود و مدیر آن را می‌بیند.</p>
+    </div>
+  </div>
+  <h2>نشانی‌های پیشین و هدایت</h2>
+  <table class="responsive">
+    <thead><tr><th>نشانی پیشین</th><th>هدایت به</th><th>از</th><th><span class="sr-only">کارها</span></th></tr></thead>
+    <tbody>
+      <tr><td data-label="نشانی پیشین"><span class="ltr">/sample-bldg</span></td><td data-label="هدایت به"><span class="ltr">/sample-tower</span></td><td data-label="از">1405/03/10 (تیکت 18)</td><td data-label="کار"><button type="button" class="link">برداشتن هدایت</button></td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">تا هدایت برداشته نشود، نشانی پیشین به ساختمان دیگری داده نمی‌شود.</p>
+</div>
+
+<div class="dialog-backdrop" data-state="suspend">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="suspend-title">
+    <h2 id="suspend-title" style="margin-block-start: 0">تعلیق برج نمونه</h2>
+    <p>اعضا تا فعال‌سازی دوباره نمی‌توانند وارد این ساختمان شوند و پیامی دربارهٔ تعلیق می‌بینند. هیچ داده‌ای پاک نمی‌شود. برای پرداخت‌نشدن اشتراک لازم نیست: ساختمان پس از مهلت خودبه‌خود فقط‌خواندنی می‌شود.</p>
+    <div class="field"><label for="s-reason">دلیل (به مدیر ساختمان نشان داده می‌شود)</label><textarea id="s-reason" rows="3">درخواست مدیر ساختمان در تیکت 22</textarea></div>
+    <div class="actions"><button type="button" data-go="building">انصراف</button><button class="primary" type="button">تعلیق</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="archive">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+    <h2 id="archive-title" style="margin-block-start: 0">بایگانی برج نمونه</h2>
+    <p>ساختمان برای اعضا فقط‌خواندنی می‌شود و پس از دورهٔ نگه‌داری پاک می‌شود. تا آن روز مدیر ساختمان می‌تواند همهٔ داده‌ها را برون‌بری کند.</p>
+    <div class="field"><label for="ar-days">دورهٔ نگه‌داری</label><select id="ar-days"><option>1 سال (پیش‌فرض)</option><option>2 سال</option><option>5 سال</option></select></div>
+    <div class="field"><label for="ar-code">کد تأیید دومرحله‌ای</label><input id="ar-code" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>
+    <div class="actions"><button type="button" data-go="building">انصراف</button><button class="primary danger" type="button">بایگانی</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>

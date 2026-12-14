@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراک — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="trial active grace readonly free claim claim-sent" data-label-trial="آزمایشی" data-label-active="فعال" data-label-grace="مهلت پرداخت" data-label-readonly="فقط‌خواندنی" data-label-free="رایگان" data-label-claim="ثبت پرداخت" data-label-claim-sent="پرداخت در بررسی"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <a class="building" href="switcher.html" title="جابه‌جایی ساختمان">برج نمونه ▾</a>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">من</span> مریم نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">کار روزانه</div>
+  <a href="parties.html">اشخاص و شرکت‌ها</a>
+  <a href="../m1/apartment.html">سکونت و مالکیت</a>
+  <div class="group">ساختمان</div>
+  <a href="../m1/apartments.html">واحدها</a>
+  <a href="building-setup.html">نشانی و تنظیمات</a>
+  <a href="subscription.html" aria-current="page">اشتراک</a>
+  <a href="tickets.html">پشتیبانی</a>
+  <div class="group">حساب من</div>
+  <a href="../m1/account.html">تنظیمات من</a>
+  <a href="feedback.html">بازخورد</a>
+</nav>
+<main>
+<div class="proto-note">R-0026 FR-1 تا FR-9، AC-1 تا AC-3. هزینهٔ اشتراک مال گردانندهٔ سامانه است، نه ساختمان، و در دفتر حساب‌های ساختمان ثبت نمی‌شود. پرداخت بیرون از برنامه انجام و اینجا مانند رسید پرداخت ساکنان ثبت می‌شود؛ مدیر سامانه آن را می‌پذیرد.</div>
+
+<div class="message warning" role="status" data-state="grace">اشتراک ساختمان 3 روز پیش پایان یافت. تا <strong>1405/09/27</strong> (4 روز دیگر) پرداخت را ثبت کنید؛ پس از آن ساختمان فقط‌خواندنی می‌شود.</div>
+<div class="message error" role="alert" data-state="readonly">اشتراک ساختمان پرداخت نشده و ساختمان <strong>فقط‌خواندنی</strong> است. اعضا همهٔ داده‌ها را می‌بینند ولی چیزی ثبت نمی‌شود. شما همچنان می‌توانید پرداخت اشتراک را ثبت کنید، تیکت بفرستید و برون‌بری بگیرید. هزینهٔ اشتراک خرج میزبانی و نگه‌داری سامانه می‌شود.</div>
+
+<h1>اشتراک</h1>
+<div class="row">
+  <div class="card">
+    <h2 style="margin-block-start: 0">وضعیت</h2>
+    <dl class="facts">
+      <dt>وضعیت</dt><dd>
+        <span class="badge brand" data-state="trial">آزمایشی</span>
+        <span class="badge ok" data-state="active claim claim-sent">فعال</span>
+        <span class="badge" data-state="grace">مهلت پرداخت</span>
+        <span class="badge off" data-state="readonly">فقط‌خواندنی</span>
+        <span class="badge ok" data-state="free">رایگان</span></dd>
+      <dt>تا</dt><dd>
+        <span data-state="trial">1405/10/12 (18 روز دیگر)</span>
+        <span data-state="active claim claim-sent">1405/12/29 (سه‌ماهه)</span>
+        <span data-state="grace">1405/09/20 گذشت؛ مهلت تا 1405/09/27</span>
+        <span data-state="readonly">1405/08/30 گذشت</span>
+        <span data-state="free">تا وقتی کمتر از 6 واحد فعال دارید</span></dd>
+      <dt>واحدهای فعال</dt><dd><span data-state="trial active grace readonly claim claim-sent">24</span><span data-state="free">4</span></dd>
+    </dl>
+    <p class="small muted" data-state="trial active">یادآوری 14، 7 و 1 روز پیش از پایان، در برنامه و با ایمیل یا بازوی پیام‌رسان، برایتان فرستاده می‌شود.</p>
+    <p class="small muted" data-state="free">مدیر سامانه ساختمان‌های کوچک‌تر از 6 واحد را رایگان کرده است. اگر واحدهای فعال به 6 برسد، دورهٔ آزمایشی 30 روزه آغاز می‌شود.</p>
+    <div class="actions" style="justify-content: start" data-state="trial active grace readonly"><button class="primary" type="button" data-go="claim">ثبت پرداخت اشتراک</button></div>
+  </div>
+  <div class="card" data-state="trial active grace readonly claim claim-sent">
+    <h2 style="margin-block-start: 0">قیمت‌ها</h2>
+    <table class="responsive">
+      <thead><tr><th>دوره</th><th class="num">هر واحد</th><th class="num">برای 24 واحد</th></tr></thead>
+      <tbody>
+        <tr><td data-label="دوره">ماهانه</td><td class="num" data-label="هر واحد">100,000 ریال</td><td class="num" data-label="24 واحد">2,400,000 ریال</td></tr>
+        <tr><td data-label="دوره">سه‌ماهه</td><td class="num" data-label="هر واحد">300,000 ریال</td><td class="num" data-label="24 واحد">7,200,000 ریال</td></tr>
+        <tr><td data-label="دوره">سالانه</td><td class="num" data-label="هر واحد">1,100,000 ریال</td><td class="num" data-label="24 واحد">26,400,000 ریال</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">هزینهٔ هر دوره = قیمت هر واحد × واحدهای فعال در روز ثبت پرداخت.</p>
+  </div>
+</div>
+
+<h2 data-state="trial active grace readonly claim claim-sent">پرداخت‌ها</h2>
+<table class="responsive" data-state="trial active grace readonly claim claim-sent">
+  <thead><tr><th>دوره</th><th>از</th><th>تا</th><th class="num">مبلغ</th><th>وضعیت</th><th>رسید</th></tr></thead>
+  <tbody>
+    <tr data-state="claim-sent"><td data-label="دوره">سالانه</td><td data-label="از">1406/01/01</td><td data-label="تا">1406/12/29</td><td class="num" data-label="مبلغ">26,400,000 ریال</td><td data-label="وضعیت"><span class="badge brand">در بررسی (تیکت 27)</span></td><td data-label="رسید">—</td></tr>
+    <tr><td data-label="دوره">سه‌ماهه</td><td data-label="از">1405/10/01</td><td data-label="تا">1405/12/29</td><td class="num" data-label="مبلغ">7,200,000 ریال</td><td data-label="وضعیت"><span class="badge ok">پذیرفته</span></td><td data-label="رسید"><a href="#">دریافت</a></td></tr>
+    <tr><td data-label="دوره">سه‌ماهه</td><td data-label="از">1405/07/01</td><td data-label="تا">1405/09/30</td><td class="num" data-label="مبلغ">6,900,000 ریال</td><td data-label="وضعیت"><span class="badge off">رد: مبلغ کم</span> سپس پذیرفته</td><td data-label="رسید"><a href="#">دریافت</a></td></tr>
+  </tbody>
+</table>
+
+<div class="dialog-backdrop" data-state="claim">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+    <h2 id="claim-title" style="margin-block-start: 0">ثبت پرداخت اشتراک</h2>
+    <div class="field"><label for="c-period">دوره</label><select id="c-period"><option>ماهانه، 2,400,000 ریال</option><option>سه‌ماهه، 7,200,000 ریال</option><option selected>سالانه، 26,400,000 ریال</option></select></div>
+    <p class="small">دوره از <strong>1406/01/01</strong> آغاز می‌شود، یعنی پس از پایان دورهٔ کنونی؛ روزی هدر نمی‌رود.</p>
+    <div class="row">
+      <div class="field"><label for="c-amount">مبلغ پرداخت‌شده (ریال)</label><input id="c-amount" class="ltr" inputmode="numeric" value="26,400,000"></div>
+      <div class="field"><label for="c-date">تاریخ پرداخت</label><input id="c-date" value="1405/09/23"></div>
+    </div>
+    <div class="field"><label for="c-ref">شمارهٔ پیگیری</label><input id="c-ref" class="ltr" value="123456789012"></div>
+    <div class="field"><label for="c-receipt">رسید <span class="hint">(تصویر یا PDF، یا متن پیامک بانک)</span></label><input id="c-receipt" type="file" accept="image/*,application/pdf"><textarea rows="2" aria-label="متن رسید" placeholder="متن پیامک بانک را اینجا بچسبانید"></textarea></div>
+    <p class="small muted">شمارهٔ حساب گردانندهٔ سامانه برای واریز: <span class="ltr">IR00 0000 0000 0000 0000 0000 00</span> (ساختگی).</p>
+    <div class="actions"><button type="button" data-go="active">انصراف</button><button class="primary" type="button" data-go="claim-sent">ثبت</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>

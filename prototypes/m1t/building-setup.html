@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آماده‌سازی ساختمان — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="route invalid reserved taken terms details fixed" data-label-route="نشانی" data-label-invalid="نشانی نادرست" data-label-reserved="واژهٔ رزروشده" data-label-taken="نشانی گرفته‌شده" data-label-terms="شرایط استفاده" data-label-details="مشخصات" data-label-fixed="پس از آماده‌سازی"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="building">برج تازهٔ نمونه</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">سف</span> سارا فرضی <span class="badge">مدیر ساختمان</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0023 FR-3، FR-4، AC-2؛ افزودهٔ پذیرفته‌شدهٔ 10 (شرایط استفاده). مدیر تازه پس از پذیرفتن دعوت، پیش از هر کار دیگر این سه گام را می‌گذراند. نشانی فقط یک بار تعیین می‌شود.</div>
+
+  <section class="card" data-state="route invalid reserved taken terms details">
+    <ol class="steps" aria-label="مراحل آماده‌سازی ساختمان">
+      <li data-state="terms details" class="done">نشانی ساختمان</li>
+      <li data-state="route invalid reserved taken" aria-current="step">نشانی ساختمان</li>
+      <li data-state="details" class="done">شرایط استفاده</li>
+      <li data-state="terms" aria-current="step">شرایط استفاده</li>
+      <li data-state="route invalid reserved taken">شرایط استفاده</li>
+      <li data-state="details" aria-current="step">مشخصات ساختمان</li>
+      <li data-state="route invalid reserved taken terms">مشخصات ساختمان</li>
+    </ol>
+
+    <div data-state="route invalid reserved taken">
+      <h1>نشانی ساختمان</h1>
+      <p>اعضای ساختمان با این نشانی وارد ساختمان می‌شوند و آن را برای دیگران می‌فرستند. <strong>پس از ذخیره نمی‌توانید آن را عوض کنید</strong>؛ تغییر بعدی فقط با تیکت به مدیر سامانه انجام می‌شود.</p>
+      <div class="field" data-state="route">
+        <label for="route">نشانی</label>
+        <div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="route" class="ltr" value="new-sample-tower" aria-describedby="route-hint"></div>
+        <div class="hint" id="route-hint">3 تا 40 نویسه: حرف کوچک لاتین، رقم و خط تیره؛ با حرف آغاز شود. پیش‌نمایش: <span class="ltr">buildinghub.example.org/new-sample-tower</span></div>
+      </div>
+      <div class="field" data-state="invalid">
+        <label for="route-invalid">نشانی</label>
+        <div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="route-invalid" class="ltr" value="برج-نمونه" aria-invalid="true" aria-describedby="route-err-invalid"></div>
+        <div class="error-text" id="route-err-invalid">فقط حرف کوچک لاتین، رقم و خط تیره؛ مانند <span class="ltr">new-sample-tower</span>.</div>
+      </div>
+      <div class="field" data-state="reserved">
+        <label for="route-reserved">نشانی</label>
+        <div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="route-reserved" class="ltr" value="admin" aria-invalid="true" aria-describedby="route-err-reserved"></div>
+        <div class="error-text" id="route-err-reserved">این واژه برای خود سامانه کنار گذاشته شده است. نشانی دیگری برگزینید.</div>
+      </div>
+      <div class="field" data-state="taken">
+        <label for="route-taken">نشانی</label>
+        <div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="route-taken" class="ltr" value="sample-tower" aria-invalid="true" aria-describedby="route-err-taken"></div>
+        <div class="error-text" id="route-err-taken">این نشانی را ساختمان دیگری دارد (یا هنوز به ساختمانی هدایت می‌شود).</div>
+      </div>
+      <div class="actions"><button class="primary" type="button" data-go="terms">ذخیرهٔ نشانی</button></div>
+    </div>
+
+    <div data-state="terms">
+      <h1>شرایط استفاده و حریم خصوصی</h1>
+      <p>داده‌های این ساختمان روی سرور گردانندهٔ این نصب نگه‌داری می‌شود. خلاصه:</p>
+      <ul>
+        <li>داده‌های ساختمان فقط به اعضای آن، به اندازهٔ نقششان، نشان داده می‌شود. مدیر سامانه فقط با دسترسی پشتیبانی که شما در تیکت می‌دهید آن‌ها را می‌بیند.</li>
+        <li>پس از دورهٔ آزمایشی، اشتراک ماهانه، سه‌ماهه یا سالانه برای هزینهٔ میزبانی و نگه‌داری پرداخت می‌شود؛ بی آن ساختمان فقط‌خواندنی می‌شود و چیزی پاک نمی‌شود.</li>
+        <li>هر وقت بخواهید می‌توانید همهٔ داده‌ها را برون‌بری کنید؛ پس از بایگانی ساختمان، داده‌ها تا پایان دورهٔ نگه‌داری می‌مانند و سپس پاک می‌شوند.</li>
+      </ul>
+      <p><a href="#">متن کامل شرایط استفاده</a> · <a href="#">متن کامل حریم خصوصی</a></p>
+      <label class="checkbox"><input type="checkbox" checked> شرایط استفاده و حریم خصوصی را خواندم و می‌پذیرم.</label>
+      <div class="actions"><button class="primary" type="button" data-go="details">ادامه</button></div>
+    </div>
+
+    <div data-state="details">
+      <h1>مشخصات ساختمان</h1>
+      <p>همان <a href="../m1/settings.html">تنظیمات ساختمان</a> M1: نام، منطقهٔ زمانی، آغاز سال مالی، تاریخ شروع کار، واحد پول و شکل ارقام. سپس واحدها، اشخاص و سکونت و مالکیت را وارد می‌کنید.</p>
+      <div class="actions"><a class="button primary" href="../m1/settings.html">رفتن به تنظیمات ساختمان</a></div>
+    </div>
+  </section>
+
+  <section class="card" data-state="fixed">
+    <h1>نشانی ساختمان</h1>
+    <p><span class="ltr">buildinghub.example.org/new-sample-tower</span> <button type="button" class="link">رونوشت</button></p>
+    <p class="muted">نشانی تعیین شده است. برای تغییر آن <a href="tickets.html">تیکت «تغییر نشانی»</a> بفرستید؛ مدیر سامانه نشانی تازه را می‌گذارد و نشانی پیشین را به آن هدایت می‌کند تا پیوندهای قدیمی کار کنند.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساختمان‌های من — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="choose invitation code none leave" data-label-choose="چند ساختمان" data-label-invitation="دعوت در انتظار" data-label-code="کد دعوت" data-label-none="بی ساختمان" data-label-leave="ترک ساختمان"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">من</span> مریم نمونه</span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0023 FR-8؛ ADR 0021 بند 3 و 10؛ افزودهٔ پذیرفته‌شدهٔ 5 و 6. پس از ورود، کسی که در چند ساختمان عضو است ساختمان را برمی‌گزیند؛ با یک ساختمان مستقیم به همان می‌رود. در هر صفحه، نام ساختمان در نوار بالا منوی جابه‌جایی را باز می‌کند. دسترسی به ساختمان فقط با پذیرفتن دعوت داده می‌شود.</div>
+
+  <div data-state="choose invitation code leave">
+    <h1>ساختمان‌های من</h1>
+    <section class="card" data-state="invitation">
+      <h2 style="margin-block-start: 0">دعوت‌های در انتظار</h2>
+      <ul class="switch-list">
+        <li><span><strong>مجتمع آزمایش</strong> <span class="ltr small muted">/test-complex</span><br><span class="small">مدیر این ساختمان شما را به نقش «مالک» دعوت کرده است. تا 1405/10/07 اعتبار دارد.</span></span>
+          <span class="actions" style="margin: 0"><button type="button">نمی‌پذیرم</button><button class="primary" type="button">می‌پذیرم</button></span></li>
+      </ul>
+      <p class="small muted">اگر شما را با این ساختمان کاری نیست، «نمی‌پذیرم» را بزنید؛ مدیر آن ساختمان فقط می‌بیند که دعوت پذیرفته نشد.</p>
+    </section>
+    <ul class="switch-list">
+      <li><span><strong>برج نمونه</strong> <span class="ltr small muted">/sample-tower</span><br><span class="small">مدیر ساختمان، مالک واحد 5</span></span><span class="actions" style="margin: 0"><button type="button" class="link" data-go="leave">ترک</button><a class="button primary" href="parties.html">ورود به ساختمان</a></span></li>
+      <li><span><strong>آپارتمان کوچک نمونه</strong> <span class="ltr small muted">/small-sample</span><br><span class="small">ساکن واحد 2</span></span><span class="actions" style="margin: 0"><button type="button" class="link" data-go="leave">ترک</button><a class="button" href="#">ورود به ساختمان</a></span></li>
+    </ul>
+    <p><button type="button" class="link" data-go="code">کد دعوت دارم</button></p>
+  </div>
+
+  <div class="dialog-backdrop" data-state="code">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="code-title">
+      <h2 id="code-title" style="margin-block-start: 0">پذیرفتن دعوت با کد</h2>
+      <p>اگر مدیر ساختمان کد دعوت را حضوری یا تلفنی به شما داده، آن را وارد کنید.</p>
+      <div class="field"><label for="inv-code">کد دعوت</label><input id="inv-code" class="ltr" value="7KQ2-MX4P-91TD"></div>
+      <div class="actions"><button type="button" data-go="choose">انصراف</button><button class="primary" type="button" data-go="invitation">بررسی کد</button></div>
+    </div>
+  </div>
+
+  <section class="card" data-state="none">
+    <h1>هنوز عضو ساختمانی نیستید</h1>
+    <p>مدیر ساختمانتان باید شما را با شمارهٔ همراهتان (<span class="ltr">+98 912 000 0102</span>) دعوت کند. دعوت را پس از ورود همین‌جا یا در بازوی پیام‌رسان می‌بینید.</p>
+    <p><button type="button" class="link" data-go="code">کد دعوت دارم</button> · <a href="feedback.html">ارسال بازخورد</a></p>
+  </section>
+
+  <div class="dialog-backdrop" data-state="leave">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+      <h2 id="leave-title" style="margin-block-start: 0">ترک آپارتمان کوچک نمونه</h2>
+      <p>دیگر به این ساختمان دسترسی ندارید و پیام‌هایش را نمی‌گیرید. سابقهٔ سکونت و مالکیت و حساب‌های شما نزد ساختمان می‌ماند؛ بدهی‌ها با ترک ساختمان از میان نمی‌روند. برای بازگشت، مدیر باید دوباره دعوتتان کند.</p>
+      <div class="actions"><button type="button" data-go="choose">انصراف</button><button class="primary danger" type="button">ترک ساختمان</button></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
