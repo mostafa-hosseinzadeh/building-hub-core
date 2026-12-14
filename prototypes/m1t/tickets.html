@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پشتیبانی — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="list empty new new-route thread grant granted" data-label-list="فهرست" data-label-empty="خالی" data-label-new="تیکت تازه" data-label-new-route="تغییر نشانی" data-label-thread="گفت‌وگو" data-label-grant="دادن دسترسی پشتیبانی" data-label-granted="دسترسی داده‌شده"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <a class="building" href="switcher.html" title="جابه‌جایی ساختمان">برج نمونه ▾</a>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">من</span> مریم نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">کار روزانه</div>
+  <a href="parties.html">اشخاص و شرکت‌ها</a>
+  <a href="../m1/apartment.html">سکونت و مالکیت</a>
+  <div class="group">ساختمان</div>
+  <a href="../m1/apartments.html">واحدها</a>
+  <a href="building-setup.html">نشانی و تنظیمات</a>
+  <a href="subscription.html">اشتراک</a>
+  <a href="tickets.html" aria-current="page">پشتیبانی</a>
+  <div class="group">حساب من</div>
+  <a href="../m1/account.html">تنظیمات من</a>
+  <a href="feedback.html">بازخورد</a>
+</nav>
+<main>
+<div class="proto-note">R-0024 FR-1 تا FR-3، FR-6، FR-7، AC-2. مدیر ساختمان (و مدیر آینده) برای کارهایی که فقط مدیر سامانه می‌تواند، تیکت می‌فرستد. تیکت‌های نوع‌دار داده‌های لازم را همراه دارند تا مدیر سامانه کار را از خود تیکت انجام دهد.</div>
+
+<div data-state="list empty new new-route">
+  <h1>پشتیبانی</h1>
+  <div class="toolbar">
+    <div><label for="t-state">وضعیت</label><select id="t-state"><option>باز</option><option>همه</option><option>حل‌شده</option><option>بسته</option></select></div>
+    <span class="grow"></span>
+    <button class="primary" type="button" data-go="new">تیکت تازه</button>
+  </div>
+  <div class="card" data-state="empty"><p><strong>تیکتی ندارید.</strong></p><p class="muted">برای تغییر نشانی ساختمان، تأیید دستی شمارهٔ کسی که پیام‌رسان ندارد، بازیابی حساب، بازگردانی پشتیبان یا پرسش دربارهٔ اشتراک تیکت بفرستید.</p></div>
+  <table class="responsive" data-state="list new new-route">
+    <thead><tr><th>شماره</th><th>موضوع</th><th>نوع</th><th>وضعیت</th><th>آخرین تغییر</th></tr></thead>
+    <tbody>
+      <tr><td data-label="شماره">24</td><td data-label="موضوع"><a href="#" data-go="thread">خطا در صورت‌حساب واحد 7</a></td><td data-label="نوع">اشکال</td><td data-label="وضعیت"><span class="badge brand">در انتظار شما</span></td><td data-label="آخرین تغییر">امروز 10:20</td></tr>
+      <tr><td data-label="شماره">21</td><td data-label="موضوع"><a href="#">پرداخت اشتراک سه‌ماههٔ پاییز</a></td><td data-label="نوع">اشتراک و پرداخت</td><td data-label="وضعیت"><span class="badge ok">حل‌شده</span></td><td data-label="آخرین تغییر">1405/09/02</td></tr>
+      <tr><td data-label="شماره">18</td><td data-label="موضوع"><a href="#">تغییر نشانی به sample-tower</a></td><td data-label="نوع">تغییر نشانی</td><td data-label="وضعیت"><span class="badge">بسته</span></td><td data-label="آخرین تغییر">1405/03/10</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dialog-backdrop" data-state="new new-route">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
+    <h2 id="new-title" style="margin-block-start: 0">تیکت تازه</h2>
+    <div class="field" data-state="new"><label for="n-kind">نوع</label><select id="n-kind"><option selected>اشکال</option><option>تغییر نشانی</option><option>تأیید دستی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
+    <div class="field" data-state="new-route"><label for="n-kind-route">نوع</label><select id="n-kind-route"><option>اشکال</option><option selected>تغییر نشانی</option><option>تأیید دستی شماره</option><option>بازیابی حساب</option><option>بازگردانی پشتیبان</option><option>اشتراک و پرداخت</option><option>دسترسی پشتیبانی</option><option>دیگر</option></select></div>
+    <div data-state="new-route">
+      <div class="field"><label for="n-route">نشانی تازه</label><div class="route-input"><span class="prefix">buildinghub.example.org/</span><input id="n-route" class="ltr" value="sample-tower-north"></div><div class="hint">همان قاعده‌های نشانی. نشانی کنونی (<span class="ltr">/sample-tower</span>) به نشانی تازه هدایت می‌شود.</div></div>
+    </div>
+    <div class="field"><label for="n-subject">موضوع</label><input id="n-subject" value="خطا در صورت‌حساب واحد 7"></div>
+    <div class="field"><label for="n-body">شرح</label><textarea id="n-body" rows="4">صورت‌حساب آذر واحد 7 دو بار هزینهٔ آسانسور را نشان می‌دهد.</textarea></div>
+    <div class="field"><label for="n-files">پیوست‌ها <span class="hint">(تا 5 پرونده)</span></label><input id="n-files" type="file" multiple></div>
+    <div class="actions"><button type="button" data-go="list">انصراف</button><button class="primary" type="button" data-go="thread">فرستادن</button></div>
+  </div>
+</div>
+
+<div data-state="thread grant granted">
+  <p><a href="#" data-go="list">→ همهٔ تیکت‌ها</a></p>
+  <h1>تیکت 24: خطا در صورت‌حساب واحد 7</h1>
+  <p><span class="badge brand">در انتظار شما</span> اشکال · باز شده امروز 09:05</p>
+  <div class="message warning" role="status" data-state="granted">مدیر سامانه تا فردا 10:30 به این ساختمان دسترسی خواندنی دارد. هر صفحه‌ای که ببیند در گزارش رویدادهای ساختمان ثبت می‌شود. <button type="button" class="link">پس گرفتن دسترسی</button></div>
+  <ol class="thread">
+    <li class="mine"><div class="meta">مریم نمونه، امروز 09:05</div>صورت‌حساب آذر واحد 7 دو بار هزینهٔ آسانسور را نشان می‌دهد. <span class="small muted">(1 پیوست)</span></li>
+    <li><div class="meta">مدیر سامانه، امروز 10:20</div>برای دیدن صورت‌حساب به دسترسی خواندنی به ساختمان نیاز دارم. اگر موافقید، دسترسی پشتیبانی را برای یک روز بدهید.</li>
+  </ol>
+  <div class="field" style="margin-block-start: 1rem"><label for="reply">پاسخ</label><textarea id="reply" rows="3"></textarea></div>
+  <div class="actions" style="justify-content: start; flex-wrap: wrap"><button class="primary" type="button">فرستادن پاسخ</button><button type="button" data-go="grant">دادن دسترسی پشتیبانی</button><button type="button">بستن تیکت</button></div>
+</div>
+
+<div class="dialog-backdrop" data-state="grant">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="grant-title">
+    <h2 id="grant-title" style="margin-block-start: 0">دسترسی پشتیبانی</h2>
+    <p>مدیر سامانه می‌تواند همهٔ داده‌های این ساختمان را، فقط برای خواندن، ببیند. نمی‌تواند چیزی را تغییر دهد. هر بار که چیزی ببیند در گزارش رویدادهای ساختمان ثبت می‌شود و هر وقت بخواهید دسترسی را پس می‌گیرید. بی این دسترسی، پاسخ سامانه به او <code class="ltr">tenancy.support_access_required</code> است.</p>
+    <div class="field"><label for="g-hours">مدت</label><select id="g-hours"><option>1 ساعت</option><option>8 ساعت</option><option selected>24 ساعت</option><option>72 ساعت</option></select></div>
+    <div class="field"><label for="g-code">کد تأیید دومرحله‌ای</label><input id="g-code" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>
+    <div class="actions"><button type="button" data-go="thread">انصراف</button><button class="primary" type="button" data-go="granted">دادن دسترسی</button></div>
+  </div>
+</div>
+</main>
+</div>
+</body>
+</html>

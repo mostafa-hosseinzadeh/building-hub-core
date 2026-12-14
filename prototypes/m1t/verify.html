@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تأیید شمارهٔ همراه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="prompt bot-start bot-name bot-invites bot-signin not-own moved" data-label-prompt="ورود نخست در برنامه" data-label-bot-start="بازو: آغاز" data-label-bot-name="بازو: نام" data-label-bot-invites="بازو: دعوت‌ها" data-label-bot-signin="بازو: ورود به برنامه" data-label-not-own="شمارهٔ دیگری" data-label-moved="شماره جابه‌جا شد"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">من</span> <span data-state="prompt moved">مریم نمونه</span><span data-state="bot-start bot-name bot-invites bot-signin not-own">گفت‌وگو در بازو</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0023 FR-11، FR-12، AC-10، AC-11؛ R-0021 FR-15؛ ADR 0021 بند 2، 4 و 7. سامانه یک بازوی پیام‌رسان دارد (نخست در بله). کاربر با فرستادن شمارهٔ خودش با دکمهٔ «اشتراک شماره»، شماره را تأیید می‌کند؛ پیام‌رسان صاحب شماره را تضمین می‌کند. حالت‌های «بازو» گفت‌وگوی درون پیام‌رسان را نشان می‌دهند.</div>
+
+  <section class="card" data-state="prompt">
+    <h1>شمارهٔ همراهتان را تأیید کنید</h1>
+    <p>پیش از دیدن ساختمان‌ها، شمارهٔ <span class="ltr">+98 912 000 0102</span> را در بازوی BuildingHub تأیید کنید. پس از تأیید، هم در بازو و هم در این برنامه ساختمان‌هایتان را می‌بینید.</p>
+    <ol>
+      <li>بازو را باز کنید: <a class="ltr" href="#">https://ble.ir/buildinghub_bot</a></li>
+      <li>«آغاز» را بزنید و با دکمهٔ «اشتراک شماره»، شمارهٔ خودتان را بفرستید.</li>
+      <li>این صفحه خودبه‌خود به‌روز می‌شود.</li>
+    </ol>
+    <p class="muted small">شماره‌تان در پیام‌رسان دیگری است یا بازو را نمی‌توانید باز کنید؟ <a href="tickets.html">از مدیر سامانه بخواهید شماره را دستی تأیید کند.</a></p>
+    <div class="actions"><a class="button primary" href="#">باز کردن بازو</a></div>
+  </section>
+
+  <section class="card" data-state="bot-start bot-name bot-invites bot-signin not-own" aria-label="گفت‌وگوی بازو">
+    <h1>BuildingHub <span class="badge">بازو</span></h1>
+    <ol class="thread">
+      <li class="mine"><div class="meta">شما</div><span class="ltr">/start sample-tower</span></li>
+      <li><div class="meta">بازو</div>سلام! برج نمونه شما را به BuildingHub دعوت کرده است. برای تأیید شمارهٔ همراهتان دکمهٔ زیر را بزنید.<div class="actions" style="justify-content: start"><button type="button">اشتراک شماره</button></div></li>
+      <li class="mine" data-state="bot-name bot-invites bot-signin"><div class="meta">شما</div>[شمارهٔ همراه شما: <span class="ltr">+98 912 000 0103</span>]</li>
+      <li class="mine" data-state="not-own"><div class="meta">شما</div>[کارت تماس کس دیگری]</li>
+      <li data-state="not-own"><div class="meta">بازو</div>این شمارهٔ خود شما نیست. فقط با دکمهٔ «اشتراک شماره» شمارهٔ خودتان را بفرستید. (<code class="ltr">messaging.contact_not_own</code>)</li>
+      <li data-state="bot-name bot-invites bot-signin"><div class="meta">بازو</div>شماره تأیید شد. نامتان را درست بنویسید؛ ساختمان‌ها همین نام را می‌بینند.<div class="actions" style="justify-content: start"><button type="button">رضا آزمایشی</button><button type="button">نام دیگری می‌نویسم</button></div></li>
+      <li class="mine" data-state="bot-invites bot-signin"><div class="meta">شما</div>رضا آزمایشی</li>
+      <li data-state="bot-invites bot-signin"><div class="meta">بازو</div>دعوت‌های شما:
+        <ul>
+          <li><strong>برج نمونه</strong>، مالک واحد 5، با نام «رضا آزمایشی»</li>
+          <li><strong>مجتمع آزمایش</strong>، ساکن واحد 12، با نام «رضا آزمایشی»</li>
+        </ul>
+        اگر این‌ها شما نیستید، «نمی‌پذیرم» را بزنید.
+        <div class="actions" style="justify-content: start; flex-wrap: wrap"><button type="button">برج نمونه: می‌پذیرم</button><button type="button">برج نمونه: نمی‌پذیرم</button><button type="button">مجتمع آزمایش: می‌پذیرم</button><button type="button">مجتمع آزمایش: نمی‌پذیرم</button></div></li>
+      <li class="mine" data-state="bot-signin"><div class="meta">شما</div>برج نمونه: می‌پذیرم · مجتمع آزمایش: می‌پذیرم</li>
+      <li data-state="bot-signin"><div class="meta">بازو</div>عضو برج نمونه و مجتمع آزمایش شدید. حسابتان را همین‌جا می‌بینید. برای ورود به برنامهٔ وب، این پیوند را باز کنید (15 دقیقه اعتبار دارد و یک بار کار می‌کند؛ آنجا می‌توانید گذرواژه بگذارید):<br><a class="ltr" href="switcher.html">https://buildinghub.example.org/sign-in/once/…</a>
+        <div class="actions" style="justify-content: start"><button type="button">حساب من</button><button type="button">ورود به برنامهٔ وب</button></div></li>
+    </ol>
+  </section>
+
+  <section class="card" data-state="moved">
+    <h1>شمارهٔ همراهتان دیگر تأییدشده نیست</h1>
+    <div class="message warning" role="alert">شمارهٔ <span class="ltr">+98 912 000 0102</span> در 1405/09/21 در پیام‌رسان با حساب دیگری تأیید شد؛ یعنی پیام‌رسان آن شماره را به کس دیگری داده است. نشست‌ها و پیوند بازوی شما پایان یافت. عضویت‌ها و سوابقتان سر جایشان است.</div>
+    <p>شمارهٔ تازه‌تان را در بازو تأیید کنید تا دوباره به ساختمان‌هایتان دسترسی بگیرید. اگر شماره هنوز مال شماست، به مدیر سامانه تیکت بدهید.</p>
+    <div class="actions"><a class="button" href="tickets.html">تیکت به مدیر سامانه</a><a class="button primary" href="#">باز کردن بازو</a></div>
+  </section>
+</main>
+</body>
+</html>

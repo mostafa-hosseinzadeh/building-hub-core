@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اطلاعیه‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="admin compose manager" data-label-admin="فهرست" data-label-compose="اطلاعیهٔ تازه" data-label-manager="دید مدیر ساختمان"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <a class="building" href="switcher.html" data-state="manager">برج نمونه ▾</a>
+  <span class="spacer"></span>
+  <span class="user" data-state="admin compose"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <span class="user" data-state="manager"><span class="avatar" aria-hidden="true">من</span> مریم نمونه <span class="badge">مدیر ساختمان</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">افزودهٔ پذیرفته‌شدهٔ 9. مدیر سامانه برای همهٔ مدیران ساختمان‌ها (مثلاً زمان نگه‌داری یا تغییر قیمت) اطلاعیه می‌فرستد؛ در برنامه نشان داده و با ایمیل یا بازوی پیام‌رسان فرستاده می‌شود.</div>
+
+  <div data-state="admin compose">
+    <h1>اطلاعیه‌ها</h1>
+    <p><button type="button" class="primary" data-go="compose">اطلاعیهٔ تازه</button></p>
+    <table class="responsive">
+      <thead><tr><th>عنوان</th><th>برای</th><th>نمایش تا</th><th class="num">خوانده‌شده</th></tr></thead>
+      <tbody>
+        <tr><td data-label="عنوان">به‌روزرسانی جمعه شب</td><td data-label="برای">همهٔ مدیران ساختمان</td><td data-label="نمایش تا">1405/09/28</td><td class="num" data-label="خوانده‌شده">3 از 5</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dialog-backdrop" data-state="compose">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ann-title">
+      <h2 id="ann-title" style="margin-block-start: 0">اطلاعیهٔ تازه</h2>
+      <div class="field"><label for="an-title">عنوان</label><input id="an-title" value="به‌روزرسانی جمعه شب"></div>
+      <div class="field"><label for="an-body">متن</label><textarea id="an-body" rows="4">جمعه 1405/09/28 از ساعت 23 تا 24 سامانه برای به‌روزرسانی در دسترس نیست.</textarea></div>
+      <div class="row">
+        <div class="field"><label for="an-to">برای</label><select id="an-to"><option>همهٔ مدیران ساختمان</option><option>مدیران ساختمان‌های آزمایشی</option><option>همهٔ کاربران</option></select></div>
+        <div class="field"><label for="an-until">نمایش تا</label><input id="an-until" value="1405/09/28"></div>
+      </div>
+      <label class="checkbox"><input type="checkbox" checked> با ایمیل و بازوی پیام‌رسان هم فرستاده شود</label>
+      <div class="actions"><button type="button" data-go="admin">انصراف</button><button class="primary" type="button" data-go="admin">فرستادن</button></div>
+    </div>
+  </div>
+
+  <div data-state="manager">
+    <h1>برج نمونه</h1>
+    <div class="message info" role="status"><strong>به‌روزرسانی جمعه شب.</strong> جمعه 1405/09/28 از ساعت 23 تا 24 سامانه برای به‌روزرسانی در دسترس نیست. <button type="button" class="link">خواندم</button></div>
+    <p class="muted">اطلاعیه بالای همهٔ صفحه‌های مدیر نشان داده می‌شود تا «خواندم» زده شود یا زمانش بگذرد.</p>
+  </div>
+</main>
+</body>
+</html>

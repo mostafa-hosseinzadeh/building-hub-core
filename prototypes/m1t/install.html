@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نصب — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="welcome admin admin-error totp done closed" data-label-welcome="خوش‌آمد" data-label-admin="مدیر سامانه" data-label-admin-error="خطا در فرم" data-label-totp="تأیید دومرحله‌ای" data-label-done="پایان" data-label-closed="پس از نصب"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0023 FR-1, AC-1؛ ADR 0021. نصب فقط نخستین مدیر سامانه را می‌سازد؛ ساختمان‌ها را مدیر سامانه بعداً می‌سازد و برای هر کدام مدیر تعیین می‌کند. با <code>Setup:WizardEnabled</code> روشن است (پیش‌فرض) و کد راه‌اندازی نمی‌خواهد (تصمیم مالک، 2026-12-14؛ خطر K29). پس از ساخته شدن مدیر سامانه برای همیشه بسته می‌شود.</div>
+
+  <section class="card" data-state="welcome admin admin-error totp done">
+    <ol class="steps" aria-label="مراحل نصب">
+      <li data-state="admin admin-error totp done" class="done">خوش‌آمد</li>
+      <li data-state="welcome" aria-current="step">خوش‌آمد</li>
+      <li data-state="totp done" class="done">مدیر سامانه</li>
+      <li data-state="admin admin-error" aria-current="step">مدیر سامانه</li>
+      <li data-state="welcome">مدیر سامانه</li>
+      <li data-state="done" class="done">تأیید دومرحله‌ای</li>
+      <li data-state="totp" aria-current="step">تأیید دومرحله‌ای</li>
+      <li data-state="welcome admin admin-error">تأیید دومرحله‌ای</li>
+      <li data-state="done" aria-current="step">پایان</li>
+      <li data-state="welcome admin admin-error totp">پایان</li>
+    </ol>
+
+    <div data-state="welcome">
+      <h1>نصب BuildingHub</h1>
+      <p>این سامانه هنوز مدیر سامانه ندارد. با این راهنما نخستین مدیر سامانه را می‌سازید. مدیر سامانه نصب را اداره می‌کند: ساختمان‌ها را می‌سازد، برای هر ساختمان مدیر تعیین می‌کند، تیکت‌ها را پاسخ می‌دهد و اشتراک‌ها را می‌پذیرد. اطلاعات خود ساختمان‌ها را مدیر هر ساختمان وارد می‌کند.</p>
+      <div class="message warning" role="note"><strong>همین حالا نصب را کامل کنید.</strong> تا وقتی مدیر سامانه ساخته نشده، هر کسی که این نشانی را باز کند می‌تواند مدیر سامانه شود. اگر سایت پیش از نصب در دسترس همه بوده، <code class="ltr">Setup__WizardEnabled=false</code> را بگذارید و مدیر سامانه را با فرمان <code class="ltr">--create-admin</code> روی سرور بسازید.</div>
+      <div class="actions"><button class="primary" type="button" data-go="admin">شروع</button></div>
+    </div>
+
+    <div data-state="admin admin-error">
+      <h1>مدیر سامانه</h1>
+      <p class="muted">شخص با شمارهٔ همراهش شناخته می‌شود؛ همین شماره نام ورود است.</p>
+      <div class="message error" role="alert" data-state="admin-error">فرم دو خطا دارد. آن‌ها را درست کنید و دوباره بفرستید.</div>
+      <div class="row">
+        <div class="field"><label for="a-first">نام</label><input id="a-first" value="مدیر"></div>
+        <div class="field"><label for="a-last">نام خانوادگی</label><input id="a-last" value="سامانهٔ نمونه"></div>
+      </div>
+      <div class="row">
+        <div class="field" data-state="admin"><label for="a-mobile">شمارهٔ همراه</label><input id="a-mobile" class="ltr" inputmode="tel" value="0912 000 0100"></div>
+        <div class="field" data-state="admin-error"><label for="a-mobile-e">شمارهٔ همراه</label><input id="a-mobile-e" class="ltr" inputmode="tel" value="912 000" aria-invalid="true" aria-describedby="a-mobile-err"><div class="error-text" id="a-mobile-err">شمارهٔ همراه کامل نیست؛ مانند 0912 000 0100.</div></div>
+        <div class="field"><label for="a-national">کد ملی <span class="hint">(اختیاری)</span></label><input id="a-national" class="ltr" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="a-email">ایمیل <span class="hint">(اختیاری؛ برای بازیابی گذرواژه)</span></label><input id="a-email" class="ltr" type="email" value="admin@example.org"></div>
+      <div class="row">
+        <div class="field" data-state="admin"><label for="a-pass">گذرواژه</label><input id="a-pass" type="password" value="xxxxxxxxxxxxxxxx"></div>
+        <div class="field" data-state="admin-error"><label for="a-pass-e">گذرواژه</label><input id="a-pass-e" type="password" value="xxxxxx" aria-invalid="true" aria-describedby="a-pass-err"><div class="error-text" id="a-pass-err">گذرواژه دست‌کم 12 نویسه باشد.</div></div>
+        <div class="field"><label for="a-pass2">تکرار گذرواژه</label><input id="a-pass2" type="password" value="xxxxxxxxxxxxxxxx"></div>
+      </div>
+      <div class="actions"><button type="button" data-go="welcome">قبلی</button><button class="primary" type="button" data-go="totp">ساختن مدیر سامانه</button></div>
+    </div>
+
+    <div data-state="totp">
+      <h1>تأیید دومرحله‌ای</h1>
+      <p>مدیر سامانه همیشه با کد برنامهٔ احراز هویت وارد می‌شود. همان صفحهٔ <a href="../m1/totp-enrolment.html">فعال‌سازی تأیید دومرحله‌ای</a> M1 اینجا نشان داده می‌شود.</p>
+      <div class="actions"><button class="primary" type="button" data-go="done">فعال شد</button></div>
+    </div>
+
+    <div data-state="done">
+      <h1>نصب کامل شد</h1>
+      <p>مدیر سامانه ساخته شد و این صفحه دیگر باز نمی‌شود.</p>
+      <h2>گام‌های بعدی</h2>
+      <ol>
+        <li><strong>بازوی پیام‌رسان را در <a href="platform.html">تنظیمات سامانه</a> وصل کنید</strong> و شمارهٔ خودتان را در آن تأیید کنید. بی بازو، هیچ کاربری نمی‌تواند شماره‌اش را تأیید کند و به ساختمانش دسترسی بگیرد.</li>
+        <li><strong>مدیر سامانهٔ دوم بسازید.</strong> اگر برنامهٔ احراز هویت تنها مدیر سامانه گم شود، فقط با فرمان روی سرور می‌توان آن را بازگرداند.</li>
+        <li>قیمت اشتراک، دورهٔ آزمایشی و مهلت پرداخت را در <a href="billing.html">اشتراک‌ها</a> بگذارید.</li>
+        <li>نخستین ساختمان را در <a href="buildings.html">ساختمان‌ها</a> بسازید، مدیرش را با نام و شمارهٔ همراه ثبت کنید و پیوند بازو را برایش بفرستید.</li>
+      </ol>
+      <div class="actions"><a class="button primary" href="buildings.html">رفتن به ساختمان‌ها</a></div>
+    </div>
+  </section>
+
+  <section class="card" data-state="closed">
+    <h1>صفحه پیدا نشد</h1>
+    <p>نشانی <span class="ltr">/setup</span> پس از نصب پاسخ 404 می‌دهد. <a href="../m1/login.html">ورود</a></p>
+  </section>
+</main>
+</body>
+</html>

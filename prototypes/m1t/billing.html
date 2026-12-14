@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراک‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="claims accept reject settings" data-label-claims="پرداخت‌های در انتظار" data-label-accept="پذیرفتن" data-label-reject="رد" data-label-settings="تنظیمات"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <span class="spacer"></span>
+  <span class="user"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="منوی اصلی">
+  <div class="group">سامانه</div>
+  <a href="buildings.html">ساختمان‌ها</a>
+  <a href="admin-tickets.html">تیکت‌ها</a>
+  <a href="feedback.html">بازخوردها</a>
+  <a href="billing.html" aria-current="page">اشتراک‌ها</a>
+  <a href="announcements.html">اطلاعیه‌ها</a>
+  <a href="platform.html">تنظیمات سامانه</a>
+  <div class="group">حساب من</div>
+  <a href="../m1/account.html">تنظیمات من</a>
+</nav>
+<main>
+<div class="proto-note">R-0026 FR-1 تا FR-5، FR-7، FR-9. پرداخت‌ها در جدول‌های Billing خود سامانه ثبت می‌شوند، نه در دفتر حساب‌های ساختمان.</div>
+
+<div data-state="claims accept reject">
+  <h1>اشتراک‌ها</h1>
+  <p><button type="button" class="link" data-go="settings">تنظیمات قیمت و دوره‌ها</button></p>
+  <h2>پرداخت‌های در انتظار</h2>
+  <table class="responsive">
+    <thead><tr><th>ساختمان</th><th>دوره</th><th class="num">واحد</th><th class="num">باید</th><th class="num">پرداخت‌شده</th><th>تاریخ و پیگیری</th><th><span class="sr-only">کارها</span></th></tr></thead>
+    <tbody>
+      <tr><td data-label="ساختمان">برج نمونه</td><td data-label="دوره">سالانه، از 1406/01/01</td><td class="num" data-label="واحد">24</td><td class="num" data-label="باید">26,400,000</td><td class="num" data-label="پرداخت‌شده">26,400,000</td><td data-label="پیگیری">1405/09/23 · <span class="ltr">123456789012</span> · <a href="#">رسید</a></td><td data-label="کار"><button type="button" class="primary" data-go="accept">پذیرفتن</button> <button type="button" data-go="reject">رد</button></td></tr>
+      <tr><td data-label="ساختمان">مجتمع آزمایش</td><td data-label="دوره">ماهانه</td><td class="num" data-label="واحد">60</td><td class="num" data-label="باید">6,000,000</td><td class="num" data-label="پرداخت‌شده">5,000,000</td><td data-label="پیگیری">1405/09/22 · <span class="ltr">987654321098</span> · <a href="#">رسید</a></td><td data-label="کار"><button type="button" data-go="accept">پذیرفتن</button> <button type="button" data-go="reject">رد</button></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dialog-backdrop" data-state="accept">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="acc-title">
+    <h2 id="acc-title" style="margin-block-start: 0">پذیرفتن پرداخت برج نمونه</h2>
+    <p>دورهٔ سالانه از 1406/01/01 تا 1406/12/29 فعال می‌شود. رسید برای مدیر ساختمان ساخته می‌شود و او آگاه می‌شود.</p>
+    <label class="checkbox"><input type="checkbox" checked> واریز را در حساب گرداننده دیدم.</label>
+    <div class="actions"><button type="button" data-go="claims">انصراف</button><button class="primary" type="button" data-go="claims">پذیرفتن</button></div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" data-state="reject">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rej-title">
+    <h2 id="rej-title" style="margin-block-start: 0">رد یا درخواست اطلاعات</h2>
+    <div class="field"><label for="rej-reason">دلیل (به مدیر ساختمان نشان داده می‌شود)</label><textarea id="rej-reason" rows="3">مبلغ واریزی 1,000,000 ریال کمتر از هزینهٔ دوره است.</textarea></div>
+    <div class="actions"><button type="button" data-go="claims">انصراف</button><button type="button">درخواست اطلاعات بیشتر</button><button class="primary danger" type="button">رد</button></div>
+  </div>
+</div>
+
+<div data-state="settings">
+  <p><a href="#" data-go="claims">→ پرداخت‌های در انتظار</a></p>
+  <h1>تنظیمات اشتراک</h1>
+  <section class="card">
+    <label class="checkbox"><input type="checkbox" checked> ساختمان‌ها اشتراک لازم دارند</label>
+    <p class="small muted">برای ساختمان‌های جداگانه در صفحهٔ هر ساختمان قابل خاموش کردن است.</p>
+    <h2>قیمت هر واحد (ریال)</h2>
+    <table class="responsive">
+      <thead><tr><th>دوره</th><th>فعال</th><th class="num">قیمت هر واحد</th></tr></thead>
+      <tbody>
+        <tr><td data-label="دوره">ماهانه</td><td data-label="فعال"><input type="checkbox" checked aria-label="ماهانه فعال"></td><td class="num" data-label="قیمت"><input class="ltr" inputmode="numeric" value="100,000" aria-label="قیمت ماهانه هر واحد"></td></tr>
+        <tr><td data-label="دوره">سه‌ماهه</td><td data-label="فعال"><input type="checkbox" checked aria-label="سه‌ماهه فعال"></td><td class="num" data-label="قیمت"><input class="ltr" inputmode="numeric" value="300,000" aria-label="قیمت سه‌ماهه هر واحد"></td></tr>
+        <tr><td data-label="دوره">سالانه</td><td data-label="فعال"><input type="checkbox" checked aria-label="سالانه فعال"></td><td class="num" data-label="قیمت"><input class="ltr" inputmode="numeric" value="1,100,000" aria-label="قیمت سالانه هر واحد"></td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">قیمت تازه برای دوره‌هایی است که پس از امروز آغاز می‌شوند؛ مدیران ساختمان‌ها با اطلاعیه آگاه می‌شوند.</p>
+    <div class="row">
+      <div class="field"><label for="s-free">رایگان برای کمتر از (واحد فعال)</label><input id="s-free" inputmode="numeric" value="6"><div class="hint">خالی یعنی بی گزینهٔ رایگان.</div></div>
+      <div class="field"><label for="s-trial">دورهٔ آزمایشی (روز)</label><input id="s-trial" inputmode="numeric" value="30"></div>
+      <div class="field"><label for="s-grace">مهلت پس از پایان (روز)</label><input id="s-grace" inputmode="numeric" value="7"></div>
+    </div>
+    <div class="field"><label for="s-account">حساب واریز که به مدیران نشان داده می‌شود</label><input id="s-account" class="ltr" value="IR00 0000 0000 0000 0000 0000 00"></div>
+    <div class="actions"><button class="primary" type="button">ذخیره</button></div>
+  </section>
+</div>
+</main>
+</div>
+</body>
+</html>

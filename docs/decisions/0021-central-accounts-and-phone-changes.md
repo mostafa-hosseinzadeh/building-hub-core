@@ -1,39 +1,46 @@
-# 0021 — Parties, central accounts, building memberships and phone-number changes
+# 0021 — Building people, verified persons, building memberships and phone-number changes
 
-- **Status:** accepted (2026-12-14)
+- **Status:** accepted (2026-12-14), revised and accepted 2026-12-14 after the M1T prototype review
 - **Date:** 2026-12-14
 - **Deciders:** Project owner
 - **Requirements:** R-0023, R-0027, R-0002, R-0003 (FR-2, FR-5, FR-8 to FR-10), R-0004, R-0020, R-0021
-- **Amends:** ADR 0018 (phone as identity), R-0003 FR-9
+- **Amends:** ADR 0018 (phone as identity, bot-only accounts), R-0003 FR-2 and FR-9
 
 ## Context
 
-The owner decided (2026-12-14) that:
+The first version of this decision (2026-12-14) made every natural person a central record identified by mobile number, shared by all buildings. Any manager could create or edit it. That needed rules for who may change a shared name or number, and administrator tickets for numbers that changed hands, because the system sends no SMS and could not tell who holds a number.
 
-- user accounts live in one central table shared by all buildings;
-- a person is identified by their mobile number; the national code is part of their identity but is not required;
-- individuals are shared between buildings, as resident, owner, manager, auditor or service provider, with the same person data as users have;
-- companies are kept per building, and managers find them by name;
-- a manager cannot search people across buildings, but when adding someone whose mobile number is known, the existing record is reused;
-- when a number changes hands, the manager records the person's new number, which may create a new person and account.
+At the prototype review (2026-12-14), the owner changed the model:
 
-The system sends no SMS, so it cannot prove by itself who holds a number. Shared records written by managers of different buildings can fail in these ways:
+- a person a manager adds is kept **in that building**, with a mobile number that is **not verified**; the manager edits the name and number freely;
+- a person becomes a **central (verified) person** only by verifying their own mobile through the platform's **messenger bot**. On first sign-in, a user is asked to connect to the bot to verify;
+- the platform starts with **one bot**. Verification gives the user access to the bot and the web app, and shows them their buildings;
+- the manager gets **bot links** to send to people;
+- people **without a mobile** stay as tenure holders in the building, with no account and no central person;
+- names are stored in the building, and the manager may edit them **until the person is linked** through verification;
+- a user may **decline** a building; the manager may invite them again. Until the person accepts, the apartment owner is an unverified person of the building, which the manager edits;
+- when a manager enters a mobile that a verified person holds, the manager sees that person's name (as in the first version), with a lookup limit of **60 a day**, which the administrator may change.
+
+The messenger itself verifies the number: a contact shared through the bot's contact button belongs to the messenger account that sends it (ADR 0018). This is the proof of holding the number that the first version lacked.
+
+Faults to guard against:
 
 | # | Fault | Effect |
 | --- | --- | --- |
-| 1 | A manager changes a shared person's mobile to a number they control, then issues a reset code | Account takeover, including the person's roles in other buildings and possibly the administrator |
-| 2 | Building A edits the name, mobile or national code of a person also known in building B | B's records and the person's sign-in change without B's or the person's consent |
-| 3 | A recycled number already belongs to an old person; the new holder is "added" by that number | The new holder is merged with the old person and could reach the old person's data |
-| 4 | Adding by mobile shows the existing record | Anyone with manager rights can learn the name behind a number (limited enumeration) |
-| 5 | The new number already belongs to another person | Two people merged, or a duplicate created silently |
-| 6 | The old account keeps sessions, messenger links and reset codes after the number is reassigned | The previous holder, or the new one, keeps access they should not have |
+| 1 | A manager changes a person's mobile to a number they control and gains access to that person's account | Account takeover, including roles in other buildings |
+| 2 | Building A edits a person also known to building B | B's records change without B's or the person's consent |
+| 3 | A recycled number: the new holder verifies it and is shown an invitation meant for the old holder | The new holder reaches the old holder's data in that building |
+| 4 | Entering a mobile shows the name of the verified person who holds it | Anyone with manager rights can learn the name behind a number (limited enumeration) |
+| 5 | A verified person's number moves to someone else in the messenger | The old holder's account follows the number to a stranger |
+| 6 | The old holder keeps sessions and bot links after the number moved | The previous holder keeps access they should not have, or the new one gains it |
 | 7 | Two managers record different details for the same person | Last write wins on a shared record |
 | 8 | A person removed from a building keeps a session in it | Access after removal |
+| 9 | The messenger cannot be reached from the server, or a person has no messenger account | Nobody new can get access |
 
 ## Options considered
 
-1. **Managers edit shared records freely** (R-0003 FR-9 as written) — Bad: faults 1, 2, 3, 6 and 7.
-2. **Shared identity, building-owned links, access only with the holder's consent, changes to shared identity only by the holder, by the only building that uses it, or by the administrator** — Good: no manager action can take over an account or change another building's records unseen. Bad: a number that changed hands sometimes needs an administrator ticket.
+1. **Shared central people that managers create and edit** (the first version) — Bad: needed edit rights on shared records (faults 1, 2, 7), name disclosure for every reuse, and administrator tickets for every number that changed hands.
+2. **Building-owned people; a central person only through the holder's own verification in the bot; a building links to it only when the person accepts** — Good: managers never touch a shared record; proof of the number comes from the messenger; a moved number is detected by the messenger account that shares it. Bad: access depends on the bot (fault 9), and a person's details are typed again in each building until they accept.
 3. **Verify every number by SMS** — Rejected: SMS is out of scope (paid notifications).
 
 ## Decision
@@ -41,62 +48,75 @@ The system sends no SMS, so it cannot prove by itself who holds a number. Shared
 Option 2.
 
 1. **Records.**
-   - `Parties.Party` holds identity, with a kind:
-     - **Real** (a natural person, حقیقی). Central, with no `TenantId`, identified by mobile number. It holds the first name, last name, mobile and an optional national code (validated, unique when given). The name is the user's person data: accounts show it and do not keep their own copy.
-     - **Legal** (a company or organisation, حقوقی). Kept per building, with a `TenantId`. It holds the name and an optional national ID. Duplicates are accepted.
-   - `Access.UserAccount` holds credentials: password, TOTP, optional email and user name. It links to one Real party, whose name and mobile are the account's person data.
-   - `People.BuildingParty (TenantId, PartyId)` is the building's own link to a party. It carries the building's notes, contact details, bank identifiers (R-0020), payment details (R-0027) and service categories (R-0027). Tenures, co-owners, headcounts and expenses all point to it. History therefore stays with the building whatever happens to the shared record.
-   - `Tenancy.Membership (TenantId, UserId, Status)` gives an account access to a building: `Pending`, `Active` or `Removed`. Roles per building attach to it (ADR 0020).
-2. **Real parties without a mobile number.** Past owners in an import (R-0015) or people whose number is unknown can be recorded as Real parties kept in one building (`TenantId` set). When a mobile is added, the manager either links to the existing shared party with that number or makes this one shared.
-3. **Adding a person by mobile reuses the existing record.** The manager enters the mobile number.
-   - **If a Real party has that number**, the building links to it, and the manager sees its name and whether a national code is recorded (not the code itself). Nothing about other buildings, roles, accounts or contact details is shown. This disclosure is accepted to allow reuse (fault 4). It is limited: lookups are by exact number only, never by name; there are at most 30 a day per manager; and each one is audited.
-   - **If the name the manager expected differs**, they choose "not this person" (point 6) instead of linking.
-   - **If no party has the number**, a new one is created.
-   - **Access is separate from linking.** Giving the person access (membership, roles) is an invitation that the account holder accepts: by signing in, by sharing their own contact in a messenger bot (ADR 0018), or with a code the manager hands over. If the person has no account, accepting creates one. Unaccepted invitations expire after 14 days.
-4. **Who may change shared identity** of a Real party:
-   - **First and last name** (owner's decision, 2026-12-14). Three people may change it:
-     - the administrator;
-     - the creator manager: the active manager of the building that first recorded the party, even when other buildings link to it;
-     - the person themself, through a messenger bot linked to that mobile number. The bot sends a message to the messenger account linked to the number (linked by sharing their own contact, ADR 0018), and the person answers in that chat with the new name and confirms it. Only the holder of the number can answer there.
+   - `People.BuildingParty` (tenant-owned) is a building's own record of a person or company, with a kind:
+     - **Real** (a natural person, حقیقی): first name, last name, optional mobile (not verified), optional national code (validated; not unique across the building's records, but a duplicate is warned about).
+     - **Legal** (a company or organisation, حقوقی): name, optional national ID; duplicates accepted.
 
-     Every name change is audited, with the old and new name. Other buildings linked to the party see a "name changed" notice on it for 30 days, and the person is told through their linked bots. Fault 2 is accepted for names only, limited to one building's manager, and visible to everyone affected.
-   - **Mobile and national code**:
-     - the holder of the linked account, after signing in (a new mobile is proven by sharing their contact in a linked bot, or through an administrator ticket);
-     - the manager of a building, only while the party has no account and is linked to no other building;
-     - otherwise the administrator, on a ticket.
+     It also carries the building's notes, contact details, bank identifiers (R-0020), payment details (R-0027) and service categories (R-0027). Tenures, co-owners, headcounts and expenses all point to it, so history stays with the building whatever happens to a person. A Real record may be **linked** to one verified person (`PersonId`); the link is set only when that person accepts (point 4).
+   - `Identity.Person` (central, no `TenantId`) is a **verified person**: verified mobile (unique), first and last name, optional national code (unique when given), and the messenger account that verified the mobile. It exists only through verification (point 2).
+   - `Access.UserAccount` holds credentials: password, TOTP, optional email and user name. It belongs to one verified person, whose name and mobile are the account's person data. The administrator created by the installation wizard (R-0023 FR-1) or `--create-admin` gets an account with an unverified mobile, and verifies it like everyone else once the bot is set up.
+   - `Tenancy.Membership (TenantId, UserId, Status)` gives an account access to a building: `Invited`, `Active`, `Declined` or `Removed`. Roles in the building come from the linked record's tenures and from role assignments (ADR 0020).
+2. **Verification through the platform bot.**
+   - The platform has one bot at the start, on **Bale** (owner's decision, 2026-12-14); Telegram may follow in M4B. It is set up by the administrator (token, user name, webhook); the full bot features remain in M4B (R-0021).
+   - A person opens the bot from a link (sent by the manager, shown on the site, or found by name) and shares their own contact with the contact button. A contact that is not the sender's own is refused (R-0021 AC-2).
+   - If no verified person holds the number, a verified person and an account are created. The bot asks for the first and last name, prefilled from the building records that hold the number, when there is exactly one such name. The bot then offers a one-time sign-in link for the web app (valid 15 minutes), where the person may set a password and, if they wish, an email.
+   - A web account that is not verified yet (the first administrator; accounts from M1) is asked at sign-in to verify through the bot before it sees any building. Privileged roles also enter a TOTP code in the bot (ADR 0018).
+   - **Fallback (fault 9):** the administrator may verify a person's mobile by hand, on a ticket, after checking it outside the system (for example in person or by a call to that number). This is audited as a manual verification.
+3. **Adding a person in a building.** The manager enters the name, and the mobile if known.
+   - **If a verified person holds that mobile**, the manager sees that person's name, not the national code, buildings, roles or contacts (fault 4, accepted). Lookups are by exact number only, never by name; each one is audited; each manager may make 60 a day, a limit the administrator changes in the platform settings (`tenancy.lookup_limit`). The manager chooses "this person", which prefills the name, or "not this person", which records the person without the mobile and tells the manager to check the number.
+   - **Otherwise** the record is created with the number unverified.
+   - **People without a mobile** stay records of the building: they hold tenures but get no invitation, account or verified person.
+4. **Invitations and linking.**
+   - An unlinked Real record with a mobile and a role in the building (owner, resident, manager, auditor; or a manager named by the administrator) is an **invitation** to whoever verifies that mobile. The manager sends the person the bot link; the link carries only the building's route as a greeting hint, never anything that identifies or authorizes.
+   - After verifying, the person sees their invitations in the bot and on the site, each with the building, the role and **the name the building recorded**, and accepts or declines each one.
+   - **Accepting** links the record to the verified person and makes the membership `Active`. If the recorded name and the verified name differ after Persian letter normalisation (ی/ي, ک/ك, spaces and half-spaces), access waits for the manager's confirmation, and the manager sees both names (fault 3).
+   - **Declining** keeps the record unlinked and editable by the manager. The membership becomes `Declined`, and the manager may invite again, which shows the invitation once more.
+   - Invitations stay open until accepted, declined or withdrawn; they are not shown to anyone who has not verified the number.
+5. **Who may change what.**
+   - **Unlinked records:** the building's manager changes the name, mobile and national code freely; it is the building's own data (faults 2 and 7 cannot occur).
+   - **Linked records:** the building shows the verified person's name and mobile, and the manager cannot change them. The verified person changes their own name on the site or in the bot (R-0021 FR-14), and their mobile only by verifying the new number in the bot; the administrator may correct a name on a ticket. Each change is audited and shown to the linked buildings for 30 days as a "name changed" notice (fault 1 cannot occur: no manager edits a verified record).
+   - The building keeps its own last copy of the name, so the record still reads correctly if it is unlinked later.
+6. **"This number no longer belongs to this person"** is a building action on a linked or unlinked record:
+   - a link and the membership are removed at once (fault 8); the record keeps its history and tenures;
+   - the manager enters the new number, and the record becomes an invitation for that number.
+7. **A number that moved in the messenger** (faults 5 and 6). When a contact with a verified number is shared by a messenger account other than the one that verified it, the messenger has given the number to someone else:
+   - the number moves to the new sharer, who becomes a new verified person with no links;
+   - the old person keeps their account, links and memberships, but their mobile becomes unverified, their sessions and bot links end, and their pending sign-in and reset links are revoked; they sign in with password or email and verify their new number;
+   - the old person's buildings see "mobile no longer verified" on the link;
+   - invitations already accepted by the old person are not offered to the new holder.
 
-   This settles faults 1 and 7 and keeps fault 2 to names. When a building cannot edit the shared record, it keeps its own contact details on its `BuildingParty`.
-5. **Reset codes.** A manager may issue a reset code only for an account whose only active membership is in that manager's building and that holds no privileged role anywhere. Otherwise only the administrator issues it, through a ticket (fault 1).
-6. **"This number no longer belongs to this person"** is a building action:
-   - the building's membership of the old account is removed, with immediate effect (fault 8);
-   - the building keeps its `BuildingParty`, history and tenures, marked "number lost";
-   - the manager records the new number: it links to the party that holds it, or creates one (point 3), and the building's `BuildingParty` is moved to that party, with the move audited;
-   - the shared record of the old number is not changed by the manager.
-
-   If someone else now holds the old number, the manager raises a **number-release ticket**. The administrator then marks the number released on the old party and account:
-   - its sessions and messenger links end, and outstanding reset codes are revoked (fault 6);
-   - the number is free for a new party (faults 3 and 5);
-   - the old account keeps its password and TOTP, so its holder can still sign in by user name or email and verify a new number.
-7. **Merging duplicates.**
-   - **Real parties:** the administrator merges two Real parties or accounts after the person proves both, or after both buildings' managers agree. Links and memberships move to the survivor, and the merge is audited in every chain involved.
-   - **Legal parties:** the building's manager merges its own duplicate companies.
-8. **Uniqueness.** The mobile is unique among Real parties whose number is not released (a filtered unique index). The national code is unique when given. Released numbers are kept in the audit log.
-9. **Notice and audit.** Each event (linking, invitation, identity edit, release, reset, merge) is audited in the tenant's chain and in the platform chain. The person is told on their next sign-in and through linked bots. A manager sees only their own building's side.
-10. **Sessions.** Authorization checks the active membership on every request, and a membership change updates the security stamp, so removal takes effect at once.
+   A change of number inside the same messenger account (the messenger's own "change number") updates the verified mobile.
+8. **Password reset** is done in the bot (a one-time link sent to the verified person's chat), or by email if the account has one. Managers no longer issue invitation codes or reset codes, and no longer create accounts (R-0003 FR-2, R-0021 FR-3 superseded). The administrator resets privileged accounts on a ticket.
+9. **Merging duplicates.**
+   - A manager merges duplicate records of their own building, Real or Legal; tenures and links move to the survivor, audited.
+   - The administrator merges two verified persons (for example after a move to a new messenger account) after the person proves both in one session; links and memberships move to the survivor, audited in every chain involved.
+10. **Notice and audit.** Every lookup, invitation, acceptance, decline, confirmation, verification, number move, identity edit, reset and merge is audited in the tenant's chain and in the platform chain. The person is told in the bot and at the next sign-in. A manager sees only their own building's side.
+11. **Sessions.** Authorization checks the active membership on every request, and a membership or verification change updates the security stamp, so removal takes effect at once.
 
 ## Consequences
 
 Easy:
 
-- one person is one record across buildings, whether owner, resident, manager, auditor or provider;
-- no manager action can take over an account or silently change another building's records;
-- a recycled number is caught by the name shown on linking.
+- no manager action can change a verified person, take over an account or change another building's records;
+- each building keeps complete, editable records of everyone, with or without a mobile, and of past owners;
+- proof of holding a number comes from the messenger, and a number that moved is detected without a ticket;
+- no codes are passed on by hand.
 
 Harder:
 
-- linking shows the name behind a mobile number (accepted, limited and audited);
-- a lost number may need an administrator ticket;
-- the M1 `People.Person` records become parties with building links in step T.3;
-- R-0002, R-0003 FR-2, FR-5 and FR-9, R-0020 and ADR 0018 change wording accordingly.
+- the bot is needed for anyone to get access: its basic part (contact-share verification, invitations, sign-in and reset links) moves from M4B into M1T, with the spike for the chosen messenger (risk K31);
+- a person's details are typed again in every building until they accept;
+- entering a mobile shows the verified name behind it (accepted, limited and audited);
+- the M1 `People.Person` records become building records in step T.3, unlinked; M1 accounts verify on their next sign-in;
+- R-0002, R-0003 FR-2, FR-5 and FR-9, R-0020, R-0021 FR-3 and FR-4, and ADR 0018 change wording accordingly.
 
-Accounts stay optional (R-0003 FR-1): a party without an account works as before.
+Accounts stay optional (R-0003 FR-1): a building record without an account works as before.
+
+## Revision history
+
+| Date | Change | Agreed by |
+| --- | --- | --- |
+| 2026-12-14 | Accepted: shared Real parties keyed by mobile | Project owner |
+| 2026-12-14 | Names on the shared party, editable by the administrator, the creating building's manager and the person in the bot | Project owner |
+| 2026-12-14 | Revised after the prototype review: people kept per building and unverified; central verified persons only through the platform bot; linking on acceptance; lookup limit 60, set by the administrator | Owner's decisions |
+| 2026-12-14 | Bale for the platform bot; name-mismatch confirmation, number move in the messenger, manual verification, no manager codes and the single bot link accepted | Project owner |

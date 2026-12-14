@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازخورد — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="m1t.css">
+<script src="../m1/proto.js"></script>
+</head>
+<body>
+<div class="proto-bar" data-states="form sent mine admin admin-item" data-label-form="فرستادن" data-label-sent="فرستاده شد" data-label-mine="بازخوردهای من" data-label-admin="دید مدیر سامانه" data-label-admin-item="پاسخ مدیر سامانه"></div>
+<header class="top-bar">
+  <span class="title">BuildingHub</span>
+  <a class="building" href="switcher.html" title="جابه‌جایی ساختمان" data-state="form sent mine">برج نمونه ▾</a>
+  <span class="spacer"></span>
+  <span class="user" data-state="form sent mine"><span class="avatar" aria-hidden="true">زن</span> زهرا نمونه <span class="badge">ساکن</span></span>
+  <span class="user" data-state="admin admin-item"><span class="avatar" aria-hidden="true">مس</span> مدیر سامانهٔ نمونه <span class="badge">مدیر سامانه</span></span>
+  <a href="../m1/login.html">خروج</a>
+</header>
+<main class="medium">
+  <div class="proto-note">R-0024 FR-5، AC-3. هر کاربر واردشده، در هر نقشی، برای مدیر سامانه بازخورد می‌فرستد. درخواست ساکنان و مالکان از مدیر ساختمانشان بیرون از برنامه می‌ماند (تصمیم مالک، 2026-12-14). داده‌های ساختمان خودبه‌خود پیوست نمی‌شود.</div>
+
+  <section class="card" data-state="form sent">
+    <h1>بازخورد به گردانندهٔ BuildingHub</h1>
+    <p class="muted">ایده، اشکال یا قدردانی دربارهٔ خود برنامه. برای کارهای ساختمان (پرداخت، صورت‌حساب، سکونت) با مدیر ساختمانتان تماس بگیرید.</p>
+    <div class="message success" role="status" data-state="sent">بازخوردتان فرستاده شد. پاسخ را در «بازخوردهای من» می‌بینید.</div>
+    <fieldset class="plain" style="border: 0; padding: 0; margin: 0 0 1rem">
+      <legend>نوع</legend>
+      <label class="checkbox"><input type="radio" name="kind" checked> ایده</label>
+      <label class="checkbox"><input type="radio" name="kind"> اشکال</label>
+      <label class="checkbox"><input type="radio" name="kind"> قدردانی</label>
+    </fieldset>
+    <div class="field"><label for="f-body">پیام</label><textarea id="f-body" rows="4">کاش صورت‌حساب را بشود در بازوی بله هم دید.</textarea></div>
+    <label class="checkbox"><input type="checkbox" checked> نشانی همین صفحه همراه شود (<span class="ltr">/sample-tower/my-home</span>)</label>
+    <div class="field"><label for="f-shot">تصویر صفحه <span class="hint">(اختیاری)</span></label><input id="f-shot" type="file" accept="image/*"></div>
+    <div class="actions"><button type="button" data-go="mine">بازخوردهای من</button><button class="primary" type="button" data-go="sent">فرستادن</button></div>
+  </section>
+
+  <div data-state="mine">
+    <h1>بازخوردهای من</h1>
+    <ol class="thread">
+      <li class="mine"><div class="meta">ایده، امروز</div>کاش صورت‌حساب را بشود در بازوی بله هم دید.</li>
+      <li class="mine"><div class="meta">اشکال، 1405/08/30 · <span class="badge ok">پاسخ داده شد</span></div>تاریخ‌ها در گوشی بریده می‌شوند.
+        <div class="meta" style="margin-block-start: 0.5rem">پاسخ مدیر سامانه:</div>درست شد؛ از نسخهٔ 1.2 برطرف است. ممنون!</li>
+    </ol>
+    <p><button type="button" class="link" data-go="form">بازخورد تازه</button></p>
+  </div>
+
+  <div data-state="admin admin-item">
+    <h1>بازخوردها</h1>
+    <div class="toolbar">
+      <div><label for="fa-kind">نوع</label><select id="fa-kind"><option>همه</option><option>ایده</option><option>اشکال</option><option>قدردانی</option></select></div>
+      <div><label for="fa-state">وضعیت</label><select id="fa-state"><option>بی‌پاسخ</option><option>همه</option></select></div>
+    </div>
+    <table class="responsive">
+      <thead><tr><th>نوع</th><th>پیام</th><th>از</th><th>صفحه</th><th>زمان</th></tr></thead>
+      <tbody>
+        <tr><td data-label="نوع">ایده</td><td data-label="پیام"><a href="#" data-go="admin-item">کاش صورت‌حساب را بشود در بازوی بله…</a></td><td data-label="از">ساکن، برج نمونه</td><td data-label="صفحه"><span class="ltr">/my-home</span></td><td data-label="زمان">امروز</td></tr>
+        <tr><td data-label="نوع">اشکال</td><td data-label="پیام"><a href="#" data-go="admin-item">دکمهٔ ذخیره در تنظیمات…</a></td><td data-label="از">مدیر ساختمان، مجتمع آزمایش</td><td data-label="صفحه"><span class="ltr">/settings</span></td><td data-label="زمان">دیروز</td></tr>
+      </tbody>
+    </table>
+    <section class="card" data-state="admin-item" style="margin-block-start: 1rem">
+      <h2 style="margin-block-start: 0">ایده از ساکن برج نمونه</h2>
+      <p>کاش صورت‌حساب را بشود در بازوی بله هم دید.</p>
+      <p class="small muted">نام فرستنده فقط به مدیر سامانه نشان داده می‌شود: زهرا نمونه.</p>
+      <div class="field"><label for="fa-reply">پاسخ</label><textarea id="fa-reply" rows="2">در برنامهٔ M5 هست.</textarea></div>
+      <div class="actions" style="justify-content: start"><button class="primary" type="button">فرستادن پاسخ</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
