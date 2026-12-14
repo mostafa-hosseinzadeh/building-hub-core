@@ -1,0 +1,137 @@
+@using System.Globalization
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* A new or corrected ownership or residency (R-0002 FR-2 to FR-4, AC-1, AC-2), from prototypes/m1/apartment.html. *@
+<ModalDialog Open="true" Title="@Title" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    <ProblemBar Problem="_problem" />
+    @if (_tried && Draft.Kind == TenureKind.Ownership && Draft.CoOwners.Count > 0 && Draft.ShareTotal != 100)
+    {
+      <div class="message-block" role="alert">
+        <FluentMessageBar Intent="MessageBarIntent.Error">@L["SharesTotalNow", NumberText.Format(Draft.ShareTotal)]</FluentMessageBar>
+      </div>
+    }
+    <div class="row">
+      <DateField Label="@L["From"]" @bind-Value="Draft.FromDate" Required="true"
+                 Error="@(ProblemText.Required(_tried, Draft.FromDate, L) ?? Field("fromDate"))" />
+      <DateField Label="@L["ToOptional"]" @bind-Value="Draft.ToDate" Hint="@L["EmptyMeansOpen"]" Error="@Field("toDate")" />
+    </div>
+    @if (Draft.Kind == TenureKind.Ownership)
+    {
+      <fieldset class="plain">
+        <legend>@L["OwnersAndShares"]</legend>
+        @for (var i = 0; i < Draft.CoOwners.Count; i++)
+        {
+          var index = i;
+          var row = Draft.CoOwners[index];
+          <div class="row co-owner">
+            <div class="grow-3">
+              <ChoiceField TValue="long?" Label="@L["Owner"]" @bind-Value="row.PersonId" Items="PersonChoices" Text="PersonName" Required="true"
+                           Error="@(ProblemText.Required(_tried, row.PersonId, L) ?? Field($"coOwners[{index}].personId"))" />
+            </div>
+            <div class="grow-1">
+              <TextField Label="@L["SharePercent"]" @bind-Value="row.Share" Ltr="true" InputMode="TextInputMode.Decimal" Required="true"
+                         Error="@(ProblemText.Required(_tried, row.Share, L) ?? Building.ApartmentDraft.NumberError(row.Share, false, L) ?? Field($"coOwners[{index}].sharePercent"))" />
+            </div>
+            @if (Draft.CoOwners.Count > 1)
+            {
+              <button type="button" class="link-button danger" @onclick="() => Draft.CoOwners.RemoveAt(index)"
+                      aria-label="@L["RemoveOwnerN", (index + 1).ToString(CultureInfo.InvariantCulture)]">@L["Remove"]</button>
+            }
+          </div>
+        }
+        <p>
+          <button type="button" class="link-button" @onclick="AddCoOwner">@L["AddCoOwner"]</button>
+          <span class="muted small" style="margin-inline-start: 1rem" aria-live="polite">@L["ShareTotal", NumberText.Format(Draft.ShareTotal)]</span>
+        </p>
+        @if (Field("coOwners") is { } coOwnersError)
+        {
+          <p class="error-text">@coOwnersError</p>
+        }
+      </fieldset>
+      @if (Draft.IsNew)
+      {
+        <FluentCheckbox @bind-Value="Draft.OwnerOccupied" Label="@L["OwnerOccupied"]" />
+        <p class="small muted">@L["OwnerOccupiedHint"]</p>
+      }
+    }
+    else
+    {
+      <ChoiceField TValue="long?" Label="@L["ContactOptional"]" @bind-Value="Draft.ContactPersonId" Items="ContactChoices" Text="ContactName"
+                   Hint="@L["ContactHint", ApartmentNumber]" Error="@Field("contactPersonId")" />
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public TenureDraft Draft { get; set; } = default!;
+
+    [Parameter, EditorRequired] public long ApartmentId { get; set; }
+
+    [Parameter, EditorRequired] public string ApartmentNumber { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<PersonSummary> Persons { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private string Title => L[(Draft.IsNew ? "New" : "Correct") + Draft.Kind + "Title", ApartmentNumber];
+
+    private IEnumerable<long?> PersonChoices => Persons.Select(p => (long?)p.Id);
+
+    private IEnumerable<long?> ContactChoices => PersonChoices.Prepend(null);
+
+    private string PersonName(long? id) => Persons.FirstOrDefault(p => p.Id == id)?.DisplayName ?? L["ChoosePerson"];
+
+    private string ContactName(long? id) => id is null ? L["NoContact"] : PersonName(id);
+
+    private string? Field(string name) => ProblemText.ForField(_problem, name, L);
+
+    private void AddCoOwner()
+    {
+        var rest = 100 - Draft.ShareTotal;
+        Draft.CoOwners.Add(new CoOwnerDraft { Share = rest > 0 ? NumberText.Format(rest) : null });
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || !Draft.IsValid)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        ApiProblem? problem;
+        if (Draft.Id is { } id)
+        {
+            problem = (await Api.UpdateTenureAsync(id, Draft.ToUpdateRequest())).Problem;
+        }
+        else
+        {
+            problem = (await Api.CreateTenureAsync(Draft.ToCreateRequest(ApartmentId))).Problem;
+        }
+
+        _busy = false;
+        _problem = problem;
+        if (problem is null)
+        {
+            await OnSaved.InvokeAsync();
+        }
+    }
+}

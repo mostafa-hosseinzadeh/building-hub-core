@@ -1,0 +1,371 @@
+@page "/occupancy"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* One apartment's owners, residents, headcount and vacant periods on one page with a timeline (R-0002 FR-2 to FR-6,
+   FR-8; AC-1, AC-2, AC-4, AC-5), from prototypes/m1/apartment.html. The auditor and past managers read it. *@
+<PageTitle>@L["NavOccupancy"]</PageTitle>
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+  <LoadView Loading="_apartmentsLoading" Problem="_apartmentsProblem" OnRetry="LoadApartmentsAsync" IsEmpty="@(_apartments.Count == 0)">
+    <Empty>
+      <h1>@L["NavOccupancy"]</h1>
+      <div class="card"><p>@L["NoApartmentsForOccupancy"]</p></div>
+    </Empty>
+    <ChildContent>
+      <div class="toolbar">
+        <div>
+          <ChoiceField TValue="long" Label="@L["Apartment"]" Value="_apartmentId" ValueChanged="ApartmentChangedAsync"
+                       Items="_apartments.Select(a => a.Id)" Text="@(id => _apartments.First(a => a.Id == id).Number)" />
+        </div>
+        <div class="grow"></div>
+        @if (CanEdit && _apartment is not null)
+        {
+          <FluentButton OnClick="() => OpenTenure(TenureDraft.New(TenureKind.Ownership, DefaultFrom))">@L["NewOwnership"]</FluentButton>
+          <FluentButton OnClick="() => OpenTenure(TenureDraft.New(TenureKind.Residency, DefaultFrom))">@L["NewResidency"]</FluentButton>
+          <FluentButton OnClick="() => OpenPeriod(headcount: true)">@L["AddHeadcount"]</FluentButton>
+          <FluentButton OnClick="() => OpenPeriod(headcount: false)">@L["AddVacancy"]</FluentButton>
+        }
+      </div>
+
+      @if (_apartment is { } apartment)
+      {
+        <h1>@L["ApartmentTitle", apartment.Number]</h1>
+        @if (_message is not null)
+        {
+          <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+        }
+        <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+          <section class="card" aria-labelledby="timeline-title">
+            <h2 id="timeline-title" class="dialog-title">@L["Timeline"]</h2>
+            <div class="toolbar">
+              <div>
+                <ChoiceField TValue="string" Label="@L["Range"]" Value="_range" ValueChanged="RangeChangedAsync" Items="RangeChoices"
+                             Text="@(r => r == "all" ? L["RangeAll"].Value : L["RangeYear", DateText.Year(Today)].Value)" />
+              </div>
+            </div>
+            @if (_timeline is not null)
+            {
+              <OccupancyTimeline Range="_timeline" Lanes="Lanes()" />
+            }
+            <p class="small muted">@L["TimelineLegend"]</p>
+          </section>
+
+          <h2>@L["Ownership"]</h2>
+          <TenureTable Tenures="Of(TenureKind.Ownership)" CanEdit="CanEdit" OnCorrect="t => OpenTenure(TenureDraft.From(t))" OnEnd="OpenEnd" Empty="@L["NoOwnership"]" />
+
+          <h2>@L["Residency"]</h2>
+          <TenureTable Tenures="Of(TenureKind.Residency)" CanEdit="CanEdit" OnCorrect="t => OpenTenure(TenureDraft.From(t))" OnEnd="OpenEnd" Empty="@L["NoResidency"]" />
+
+          <div class="row">
+            <section>
+              <h2>@L["Headcount"]</h2>
+              @if (_headcounts.Count == 0)
+              {
+                <p class="muted">@L["NoHeadcount"]</p>
+              }
+              else
+              {
+                <table class="data">
+                  <thead>
+                    <tr>
+                      <th scope="col">@L["From"]</th>
+                      <th scope="col">@L["To"]</th>
+                      <th scope="col" class="num">@L["PersonCount"]</th>
+                      @if (CanEdit) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var headcount in _headcounts)
+                    {
+                      <tr>
+                        <td>@DateText.Format(headcount.FromDate)</td>
+                        <td>@DateText.Format(headcount.ToDate)</td>
+                        <td class="num">@NumberText.Format(headcount.Count)</td>
+                        @if (CanEdit)
+                        {
+                          <td><button type="button" class="link-button" @onclick="() => OpenPeriod(true, headcount)">@L["Correct"]</button></td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+            <section>
+              <h2>@L["VacantPeriods"]</h2>
+              @if (_vacancies.Count == 0)
+              {
+                <p class="muted">@L["NoVacancy"]</p>
+              }
+              else
+              {
+                <table class="data">
+                  <thead>
+                    <tr>
+                      <th scope="col">@L["From"]</th>
+                      <th scope="col">@L["To"]</th>
+                      <th scope="col">@L["Note"]</th>
+                      @if (CanEdit) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach (var vacancy in _vacancies)
+                    {
+                      <tr>
+                        <td>@DateText.Format(vacancy.FromDate)</td>
+                        <td>@DateText.Format(vacancy.ToDate)</td>
+                        <td>@(vacancy.Note ?? DateText.Missing)</td>
+                        @if (CanEdit)
+                        {
+                          <td><button type="button" class="link-button" @onclick="() => OpenPeriod(false, vacancy: vacancy)">@L["Correct"]</button></td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+          </div>
+        </LoadView>
+
+        @if (_tenureDraft is not null)
+        {
+          <TenureDialog Draft="_tenureDraft" ApartmentId="apartment.Id" ApartmentNumber="@apartment.Number" Persons="_persons"
+                        OnClose="() => _tenureDraft = null" OnSaved="() => SavedAsync(TenureSavedKey())" />
+        }
+        @if (_period is { } period)
+        {
+          <PeriodDialog Headcount="period.Headcount" ExistingHeadcount="period.ExistingHeadcount" ExistingVacancy="period.ExistingVacancy"
+                        ApartmentId="apartment.Id" ApartmentNumber="@apartment.Number" DefaultFrom="Today"
+                        OnClose="() => _period = null" OnSaved="PeriodSavedAsync" />
+        }
+        <ModalDialog Open="@(_ending is not null)" Title="@EndTitle" OnClose="() => _ending = null" Busy="_busy">
+          <ChildContent>
+            <ProblemBar Problem="_endProblem" />
+            <DateField Label="@L["LastDay"]" @bind-Value="_endDate" Required="true" Hint="@L["LastDayIncluded"]"
+                       Error="@(ProblemText.Required(_endTried, _endDate, L) ?? ProblemText.ForField(_endProblem, "toDate", L))" />
+            <p class="small muted">@L["EndTenureNote"]</p>
+          </ChildContent>
+          <Actions>
+            <FluentButton OnClick="() => _ending = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="EndAsync" Loading="_busy" Disabled="_busy">@L["End"]</FluentButton>
+          </Actions>
+        </ModalDialog>
+      }
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private static readonly string[] RangeChoices = ["all", "year"];
+
+    private IReadOnlyList<ApartmentSummary> _apartments = [];
+    private IReadOnlyList<PersonSummary> _persons = [];
+    private IReadOnlyList<TenureSummary> _tenures = [];
+    private IReadOnlyList<HeadcountItem> _headcounts = [];
+    private IReadOnlyList<VacancyItem> _vacancies = [];
+    private IReadOnlyList<OccupancySegment> _segments = [];
+    private ApartmentSummary? _apartment;
+    private long _apartmentId;
+    private Timeline? _timeline;
+    private string _range = "all";
+    private TenureDraft? _tenureDraft;
+    private (bool Headcount, HeadcountItem? ExistingHeadcount, VacancyItem? ExistingVacancy)? _period;
+    private TenureSummary? _ending;
+    private DateOnly? _endDate;
+    private string? _message;
+    private bool _apartmentsLoading = true;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _endTried;
+    private ApiProblem? _apartmentsProblem;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _endProblem;
+
+    [SupplyParameterFromQuery(Name = "apartment")] public long? ApartmentQuery { get; set; }
+
+    private bool CanEdit => Session.Has(Role.Manager);
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private DateOnly DefaultFrom => Session.Building?.GoLiveDate is { } goLive && goLive > Today ? goLive : Today;
+
+    private string EndTitle => _ending is { } t ? L[t.Kind == TenureKind.Ownership ? "EndOwnershipTitle" : "EndResidencyTitle", TenureTitle.Format(t, L)] : string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadApartmentsAsync();
+        if (CanEdit)
+        {
+            _persons = await LoadPersonsAsync();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_apartments.Count > 0)
+        {
+            await SelectAsync(ApartmentQuery);
+        }
+    }
+
+    private async Task LoadApartmentsAsync()
+    {
+        _apartmentsLoading = true;
+        var result = await Api.ListApartmentsAsync(active: null, page: 1, pageSize: 200);
+        _apartmentsLoading = false;
+        _apartmentsProblem = result.Problem;
+        _apartments = result.Value?.Items ?? [];
+        await SelectAsync(ApartmentQuery);
+    }
+
+    // People to choose from as owners and contacts; a building has far fewer than a few pages of them.
+    private async Task<IReadOnlyList<PersonSummary>> LoadPersonsAsync()
+    {
+        var persons = new List<PersonSummary>();
+        for (var page = 1; page <= 20; page++)
+        {
+            var result = await Api.ListPersonsAsync(null, page, 200);
+            if (result.Value is not { } list)
+            {
+                break;
+            }
+
+            persons.AddRange(list.Items);
+            if (persons.Count >= list.Total || list.Items.Count == 0)
+            {
+                break;
+            }
+        }
+
+        return persons;
+    }
+
+    private async Task SelectAsync(long? id)
+    {
+        var apartment = _apartments.FirstOrDefault(a => a.Id == id) ?? _apartments.FirstOrDefault();
+        if (apartment is null || apartment.Id == _apartment?.Id)
+        {
+            return;
+        }
+
+        (_apartment, _apartmentId, _message) = (apartment, apartment.Id, null);
+        await LoadAsync();
+    }
+
+    private async Task ApartmentChangedAsync(long id)
+    {
+        Navigation.NavigateTo($"occupancy?apartment={id}", replace: true);
+        await SelectAsync(id);
+    }
+
+    private async Task RangeChangedAsync(string? range)
+    {
+        _range = range ?? "all";
+        await LoadSegmentsAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var id = _apartmentId;
+        _loading = true;
+        var tenures = Api.ListTenuresAsync(id, personId: null);
+        var headcounts = Api.ListHeadcountsAsync(id);
+        var vacancies = Api.ListVacanciesAsync(id);
+        var (t, h, v) = (await tenures, await headcounts, await vacancies);
+        if (id != _apartmentId)
+        {
+            return;
+        }
+
+        _loadProblem = t.Problem ?? h.Problem ?? v.Problem;
+        _tenures = t.Value?.Items ?? [];
+        _headcounts = (h.Value ?? []).OrderBy(x => x.FromDate).ToList();
+        _vacancies = (v.Value ?? []).OrderBy(x => x.FromDate).ToList();
+        await LoadSegmentsAsync();
+        _loading = false;
+    }
+
+    private async Task LoadSegmentsAsync()
+    {
+        _timeline = _range == "year"
+            ? Timeline.Year(Today)
+            : Timeline.Covering(
+                _tenures.Select(t => t.FromDate).Concat(_headcounts.Select(h => h.FromDate)).Concat(_vacancies.Select(v => v.FromDate)),
+                _tenures.Select(t => t.ToDate).Concat(_headcounts.Select(h => h.ToDate)).Concat(_vacancies.Select(v => v.ToDate)).OfType<DateOnly>(),
+                Today);
+        var result = await Api.GetOccupancyAsync(_apartmentId, _timeline.From, _timeline.To);
+        _segments = result.Value?.Segments ?? [];
+        _loadProblem ??= result.Problem;
+    }
+
+    private IReadOnlyList<TenureSummary> Of(TenureKind kind) => _tenures.Where(t => t.Kind == kind).OrderBy(t => t.FromDate).ToList();
+
+    private IReadOnlyList<TimelineLane> Lanes()
+    {
+        var range = _timeline!;
+        TimelineBar? Tenure(TenureSummary t)
+        {
+            var title = TenureTitle.Format(t, L);
+            return range.Bar(t.FromDate, t.ToDate, title, $"{title}: {DateText.Format(t.FromDate)} – {DateText.Format(t.ToDate)}");
+        }
+
+        return
+        [
+            new(L["Ownership"], Of(TenureKind.Ownership).Select(Tenure).OfType<TimelineBar>().ToList()),
+            new(L["Residency"], Of(TenureKind.Residency).Select(Tenure).OfType<TimelineBar>().ToList()),
+            new(L["Headcount"], _headcounts
+                .Select(h => range.Bar(h.FromDate, h.ToDate, L["PersonsN", NumberText.Format(h.Count)], $"{DateText.Format(h.FromDate)} – {DateText.Format(h.ToDate)}", vacant: h.Count == 0))
+                .OfType<TimelineBar>().ToList()),
+            new(L["Vacant"], _segments.Where(s => s.IsVacant)
+                .Select(s => range.Bar(s.FromDate, s.ToDate, string.Empty, $"{L["Vacant"]}: {DateText.Format(s.FromDate)} – {DateText.Format(s.ToDate)}", vacant: true))
+                .OfType<TimelineBar>().ToList()),
+        ];
+    }
+
+    private void OpenTenure(TenureDraft draft) => (_tenureDraft, _message) = (draft, null);
+
+    private void OpenPeriod(bool headcount, HeadcountItem? existingHeadcount = null, VacancyItem? vacancy = null) =>
+        (_period, _message) = ((headcount, existingHeadcount, vacancy), null);
+
+    private void OpenEnd(TenureSummary tenure) => (_ending, _endDate, _endProblem, _endTried, _message) = (tenure, Today, null, false, null);
+
+    private string TenureSavedKey() => _tenureDraft?.Kind == TenureKind.Ownership ? "OwnershipSaved" : "ResidencySaved";
+
+    private Task PeriodSavedAsync() => SavedAsync(_period?.Headcount == true ? "HeadcountSaved" : "VacancySaved");
+
+    private async Task SavedAsync(string messageKey)
+    {
+        (_tenureDraft, _period, _ending) = (null, null, null);
+        await LoadAsync();
+        _message = L[messageKey];
+    }
+
+    private async Task EndAsync()
+    {
+        _endTried = true;
+        if (_busy || _endDate is null || _ending is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _endProblem = null;
+        var result = await Api.EndTenureAsync(_ending.Id, new EndTenureRequest(_endDate.Value));
+        _busy = false;
+        _endProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            await SavedAsync("TenureEnded");
+        }
+    }
+}

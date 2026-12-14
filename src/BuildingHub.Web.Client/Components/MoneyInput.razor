@@ -4,7 +4,7 @@
 @inject IStringLocalizer<Strings> L
 
 @* An amount in whole rials. Accepts Persian, Arabic-Indic and Western digits and common separators; shows the
-   value grouped with the digits of the current language (R-0018). *@
+   value grouped, in Western digits (R-0018, ADR 0019). *@
 <FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
                  InputMode="TextInputMode.Numeric" AutoComplete="off"
                  Message="@(_invalid ? L["InvalidAmount"].Value : null)"
@@ -24,8 +24,6 @@
 
     [Parameter] public string InputId { get; set; } = "amount-" + Guid.NewGuid().ToString("N")[..8];
 
-    private static bool UsePersianDigits => UiLanguage.IsPersian;
-
     protected override void OnParametersSet()
     {
         if (_initialised && Value == _lastValue)
@@ -35,7 +33,7 @@
 
         _initialised = true;
         _lastValue = Value;
-        _text = Value is { } v ? MoneyText.Format(v, UsePersianDigits) : string.Empty;
+        _text = Value is { } v ? MoneyText.Format(v) : string.Empty;
         _invalid = false;
     }
 
@@ -50,7 +48,7 @@
         else if (MoneyText.TryParse(_text, out var rials))
         {
             value = rials;
-            _text = MoneyText.Format(rials, UsePersianDigits);
+            _text = MoneyText.Format(rials);
         }
         else
         {

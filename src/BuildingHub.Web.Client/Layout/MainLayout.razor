@@ -1,57 +1,60 @@
 @inherits LayoutComponentBase
-@using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
 @inject IStringLocalizer<Strings> L
 @inject NavigationManager Navigation
-@inject BuildingHub.Web.Client.Theming.TeamsTheme Theme
+@inject SessionState Session
 
-@* The document is right-to-left Persian (index.html); English pages set their own language and direction here. *@
-<div class="shell" lang="@Language" dir="@(RightToLeft ? "rtl" : "ltr")">
-  <header class="top-bar">
-    <span class="app-title">@L["AppTitle"]</span>
-    <span class="top-actions">
-      <button type="button" class="top-link" aria-pressed="@(_dark ? "true" : "false")" @onclick="ToggleDarkModeAsync">
-        @(_dark ? L["LightMode"] : L["DarkMode"])
-      </button>
-      <a class="top-link" href="@OtherLanguageUrl" lang="@(RightToLeft ? "en" : "fa")" @onclick="SwitchLanguage" @onclick:preventDefault>@L["SwitchLanguage"]</a>
-    </span>
-  </header>
-  <main class="page">
-    @Body
-  </main>
+@* The signed-in shell: top bar, menu by role and the page. Sends visitors to setup, sign-in or TOTP enrolment
+   first; the server refuses the calls anyway, this only saves a page of errors. *@
+<div class="shell">
+  <a class="skip-link" href="@SkipHref">@L["SkipToContent"]</a>
+  <TopBar />
+  @if (Session.LoadProblem is { } problem)
+  {
+    <main class="page" id="content"><ProblemBar Problem="problem" OnRetry="Reload" /></main>
+  }
+  else if (_redirecting)
+  {
+    <main class="page" id="content"><p class="muted" role="status">@L["Loading"]</p></main>
+  }
+  else
+  {
+    <div class="layout">
+      <NavMenu />
+      <main class="page" id="content">@Body</main>
+    </div>
+  }
 </div>
 
 <FluentProviders />
 
 @code {
-    private bool _dark;
+    private bool _redirecting;
 
-    private static string Language => UiLanguage.Code;
+    private string SkipHref => Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0] + "#content";
 
-    private static bool RightToLeft => UiLanguage.IsPersian;
-
-    private string OtherLanguageUrl => Navigation.GetUriWithQueryParameter("lang", RightToLeft ? "en" : "fa");
-
-    // The Teams theme in light or dark; the system setting until the user chooses (stored by Fluent UI in this
-    // browser only). The per-user preference arrives in milestone 1.
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnParametersSet()
     {
-        if (!firstRender)
+        _redirecting = false;
+        if (Session.LoadProblem is not null || Session.Session is not { } session)
         {
             return;
         }
 
-        await Theme.ApplyAsync();
-        _dark = await Theme.IsDarkAsync();
-        StateHasChanged();
+        var target = session switch
+        {
+            { SetupRequired: true } => "setup",
+            { IsAuthenticated: false } => "login?returnUrl=" + Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri)),
+            { TotpEnrolmentRequired: true } => "account/totp",
+            _ => null,
+        };
+        if (target is not null)
+        {
+            _redirecting = true;
+            Navigation.NavigateTo(target, replace: true);
+        }
     }
 
-    private async Task ToggleDarkModeAsync()
-    {
-        _dark = !_dark;
-        await Theme.SetDarkAsync(_dark);
-    }
-
-    // The language is chosen at startup, so switching reloads the page instead of navigating inside it.
-    private void SwitchLanguage() => Navigation.NavigateTo(OtherLanguageUrl, forceLoad: true);
+    private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 }

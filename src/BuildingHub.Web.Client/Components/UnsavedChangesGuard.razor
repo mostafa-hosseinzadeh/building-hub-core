@@ -1,0 +1,19 @@
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject BrowserPage Browser
+
+@* Asks before leaving a form with unsaved changes, inside the app and when closing the tab (FE-16). *@
+<NavigationLock ConfirmExternalNavigation="Dirty" OnBeforeInternalNavigation="OnBeforeNavigationAsync" />
+
+@code {
+    [Parameter] public bool Dirty { get; set; }
+
+    private async Task OnBeforeNavigationAsync(LocationChangingContext context)
+    {
+        if (Dirty && !await Browser.ConfirmAsync(L["UnsavedChanges"]))
+        {
+            context.PreventNavigation();
+        }
+    }
+}

@@ -1,0 +1,86 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+@inject SessionState Session
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Theming.TeamsTheme Theme
+
+<header class="top-bar">
+  <span class="app-title">@L["AppTitle"]</span>
+  @if (Session.Building is { } building)
+  {
+    <span class="building-name">@building.Name</span>
+  }
+  <span class="spacer"></span>
+  <button type="button" class="top-link" aria-pressed="@(_dark ? "true" : "false")" @onclick="ToggleDarkModeAsync">@L["DarkMode"]</button>
+  @if (Session.IsAuthenticated)
+  {
+    <span class="user">
+      <span class="avatar" aria-hidden="true">@Initials</span>
+      <span class="user-name">@Session.Session!.DisplayName</span>
+      @if (MainRole is { } role)
+      {
+        <span class="role-badge">@L["Role." + role]</span>
+      }
+    </span>
+    <button type="button" class="top-link" disabled="@_signingOut" @onclick="SignOutAsync">@L["SignOut"]</button>
+  }
+  else
+  {
+    <a class="top-link" href="@OtherLanguageUrl" lang="@(UiLanguage.IsPersian ? "en" : "fa")" @onclick="SwitchLanguage" @onclick:preventDefault>@L["SwitchLanguage"]</a>
+  }
+</header>
+
+@code {
+    private bool _dark;
+    private bool _signingOut;
+
+    private static readonly Role[] RoleOrder = [Role.Administrator, Role.Manager, Role.IncomingManager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident];
+
+    private Role? MainRole => RoleOrder.Cast<Role?>().FirstOrDefault(r => Session.Has(r!.Value));
+
+    private string Initials
+    {
+        get
+        {
+            var words = (Session.Session?.DisplayName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return string.Concat(words.Take(2).Select(w => w[0]));
+        }
+    }
+
+    private string OtherLanguageUrl => Navigation.GetUriWithQueryParameter("lang", UiLanguage.IsPersian ? "en" : "fa");
+
+    // The Teams theme in light or dark: the system setting until the user chooses, stored by Fluent UI in this browser.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await Theme.ApplyAsync();
+        _dark = await Theme.IsDarkAsync();
+        StateHasChanged();
+    }
+
+    private async Task ToggleDarkModeAsync()
+    {
+        _dark = !_dark;
+        await Theme.SetDarkAsync(_dark);
+    }
+
+    // The language is chosen at startup, so switching reloads the page.
+    private void SwitchLanguage() => Navigation.NavigateTo(OtherLanguageUrl, forceLoad: true);
+
+    private async Task SignOutAsync()
+    {
+        _signingOut = true;
+        await Api.LogoutAsync();
+        // A reload reads the new session and its antiforgery token, and drops everything the page held.
+        Navigation.NavigateTo("login", forceLoad: true);
+    }
+}

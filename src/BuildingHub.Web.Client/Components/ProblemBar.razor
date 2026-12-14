@@ -1,0 +1,33 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The error of a failed load or submission, at the top of the form or page (FE-14, FE-15). Field errors show next to
+   their fields; this bar then says to look at them. *@
+@if (Problem is not null)
+{
+  <div class="problem-bar" role="alert">
+    <FluentMessageBar Intent="MessageBarIntent.Error">
+      @ProblemText.For(Problem, L)
+      @if (ChildContent is not null)
+      {
+        <span class="problem-extra">@ChildContent</span>
+      }
+      @if (OnRetry.HasDelegate)
+      {
+        <FluentButton Appearance="ButtonAppearance.Transparent" Size="ButtonSize.Small" OnClick="OnRetry">@L["Retry"]</FluentButton>
+      }
+    </FluentMessageBar>
+  </div>
+}
+
+@code {
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>Shown when set: reloads what failed (reads only; a failed submission is sent again by the user).</summary>
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    /// <summary>More text or an action after the message, such as a link to fix the cause.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

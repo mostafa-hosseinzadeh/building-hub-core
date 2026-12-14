@@ -17,8 +17,14 @@ internal static class AccessSetup
     private const string SignedInAtItem = "bh.signed_in_at";
     private static readonly TimeSpan AbsoluteSessionLifetime = TimeSpan.FromDays(7);
 
-    public static IServiceCollection AddBuildingHubAccess(this IServiceCollection services)
+    /// <summary>
+    /// Adds sign-in, sessions, antiforgery and authorization. Cookies are Secure with the <c>__Host-</c> prefix (ASVS
+    /// V3.4). Only in Development do they follow the request, so the local stack works over plain HTTP: browsers refuse
+    /// a <c>__Host-</c> cookie that is not Secure, so there the prefix is dropped too (owner's approval, 2026-12-14).
+    /// </summary>
+    public static IServiceCollection AddBuildingHubAccess(this IServiceCollection services, bool development = false)
     {
+        var cookies = new CookieRules(development);
         services.AddHttpContextAccessor();
         services.AddScoped<IRequestContext, RequestContext>();
 
@@ -48,7 +54,7 @@ internal static class AccessSetup
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.ConfigureApplicationCookie(options =>
         {
-            ConfigureCookie(options, "__Host-bh-session");
+            cookies.Configure(options, "bh-session");
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             options.SlidingExpiration = true;
             options.Events.OnSigningIn = context =>
@@ -73,7 +79,7 @@ internal static class AccessSetup
         });
         services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, options =>
         {
-            ConfigureCookie(options, "__Host-bh-2fa");
+            cookies.Configure(options, "bh-2fa");
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
         });
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
@@ -81,9 +87,9 @@ internal static class AccessSetup
         services.AddAntiforgery(options =>
         {
             options.HeaderName = AntiforgeryHeader;
-            options.Cookie.Name = "__Host-bh-af";
+            options.Cookie.Name = cookies.Name("bh-af");
             options.Cookie.SameSite = SameSiteMode.Strict;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SecurePolicy = cookies.SecurePolicy;
         });
 
         services.AddAuthorization(options => options.AddBuildingHubPolicies());
@@ -94,11 +100,20 @@ internal static class AccessSetup
         return services;
     }
 
-    private static void ConfigureCookie(CookieAuthenticationOptions options, string name)
+    private sealed record CookieRules(bool Development)
+    {
+        public CookieSecurePolicy SecurePolicy => Development ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+
+        public string Name(string name) => Development ? name : "__Host-" + name;
+
+        public void Configure(CookieAuthenticationOptions options, string name) => ConfigureCookie(options, Name(name), SecurePolicy);
+    }
+
+    private static void ConfigureCookie(CookieAuthenticationOptions options, string name, CookieSecurePolicy securePolicy)
     {
         options.Cookie.Name = name;
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = securePolicy;
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Cookie.Path = "/";
         // The API answers with problems; never redirect to a login page.

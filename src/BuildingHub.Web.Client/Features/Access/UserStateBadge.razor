@@ -1,0 +1,21 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Whether the account can sign in: locked out, invited (no password yet) or active (R-0003 FR-2, FR-6). *@
+@if (User.IsLockedOut)
+{
+  <span class="badge off">@L["LockedOut"]</span>
+}
+else if (!User.HasPassword)
+{
+  <span class="badge">@L["Invited"]</span>
+}
+else
+{
+  <span class="badge ok">@L["Active"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public UserSummary User { get; set; } = default!;
+}

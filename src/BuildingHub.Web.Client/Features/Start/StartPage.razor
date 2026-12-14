@@ -1,0 +1,21 @@
+@page "/"
+@using BuildingHub.Web.Client.Layout
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The start address leads to the first page of the user's menu. The layout sends visitors to setup or sign-in. *@
+<PageTitle>@L["AppTitle"]</PageTitle>
+<p class="muted" role="status">@L["Loading"]</p>
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (Session.Session is { IsAuthenticated: true, TotpEnrolmentRequired: false })
+        {
+            Navigation.NavigateTo(Menu.Home(Session.Roles), replace: true);
+        }
+    }
+}

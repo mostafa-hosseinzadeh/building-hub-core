@@ -14,7 +14,7 @@ public sealed class TenureTitleTests
     [Theory]
     [Trait("AC", "R-0002.AC-4")]
     [InlineData("en", "Resident of apartment 5")]
-    [InlineData("fa", "ساکن واحد ۵")]
+    [InlineData("fa", "ساکن واحد 5")]
     public void A_residency_without_a_contact_is_titled_by_its_apartment(string language, string expected)
     {
         using var context = new Context(language);

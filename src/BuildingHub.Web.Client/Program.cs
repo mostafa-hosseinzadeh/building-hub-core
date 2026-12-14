@@ -1,5 +1,8 @@
 using System.Globalization;
+using BuildingHub.Contracts.Access;
 using BuildingHub.Web.Client;
+using BuildingHub.Web.Client.Api;
+using BuildingHub.Web.Client.Session;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -12,14 +15,45 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddFluentUIComponents();
 builder.Services.AddLocalization();
 builder.Services.AddScoped<BuildingHub.Web.Client.Theming.TeamsTheme>();
+// Each call has its own timeout in ApiClient, so the HttpClient's own limit is switched off.
+builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = Timeout.InfiniteTimeSpan });
+builder.Services.AddScoped<ApiClient>();
+builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<BrowserPage>();
 
 var host = builder.Build();
 
-// Persian by default (R-0018). Until the per-user preference arrives in milestone 1, "?lang=en" switches the
-// spike page to English; the page reloads, because texts and direction are chosen at startup.
-var uri = new Uri(host.Services.GetRequiredService<NavigationManager>().Uri);
-var english = uri.Query.Contains("lang=en", StringComparison.OrdinalIgnoreCase);
+// Texts, direction, digit shapes and the calendar are chosen once here, before the first render; changing any of
+// them reloads the page. "?lang=en" or "?lang=fa" switches the language of a visitor who is not signed in, and this
+// browser remembers it; a signed-in user's own preference comes first (R-0018 FR-1).
+var session = host.Services.GetRequiredService<SessionState>();
+var browser = host.Services.GetRequiredService<BrowserPage>();
+await session.LoadAsync();
+
+var query = new Uri(host.Services.GetRequiredService<NavigationManager>().Uri).Query;
+InterfaceLanguage? requested = query.Contains("lang=en", StringComparison.OrdinalIgnoreCase) ? InterfaceLanguage.En
+    : query.Contains("lang=fa", StringComparison.OrdinalIgnoreCase) ? InterfaceLanguage.Fa
+    : null;
+if (requested is { } language)
+{
+    await browser.SetLanguageAsync(language);
+}
+
+var display = DisplayOptions.Resolve(
+    session.Session?.Preferences,
+    session.Building,
+    requested ?? await browser.GetLanguageAsync(),
+    await browser.GetDigitsAsync());
+if (session.IsAuthenticated)
+{
+    // The sign-in page shows these before anyone is known.
+    await browser.SetLanguageAsync(display.Language);
+    await browser.SetDigitsAsync(display.Digits);
+}
+
+DisplayOptions.Current = display;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
-CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(english ? "en" : "fa");
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(display.Language == InterfaceLanguage.En ? "en" : "fa");
+await browser.ApplyAsync(display);
 
 await host.RunAsync();

@@ -1,0 +1,64 @@
+@using BuildingHub.Web.Client.Session
+@inject BrowserPage Browser
+
+@* A modal form dialog (FE-17, FE-18): labelled by its title, focus moves to the title when it opens, Escape closes it
+   unless a submission is running, and long content scrolls inside the dialog so the title and buttons stay on a
+   phone screen (prototype finding, UX-04). Fluent UI's dialog needs its dialog service; this keeps the dialog in the
+   page's own state. *@
+@if (Open)
+{
+  <div class="dialog-backdrop" @onkeydown="OnKeyDownAsync">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="@TitleId">
+      <h2 id="@TitleId" tabindex="-1" class="dialog-title">@Title</h2>
+      <div class="dialog-body">@ChildContent</div>
+      @if (Actions is not null)
+      {
+        <div class="actions">@Actions</div>
+      }
+    </div>
+  </div>
+}
+
+@code {
+    private bool _focusPending;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>While true, Escape does not close the dialog (a submission is running).</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    [Parameter] public string TitleId { get; set; } = "dialog-" + Guid.NewGuid().ToString("N")[..8];
+
+    private bool _wasOpen;
+
+    protected override void OnParametersSet()
+    {
+        _focusPending |= Open && !_wasOpen;
+        _wasOpen = Open;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPending)
+        {
+            _focusPending = false;
+            await Browser.FocusAsync(TitleId);
+        }
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !Busy)
+        {
+            await OnClose.InvokeAsync();
+        }
+    }
+}

@@ -1,0 +1,151 @@
+@page "/account/totp"
+@layout PublicLayout
+@using System.Text
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject BrowserPage Browser
+@inject NavigationManager Navigation
+
+@* TOTP enrolment (R-0003 FR-4, AC-1), from prototypes/m1/totp-enrolment.html: the key as an otpauth:// link for an
+   app on this phone, as text to type, and as a QR code for another phone; then one code to confirm, then the
+   recovery codes, shown once. *@
+<PageTitle>@L["TotpEnrolTitle"]</PageTitle>
+
+<section class="card">
+  <ol class="steps" aria-label="@L["Steps"]">
+    <li class="@(_codes is not null ? "done" : null)" aria-current="@(_codes is null ? "step" : null)">@L["TotpStepAdd"]</li>
+    <li class="@(_codes is not null ? "done" : null)">@L["TotpStepVerify"]</li>
+    <li aria-current="@(_codes is not null ? "step" : null)">@L["TotpStepRecovery"]</li>
+  </ol>
+
+  @if (_codes is not null)
+  {
+    <h1>@L["RecoveryCodesTitle"]</h1>
+    <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["RecoveryCodesWarning"]</FluentMessageBar></div>
+    <ul class="code-box recovery-codes" aria-label="@L["RecoveryCodes"]">
+      @foreach (var recoveryCode in _codes)
+      {
+        <li>@recoveryCode</li>
+      }
+    </ul>
+    <div class="actions">
+      <FluentButton OnClick="CopyCodesAsync">@L["Copy"]</FluentButton>
+      <FluentButton OnClick="() => Browser.PrintAsync().AsTask()">@L["Print"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Continue">@L["KeptCodesContinue"]</FluentButton>
+    </div>
+    <p role="status" class="muted small">@_copied</p>
+  }
+  else
+  {
+    <h1>@L["TotpEnrolTitle"]</h1>
+    <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+      @if (_setup is { } setup)
+      {
+        <p>@L["TotpEnrolIntro"]</p>
+        <div class="row">
+          <div>
+            <h2>@L["OnThisPhone"]</h2>
+            <p><FluentAnchorButton Href="@setup.AuthenticatorUri" Appearance="ButtonAppearance.Primary">@L["OpenInAuthenticator"]</FluentAnchorButton></p>
+            <p class="small muted">@L["OtpauthHint"]</p>
+            <h2>@L["EnterKeyByHand"]</h2>
+            <p class="code-box key-box" aria-label="@L["Key"]">@setup.SharedKey</p>
+            <p><button type="button" class="link-button" @onclick="CopyKeyAsync">@L["CopyKey"]</button> <span role="status" class="muted small">@_copied</span></p>
+          </div>
+          <div>
+            <h2>@L["FromAnotherPhone"]</h2>
+            <img class="qr-code" src="@QrSource(setup)" width="200" height="200" alt="@L["QrCodeAlt"]" />
+          </div>
+        </div>
+
+        <h2>@L["TotpStepVerify"]</h2>
+        <form @onsubmit="EnableAsync" @onsubmit:preventDefault>
+          <div style="max-inline-size: 16rem">
+            <TextField Label="@L["SixDigitCode"]" @bind-Value="_code" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code"
+                       MaxLength="7" Required="true" Id="enrol-code"
+                       Error="@(ProblemText.Required(_tried, _code, L) ?? (_problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.TotpInvalid ? L["TotpWrongCheckClock"].Value : null))" />
+          </div>
+          @if (_problem is not null && _problem.Code != BuildingHub.Contracts.Errors.ErrorCodes.TotpInvalid)
+          {
+            <ProblemBar Problem="_problem" />
+          }
+          <div class="actions">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["Activate"]</FluentButton>
+          </div>
+        </form>
+      }
+    </LoadView>
+  }
+</section>
+
+@code {
+    private TotpSetupResponse? _setup;
+    private IReadOnlyList<string>? _codes;
+    private string? _code;
+    private string? _copied;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo("login", replace: true);
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    // Each setup call makes a new key until one is confirmed, so it runs once per visit.
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadProblem = null;
+        var result = await Api.SetUpTotpAsync();
+        _loading = false;
+        _setup = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private static string QrSource(TotpSetupResponse setup) =>
+        "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(setup.QrCodeSvg));
+
+    private async Task EnableAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_code))
+        {
+            await Browser.FocusAsync("enrol-code");
+            return;
+        }
+
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.EnableTotpAsync(new TotpEnableRequest(_code.Trim()));
+        _busy = false;
+        _problem = result.Problem;
+        _codes = result.Value?.RecoveryCodes;
+        _copied = null;
+    }
+
+    private async Task CopyKeyAsync() => _copied = await Browser.CopyAsync(_setup!.SharedKey) ? L["Copied"] : L["CopyFailed"];
+
+    private async Task CopyCodesAsync() => _copied = await Browser.CopyAsync(string.Join('\n', _codes!)) ? L["Copied"] : L["CopyFailed"];
+
+    // A reload reads the session again, now without the pending enrolment.
+    private void Continue() => Navigation.NavigateTo(string.Empty, forceLoad: true);
+}

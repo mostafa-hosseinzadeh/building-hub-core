@@ -1,0 +1,22 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A person's name, phone and email (R-0002 FR-1). The phone is optional for a person but needed for an account. *@
+<TextField Label="@L["DisplayName"]" @bind-Value="Draft.DisplayName" Required="true" Disabled="Disabled"
+           Error="@(ProblemText.Required(Tried, Draft.DisplayName, L) ?? ProblemText.ForField(Problem, "displayName", L))" />
+<TextField Label="@L["MobilePhoneOptional"]" @bind-Value="Draft.Phone" Ltr="true" Type="TextInputType.Telephone" Disabled="Disabled"
+           Hint="@L["PersonPhoneHint"]" Error="@ProblemText.ForField(Problem, "phone", L)" />
+<TextField Label="@L["EmailOptional"]" @bind-Value="Draft.Email" Ltr="true" Type="TextInputType.Email" Disabled="Disabled"
+           Error="@ProblemText.ForField(Problem, "email", L)" />
+
+@code {
+    [Parameter, EditorRequired] public PersonDraft Draft { get; set; } = default!;
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+}

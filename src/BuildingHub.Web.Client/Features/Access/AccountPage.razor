@@ -1,0 +1,162 @@
+@page "/account"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+@inject BrowserPage Browser
+
+@* My settings (R-0003 FR-6; R-0018 FR-1 to FR-4; ADR 0019), from prototypes/m1/account.html: display preferences,
+   each of which may follow the building default, and a password change. Saved preferences reload the page, since
+   the language, digits and calendar are chosen at startup. *@
+<PageTitle>@L["NavAccount"]</PageTitle>
+<h1>@L["NavAccount"]</h1>
+
+@if (Saved)
+{
+  <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["PreferencesSaved"]</FluentMessageBar></div>
+}
+
+<section class="card" aria-labelledby="prefs-title">
+  <h2 id="prefs-title" class="dialog-title">@L["DisplayPreferences"]</h2>
+  <ProblemBar Problem="_prefsProblem" />
+  <div class="row">
+    <ChoiceField TValue="string" Label="@L["Language"]" @bind-Value="_language" Items="LanguageChoices" Text="LanguageText" />
+    <ChoiceField TValue="string" Label="@L["Calendar"]" @bind-Value="_calendar" Items="CalendarChoices" Text="CalendarText" />
+  </div>
+  <div class="row">
+    <ChoiceField TValue="string" Label="@L["CurrencyUnit"]" @bind-Value="_currency" Items="CurrencyChoices" Text="CurrencyText" />
+    <ChoiceField TValue="string" Label="@L["DigitStyle"]" @bind-Value="_digits" Items="DigitChoices" Text="DigitText" Hint="@L["DigitStyleHint"]" />
+  </div>
+  <p class="small muted">@L["ThemeNote"]</p>
+  <div class="actions">
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SavePreferencesAsync" Loading="_savingPrefs" Disabled="_savingPrefs">@L["Save"]</FluentButton>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="pw-title">
+  <h2 id="pw-title" class="dialog-title">@L["ChangePassword"]</h2>
+  @if (_passwordChanged)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["PasswordChanged"]</FluentMessageBar></div>
+  }
+  <ProblemBar Problem="_passwordProblem" />
+  <form @onsubmit="ChangePasswordAsync" @onsubmit:preventDefault>
+    <TextField Label="@L["CurrentPassword"]" @bind-Value="_currentPassword" Type="TextInputType.Password" AutoComplete="current-password" Required="true" Id="current-password"
+               Error="@(ProblemText.Required(_passwordTried, _currentPassword, L) ?? ProblemText.ForField(_passwordProblem, "currentPassword", L))" />
+    <TextField Label="@L["NewPassword"]" @bind-Value="_newPassword" Type="TextInputType.Password" AutoComplete="new-password" Required="true"
+               Hint="@L["PasswordHint"]" Id="new-password"
+               Error="@(ProblemText.Required(_passwordTried, _newPassword, L) ?? ProblemText.ForField(_passwordProblem, "newPassword", L))" />
+    <p class="small muted">@L["OtherSessionsClosed"]</p>
+    <div class="actions">
+      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_changingPassword"
+                    Disabled="_changingPassword">@L["ChangePassword"]</FluentButton>
+    </div>
+  </form>
+</section>
+
+@code {
+    private const string Default = "default";
+
+    private static readonly string[] LanguageChoices = [Default, nameof(InterfaceLanguage.Fa), nameof(InterfaceLanguage.En)];
+    private static readonly string[] CalendarChoices = [Default, nameof(CalendarSystem.Jalali), nameof(CalendarSystem.Gregorian)];
+    private static readonly string[] CurrencyChoices = [Default, nameof(CurrencyUnit.Irt), nameof(CurrencyUnit.Irr)];
+    private static readonly string[] DigitChoices = [Default, nameof(DigitStyle.Western), nameof(DigitStyle.Persian)];
+
+    private string? _language;
+    private string? _calendar;
+    private string? _currency;
+    private string? _digits;
+    private bool _savingPrefs;
+    private ApiProblem? _prefsProblem;
+    private string? _currentPassword;
+    private string? _newPassword;
+    private bool _changingPassword;
+    private bool _passwordTried;
+    private bool _passwordChanged;
+    private ApiProblem? _passwordProblem;
+
+    [SupplyParameterFromQuery(Name = "saved")] public bool Saved { get; set; }
+
+    private BuildingResponse? Building => Session.Building;
+
+    protected override void OnInitialized()
+    {
+        var preferences = Session.Session?.Preferences;
+        _language = preferences?.Language?.ToString() ?? Default;
+        _calendar = preferences?.Calendar?.ToString() ?? Default;
+        _currency = preferences?.CurrencyUnit?.ToString() ?? Default;
+        _digits = preferences?.Digits?.ToString() ?? Default;
+    }
+
+    private string LanguageText(string value) => value == Default
+        ? L["BuildingDefault", L["Language." + InterfaceLanguage.Fa]]
+        : L["Language." + value];
+
+    private string CalendarText(string value) => value == Default
+        ? L["BuildingDefault", L["Calendar." + CalendarSystem.Jalali]]
+        : L["Calendar." + value];
+
+    private string CurrencyText(string value) => value == Default
+        ? L["BuildingDefault", L["CurrencyUnit." + (Building?.DefaultCurrencyUnit ?? CurrencyUnit.Irr)]]
+        : L["CurrencyUnit." + value];
+
+    private string DigitText(string value) => value == Default
+        ? L["BuildingDefault", L["DigitStyle." + (Building?.DefaultDigits ?? DigitStyle.Western)]]
+        : L["DigitStyle." + value];
+
+    private static T? Parse<T>(string? value)
+        where T : struct, Enum => Enum.TryParse<T>(value, out var parsed) ? parsed : null;
+
+    private async Task SavePreferencesAsync()
+    {
+        _savingPrefs = true;
+        _prefsProblem = null;
+        var result = await Api.SavePreferencesAsync(new UserPreferences(
+            Parse<InterfaceLanguage>(_language),
+            Parse<CurrencyUnit>(_currency),
+            Parse<DigitStyle>(_digits),
+            Parse<CalendarSystem>(_calendar)));
+        _savingPrefs = false;
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo("account?saved=true", forceLoad: true);
+            return;
+        }
+
+        _prefsProblem = result.Problem;
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        _passwordTried = true;
+        if (string.IsNullOrEmpty(_currentPassword) || string.IsNullOrEmpty(_newPassword))
+        {
+            await Browser.FocusAsync(string.IsNullOrEmpty(_currentPassword) ? "current-password" : "new-password");
+            return;
+        }
+
+        if (_changingPassword)
+        {
+            return;
+        }
+
+        _changingPassword = true;
+        _passwordChanged = false;
+        _passwordProblem = null;
+        var result = await Api.ChangePasswordAsync(new ChangePasswordRequest(_currentPassword, _newPassword));
+        _changingPassword = false;
+        _passwordProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _passwordChanged = true;
+            _passwordTried = false;
+            (_currentPassword, _newPassword) = (null, null);
+        }
+    }
+}

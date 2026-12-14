@@ -1,0 +1,181 @@
+@page "/login"
+@layout PublicLayout
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+@inject BrowserPage Browser
+
+@* Sign-in with the phone number or user name, then the TOTP code for privileged roles (R-0003 FR-3, FR-4, AC-4),
+   from prototypes/m1/login.html. After signing in the page reloads, so the session, its antiforgery token and the
+   user's language and digits are read afresh. *@
+<PageTitle>@L["SignIn"]</PageTitle>
+
+<section class="card">
+  @if (!_totpStep)
+  {
+    <h1>@L["SignIn"]</h1>
+    <ProblemBar Problem="_problem" />
+    <form @onsubmit="SignInAsync" @onsubmit:preventDefault>
+      <TextField Label="@L["LoginName"]" @bind-Value="_login" Ltr="true" AutoComplete="username" Required="true" Id="login-name"
+                 Error="@ProblemText.Required(_tried, _login, L)" />
+      <TextField Label="@L["Password"]" @bind-Value="_password" Type="TextInputType.Password" AutoComplete="current-password" Required="true"
+                 Id="login-password" Error="@ProblemText.Required(_tried, _password, L)" />
+      <div class="actions spread">
+        <a href="forgot-password">@L["ForgotPassword"]</a>
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy"
+                      Disabled="_busy">@L["SignIn"]</FluentButton>
+      </div>
+    </form>
+    <p class="small muted">@L["HaveACode"] <a href="redeem-code">@L["SetPasswordWithCode"]</a></p>
+  }
+  else
+  {
+    <h1>@L["TotpTitle"]</h1>
+    <p>@L["TotpIntro"]</p>
+    <ProblemBar Problem="_problem" />
+    <form @onsubmit="VerifyAsync" @onsubmit:preventDefault>
+      @if (!_useRecovery)
+      {
+        <TextField Label="@L["Code"]" @bind-Value="_totpCode" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code"
+                   MaxLength="7" Placeholder="123 456" Hint="@L["TotpCodeHint"]" Id="totp-code" Required="true"
+                   Error="@ProblemText.Required(_totpTried, _totpCode, L)" />
+        <p><button type="button" class="link-button" @onclick="() => _useRecovery = true">@L["NoAccessToPhone"]</button></p>
+      }
+      else
+      {
+        <TextField Label="@L["RecoveryCode"]" @bind-Value="_recoveryCode" Ltr="true" AutoComplete="off" Placeholder="ABCDE-12345" Required="true"
+                   Id="recovery-code" Error="@ProblemText.Required(_totpTried, _recoveryCode, L)" />
+        <p><button type="button" class="link-button" @onclick="() => _useRecovery = false">@L["UseAppCode"]</button></p>
+      }
+      <div class="actions">
+        <FluentButton OnClick="BackToPassword" Disabled="_busy">@L["Back"]</FluentButton>
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy"
+                      Disabled="_busy">@L["Verify"]</FluentButton>
+      </div>
+      <p class="small muted">@L["TotpTimeLimit"]</p>
+    </form>
+  }
+</section>
+
+@code {
+    private string? _login;
+    private string? _password;
+    private string? _totpCode;
+    private string? _recoveryCode;
+    private bool _totpStep;
+    private bool _useRecovery;
+    private bool _busy;
+    private bool _tried;
+    private bool _totpTried;
+    private ApiProblem? _problem;
+
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Session.Session is { SetupRequired: true })
+        {
+            Navigation.NavigateTo("setup", replace: true);
+        }
+        else if (Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo(Session.Session!.TotpEnrolmentRequired ? "account/totp" : SafeReturnUrl, replace: true);
+        }
+    }
+
+    // Only a path of this site, never another site (open redirect).
+    private string SafeReturnUrl =>
+        ReturnUrl is { Length: > 1 } url && url[0] == '/' && url[1] is not '/' and not '\\' ? url[1..] : string.Empty;
+
+    private async Task SignInAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_login) || string.IsNullOrEmpty(_password))
+        {
+            await Browser.FocusAsync(string.IsNullOrWhiteSpace(_login) ? "login-name" : "login-password");
+            return;
+        }
+
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.LoginAsync(new LoginRequest(_login.Trim(), _password));
+        _busy = false;
+        await HandleAsync(result);
+    }
+
+    private async Task VerifyAsync()
+    {
+        var code = _useRecovery ? null : _totpCode?.Trim();
+        var recovery = _useRecovery ? _recoveryCode?.Trim() : null;
+        _totpTried = true;
+        if (string.IsNullOrEmpty(code ?? recovery))
+        {
+            await Browser.FocusAsync(_useRecovery ? "recovery-code" : "totp-code");
+            return;
+        }
+
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.TotpLoginAsync(new TotpLoginRequest(code, recovery));
+        _busy = false;
+        if (result.Problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.TotpLoginExpired)
+        {
+            // The password step lapsed: start again, keeping the login name.
+            BackToPassword();
+            _problem = result.Problem;
+            return;
+        }
+
+        await HandleAsync(result);
+    }
+
+    private Task HandleAsync(ApiResult<LoginResponse> result)
+    {
+        if (result.Problem is { } problem)
+        {
+            _problem = problem;
+            return Task.CompletedTask;
+        }
+
+        switch (result.Value!.Outcome)
+        {
+            case LoginOutcome.TotpRequired:
+                _totpStep = true;
+                _password = null;
+                break;
+            case LoginOutcome.TotpEnrolmentRequired:
+                Navigation.NavigateTo("account/totp", forceLoad: true);
+                break;
+            default:
+                Navigation.NavigateTo(SafeReturnUrl, forceLoad: true);
+                break;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void BackToPassword()
+    {
+        _totpStep = false;
+        _totpTried = false;
+        _totpCode = null;
+        _recoveryCode = null;
+        _problem = null;
+    }
+}
