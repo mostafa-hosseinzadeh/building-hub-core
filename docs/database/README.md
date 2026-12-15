@@ -34,8 +34,9 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, BotStepUpMinutes (0–60, default 15) |
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
-| `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021) |
-| `Identity.Person` (central) | Mobile (verified, unique), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt |
+| `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021), PendingPersonId (a verified person who accepted under another name and waits for the manager's confirmation, unique per building, nullable) |
+| `Identity.Person` (central) | Mobile (verified, unique), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual) |
+| `Tenancy.Membership` | UserId (unique per building), Status (Invited, Active, Declined, Removed): every account but the administrator needs an active membership to enter the building (ADR 0021) |
 | `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
 | `People.CoOwner` | TenureId, PartyId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
@@ -43,8 +44,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
 | `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building) |
-| `Access.RoleAssignment` | UserId, Role, FromDate, ToDate |
-| `Access.AccessCode` | UserId, Purpose (Invitation, PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
+| `Access.RoleAssignment` | UserId (the administrator, platform), PartyId (the auditor, a record of the building), Role, FromDate, ToDate |
+| `Access.AccessCode` | UserId, Purpose (PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` | DecisionDate, Source, Title, Notes |
 | `Rules.Rule` / `Rules.RuleVersion` | Key, Category / RuleId, DecisionId, EffectiveFrom, EffectiveTo, TextFa, TextEn, Settings (jsonb), IsLocked |
@@ -88,11 +89,11 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | Buildings apart (ADR 0020) | Every building table has `TenantId` with a foreign key to `Tenancy.Tenant`, an alternate key `("TenantId", "Id")`, and composite foreign keys `("TenantId", "XId")` to it, so no row refers to a row of another building; unique indexes of a building lead with `TenantId` |
 | Routes | `IX_Tenant_Route` unique; `CK_Tenant_Route` keeps them lower case |
 | One building per tenant | Unique index `IX_Building_Single` on `"TenantId"` |
-| Administrator is a platform role | `CK_RoleAssignment_Tenant`: `TenantId` is null exactly for `Administrator` |
+| Administrator is a platform role | `CK_RoleAssignment_Tenant`: `TenantId` and `PartyId` are null and `UserId` set exactly for `Administrator`; a building role has `TenantId` and `PartyId` and no `UserId` |
 | Debit xor credit | `CHECK (("Debit" > 0 AND "Credit" = 0) OR ("Credit" > 0 AND "Debit" = 0))` |
 | No posting to closed years | Trigger checks `FiscalYear.Status` and date range on insert |
 | Gap-free numbers | Counter row locked `FOR UPDATE` in the posting transaction; `UNIQUE ("FiscalYearId", "Number")` |
-| No overlapping tenures, headcounts, vacancy periods, role assignments, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension); role assignments per building, `coalesce("TenantId", 0)` |
+| No overlapping tenures, headcounts, vacancy periods, role assignments, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension); role assignments per account or record, with `coalesce` over `TenantId`, `UserId` and `PartyId` |
 | Phone numbers in international form | `CHECK ("PhoneNumber" LIKE '+%')` on `Access.UserAccount` |
 | One open management term per building | Unique index `IX_ManagementTerm_Open` on `"TenantId"` `WHERE "EndedAt" IS NULL` |
 | One active bank account | Partial unique index on `Kind = 'Bank' AND "ActiveTo" IS NULL` |

@@ -1,6 +1,7 @@
 @page "/users"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Tenancy
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
@@ -9,15 +10,16 @@
 @inject NavigationManager Navigation
 @inject BuildingHub.Web.Client.Session.SessionState Session
 
-@* Users and roles (R-0003 FR-2, FR-9; R-0004 FR-3), from prototypes/m1/users.html. Owners and residents get their
-   account from the people page so that it links to their person; this page is for auditors and administrators. *@
+@* Users and roles (R-0003 FR-5; R-0004 FR-3; R-0023 FR-11), from prototypes/m1/users.html. Accounts are created by
+   verifying a mobile: in the platform bot (step T.3b), or here by the administrator's manual verification after
+   checking the number outside the system (ADR 0021 point 2). People join buildings by accepting invitations. *@
 <PageTitle>@L["NavUsers"]</PageTitle>
 <RequireRole Roles="[Role.Administrator]">
   <h1>@L["NavUsers"]</h1>
   <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
     <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["UsersSearchHint"]" /></div>
     <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
-    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["NewUser"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["VerifyMobile"]</FluentButton>
   </form>
 
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
@@ -56,31 +58,17 @@
     </ChildContent>
   </LoadView>
 
-  <ModalDialog Open="_createOpen" Title="@L["NewUser"]" OnClose="() => _createOpen = false" Busy="_busy">
+  <ModalDialog Open="_createOpen" Title="@L["VerifyMobile"]" OnClose="() => _createOpen = false" Busy="_busy">
     <ChildContent>
-      <p class="small muted">@L["NewUserIntro"]</p>
+      <p class="small muted">@L["ManualVerificationIntro"]</p>
       <ProblemBar Problem="_problem" />
-      <TextField Label="@L["DisplayName"]" @bind-Value="_name" Required="true"
-                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "displayName", L))" />
-      <TextField Label="@L["MobilePhone"]" @bind-Value="_phone" Ltr="true" Type="TextInputType.Telephone" Required="true" Hint="@L["PhoneIsLoginHint"]"
-                 Error="@(ProblemText.Required(_tried, _phone, L) ?? ProblemText.ForField(_problem, "phone", L))" />
-      <div class="row">
-        <TextField Label="@L["UserNameOptional"]" @bind-Value="_userName" Ltr="true" AutoComplete="off" Error="@ProblemText.ForField(_problem, "userName", L)" />
-        <TextField Label="@L["EmailOptional"]" @bind-Value="_email" Ltr="true" Type="TextInputType.Email" Error="@ProblemText.ForField(_problem, "email", L)" />
-      </div>
+      <VerificationFields @bind-Mobile="_phone" @bind-FirstName="_firstName" @bind-LastName="_lastName" @bind-Reason="_reason"
+                          Tried="_tried" Problem="_problem" />
     </ChildContent>
     <Actions>
       <FluentButton OnClick="() => _createOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
-      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CreateAsync" Loading="_busy" Disabled="_busy">@L["CreateAndGetCode"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CreateAsync" Loading="_busy" Disabled="_busy">@L["VerifyMobile"]</FluentButton>
     </Actions>
-  </ModalDialog>
-
-  <ModalDialog Open="@(_code is not null)" Title="@L["InvitationCodeFor", _createdName ?? string.Empty]" OnClose="GoToUser">
-    <ChildContent>
-      <IssuedCodePanel Code="_code!" Name="@(_createdName ?? string.Empty)" />
-      <p class="small muted">@L["AssignRoleAfterInvite"]</p>
-    </ChildContent>
-    <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToUser">@L["GoToUser"]</FluentButton></Actions>
   </ModalDialog>
 </RequireRole>
 
@@ -94,12 +82,10 @@
     private bool _loading = true;
     private ApiProblem? _loadProblem;
     private bool _createOpen;
-    private string? _name;
     private string? _phone;
-    private string? _userName;
-    private string? _email;
-    private string? _createdName;
-    private IssuedCodeResponse? _code;
+    private string? _firstName;
+    private string? _lastName;
+    private string? _reason;
     private bool _busy;
     private bool _tried;
     private ApiProblem? _problem;
@@ -130,36 +116,29 @@
 
     private void OpenCreate()
     {
-        (_name, _phone, _userName, _email) = (null, null, null, null);
+        (_phone, _firstName, _lastName, _reason) = (null, null, null, null);
         (_problem, _tried, _createOpen) = (null, false, true);
     }
 
+    /// <summary>Verifies the mobile, creating the account when there is none, and opens the user's page, where the
+    /// administrator issues the reset code that lets the person set a password.</summary>
     private async Task CreateAsync()
     {
         _tried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_name) || string.IsNullOrWhiteSpace(_phone))
+        if (_busy || !VerificationFields.Complete(_phone, _firstName, _lastName, _reason))
         {
             return;
         }
 
         _busy = true;
         _problem = null;
-        var result = await Api.CreateUserAsync(new CreateUserRequest(
-            _name.Trim(), _phone.Trim(), string.IsNullOrWhiteSpace(_email) ? null : _email.Trim(), string.IsNullOrWhiteSpace(_userName) ? null : _userName.Trim()));
+        var result = await Api.VerifyManuallyAsync(new ManualVerificationRequest(_phone!.Trim(), _firstName!.Trim(), _lastName!.Trim(), null, _reason!.Trim()));
         _busy = false;
         _problem = result.Problem;
-        if (result.Value is { } code)
+        if (result.Value is { } person)
         {
             _createOpen = false;
-            _createdName = _name.Trim();
-            _code = code;
+            Navigation.NavigateTo($"users/{person.UserId}");
         }
-    }
-
-    private void GoToUser()
-    {
-        var id = _code!.UserId;
-        _code = null;
-        Navigation.NavigateTo($"users/{id}");
     }
 }

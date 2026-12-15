@@ -61,6 +61,12 @@ public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
             INSERT INTO "Access"."ManagementTerm" ("TenantId", "UserId", "StartedAt", "EndedAt", "CreatedAt")
             VALUES ((SELECT "Id" FROM "Tenancy"."Tenant"), {pastManager}, {new DateTimeOffset(2023, 3, 21, 8, 0, 0, TimeSpan.Zero)}, {new DateTimeOffset(2024, 9, 21, 12, 0, 0, TimeSpan.Zero)}, {DateTimeOffset.UtcNow})
             """));
+
+        // The term made the account a member, and the membership outlives the term (ADR 0021).
+        await _host.WithDbAsync(db => db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Tenancy"."Membership" ("TenantId", "UserId", "Status", "CreatedAt")
+            VALUES ((SELECT "Id" FROM "Tenancy"."Tenant"), {pastManager}, 'Active', {DateTimeOffset.UtcNow})
+            """));
     }
 
     public async ValueTask DisposeAsync()

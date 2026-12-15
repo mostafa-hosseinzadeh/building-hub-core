@@ -1,5 +1,6 @@
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Tenancy;
 
 namespace BuildingHub.Web.Client.Api;
 
@@ -53,17 +54,11 @@ public sealed partial class ApiClient
     public Task<ApiResult<UserSummary>> GetUserAsync(long id, CancellationToken cancellationToken = default) =>
         GetAsync<UserSummary>($"access/users/{id}", cancellationToken);
 
-    public Task<ApiResult<IssuedCodeResponse>> CreateUserAsync(CreateUserRequest request) =>
-        PostAsync<IssuedCodeResponse>("access/users", request);
-
-    public Task<ApiResult<IssuedCodeResponse>> IssueInvitationAsync(long userId) =>
-        PostAsync<IssuedCodeResponse>($"access/users/{userId}/invitation");
+    public Task<ApiResult<VerifiedPersonResponse>> VerifyManuallyAsync(ManualVerificationRequest request) =>
+        PostAsync<VerifiedPersonResponse>("access/persons/verify", request);
 
     public Task<ApiResult<IssuedCodeResponse>> IssueResetCodeAsync(long userId) =>
         PostAsync<IssuedCodeResponse>($"access/users/{userId}/reset-code");
-
-    public Task<ApiResult<UserSummary>> ChangePhoneAsync(long userId, ChangePhoneRequest request) =>
-        PostAsync<UserSummary>($"access/users/{userId}/phone", request);
 
     public Task<ApiResult<IReadOnlyList<RoleAssignmentItem>>> ListRoleAssignmentsAsync(long? userId, CancellationToken cancellationToken = default) =>
         GetAsync<IReadOnlyList<RoleAssignmentItem>>("access/role-assignments" + Query(("userId", userId)), cancellationToken);

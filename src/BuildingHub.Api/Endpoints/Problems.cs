@@ -35,7 +35,12 @@ internal static class Problems
         [ErrorCodes.AdministratorOnly] = StatusCodes.Status403Forbidden,
         [ErrorCodes.RoleAlreadyAssigned] = StatusCodes.Status409Conflict,
         [ErrorCodes.LastAdministrator] = StatusCodes.Status409Conflict,
-        [ErrorCodes.AccountAlreadyActive] = StatusCodes.Status409Conflict,
+        [ErrorCodes.VerificationRequired] = StatusCodes.Status409Conflict,
+        [ErrorCodes.InvitationNotOpen] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NothingToConfirm] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NotInvitable] = StatusCodes.Status409Conflict,
+        [ErrorCodes.MobileAlreadyVerified] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountAlreadyVerified] = StatusCodes.Status409Conflict,
         [ErrorCodes.EmailResetUnavailable] = StatusCodes.Status409Conflict,
     };
 

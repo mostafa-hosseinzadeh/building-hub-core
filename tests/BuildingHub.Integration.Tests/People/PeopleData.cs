@@ -39,8 +39,8 @@ internal static class PeopleData
     public static async Task<long> PersonAsync(ApiClient manager, string name, string? phone = null) =>
         (await manager.PostOkAsync<SavePartyResponse>(Parties, Real(name, phone))).Party.Id;
 
-    /// <summary>Makes the account's holder a verified person with the account's phone and links the record to them,
-    /// as accepting an invitation will (ADR 0021; the flow comes in step T.3a).</summary>
+    /// <summary>Makes the account's holder a verified person with the account's phone, links the record to them and
+    /// makes the account an active member, as accepting an invitation does (ADR 0021; InvitationTests cover the flow).</summary>
     public static Task LinkAsync(AppHost host, long partyId, long userId) => host.WithDbAsync(async db =>
     {
         var party = await db.Parties.SingleAsync(p => p.Id == partyId);
@@ -55,7 +55,9 @@ internal static class PeopleData
         }
 
         party.Link(person.Id, person.FirstName, person.LastName, person.Mobile);
-        return await db.SaveChangesAsync();
+        await db.SaveChangesAsync();
+        await StaffAccounts.ActivateAsync(db, userId);
+        return 0;
     });
 
     /// <summary>Creates a verified person who has no account, for lookups.</summary>

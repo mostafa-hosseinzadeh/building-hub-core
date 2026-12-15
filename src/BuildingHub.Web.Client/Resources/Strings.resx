@@ -98,7 +98,6 @@
   <data name="InvalidGregorianDate" xml:space="preserve"><value>Enter the date as year-month-day, such as 2025-09-23.</value></data>
   <data name="GregorianDateHint" xml:space="preserve"><value>Year-month-day, such as 2025-09-23</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
-  <data name="InvitationCodeIntro" xml:space="preserve"><value>Give this invitation code to {0} in person or by phone. With it and their phone number they set their password on the sign-in page.</value></data>
   <data name="ResetCodeIntro" xml:space="preserve"><value>Give this reset code to {0} in person or by phone. With it they set a new password on the sign-in page.</value></data>
   <data name="CodeExpires" xml:space="preserve"><value>Valid until {0}.</value></data>
   <data name="CodeShownOnce" xml:space="preserve"><value>It is shown only now; if it is lost, issue a new one.</value></data>
@@ -132,7 +131,7 @@
   <data name="Error.server.unavailable" xml:space="preserve"><value>The system is not available right now. Try again in a few minutes.</value></data>
   <data name="Error.concurrency.conflict" xml:space="preserve"><value>Someone else changed this meanwhile. Reload and try again.</value></data>
   <data name="Error.access.invalid_credentials" xml:space="preserve"><value>The phone number, user name or password is wrong.</value></data>
-  <data name="Error.access.locked_out" xml:space="preserve"><value>Too many wrong passwords: this account is locked for 15 minutes. A manager or the administrator can give you a reset code.</value></data>
+  <data name="Error.access.locked_out" xml:space="preserve"><value>Too many wrong passwords: this account is locked for 15 minutes. The administrator can give you a reset code.</value></data>
   <data name="Error.access.totp_invalid" xml:space="preserve"><value>The code is wrong or has expired. Use the current code of the app.</value></data>
   <data name="Error.access.totp_enrolment_required" xml:space="preserve"><value>Turn on two-step verification first.</value></data>
   <data name="Error.access.forbidden_role" xml:space="preserve"><value>Your roles do not allow this.</value></data>
@@ -146,12 +145,10 @@
   <data name="Error.access.role_already_assigned" xml:space="preserve"><value>This user already has this role in that period.</value></data>
   <data name="Error.access.last_administrator" xml:space="preserve"><value>The building must keep at least one administrator.</value></data>
   <data name="Error.access.administrator_only" xml:space="preserve"><value>Only the administrator can do this for an account with a privileged role.</value></data>
-  <data name="Error.access.account_already_active" xml:space="preserve"><value>This account already has a password; give a reset code instead.</value></data>
   <data name="Error.access.code_invalid" xml:space="preserve"><value>The code is wrong, or it does not belong to this phone number.</value></data>
   <data name="Error.access.reset_code_expired" xml:space="preserve"><value>The reset code has expired (24 hours). Ask for a new one.</value></data>
-  <data name="Error.access.invitation_expired" xml:space="preserve"><value>The invitation has expired (7 days). Ask for a new one.</value></data>
   <data name="Error.access.reset_link_invalid" xml:space="preserve"><value>The link has expired or was already used. Ask for a new one.</value></data>
-  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>Reset by email is not set up here. A manager or the administrator can give you a reset code.</value></data>
+  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>Reset by email is not set up here. The administrator can give you a reset code.</value></data>
   <data name="Error.access.wrong_password" xml:space="preserve"><value>The current password is wrong.</value></data>
   <data name="Error.building.not_set_up" xml:space="preserve"><value>The building is not set up yet.</value></data>
   <data name="Error.building.already_live" xml:space="preserve"><value>The start date cannot change once the building has started work.</value></data>
@@ -212,7 +209,7 @@
   <data name="PasswordHint" xml:space="preserve"><value>At least 10 characters. A long, memorable phrase is better than a short complex one.</value></data>
   <data name="LoginName" xml:space="preserve"><value>Phone number or user name</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>I forgot my password</value></data>
-  <data name="HaveACode" xml:space="preserve"><value>Have an invitation or reset code?</value></data>
+  <data name="HaveACode" xml:space="preserve"><value>Have a reset code?</value></data>
   <data name="SetPasswordWithCode" xml:space="preserve"><value>Set your password</value></data>
   <data name="TotpTitle" xml:space="preserve"><value>Two-step verification code</value></data>
   <data name="TotpIntro" xml:space="preserve"><value>Enter the six-digit code of your authenticator app (such as Google Authenticator).</value></data>
@@ -223,17 +220,17 @@
   <data name="Verify" xml:space="preserve"><value>Verify</value></data>
   <data name="TotpTimeLimit" xml:space="preserve"><value>You have five minutes to enter the code; after that, enter your password again.</value></data>
   <data name="ForgotPasswordTitle" xml:space="preserve"><value>Forgot password</value></data>
-  <data name="NoEmailReset" xml:space="preserve"><value>Reset by email is not set up in this building. Ask the manager or the administrator for a reset code, then enter it here. The code is valid for 24 hours.</value></data>
+  <data name="NoEmailReset" xml:space="preserve"><value>Reset by email is not set up here. Ask the administrator for a reset code, then enter it here. The code is valid for 24 hours.</value></data>
   <data name="IHaveAResetCode" xml:space="preserve"><value>I have a reset code</value></data>
   <data name="ResetLinkRequested" xml:space="preserve"><value>If this account has an email address, a reset link arrives within a few minutes. Check the spam folder too.</value></data>
   <data name="ResetLinkPrivacy" xml:space="preserve"><value>For privacy, this page does not say whether such an account exists.</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Back to sign-in</value></data>
   <data name="ForgotPasswordIntro" xml:space="preserve"><value>If your account has an email address, a reset link is sent to it. The link is valid for 24 hours.</value></data>
   <data name="SendLink" xml:space="preserve"><value>Send link</value></data>
-  <data name="NoEmailAsk" xml:space="preserve"><value>No email? Ask the manager or the administrator for a reset code and</value></data>
+  <data name="NoEmailAsk" xml:space="preserve"><value>No email? Ask the administrator for a reset code and</value></data>
   <data name="EnterCodeHere" xml:space="preserve"><value>enter it here.</value></data>
   <data name="RedeemTitle" xml:space="preserve"><value>Set a password with a code</value></data>
-  <data name="RedeemIntro" xml:space="preserve"><value>Enter the invitation code (for a new account) or the reset code the manager gave you.</value></data>
+  <data name="RedeemIntro" xml:space="preserve"><value>Enter the reset code the administrator gave you.</value></data>
   <data name="CodeFormatHint" xml:space="preserve"><value>Dashes and upper or lower case do not matter.</value></data>
   <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
   <data name="SetPassword" xml:space="preserve"><value>Set password</value></data>
@@ -342,15 +339,6 @@
   <data name="AllPeople" xml:space="preserve"><value>All people</value></data>
   <data name="Details" xml:space="preserve"><value>Details</value></data>
   <data name="ResetCode" xml:space="preserve"><value>Password reset code</value></data>
-  <data name="NewInvitationCode" xml:space="preserve"><value>New invitation code</value></data>
-  <data name="ChangeAccountPhone" xml:space="preserve"><value>Change account phone</value></data>
-  <data name="ChangePhone" xml:space="preserve"><value>Change phone</value></data>
-  <data name="CurrentPhone" xml:space="preserve"><value>Current phone</value></data>
-  <data name="NewPhone" xml:space="preserve"><value>New phone</value></data>
-  <data name="PhoneChangeIntro" xml:space="preserve"><value>The phone number is the account's sign-in name and identity. Messenger links made with the old number are suspended.</value></data>
-  <data name="PhoneChangeAudit" xml:space="preserve"><value>The change is logged with the last four digits only. Only an administrator changes the phone of an administrator, manager or auditor.</value></data>
-  <data name="PhoneChanged" xml:space="preserve"><value>The phone number is changed.</value></data>
-  <data name="InvitationCodeFor" xml:space="preserve"><value>Invitation code for {0}</value></data>
   <data name="ResetCodeFor" xml:space="preserve"><value>Password reset code for {0}</value></data>
   <data name="NoTenuresForPerson" xml:space="preserve"><value>Not linked to any apartment yet.</value></data>
   <data name="Kind" xml:space="preserve"><value>Kind</value></data>
@@ -358,11 +346,6 @@
   <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
   <data name="TenureKind.Ownership" xml:space="preserve"><value>Ownership</value></data>
   <data name="TenureKind.Residency" xml:space="preserve"><value>Residency</value></data>
-  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
-  <data name="NewUserIntro" xml:space="preserve"><value>For owners and residents, create the account from the People page so it links to their person. This is for an auditor or another administrator.</value></data>
-  <data name="CreateAndGetCode" xml:space="preserve"><value>Create and get invitation code</value></data>
-  <data name="AssignRoleAfterInvite" xml:space="preserve"><value>After creating the account, give the role on the user's page.</value></data>
-  <data name="GoToUser" xml:space="preserve"><value>Go to the user's page</value></data>
   <data name="RolesToday" xml:space="preserve"><value>Roles today</value></data>
   <data name="TwoStep" xml:space="preserve"><value>Two-step verification</value></data>
   <data name="On" xml:space="preserve"><value>On</value></data>
@@ -372,7 +355,7 @@
   <data name="OpenPerson" xml:space="preserve"><value>Open their person record</value></data>
   <data name="Roles" xml:space="preserve"><value>Roles</value></data>
   <data name="Role" xml:space="preserve"><value>Role</value></data>
-  <data name="NoRoleAssignments" xml:space="preserve"><value>No administrator or auditor roles.</value></data>
+  <data name="NoRoleAssignments" xml:space="preserve"><value>No administrator role. Auditors are assigned in each building, to its records.</value></data>
   <data name="RoleChangeRefresh" xml:space="preserve"><value>A role change refreshes the user's open sessions within a minute.</value></data>
   <data name="ManagerByHandover" xml:space="preserve"><value>The building manager changes only through the handover.</value></data>
   <data name="ToOptional" xml:space="preserve"><value>To (optional)</value></data>
@@ -497,4 +480,18 @@
   <data name="PartyLinked" xml:space="preserve"><value>Accepted</value></data>
   <data name="PartyNotLinked" xml:space="preserve"><value>Not accepted</value></data>
   <data name="SameNationalCode" xml:space="preserve"><value>Other records of this building have the same national code: {0}. Check whether they are the same person.</value></data>
+  <data name="MobileVerified" xml:space="preserve"><value>(verified)</value></data>
+  <data name="MobileNotVerified" xml:space="preserve"><value>(not verified)</value></data>
+  <data name="VerifyMobile" xml:space="preserve"><value>Verify a mobile</value></data>
+  <data name="ManualVerificationIntro" xml:space="preserve"><value>Use this only when the person cannot verify in the platform bot, and only after checking outside the system that they hold the number, for example in person or by calling it. The account with this number is verified, or a new account without a password is created; give the person a reset code to set their password.</value></data>
+  <data name="MobileVerifiedByHand" xml:space="preserve"><value>The mobile is verified.</value></data>
+  <data name="VerificationReason" xml:space="preserve"><value>How the number was checked</value></data>
+  <data name="VerificationReasonHint" xml:space="preserve"><value>Kept in the audit trail.</value></data>
+  <data name="Error.tenancy.verification_required" xml:space="preserve"><value>Verify your mobile number in the platform bot first.</value></data>
+  <data name="Error.tenancy.invitation_not_open" xml:space="preserve"><value>This invitation is no longer open.</value></data>
+  <data name="Error.tenancy.nothing_to_confirm" xml:space="preserve"><value>Nobody is waiting for confirmation on this record.</value></data>
+  <data name="Error.tenancy.not_invitable" xml:space="preserve"><value>This record cannot be invited: it needs a person's name, a mobile number and a role in the building, and must not be linked already.</value></data>
+  <data name="Error.identity.mobile_already_verified" xml:space="preserve"><value>A verified person already holds this mobile number.</value></data>
+  <data name="Error.identity.account_already_verified" xml:space="preserve"><value>This account's mobile is already verified.</value></data>
+  <data name="Error.parties.same_mobile" xml:space="preserve"><value>This is the number the record already has.</value></data>
 </root>

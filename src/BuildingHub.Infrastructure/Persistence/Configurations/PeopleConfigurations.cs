@@ -21,17 +21,21 @@ internal sealed class BuildingPartyConfiguration : IEntityTypeConfiguration<Buil
         entity.Property(p => p.NationalCode).HasMaxLength(11);
         entity.Property(p => p.Email).HasMaxLength(Domain.Access.AccountRules.EmailMaxLength);
         entity.Ignore(p => p.IsLinked);
+        entity.Ignore(p => p.IsInvitable);
         // In a building, a verified person is linked to at most one record (ADR 0021 point 4).
         entity.HasIndex(p => new { p.TenantId, p.PersonId }).IsUnique().HasFilter("\"PersonId\" IS NOT NULL").HasDatabaseName("IX_BuildingParty_PersonId");
         entity.HasIndex(p => new { p.TenantId, p.Mobile }).HasDatabaseName("IX_BuildingParty_Mobile");
         entity.HasIndex(p => new { p.TenantId, p.NationalCode }).HasDatabaseName("IX_BuildingParty_NationalCode");
         entity.HasOne<VerifiedPerson>().WithMany().HasForeignKey(p => p.PersonId).OnDelete(DeleteBehavior.Restrict);
+        // An acceptance waiting for the manager (ADR 0021 point 4): at most one per person in a building.
+        entity.HasIndex(p => new { p.TenantId, p.PendingPersonId }).IsUnique().HasFilter("\"PendingPersonId\" IS NOT NULL").HasDatabaseName("IX_BuildingParty_PendingPersonId");
+        entity.HasOne<VerifiedPerson>().WithMany().HasForeignKey(p => p.PendingPersonId).OnDelete(DeleteBehavior.Restrict);
         entity.ToTable(t =>
         {
             t.HasCheckConstraint(
                 "CK_BuildingParty_Kind",
                 "(\"Kind\" = 'Real' AND \"FirstName\" IS NOT NULL AND \"LastName\" IS NOT NULL AND \"LegalName\" IS NULL)"
-                + " OR (\"Kind\" = 'Legal' AND \"LegalName\" IS NOT NULL AND \"FirstName\" IS NULL AND \"LastName\" IS NULL AND \"PersonId\" IS NULL)");
+                + " OR (\"Kind\" = 'Legal' AND \"LegalName\" IS NOT NULL AND \"FirstName\" IS NULL AND \"LastName\" IS NULL AND \"PersonId\" IS NULL AND \"PendingPersonId\" IS NULL)");
         });
     }
 }

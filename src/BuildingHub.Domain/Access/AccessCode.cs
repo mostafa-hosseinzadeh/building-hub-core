@@ -6,24 +6,19 @@ namespace BuildingHub.Domain.Access;
 
 public enum AccessCodePurpose
 {
-    /// <summary>Lets a person set the first password of an account (R-0003 FR-2, FR-10).</summary>
-    Invitation,
-
-    /// <summary>Lets a user who forgot the password set a new one (R-0003 FR-5).</summary>
+    /// <summary>Lets a user who forgot the password, or whose account has none yet, set one (R-0003 FR-5, FR-10).</summary>
     PasswordReset,
 }
 
 /// <summary>
-/// A one-time code a manager or administrator issues and gives to the person out of band. It is shown once; only its
+/// A one-time code the administrator issues and gives to the person out of band (R-0003 FR-5, revised: managers issue
+/// no codes, and invitation codes are gone, ADR 0021 point 8). It is shown once; only its
 /// SHA-256 hash is stored, which is enough because the code is 60 random bits, not something a person chose. Issuing a
 /// new code revokes the account's earlier unused ones. <see cref="TrackedEntity.CreatedAt"/> and
 /// <see cref="TrackedEntity.CreatedBy"/> say when and by whom it was issued.
 /// </summary>
 public sealed class AccessCode : TrackedEntity
 {
-    /// <summary>An invitation lasts a week, so the person has time to act on it.</summary>
-    public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
-
     /// <summary>A reset code lasts 24 hours (R-0003 AC-3).</summary>
     public static readonly TimeSpan ResetLifetime = TimeSpan.FromHours(24);
 
@@ -59,7 +54,7 @@ public sealed class AccessCode : TrackedEntity
             UserId = userId,
             Purpose = purpose,
             CodeHash = Hash(raw),
-            ExpiresAt = now + (purpose == AccessCodePurpose.Invitation ? InvitationLifetime : ResetLifetime),
+            ExpiresAt = now + ResetLifetime,
         };
         return (code, string.Join('-', raw.Chunk(4).Select(group => new string(group))));
     }

@@ -30,9 +30,8 @@ internal static class Policies
     /// administrator see everything; past managers their terms; owners and residents their tenures.</summary>
     public const string ScopedRead = "ScopedRead";
 
-    /// <summary>Reset codes, invitation codes for accounts and phone changes on accounts (R-0003 FR-5, FR-9): the
-    /// administrator, outside any building. Managers invite the people of their building from the person page; codes
-    /// by managers end with step T.3 (ADR 0021).</summary>
+    /// <summary>Reset codes and the manual verification of a mobile (R-0003 FR-5, revised; R-0023 FR-11): the
+    /// administrator, outside any building. Managers issue no codes and change no accounts (ADR 0021 point 8).</summary>
     public const string AccountSupport = "AccountSupport";
 
     /// <summary>The roles each role policy accepts, in the order used to pick the acting role of audit events.</summary>

@@ -31,11 +31,17 @@ internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<Rol
         entity.MapEnumAsText(a => a.Role, nameof(RoleAssignment.Role));
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Tenant>().WithMany().HasForeignKey(a => a.TenantId).OnDelete(DeleteBehavior.Restrict);
-        entity.HasIndex(a => new { a.TenantId, a.UserId, a.Role, a.FromDate });
-        // The administrator is a platform role, held without a building; every other assigned role belongs to one
-        // building (ADR 0020).
-        entity.ToTable(t => t.HasCheckConstraint("CK_RoleAssignment_Tenant", "(\"Role\" = 'Administrator' AND \"TenantId\" IS NULL) OR (\"Role\" <> 'Administrator' AND \"TenantId\" IS NOT NULL)"));
-        // No overlapping assignments of one role to one user in one building: the migration adds EX_RoleAssignment_NoOverlap.
+        entity.HasOne<Domain.People.BuildingParty>().WithMany()
+            .HasForeignKey(a => new { a.TenantId, a.PartyId }).HasPrincipalKey(p => new { p.TenantId, p.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(a => new { a.UserId, a.Role, a.FromDate }).HasDatabaseName("IX_RoleAssignment_UserId_Role_FromDate");
+        entity.HasIndex(a => new { a.TenantId, a.PartyId, a.Role, a.FromDate }).HasDatabaseName("IX_RoleAssignment_PartyId_Role_FromDate");
+        // The administrator is a platform role, held by an account without a building; every other assigned role
+        // belongs to one record of one building (ADR 0020, ADR 0021; owner's decision at the start of step T.3a).
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_RoleAssignment_Tenant",
+            "(\"Role\" = 'Administrator' AND \"TenantId\" IS NULL AND \"UserId\" IS NOT NULL AND \"PartyId\" IS NULL)"
+            + " OR (\"Role\" <> 'Administrator' AND \"TenantId\" IS NOT NULL AND \"PartyId\" IS NOT NULL AND \"UserId\" IS NULL)"));
+        // No overlapping assignments of one role to one account or record: the migration adds EX_RoleAssignment_NoOverlap.
         entity.ToTable(t => t.HasCheckConstraint("CK_RoleAssignment_Dates", "\"ToDate\" IS NULL OR \"ToDate\" >= \"FromDate\""));
     }
 }

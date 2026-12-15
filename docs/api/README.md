@@ -39,10 +39,15 @@ The client reads `GET access/session` first: it says whether the user is signed 
 | `POST access/account/password` | signed in | Change the password with the current one |
 | `POST access/password/forgot` | anyone | Email a reset link; always 202, 409 `access.email_reset_unavailable` without email |
 | `POST access/password/reset` | anyone | New password with the emailed link's user id and token |
-| `POST access/password/redeem` | anyone | New password with an invitation or reset code |
-| `GET access/users`, `GET access/users/{id}`, `POST access/users` | administrator | Accounts; a new account gets an invitation code |
-| `POST access/users/{id}/invitation`, `.../reset-code`, `.../phone` | administrator; manager for accounts without a privileged role (until step T.3a) | Codes and phone changes (R-0003 FR-9) |
-| `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator and auditor roles (R-0004 FR-3) |
+| `POST access/password/redeem` | anyone | New password with a reset code |
+| `GET access/users`, `GET access/users/{id}` | administrator | Accounts; `personId` is the verified person who owns one, null while its mobile is not verified |
+| `POST access/users/{id}/reset-code` | administrator | Reset code, which also sets the first password of an account created by verification (R-0003 FR-5, FR-10, revised) |
+| `POST access/persons/verify` | administrator | Manual verification of a mobile after checking it outside the system (ADR 0021 point 2): verifies the named account, or the account holding the number, or creates one without a password; 409 `identity.mobile_already_verified`, `identity.account_already_verified` |
+| `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator roles, to accounts (R-0004 FR-3) |
+| `GET access/invitations` | signed in, verified | The verified person's invitations: building, route, roles, the recorded name, `Open` or `AwaitingConfirmation`; 409 `tenancy.verification_required` before verification |
+| `POST access/invitations/{partyId}/accept`, `.../decline` | signed in, verified | Accept (`Joined`, or `AwaitingConfirmation` when the names differ) or decline; 409 `tenancy.invitation_not_open` |
+
+Accounts are created by verification only: the platform bot (step T.3b) or the administrator's manual verification. Nobody creates accounts by hand, invitation codes are gone, and managers issue no codes (ADR 0021 point 8).
 
 Codes are returned once, in `IssuedCodeResponse`; they never appear in URLs.
 
@@ -56,6 +61,12 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | `POST parties`, `POST parties/{id}/update` | manager | Real (first and last name) or Legal (legal name); the answer lists other records with the same national code as a warning |
 | `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures and link move, the duplicate is deleted |
 | `POST parties/lookup` | manager | Whether a verified person holds one exact mobile, with their name only; daily limit, 429 `tenancy.lookup_limit` |
+| `GET parties/{id}/invitation` | manager, auditor, administrator | The record as an invitation: `NotInvitable`, `Open`, `AwaitingConfirmation` (with the verified names), `Declined`, `Removed` or `Linked`, and the platform bot's link with the route as its start parameter. `Open` does not say whether anyone verified the number (ADR 0021 fault 4) |
+| `POST parties/{id}/invite-again` | manager | Shows the building's invitations again after a decline or removal; 409 `tenancy.not_invitable` |
+| `POST parties/{id}/confirm-link` | manager | Confirms an acceptance made under another name: links the record and activates the membership; 409 `tenancy.nothing_to_confirm` |
+| `POST parties/{id}/release-number` | manager | "This number no longer belongs to this person": ends the link and the membership at once, keeps the record and its tenures, records `newMobile` (optional) |
+
+A Real record with a mobile and a role (a co-owner, a residency's contact, or an auditor assignment) is an invitation to whoever verifies that mobile. The building's auditors are assigned to records with `GET`/`POST buildings/{route}/access/role-assignments` (`partyId`, role `Auditor`) and `.../{id}/end`, by the manager (owner's decision at the start of step T.3a).
 
 ## Errors
 

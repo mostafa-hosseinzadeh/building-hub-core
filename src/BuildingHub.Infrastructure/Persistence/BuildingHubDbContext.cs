@@ -63,6 +63,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<ManagementTerm> ManagementTerms => Set<ManagementTerm>();
 
+    public DbSet<Membership> Memberships => Set<Membership>();
+
     public DbSet<AccessCode> AccessCodes => Set<AccessCode>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();

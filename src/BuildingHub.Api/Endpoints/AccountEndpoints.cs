@@ -3,19 +3,21 @@ using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.AspNetCore.Identity;
-using AccessCodePurpose = BuildingHub.Domain.Access.AccessCodePurpose;
 using CalendarSystem = BuildingHub.Contracts.Access.CalendarSystem;
 
 namespace BuildingHub.Api.Endpoints;
 
-/// <summary>The user's own account (password, preferences), password recovery, and account and role administration
-/// (R-0003 FR-2, FR-5, FR-6, FR-8 to FR-10; R-0004 FR-3).</summary>
+/// <summary>The user's own account (password, preferences) and invitations, password recovery, and account and role
+/// administration with the administrator's manual verification (R-0003 FR-5, FR-6, FR-10; R-0004 FR-3; R-0023 FR-7,
+/// FR-11; ADR 0021).</summary>
 internal static class AccountEndpoints
 {
     public static RouteGroupBuilder MapAccountEndpoints(this RouteGroupBuilder api)
@@ -24,7 +26,17 @@ internal static class AccountEndpoints
         MapOwnAccount(access.MapGroup("/account"));
         MapRecovery(access.MapGroup("/password"));
         MapUsers(access.MapGroup("/users"));
-        MapRoleAssignments(access.MapGroup("/role-assignments"), Policies.Administration, "");
+        MapPlatformRoleAssignments(access.MapGroup("/role-assignments"));
+        MapInvitations(access.MapGroup("/invitations"));
+
+        access.MapPost("/persons/verify", async (ManualVerificationRequest request, ManualVerification service, CancellationToken cancellationToken) =>
+                Problems.From(await service.VerifyAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.AccountSupport)
+            .WithName("VerifyMobileManually")
+            .Produces<VerifiedPersonResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
         return access;
     }
 
@@ -114,62 +126,102 @@ internal static class AccountEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        users.MapPost("/", async (CreateUserRequest request, Accounts accounts, CancellationToken cancellationToken) =>
-                Problems.From(await accounts.CreateAsync(request, cancellationToken)))
-            .RequirePolicy(Policies.Administration)
-            .WithName("CreateUser")
-            .Produces<IssuedCodeResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden);
-
-        users.MapPost("/{id:long}/invitation", async (long id, Accounts accounts, CancellationToken cancellationToken) =>
-                Problems.From(await accounts.IssueCodeAsync(id, AccessCodePurpose.Invitation, cancellationToken)))
-            .RequirePolicy(Policies.AccountSupport)
-            .WithName("IssueInvitation")
-            .Produces<IssuedCodeResponse>()
-            .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
-
         users.MapPost("/{id:long}/reset-code", async (long id, Accounts accounts, CancellationToken cancellationToken) =>
-                Problems.From(await accounts.IssueCodeAsync(id, AccessCodePurpose.PasswordReset, cancellationToken)))
+                Problems.From(await accounts.IssueResetCodeAsync(id, cancellationToken)))
             .RequirePolicy(Policies.AccountSupport)
             .WithName("IssueResetCode")
             .Produces<IssuedCodeResponse>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
-
-        users.MapPost("/{id:long}/phone", async (long id, ChangePhoneRequest request, Accounts accounts, CancellationToken cancellationToken) =>
-                Problems.From(await accounts.ChangePhoneAsync(id, request, cancellationToken)))
-            .RequirePolicy(Policies.AccountSupport)
-            .WithName("ChangePhone")
-            .Produces<UserSummary>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    /// <summary>Role assignments: administrators on the platform (<see cref="Policies.Administration"/>), auditors in
-    /// a building by its manager (<see cref="Policies.BuildingConfiguration"/>). The use case accepts only the role of
-    /// the place it is called in.</summary>
-    internal static void MapRoleAssignments(RouteGroupBuilder assignments, string policy, string namePrefix)
+    /// <summary>The signed-in verified person's invitations (ADR 0021 point 4; R-0023 FR-7). Accepting refreshes the
+    /// session, whose stamp the membership change renewed, so the user stays signed in with their new roles.</summary>
+    private static void MapInvitations(RouteGroupBuilder invitations)
+    {
+        invitations.MapGet("/", async (IRequestContext request, Invitations service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ListAsync(request.UserId!.Value, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("ListInvitations")
+            .Produces<IReadOnlyList<InvitationItem>>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        invitations.MapPost("/{partyId:long}/accept", async (
+                long partyId,
+                HttpContext context,
+                IRequestContext request,
+                Invitations service,
+                UserManager<UserAccount> users,
+                SignInManager<UserAccount> signIn,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await service.AcceptAsync(request.UserId!.Value, partyId, cancellationToken);
+                if (result.IsSuccess && await users.GetUserAsync(context.User) is { } user)
+                {
+                    await signIn.RefreshSignInAsync(user);
+                }
+
+                return Problems.From(result);
+            })
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("AcceptInvitation")
+            .Produces<AcceptInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        invitations.MapPost("/{partyId:long}/decline", async (long partyId, IRequestContext request, Invitations service, CancellationToken cancellationToken) =>
+                NoContent(await service.DeclineAsync(request.UserId!.Value, partyId, cancellationToken)))
+            .RequirePolicy(Policies.Authenticated)
+            .WithName("DeclineInvitation")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+
+    /// <summary>Administrator assignments to accounts, on the platform (<see cref="Policies.Administration"/>).</summary>
+    private static void MapPlatformRoleAssignments(RouteGroupBuilder assignments)
     {
         assignments.MapGet("/", async (long? userId, RoleAssignments service, CancellationToken cancellationToken) =>
-                TypedResults.Ok(await service.ListAsync(userId, cancellationToken)))
-            .RequirePolicy(policy)
-            .WithName($"List{namePrefix}RoleAssignments")
+                TypedResults.Ok(await service.ListAsync(userId, null, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("ListRoleAssignments")
             .Produces<IReadOnlyList<RoleAssignmentItem>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
         assignments.MapPost("/", async (AssignRoleRequest request, RoleAssignments service, CancellationToken cancellationToken) =>
                 Problems.From(await service.AssignAsync(request, cancellationToken)))
-            .RequirePolicy(policy)
-            .WithName($"Assign{namePrefix}Role")
+            .RequirePolicy(Policies.Administration)
+            .WithName("AssignRole")
             .Produces<RoleAssignmentItem>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        MapEndRoleAssignment(assignments, Policies.Administration, "");
+    }
+
+    /// <summary>Auditor assignments to the building's records, by its manager (<see cref="Policies.BuildingConfiguration"/>;
+    /// owner's decision at the start of step T.3a).</summary>
+    internal static void MapBuildingRoleAssignments(RouteGroupBuilder assignments)
+    {
+        assignments.MapGet("/", async (long? partyId, RoleAssignments service, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await service.ListAsync(null, partyId, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("ListBuildingRoleAssignments")
+            .Produces<IReadOnlyList<RoleAssignmentItem>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        assignments.MapPost("/", async (AssignBuildingRoleRequest request, RoleAssignments service, CancellationToken cancellationToken) =>
+                Problems.From(await service.AssignInBuildingAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("AssignBuildingRole")
+            .Produces<RoleAssignmentItem>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        MapEndRoleAssignment(assignments, Policies.BuildingConfiguration, "Building");
+    }
+
+    private static void MapEndRoleAssignment(RouteGroupBuilder assignments, string policy, string namePrefix) =>
         assignments.MapPost("/{id:long}/end", async (long id, EndRoleAssignmentRequest request, RoleAssignments service, CancellationToken cancellationToken) =>
                 Problems.From(await service.EndAsync(id, request, cancellationToken)))
             .RequirePolicy(policy)
@@ -179,7 +231,6 @@ internal static class AccountEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
-    }
 
     /// <summary>Changes the signed-in user's password; other sessions end, this one is renewed.</summary>
     private static async Task<IResult> ChangePasswordAsync(

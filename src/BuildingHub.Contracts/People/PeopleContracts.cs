@@ -20,7 +20,9 @@ public enum PartyKind
 /// <summary>A building's record of a person or company (ADR 0021, R-0023 FR-6). <c>Linked</c> says whether a verified
 /// person accepted the record: its name and mobile are then theirs and the manager cannot change them. <c>IsMine</c>
 /// marks the signed-in user's own record. Users with a limited scope (past managers, owners, residents) get the
-/// mobile, national code and email only for their own record (R-0004 FR-4).</summary>
+/// mobile, national code and email only for their own record (R-0004 FR-4). <c>AwaitingConfirmation</c> tells the
+/// manager and the auditor that someone accepted the record's invitation under a different name and waits for the
+/// manager (R-0023 AC-8); <c>GET .../parties/{id}/invitation</c> gives the names.</summary>
 public sealed record PartySummary(
     long Id,
     PartyKind Kind,
@@ -32,7 +34,8 @@ public sealed record PartySummary(
     string? NationalCode,
     string? Email,
     bool Linked,
-    bool IsMine);
+    bool IsMine,
+    bool AwaitingConfirmation = false);
 
 /// <summary>Creates or changes a record. A Real record takes a first and a last name; a Legal record a legal name. The
 /// mobile is stored in its normalised form; the national code (10 digits, Real) or national ID (11 digits, Legal) is

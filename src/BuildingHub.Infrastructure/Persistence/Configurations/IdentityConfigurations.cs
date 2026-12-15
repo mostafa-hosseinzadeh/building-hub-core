@@ -17,6 +17,9 @@ internal sealed class VerifiedPersonConfiguration : IEntityTypeConfiguration<Ver
         entity.Property(p => p.LastName).HasMaxLength(BuildingParty.NameMaxLength).IsRequired();
         entity.Property(p => p.NationalCode).HasMaxLength(10);
         entity.Ignore(p => p.DisplayName);
+        // As MapEnumAsText does, with the table's name in the constraint's.
+        entity.Property(p => p.Method).HasConversion<string>().HasMaxLength(40);
+        entity.ToTable(t => t.HasCheckConstraint("CK_Person_Method", "\"Method\" IN ('Messenger', 'Manual')"));
         // A mobile is verified for one person, a national code belongs to one person, and a person owns at most one
         // account (ADR 0021 point 1).
         entity.HasIndex(p => p.Mobile).IsUnique().HasDatabaseName("IX_Person_Mobile");

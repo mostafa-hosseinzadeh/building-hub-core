@@ -196,8 +196,9 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
     }
 
     /// <summary>Merges a duplicate record into another of the same kind (ADR 0021 point 9): the tenures it is part of
-    /// move to the survivor, adding up shares where both own the same apartment; its link moves too, unless both are
-    /// linked to different persons. The duplicate is deleted.</summary>
+    /// move to the survivor, adding up shares where both own the same apartment; its auditor assignments and its link
+    /// move too, unless both are linked to different persons or hold the role for overlapping periods. The duplicate is
+    /// deleted, with any acceptance of it that waited for confirmation.</summary>
     public Task<Result<PartySummary>> MergeAsync(long id, MergePartiesRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -241,6 +242,19 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                     }
                 }
 
+                // Auditor assignments move too, unless the survivor already holds the role for an overlapping period.
+                var assignments = await db.RoleAssignments.Where(a => a.PartyId == duplicate.Id).ToListAsync(token);
+                var kept = await db.RoleAssignments.AsNoTracking().Where(a => a.PartyId == survivor.Id).ToListAsync(token);
+                if (assignments.Any(a => kept.Any(k => k.Role == a.Role && DatedPeriod.Overlaps(k.FromDate, k.ToDate, a.FromDate, a.ToDate))))
+                {
+                    return new DomainError(PartyErrors.MergeNotAllowed, "intoId");
+                }
+
+                foreach (var assignment in assignments)
+                {
+                    assignment.MoveToParty(survivor.Id);
+                }
+
                 // The link moves to the survivor; the duplicate gives it up first, as a person is linked to one record.
                 if (duplicate.PersonId is { } personId && survivor.PersonId is null)
                 {
@@ -253,7 +267,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                 await db.SaveAsync(token);
                 db.Parties.Remove(duplicate);
                 await db.SaveAsync(token);
-                audit.Record("parties.merged", nameof(BuildingParty), survivor.Id, new { From = duplicate.Id, Tenures = tenures.Count });
+                audit.Record("parties.merged", nameof(BuildingParty), survivor.Id, new { From = duplicate.Id, Tenures = tenures.Count, Assignments = assignments.Count });
                 await db.SaveAsync(token);
                 return Summarize(survivor, DataScope.Everything);
             },
@@ -329,7 +343,8 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
             contacts ? party.NationalCode : null,
             contacts ? party.Email : null,
             party.IsLinked,
-            scope.OwnPartyIds.Contains(party.Id));
+            scope.OwnPartyIds.Contains(party.Id),
+            scope.All && party.PendingPersonId is not null);
     }
 
     /// <summary>The records the scope shows: everyone, or the user's own records and the records of visible tenures.</summary>

@@ -20,13 +20,13 @@ public sealed class AccessCodeTests
     [Fact]
     public void Typing_variations_still_match()
     {
-        var (code, text) = AccessCode.Issue(7, AccessCodePurpose.Invitation, Now);
+        var (code, text) = AccessCode.Issue(7, AccessCodePurpose.PasswordReset, Now);
         var typed = " " + text.ToLowerInvariant().Replace("-", " ", StringComparison.Ordinal).Replace('0', 'o').Replace('1', 'l') + " ";
 
         Assert.True(code.Matches(typed));
         Assert.False(code.Matches(text[..^1]));
         Assert.False(code.Matches(null));
-        Assert.False(code.Matches(AccessCode.Issue(7, AccessCodePurpose.Invitation, Now).Text));
+        Assert.False(code.Matches(AccessCode.Issue(7, AccessCodePurpose.PasswordReset, Now).Text));
     }
 
     [Fact]
@@ -35,15 +35,12 @@ public sealed class AccessCodeTests
 
     [Fact]
     [Trait("AC", "R-0003.AC-3")]
-    public void A_reset_code_expires_after_24_hours_and_an_invitation_after_a_week()
+    public void A_reset_code_expires_after_24_hours()
     {
         var reset = AccessCode.Issue(7, AccessCodePurpose.PasswordReset, Now).Code;
-        var invitation = AccessCode.Issue(7, AccessCodePurpose.Invitation, Now).Code;
 
         Assert.False(reset.IsExpired(Now.AddHours(24).AddSeconds(-1)));
         Assert.True(reset.IsExpired(Now.AddHours(24)));
-        Assert.False(invitation.IsExpired(Now.AddDays(7).AddSeconds(-1)));
-        Assert.True(invitation.IsExpired(Now.AddDays(7)));
     }
 
     [Fact]

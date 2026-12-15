@@ -30,7 +30,7 @@ internal static class BuildingAccessEndpoints
             .Produces<BuildingSessionResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        AccountEndpoints.MapRoleAssignments(access.MapGroup("/role-assignments"), Policies.BuildingConfiguration, "Building");
+        AccountEndpoints.MapBuildingRoleAssignments(access.MapGroup("/role-assignments"));
         return access;
     }
 }

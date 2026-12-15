@@ -92,4 +92,49 @@ public sealed class BuildingPartyTests
     [InlineData("1010000000", false)]
     public void National_ids_of_companies_are_checked_by_their_check_digit(string id, bool valid) =>
         Assert.Equal(valid, NationalNumbers.NormalizeLegalId(id) is not null);
+
+    [Fact]
+    [Trait("Fault", "ADR-0021.3")]
+    public void An_acceptance_under_another_name_waits_and_a_new_mobile_drops_it()
+    {
+        var party = BuildingParty.Create(Real(mobile: "0912 000 0003")).Value;
+
+        party.AwaitConfirmation(41);
+
+        Assert.Equal(41, party.PendingPersonId);
+        Assert.False(party.IsLinked);
+        Assert.Empty(party.Change(Real(first: "Renamed", mobile: "0912 000 0003")));
+        Assert.Equal(41, party.PendingPersonId);
+        Assert.Empty(party.Change(Real(mobile: "0912 000 0004")));
+        Assert.Null(party.PendingPersonId);
+    }
+
+    [Fact]
+    [Trait("AC", "R-0023.AC-6")]
+    public void Releasing_a_number_ends_the_link_and_keeps_the_name()
+    {
+        var party = BuildingParty.Create(Real(mobile: "0912 000 0003")).Value;
+        party.Link(41, "Sample", "Owner", "+989120000003");
+
+        Assert.Empty(party.ReleaseNumber("0912 000 0005"));
+
+        Assert.Equal((null, null, "+989120000005", "Sample Owner"), (party.PersonId, party.PendingPersonId, party.Mobile, party.DisplayName));
+        Assert.True(party.IsInvitable);
+        Assert.Equal("parties.same_mobile", Assert.Single(party.ReleaseNumber("+98 912 000 0005")).Code);
+        Assert.Equal("validation.invalid_format", Assert.Single(party.ReleaseNumber("12")).Code);
+        Assert.Empty(party.ReleaseNumber(null));
+        Assert.Null(party.Mobile);
+        Assert.False(party.IsInvitable);
+    }
+
+    [Fact]
+    public void Only_an_unlinked_person_with_a_mobile_can_be_an_invitation()
+    {
+        Assert.True(BuildingParty.Create(Real(mobile: "0912 000 0003")).Value.IsInvitable);
+        Assert.False(BuildingParty.Create(Real()).Value.IsInvitable);
+        Assert.False(BuildingParty.Create(new PartyInput(PartyKind.Legal, null, null, "Sample Lift Co", "0912 000 0003", null, null)).Value.IsInvitable);
+        var linked = BuildingParty.Create(Real(mobile: "0912 000 0003")).Value;
+        linked.Link(41, "Sample", "Owner", "+989120000003");
+        Assert.False(linked.IsInvitable);
+    }
 }

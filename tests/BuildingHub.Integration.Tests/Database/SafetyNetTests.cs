@@ -21,6 +21,8 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
     private long _tenantA;
     private long _tenantB;
     private long _apartment;
+    private long _partyA;
+    private long _partyB;
 
     public async ValueTask InitializeAsync()
     {
@@ -37,6 +39,8 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
             INSERT INTO "Building"."Apartment" ("TenantId", "Number", "IsActive", "CreatedAt") VALUES ({_tenantA}, '1', {true}, {Moment})
             """, _token);
         _apartment = await _db.Database.SqlQuery<long>($"""SELECT "Id" AS "Value" FROM "Building"."Apartment" """).SingleAsync(_token);
+        _partyA = await InsertPartyAsync(_tenantA);
+        _partyB = await InsertPartyAsync(_tenantB);
     }
 
     public async ValueTask DisposeAsync() => await _db.DisposeAsync();
@@ -114,7 +118,7 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task One_role_never_overlaps_for_a_user_in_a_building_but_may_in_another()
+    public async Task One_role_never_overlaps_for_a_holder_in_a_building_but_may_in_another()
     {
         await InsertRoleAsync("Auditor", _tenantA, Day, null);
         await InsertRoleAsync("Owner", _tenantA, Day, null);
@@ -136,6 +140,33 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
 
         Assert.Contains("CK_RoleAssignment_Tenant", administrator.Message, StringComparison.Ordinal);
         Assert.Contains("CK_RoleAssignment_Tenant", auditor.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_building_role_belongs_to_a_record_of_that_building_and_never_to_an_account()
+    {
+        var onAccount = await Assert.ThrowsAnyAsync<DbException>(() => _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."RoleAssignment" ("TenantId", "UserId", "PartyId", "Role", "FromDate", "CreatedAt")
+            VALUES ({_tenantA}, {_user}, {_partyA}, 'Auditor', {Day}, {Moment})
+            """, _token));
+        var elsewhere = await Assert.ThrowsAnyAsync<DbException>(() => _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."RoleAssignment" ("TenantId", "PartyId", "Role", "FromDate", "CreatedAt")
+            VALUES ({_tenantA}, {_partyB}, 'Auditor', {Day}, {Moment})
+            """, _token));
+
+        Assert.Contains("CK_RoleAssignment_Tenant", onAccount.Message, StringComparison.Ordinal);
+        Assert.Contains("FK_RoleAssignment", elsewhere.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_account_has_one_membership_per_building()
+    {
+        await InsertMembershipAsync(_tenantA);
+        await InsertMembershipAsync(_tenantB);
+
+        var twice = await Assert.ThrowsAnyAsync<DbException>(() => InsertMembershipAsync(_tenantA));
+
+        Assert.Contains("IX_Membership_UserId", twice.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -178,8 +209,27 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
         VALUES ({_tenantA}, {_apartment}, {from}, {to}, {Moment})
         """, _token);
 
-    private Task<int> InsertRoleAsync(string role, long? tenant, DateOnly from, DateOnly? to) => _db.Database.ExecuteSqlAsync($"""
-        INSERT INTO "Access"."RoleAssignment" ("TenantId", "UserId", "Role", "FromDate", "ToDate", "CreatedAt")
-        VALUES ({tenant}, {_user}, {role}, {from}, {to}, {Moment})
+    /// <summary>A platform role goes to the account, a building role to the building's record.</summary>
+    private Task<int> InsertRoleAsync(string role, long? tenant, DateOnly from, DateOnly? to)
+    {
+        long? party = tenant is null ? null : tenant == _tenantA ? _partyA : _partyB;
+        long? user = role == "Administrator" ? _user : null;
+        return _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Access"."RoleAssignment" ("TenantId", "UserId", "PartyId", "Role", "FromDate", "ToDate", "CreatedAt")
+            VALUES ({tenant}, {user}, {party}, {role}, {from}, {to}, {Moment})
+            """, _token);
+    }
+
+    private async Task<long> InsertPartyAsync(long tenant)
+    {
+        await _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "People"."BuildingParty" ("TenantId", "Kind", "FirstName", "LastName", "DisplayName", "CreatedAt")
+            VALUES ({tenant}, 'Real', 'Sample', 'Holder', 'Sample Holder', {Moment})
+            """, _token);
+        return await _db.Database.SqlQuery<long>($"""SELECT "Id" AS "Value" FROM "People"."BuildingParty" WHERE "TenantId" = {tenant}""").SingleAsync(_token);
+    }
+
+    private Task<int> InsertMembershipAsync(long tenant) => _db.Database.ExecuteSqlAsync($"""
+        INSERT INTO "Tenancy"."Membership" ("TenantId", "UserId", "Status", "CreatedAt") VALUES ({tenant}, {_user}, 'Active', {Moment})
         """, _token);
 }

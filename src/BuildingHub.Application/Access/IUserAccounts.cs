@@ -1,4 +1,3 @@
-using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Common;
 
@@ -11,9 +10,9 @@ public interface IUserAccounts
     /// <summary>Creates an account with a password. Errors name the fields of <see cref="NewAccount"/> in camelCase.</summary>
     Task<Result<long>> CreateAsync(NewAccount account, CancellationToken cancellationToken);
 
-    /// <summary>Creates an account without a password (R-0003 FR-10). Errors name the fields of
-    /// <see cref="CreateUserRequest"/> in camelCase.</summary>
-    Task<Result<long>> CreateWithoutPasswordAsync(CreateUserRequest account, CancellationToken cancellationToken);
+    /// <summary>Creates an account without a password for a person who just verified <paramref name="phone"/>
+    /// (R-0003 FR-10; ADR 0021 point 2). Errors are field errors on <c>phone</c> and <c>displayName</c>.</summary>
+    Task<Result<long>> CreateVerifiedAsync(string displayName, string phone, CancellationToken cancellationToken);
 
     /// <summary>The account, or null when there is none.</summary>
     Task<AccountInfo?> FindAsync(long userId, CancellationToken cancellationToken);
@@ -27,8 +26,9 @@ public interface IUserAccounts
     /// <summary>Accounts whose name, user name or phone number contains <paramref name="search"/>, by display name.</summary>
     Task<(IReadOnlyList<AccountInfo> Items, int Total)> ListAsync(string? search, int skip, int take, CancellationToken cancellationToken);
 
-    /// <summary>Changes the phone number, the main identity. The only error is a field error on <c>phone</c>.</summary>
-    Task<Result<string>> ChangePhoneAsync(long userId, string? phone, CancellationToken cancellationToken);
+    /// <summary>Gives the account the verified <paramref name="phone"/> and the verified person's name, and ends its
+    /// sessions (ADR 0021 points 2 and 11). Errors are field errors on <c>phone</c> and <c>displayName</c>.</summary>
+    Task<Result<bool>> MarkVerifiedAsync(long userId, string phone, string displayName, CancellationToken cancellationToken);
 
     /// <summary>Sets a new password without the old one, unlocks the account and ends its other sessions. Errors are
     /// field errors on <paramref name="field"/>.</summary>
