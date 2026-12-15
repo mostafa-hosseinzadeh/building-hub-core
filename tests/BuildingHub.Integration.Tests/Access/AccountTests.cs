@@ -1,13 +1,15 @@
 using System.Net;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Role = BuildingHub.Domain.Access.Role;
 
 namespace BuildingHub.Integration.Tests.Access;
 
-/// <summary>Accounts, invitations and reset codes (R-0003 FR-2, FR-5, FR-8 to FR-10). Synthetic data only.</summary>
+/// <summary>Accounts and reset codes (R-0003 FR-5, FR-8, FR-10, revised by ADR 0021) and the administrator's manual
+/// verification of a mobile (R-0023 FR-11, ADR 0021 point 2). Synthetic data only.</summary>
 public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string NewPassword = "fresh-pass-6602-q";
@@ -32,15 +34,14 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task An_invited_account_gets_its_password_from_the_code_and_signs_in_with_its_phone()
+    [Trait("Fault", "ADR-0021.9")]
+    public async Task Manual_verification_creates_an_account_that_a_reset_code_opens()
     {
-        var invitation = await _admin.PostOkAsync<IssuedCodeResponse>("access/users", new CreateUserRequest("Sample Helper", "0912 000 0101", null, null));
+        var person = await _admin.PostOkAsync<VerifiedPersonResponse>("access/persons/verify", Verify("0912 000 0101", "Sample", "Helper"));
 
-        Assert.Equal(AccessCodePurpose.Invitation, invitation.Purpose);
-        var before = await _admin.GetOkAsync<UserSummary>($"access/users/{invitation.UserId}");
-        Assert.False(before.HasPassword);
-        Assert.Null(before.UserName);
-        Assert.Equal("+989120000101", before.Phone);
+        Assert.Equal(("+989120000101", "Sample", "Helper", VerificationMethod.Manual), (person.Mobile, person.FirstName, person.LastName, person.Method));
+        var before = await _admin.GetOkAsync<UserSummary>($"access/users/{person.UserId}");
+        Assert.Equal(("Sample Helper", "+989120000101", false, person.Id), (before.DisplayName, before.Phone, before.HasPassword, before.PersonId));
 
         using var anonymous = _host.CreateClient();
         using (var withoutPassword = await anonymous.PostAsync("access/session/login", new LoginRequest("09120000101", NewPassword)))
@@ -48,18 +49,59 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
             await ApiClient.AssertProblemAsync(withoutPassword, HttpStatusCode.Unauthorized, "access.invalid_credentials");
         }
 
-        using (var redeemed = await anonymous.PostAsync("access/password/redeem", new RedeemCodeRequest("+98 912 000 0101", invitation.Code, NewPassword)))
+        var code = await _admin.PostOkAsync<IssuedCodeResponse>($"access/users/{person.UserId}/reset-code", null);
+        using (var redeemed = await anonymous.PostAsync("access/password/redeem", new RedeemCodeRequest("+98 912 000 0101", code.Code, NewPassword)))
         {
             Assert.Equal(HttpStatusCode.NoContent, redeemed.StatusCode);
         }
 
         Assert.Equal(LoginOutcome.SignedIn, await anonymous.LoginAsync("09120000101", NewPassword));
-        Assert.True((await _admin.GetOkAsync<UserSummary>($"access/users/{invitation.UserId}")).HasPassword);
+        using var again = await _admin.PostAsync("access/persons/verify", Verify("0912 000 0101", "Other", "Person"));
+        await ApiClient.AssertProblemAsync(again, HttpStatusCode.Conflict, "identity.mobile_already_verified");
 
-        using var again = await anonymous.PostAsync("access/password/redeem", new RedeemCodeRequest("09120000101", invitation.Code, NewPassword));
-        await ApiClient.AssertProblemAsync(again, HttpStatusCode.BadRequest, "access.code_invalid");
-        using var invitedAgain = await _admin.PostAsync($"access/users/{invitation.UserId}/invitation", null);
-        await ApiClient.AssertProblemAsync(invitedAgain, HttpStatusCode.Conflict, "access.account_already_active");
+        var audit = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking().SingleAsync(e => e.Action == "identity.verified_manually"));
+        Assert.Null(audit.TenantId);
+        Assert.Equal("Administrator", audit.ActingRole);
+        Assert.Equal("…0101", System.Text.Json.JsonDocument.Parse(audit.Changes!).RootElement.GetProperty("mobile").GetString());
+        Assert.DoesNotContain("9120000101", audit.Changes, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Manual_verification_takes_the_unverified_account_holding_the_number_and_ends_its_sessions()
+    {
+        var managerId = await _host.WithDbAsync(db => db.Users.AsNoTracking().Where(u => u.UserName == "manager").Select(u => u.Id).SingleAsync());
+        var stampBefore = await _host.WithDbAsync(db => db.Users.AsNoTracking().Where(u => u.Id == managerId).Select(u => u.SecurityStamp).SingleAsync());
+
+        var person = await _admin.PostOkAsync<VerifiedPersonResponse>("access/persons/verify", Verify("+98 912 000 0002", "Sample", "Manager"));
+
+        Assert.Equal(managerId, person.UserId);
+        var account = await _admin.GetOkAsync<UserSummary>($"access/users/{managerId}");
+        Assert.Equal((person.Id, true), (account.PersonId, account.HasPassword));
+        Assert.NotEqual(stampBefore, await _host.WithDbAsync(db => db.Users.AsNoTracking().Where(u => u.Id == managerId).Select(u => u.SecurityStamp).SingleAsync()));
+        using var twice = await _admin.PostAsync("access/persons/verify", new ManualVerificationRequest("0912 000 0198", "Sample", "Manager", managerId, "Checked in person."));
+        await ApiClient.AssertProblemAsync(twice, HttpStatusCode.Conflict, "identity.account_already_verified");
+    }
+
+    [Fact]
+    public async Task Manual_verification_checks_its_fields()
+    {
+        var adminId = await _host.WithDbAsync(db => db.Users.AsNoTracking().Where(u => u.UserName == "admin").Select(u => u.Id).SingleAsync());
+        async Task<string?> FieldErrorAsync(ManualVerificationRequest request, string field)
+        {
+            using var response = await _admin.PostAsync("access/persons/verify", request);
+            var problem = await ApiClient.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation.invalid_request");
+            return problem.GetProperty("errors").EnumerateArray().Where(e => e.GetProperty("field").GetString() == field)
+                .Select(e => e.GetProperty("code").GetString()).FirstOrDefault();
+        }
+
+        Assert.Equal("validation.required", await FieldErrorAsync(Verify("", "Sample", "Y"), "mobile"));
+        Assert.Equal("validation.invalid_format", await FieldErrorAsync(Verify("12345", "Sample", "Y"), "mobile"));
+        Assert.Equal("validation.required", await FieldErrorAsync(Verify("0912 000 0111", "Sample", "Y") with { Reason = " " }, "reason"));
+        Assert.Equal("validation.required", await FieldErrorAsync(Verify("0912 000 0111", "", "Y"), "firstName"));
+        // The named account takes the number, which another account already has.
+        Assert.Equal("access.phone_taken", await FieldErrorAsync(new ManualVerificationRequest("+98 912 000 0002", "Sample", "Admin", adminId, "Called the number."), "mobile"));
+        using var unknown = await _admin.PostAsync("access/persons/verify", new ManualVerificationRequest("0912 000 0112", "Sample", "Y", 999_999, "Called."));
+        await ApiClient.AssertProblemAsync(unknown, HttpStatusCode.BadRequest, "validation.invalid_request");
     }
 
     [Fact]
@@ -111,7 +153,7 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Only_the_administrator_issues_reset_codes_until_step_t3()
+    public async Task Only_the_administrator_issues_reset_codes()
     {
         var auditor = (await _admin.GetOkAsync<PagedList<UserSummary>>("access/users?search=auditor")).Items.Single();
 
@@ -128,25 +170,14 @@ public sealed class AccountTests(DatabaseFixture database) : IAsyncLifetime
         foreach (var denied in new[] { _manager, auditor })
         {
             await ApiClient.AssertProblemAsync(await denied.GetAsync("access/users"), HttpStatusCode.Forbidden, "access.forbidden_role");
-            using var create = await denied.PostAsync("access/users", new CreateUserRequest("Sample X", StaffAccounts.NextPhone(), null, null));
-            await ApiClient.AssertProblemAsync(create, HttpStatusCode.Forbidden, "access.forbidden_role");
+            using var verify = await denied.PostAsync("access/persons/verify", Verify(StaffAccounts.NextPhone(), "Sample", "X"));
+            await ApiClient.AssertProblemAsync(verify, HttpStatusCode.Forbidden, "access.forbidden_role");
         }
 
         using var codes = await auditor.PostAsync("access/users/1/reset-code", null);
         await ApiClient.AssertProblemAsync(codes, HttpStatusCode.Forbidden, "access.forbidden_role");
     }
 
-    [Fact]
-    public async Task New_accounts_need_a_unique_phone_in_a_valid_form()
-    {
-        using var missing = await _admin.PostAsync("access/users", new CreateUserRequest("Sample Y", "", null, null));
-        Assert.Equal("validation.required", (await ApiClient.AssertProblemAsync(missing, HttpStatusCode.BadRequest, "validation.invalid_request"))
-            .GetProperty("errors")[0].GetProperty("code").GetString());
-        using var taken = await _admin.PostAsync("access/users", new CreateUserRequest("Sample Y", "+98 912 000 0002", null, null));
-        Assert.Equal("access.phone_taken", (await ApiClient.AssertProblemAsync(taken, HttpStatusCode.BadRequest, "validation.invalid_request"))
-            .GetProperty("errors")[0].GetProperty("code").GetString());
-        using var invalid = await _admin.PostAsync("access/users", new CreateUserRequest("Sample Y", "12345", null, null));
-        Assert.Equal("validation.invalid_format", (await ApiClient.AssertProblemAsync(invalid, HttpStatusCode.BadRequest, "validation.invalid_request"))
-            .GetProperty("errors")[0].GetProperty("code").GetString());
-    }
+    private static ManualVerificationRequest Verify(string mobile, string firstName, string lastName) =>
+        new(mobile, firstName, lastName, null, "Called the number and the person answered.");
 }

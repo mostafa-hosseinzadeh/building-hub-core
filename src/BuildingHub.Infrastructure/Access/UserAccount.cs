@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BuildingHub.Infrastructure.Access;
 
-/// <summary>A login account (ASP.NET Core Identity, table <c>"Access"."UserAccount"</c>). People link to an account
-/// through <c>People.BuildingParty.UserAccountId</c>; administrators and auditors need not be people. The phone number, in
-/// international form, is the main identity (R-0003 FR-8); the user name is optional. An account without a password
-/// cannot sign in to the site until it accepts an invitation or reset code (FR-10).</summary>
+/// <summary>A login account (ASP.NET Core Identity, table <c>"Access"."UserAccount"</c>). A verified person
+/// (<c>Identity.Person.UserAccountId</c>) owns at most one account, and a building's records reach it through that person
+/// (ADR 0021); the administrator's account need not belong to one. The phone number, in international form, is the main
+/// identity (R-0003 FR-8); the user name is optional. An account without a password cannot sign in to the site until
+/// a reset code sets one (FR-10).</summary>
 public sealed class UserAccount : IdentityUser<long>
 {
     public string DisplayName { get; set; } = "";

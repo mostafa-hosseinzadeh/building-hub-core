@@ -42,6 +42,9 @@ public interface IAppDb
 
     DbSet<ManagementTerm> ManagementTerms { get; }
 
+    /// <summary>Accounts' memberships of buildings (ADR 0021 point 1); building-owned.</summary>
+    DbSet<Membership> Memberships { get; }
+
     DbSet<AccessCode> AccessCodes { get; }
 
     DbSet<AuditEvent> AuditEvents { get; }

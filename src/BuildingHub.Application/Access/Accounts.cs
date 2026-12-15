@@ -6,22 +6,20 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using AccessCodePurpose = BuildingHub.Domain.Access.AccessCodePurpose;
-using Role = BuildingHub.Domain.Access.Role;
 
 namespace BuildingHub.Application.Access;
 
 /// <summary>
-/// Accounts as the administrator and the manager handle them (R-0003 FR-2, FR-5, FR-8 to FR-10): new accounts with an
-/// invitation code, reset codes, and phone number changes. An account holding a privileged role (administrator,
-/// manager, incoming manager, auditor) is handled by an administrator only (FR-9), so a manager can never take over
-/// another privileged account. Codes are shown once to the person issuing them, who passes them on in person.
+/// Accounts as the administrator handles them (R-0003 FR-5, FR-10, revised by ADR 0021 point 8): the list, and reset
+/// codes, which the administrator shows once and passes on in person. Accounts are created by verification (the bot in
+/// step T.3b, or the administrator's manual verification), never by hand; managers issue no codes and change no
+/// accounts, and a verified mobile changes only by verifying the new one.
 /// </summary>
 public sealed class Accounts(
     IAppDb db,
     IUserAccounts users,
     UserRoles roles,
     AuditLog audit,
-    IRequestContext request,
     TimeProvider clock)
 {
     public const int SearchMaxLength = 100;
@@ -55,89 +53,14 @@ public sealed class Accounts(
             ? await SummarizeAsync(account, cancellationToken)
             : NotFound;
 
-    /// <summary>Creates an account without a password and returns its invitation code (administrator).</summary>
-    public async Task<Result<IssuedCodeResponse>> CreateAsync(CreateUserRequest input, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-        return await db.InTransactionAsync<IssuedCodeResponse>(
-            async token =>
-            {
-                var created = await users.CreateWithoutPasswordAsync(input, token);
-                if (!created.IsSuccess)
-                {
-                    return Result.Failure<IssuedCodeResponse>(created.Errors);
-                }
+    /// <summary>Issues a new reset code; earlier open codes stop working (R-0003 FR-5, revised: the administrator
+    /// only, ADR 0021 point 8). An account without a password sets its first one with it (FR-10).</summary>
+    public async Task<Result<IssuedCodeResponse>> IssueResetCodeAsync(long userId, CancellationToken cancellationToken) =>
+        await users.FindAsync(userId, cancellationToken) is null
+            ? NotFound
+            : await db.InTransactionAsync(token => IssueAsync(userId, AccessCodePurpose.PasswordReset, token), cancellationToken);
 
-                audit.Record("access.account_created", "UserAccount", created.Value, new { HasEmail = input.Email is not null, HasUserName = input.UserName is not null });
-                return await IssueAsync(created.Value, AccessCodePurpose.Invitation, token);
-            },
-            cancellationToken);
-    }
-
-    /// <summary>Issues a new invitation (accounts without a password) or reset code; earlier open codes stop working.</summary>
-    public async Task<Result<IssuedCodeResponse>> IssueCodeAsync(long userId, AccessCodePurpose purpose, CancellationToken cancellationToken)
-    {
-        var account = await users.FindAsync(userId, cancellationToken);
-        if (account is null)
-        {
-            return NotFound;
-        }
-
-        if (await RefuseUnlessAllowedAsync(userId, cancellationToken) is { } refused)
-        {
-            return refused;
-        }
-
-        if (purpose == AccessCodePurpose.Invitation && account.HasPassword)
-        {
-            return new DomainError(AccessErrors.AccountAlreadyActive);
-        }
-
-        return await db.InTransactionAsync(token => IssueAsync(userId, purpose, token), cancellationToken);
-    }
-
-    /// <summary>Changes the phone number of an account (R-0003 FR-9), by the administrator outside any building. The
-    /// people the account is linked to keep the mobile their building recorded (ADR 0021, revised). The audit event
-    /// keeps the last four digits of both numbers.</summary>
-    public async Task<Result<UserSummary>> ChangePhoneAsync(long userId, ChangePhoneRequest input, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-        var account = await users.FindAsync(userId, cancellationToken);
-        if (account is null)
-        {
-            return NotFound;
-        }
-
-        if (await RefuseUnlessAllowedAsync(userId, cancellationToken) is { } refused)
-        {
-            return refused;
-        }
-
-        return await db.InTransactionAsync<UserSummary>(
-            async token =>
-            {
-                var changed = await users.ChangePhoneAsync(userId, input.Phone, token);
-                if (!changed.IsSuccess)
-                {
-                    return Result.Failure<UserSummary>(changed.Errors);
-                }
-
-                if (changed.Value != account.Phone)
-                {
-                    audit.Record("access.phone_changed", "UserAccount", userId, new
-                    {
-                        Before = AccountRules.MaskPhone(account.Phone),
-                        After = AccountRules.MaskPhone(changed.Value),
-                    });
-                    await db.SaveAsync(token);
-                }
-
-                return await SummarizeAsync((await users.FindAsync(userId, token))!, token);
-            },
-            cancellationToken);
-    }
-
-    /// <summary>Sets a password with an invitation or reset code (anonymous). A wrong login and a wrong code get the
+    /// <summary>Sets a password with a reset code (anonymous). A wrong login and a wrong code get the
     /// same answer; an expired code is named only to someone who has it (R-0003 AC-3).</summary>
     public async Task<Result<bool>> RedeemCodeAsync(RedeemCodeRequest input, CancellationToken cancellationToken)
     {
@@ -158,7 +81,7 @@ public sealed class Accounts(
         {
             audit.Record("access.code_expired", nameof(AccessCode), match.Id, new { Purpose = match.Purpose.ToString() }, account!.Id);
             await db.SaveAsync(cancellationToken);
-            return new DomainError(match.Purpose == AccessCodePurpose.Invitation ? AccessErrors.InvitationExpired : AccessErrors.ResetCodeExpired);
+            return new DomainError(AccessErrors.ResetCodeExpired);
         }
 
         return await db.InTransactionAsync<bool>(
@@ -200,17 +123,6 @@ public sealed class Accounts(
         audit.Record("access.code_issued", nameof(AccessCode), code.Id, new { UserId = userId, Purpose = purpose.ToString(), code.ExpiresAt });
         await db.SaveAsync(token);
         return new IssuedCodeResponse(userId, Enum.Parse<Contracts.Access.AccessCodePurpose>(purpose.ToString()), text, code.ExpiresAt);
-    }
-
-    /// <summary>Refuses a non-administrator acting on an account with a privileged role (R-0003 FR-9).</summary>
-    private async Task<DomainError?> RefuseUnlessAllowedAsync(long userId, CancellationToken cancellationToken)
-    {
-        if (request.Roles.Contains(Role.Administrator))
-        {
-            return null;
-        }
-
-        return await roles.RequiresTotpAsync(userId, cancellationToken) ? new DomainError(AccessErrors.AdministratorOnly) : null;
     }
 
     private async Task<UserSummary> SummarizeAsync(AccountInfo account, CancellationToken cancellationToken)

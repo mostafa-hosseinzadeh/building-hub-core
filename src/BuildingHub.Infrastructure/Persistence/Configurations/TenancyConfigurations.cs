@@ -63,3 +63,21 @@ internal sealed class PlatformSettingsConfiguration : IEntityTypeConfiguration<P
             "CK_PlatformSettings_LookupLimitPerDay", $"\"LookupLimitPerDay\" BETWEEN 1 AND {PlatformSettings.MaxLookupLimit}"));
     }
 }
+
+internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Membership>
+{
+    /// <summary>One membership per account and building (ADR 0021 point 1).</summary>
+    public const string UserIndex = "IX_Membership_UserId";
+
+    public void Configure(EntityTypeBuilder<Membership> entity)
+    {
+        entity.ToTable("Membership", "Tenancy");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(m => m.Status, nameof(Membership.Status));
+        entity.Ignore(m => m.IsActive);
+        entity.HasOne<Access.UserAccount>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(m => new { m.TenantId, m.UserId }).IsUnique().HasDatabaseName(UserIndex);
+        // The building switcher and the invitations read one account's memberships across buildings.
+        entity.HasIndex(m => m.UserId).HasDatabaseName("IX_Membership_AccountId");
+    }
+}

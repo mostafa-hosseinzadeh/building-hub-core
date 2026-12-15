@@ -16,12 +16,13 @@ Every read and every action is limited to what the user's roles and time scopes 
 
 - **FR-1:** The system must support the platform role administrator, held without a building, and the building roles manager, incoming manager, past manager, auditor, owner and resident, held per building (ADR 0020); one user may hold several, in several buildings.
 - **FR-2:** Exactly one manager must be active in each building at any time.
-- **FR-3:** The administrator must manage buildings, administrators and platform settings, and may read every building's data but must not change it, apart from the building's route, status and lifecycle (R-0023 FR-4, FR-10; owner's decision, 2026-12-14). The building's active manager must manage the building's settings, apartments, chart of accounts and fiscal-year closing, and assign and end the building's auditors, besides the financial operations (owner's decision, 2026-12-14).
+- **FR-3:** The administrator must manage buildings, administrators and platform settings, and may read every building's data but must not change it, apart from the building's route, status and lifecycle (R-0023 FR-4, FR-10; owner's decision, 2026-12-14). The building's active manager must manage the building's settings, apartments, chart of accounts and fiscal-year closing, and assign and end the building's auditors, besides the financial operations (owner's decision, 2026-12-14). Auditors are assigned to the building's records; the role reaches the account of the verified person who accepts the record's invitation (ADR 0021; owner's decision, 2026-12-15).
 - **FR-4:** A past manager must have read-only access to financial data dated within their term, plus calculation inputs (headcounts, known owner or resident names), without contact details.
 - **FR-5:** Owner and resident access must come only from tenures, limited to each tenure's dates, including after the person moved out while their account is active.
 - **FR-6:** The auditor must have read-only access to everything and may add notes to handovers and import batches.
 - **FR-7:** Every audit event must record which role the user acted as.
 - **FR-8:** The dashboard must show a notice when one user holds the administrator role and a manager role in a building.
+- **FR-9:** Every user but the administrator must hold an active membership of a building to use any of their roles there (ADR 0021; owner's decision, 2026-12-15).
 
 ## Acceptance criteria
 
@@ -58,3 +59,4 @@ Every read and every action is limited to what the user's roles and time scopes 
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-14 | FR-1 to FR-3, FR-8, AC-1, AC-4: administrator as a platform role; building configuration and auditors by the building's manager | Multi-tenancy (ADR 0020), M1T step T.1 | Project owner, 2026-12-14 |
 | 2026-12-14 | FR-3, AC-1: the administrator reads every building, read-only; support access dropped | Owner's decision at the start of step T.2 | Project owner, 2026-12-14 |
+| 2026-12-15 | FR-3: auditors assigned to records; FR-9: active membership needed for every role but the administrator | Owner's decisions at the start of step T.3a (ADR 0021) | Project owner, 2026-12-15 |

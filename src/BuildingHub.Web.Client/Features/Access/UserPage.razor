@@ -1,6 +1,7 @@
 @page "/users/{Id:long}"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Tenancy
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
@@ -10,9 +11,9 @@
 @inject SessionState Session
 @inject BrowserPage Browser
 
-@* One user (R-0003 FR-2, FR-5, FR-9; R-0004 FR-3), from prototypes/m1/users.html, user state. The administrator gives
-   and ends administrator roles; auditors are assigned per building and the manager changes only through the handover
-   (R-0005). *@
+@* One user (R-0003 FR-5; R-0004 FR-3; R-0023 FR-11), from prototypes/m1/users.html, user state. The administrator
+   issues reset codes, verifies an unverified account's mobile by hand (ADR 0021 point 2), and gives and ends
+   administrator roles; auditors are assigned per building and the manager changes only through the handover (R-0005). *@
 <PageTitle>@(_user?.DisplayName ?? L["NavUsers"])</PageTitle>
 <RequireRole Roles="[Role.Administrator]">
   <p><a href="users">@L["AllUsers"]</a></p>
@@ -28,7 +29,8 @@
         <section class="card" aria-labelledby="account-title">
           <h2 id="account-title" class="dialog-title">@L["UserAccount"]</h2>
           <dl class="facts">
-            <dt>@L["Phone"]</dt><dd><span class="ltr">@user.Phone</span></dd>
+            <dt>@L["Phone"]</dt>
+            <dd><span class="ltr">@user.Phone</span> @(user.PersonId is null ? L["MobileNotVerified"] : L["MobileVerified"])</dd>
             <dt>@L["UserName"]</dt><dd>@if (user.UserName is { } name) { <span class="ltr">@name</span> } else { @DateText.Missing }</dd>
             <dt>@L["Email"]</dt><dd>@if (user.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</dd>
             <dt>@L["SignIn"]</dt><dd><UserStateBadge User="user" /></dd>
@@ -36,15 +38,11 @@
           </dl>
           <ProblemBar Problem="_accountProblem" />
           <div class="actions" style="justify-content: start; flex-wrap: wrap">
-            @if (!user.HasPassword)
+            <FluentButton OnClick="IssueResetCodeAsync" Disabled="_busy">@L["ResetCode"]</FluentButton>
+            @if (user.PersonId is null)
             {
-              <FluentButton OnClick="() => IssueAsync(Api.IssueInvitationAsync)" Disabled="_busy">@L["NewInvitationCode"]</FluentButton>
+              <FluentButton OnClick="OpenVerify" Disabled="_busy">@L["VerifyMobile"]</FluentButton>
             }
-            else
-            {
-              <FluentButton OnClick="() => IssueAsync(Api.IssueResetCodeAsync)" Disabled="_busy">@L["ResetCode"]</FluentButton>
-            }
-            <FluentButton OnClick="OpenPhone" Disabled="_busy">@L["ChangePhone"]</FluentButton>
           </div>
         </section>
 
@@ -110,18 +108,16 @@
         <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _code = null">@L["Close"]</FluentButton></Actions>
       </ModalDialog>
 
-      <ModalDialog Open="_phoneOpen" Title="@L["ChangeAccountPhone"]" OnClose="() => _phoneOpen = false" Busy="_busy">
+      <ModalDialog Open="_verifyOpen" Title="@L["VerifyMobile"]" OnClose="() => _verifyOpen = false" Busy="_busy">
         <ChildContent>
-          <p>@L["PhoneChangeIntro"]</p>
-          <ProblemBar Problem="_phoneProblem" />
-          <p>@L["CurrentPhone"]: <span class="ltr">@user.Phone</span></p>
-          <TextField Label="@L["NewPhone"]" @bind-Value="_newPhone" Ltr="true" Type="TextInputType.Telephone" Required="true"
-                     Error="@(ProblemText.Required(_phoneTried, _newPhone, L) ?? ProblemText.ForField(_phoneProblem, "phone", L))" />
-          <p class="small muted">@L["PhoneChangeAudit"]</p>
+          <p>@L["ManualVerificationIntro"]</p>
+          <ProblemBar Problem="_verifyProblem" />
+          <VerificationFields @bind-Mobile="_verifyMobile" @bind-FirstName="_firstName" @bind-LastName="_lastName" @bind-Reason="_reason"
+                              Tried="_verifyTried" Problem="_verifyProblem" />
         </ChildContent>
         <Actions>
-          <FluentButton OnClick="() => _phoneOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
-          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangePhoneAsync" Loading="_busy" Disabled="_busy">@L["ChangePhone"]</FluentButton>
+          <FluentButton OnClick="() => _verifyOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="VerifyAsync" Loading="_busy" Disabled="_busy">@L["VerifyMobile"]</FluentButton>
         </Actions>
       </ModalDialog>
 
@@ -150,10 +146,13 @@
     private IssuedCodeResponse? _code;
     private RoleAssignmentItem? _ending;
     private DateOnly? _endDate;
-    private Role _role = Role.Auditor;
+    private Role _role = Role.Administrator;
     private DateOnly? _from;
     private DateOnly? _to;
-    private string? _newPhone;
+    private string? _verifyMobile;
+    private string? _firstName;
+    private string? _lastName;
+    private string? _reason;
     private string? _message;
     private bool _loading = true;
     private bool _rolesLoading = true;
@@ -161,22 +160,20 @@
     private bool _assignOpen;
     private bool _assignTried;
     private bool _endTried;
-    private bool _phoneOpen;
-    private bool _phoneTried;
+    private bool _verifyOpen;
+    private bool _verifyTried;
     private ApiProblem? _loadProblem;
     private ApiProblem? _rolesLoadProblem;
     private ApiProblem? _accountProblem;
     private ApiProblem? _rolesProblem;
     private ApiProblem? _endProblem;
-    private ApiProblem? _phoneProblem;
+    private ApiProblem? _verifyProblem;
 
     [Parameter] public long Id { get; set; }
 
     private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
 
-    private string CodeTitle => _code?.Purpose == AccessCodePurpose.Invitation
-        ? L["InvitationCodeFor", _user?.DisplayName ?? string.Empty]
-        : L["ResetCodeFor", _user?.DisplayName ?? string.Empty];
+    private string CodeTitle => L["ResetCodeFor", _user?.DisplayName ?? string.Empty];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -207,42 +204,46 @@
         _assignments = (result.Value ?? []).OrderByDescending(a => a.FromDate).ToList();
     }
 
-    private async Task IssueAsync(Func<long, Task<ApiResult<IssuedCodeResponse>>> call)
+    private async Task IssueResetCodeAsync()
     {
         _busy = true;
         (_message, _accountProblem) = (null, null);
-        var result = await call(Id);
+        var result = await Api.IssueResetCodeAsync(Id);
         _busy = false;
         _accountProblem = result.Problem;
         _code = result.Value;
     }
 
-    private void OpenPhone() => (_newPhone, _phoneProblem, _phoneTried, _phoneOpen) = (null, null, false, true);
-
-    private async Task ChangePhoneAsync()
+    private void OpenVerify()
     {
-        _phoneTried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_newPhone))
+        (_verifyMobile, _firstName, _lastName, _reason) = (_user?.Phone, null, null, null);
+        (_verifyProblem, _verifyTried, _verifyOpen, _message) = (null, false, true, null);
+    }
+
+    private async Task VerifyAsync()
+    {
+        _verifyTried = true;
+        if (_busy || !VerificationFields.Complete(_verifyMobile, _firstName, _lastName, _reason))
         {
             return;
         }
 
         _busy = true;
-        _phoneProblem = null;
-        var result = await Api.ChangePhoneAsync(Id, new ChangePhoneRequest(_newPhone.Trim()));
+        _verifyProblem = null;
+        var result = await Api.VerifyManuallyAsync(new ManualVerificationRequest(_verifyMobile!.Trim(), _firstName!.Trim(), _lastName!.Trim(), Id, _reason!.Trim()));
         _busy = false;
-        _phoneProblem = result.Problem;
+        _verifyProblem = result.Problem;
         if (result.IsSuccess)
         {
-            _phoneOpen = false;
-            _message = L["PhoneChanged"];
+            _verifyOpen = false;
+            _message = L["MobileVerifiedByHand"];
             await LoadAsync();
         }
     }
 
     private void OpenAssign()
     {
-        (_role, _from, _to) = (Role.Auditor, Today, null);
+        (_role, _from, _to) = (Role.Administrator, Today, null);
         (_rolesProblem, _assignTried, _assignOpen, _message) = (null, false, true, null);
     }
 

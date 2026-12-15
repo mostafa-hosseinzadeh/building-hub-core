@@ -154,30 +154,22 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
     private async Task<List<PlatformBuildingSummary>> SummarizeAsync(IReadOnlyList<BuildingRow> rows, CancellationToken cancellationToken)
     {
         var ids = rows.Select(r => r.Tenant.Id).ToList();
-        var today = UserRoles.PlatformDate(clock.GetUtcNow());
         var apartments = await db.Apartments.IgnoreQueryFilters().AsNoTracking()
             .Where(a => ids.Contains(a.TenantId) && a.IsActive)
             .GroupBy(a => a.TenantId)
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
 
-        // Members are the users who hold a role in the building: its managers, its auditors and the people linked to an
-        // account (R-0004 FR-1).
+        // Members are the accounts with an active membership of the building (ADR 0021 point 1).
         var terms = await db.ManagementTerms.IgnoreQueryFilters().AsNoTracking()
             .Where(t => ids.Contains(t.TenantId) && t.EndedAt == null)
             .Select(t => new { t.TenantId, t.UserId })
             .ToListAsync(cancellationToken);
-        var assigned = await db.RoleAssignments.IgnoreQueryFilters().AsNoTracking()
-            .Where(a => a.TenantId != null && ids.Contains(a.TenantId.Value) && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
-            .Select(a => new { TenantId = a.TenantId!.Value, a.UserId })
-            .ToListAsync(cancellationToken);
-        var linked = await db.Parties.IgnoreQueryFilters().AsNoTracking()
-            .Where(p => ids.Contains(p.TenantId) && p.PersonId != null)
-            .Join(db.VerifiedPersons.Where(v => v.UserAccountId != null), p => p.PersonId, v => v.Id, (p, v) => new { p.TenantId, UserId = v.UserAccountId!.Value })
-            .ToListAsync(cancellationToken);
-        var members = terms.Concat(assigned).Concat(linked)
+        var members = await db.Memberships.IgnoreQueryFilters().AsNoTracking()
+            .Where(m => ids.Contains(m.TenantId) && m.Status == MembershipStatus.Active)
             .GroupBy(m => m.TenantId)
-            .ToDictionary(g => g.Key, g => g.Select(m => m.UserId).Distinct().Count());
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
 
         var managerOf = terms.GroupBy(t => t.TenantId).ToDictionary(g => g.Key, g => g.First().UserId);
         var managers = await accounts.FindManyAsync([.. managerOf.Values.Distinct()], cancellationToken);

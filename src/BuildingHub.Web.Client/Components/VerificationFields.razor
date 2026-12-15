@@ -1,0 +1,41 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The fields of the administrator's manual verification of a mobile (ADR 0021 point 2; R-0023 FR-11). *@
+<TextField Label="@L["MobilePhone"]" Value="@Mobile" ValueChanged="MobileChanged" Ltr="true" Type="TextInputType.Telephone" Required="true"
+           Error="@(ProblemText.Required(Tried, Mobile, L) ?? ProblemText.ForField(Problem, "mobile", L))" />
+<div class="row">
+  <TextField Label="@L["FirstName"]" Value="@FirstName" ValueChanged="FirstNameChanged" Required="true"
+             Error="@(ProblemText.Required(Tried, FirstName, L) ?? ProblemText.ForField(Problem, "firstName", L))" />
+  <TextField Label="@L["LastName"]" Value="@LastName" ValueChanged="LastNameChanged" Required="true"
+             Error="@(ProblemText.Required(Tried, LastName, L) ?? ProblemText.ForField(Problem, "lastName", L))" />
+</div>
+<TextField Label="@L["VerificationReason"]" Value="@Reason" ValueChanged="ReasonChanged" Required="true" Hint="@L["VerificationReasonHint"]"
+           Error="@(ProblemText.Required(Tried, Reason, L) ?? ProblemText.ForField(Problem, "reason", L))" />
+
+@code {
+    [Parameter] public string? Mobile { get; set; }
+
+    [Parameter] public EventCallback<string?> MobileChanged { get; set; }
+
+    [Parameter] public string? FirstName { get; set; }
+
+    [Parameter] public EventCallback<string?> FirstNameChanged { get; set; }
+
+    [Parameter] public string? LastName { get; set; }
+
+    [Parameter] public EventCallback<string?> LastNameChanged { get; set; }
+
+    [Parameter] public string? Reason { get; set; }
+
+    [Parameter] public EventCallback<string?> ReasonChanged { get; set; }
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>True when every field has a value.</summary>
+    public static bool Complete(params string?[] values) => values.All(v => !string.IsNullOrWhiteSpace(v));
+}

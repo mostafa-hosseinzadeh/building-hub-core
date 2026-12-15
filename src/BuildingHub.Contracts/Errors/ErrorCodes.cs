@@ -34,10 +34,8 @@ public static class ErrorCodes
     public const string RoleAlreadyAssigned = "access.role_already_assigned";
     public const string LastAdministrator = "access.last_administrator";
     public const string AdministratorOnly = "access.administrator_only";
-    public const string AccountAlreadyActive = "access.account_already_active";
     public const string CodeInvalid = "access.code_invalid";
     public const string ResetCodeExpired = "access.reset_code_expired";
-    public const string InvitationExpired = "access.invitation_expired";
     public const string ResetLinkInvalid = "access.reset_link_invalid";
     public const string EmailResetUnavailable = "access.email_reset_unavailable";
     public const string WrongPassword = "access.wrong_password";
@@ -65,6 +63,30 @@ public static class ErrorCodes
 
     /// <summary>Two records cannot be merged.</summary>
     public const string MergeNotAllowed = "parties.merge_not_allowed";
+
+    /// <summary>The new number is the one the record already has.</summary>
+    public const string SameMobile = "parties.same_mobile";
+
+    // Verified persons and memberships (R-0023 FR-7, FR-11; ADR 0021)
+
+    /// <summary>The signed-in user has not verified their mobile yet (R-0023 AC-13).</summary>
+    public const string VerificationRequired = "tenancy.verification_required";
+
+    /// <summary>The invitation is not open to this user.</summary>
+    public const string InvitationNotOpen = "tenancy.invitation_not_open";
+
+    /// <summary>The record has no acceptance waiting for the manager's confirmation.</summary>
+    public const string NothingToConfirm = "tenancy.nothing_to_confirm";
+
+    /// <summary>The record cannot be an invitation: a company, without a mobile or role, or already linked.</summary>
+    public const string NotInvitable = "tenancy.not_invitable";
+
+    /// <summary>A verified person already holds the mobile.</summary>
+    public const string MobileAlreadyVerified = "identity.mobile_already_verified";
+
+    /// <summary>The account already belongs to a verified person.</summary>
+    public const string AccountAlreadyVerified = "identity.account_already_verified";
+
     public const string RouteUnchanged = "tenancy.route_unchanged";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";

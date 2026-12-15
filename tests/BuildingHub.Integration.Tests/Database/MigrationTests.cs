@@ -66,9 +66,10 @@ public sealed class MigrationTests(DatabaseFixture database)
         Assert.Equal(tenant.Id, (await db.Buildings.IgnoreQueryFilters().SingleAsync(token)).TenantId);
         Assert.Equal(tenant.Id, (await db.Apartments.IgnoreQueryFilters().SingleAsync(token)).TenantId);
         Assert.Equal(tenant.Id, (await db.ManagementTerms.IgnoreQueryFilters().SingleAsync(token)).TenantId);
-        var roles = await db.RoleAssignments.IgnoreQueryFilters().ToDictionaryAsync(a => a.Role, a => a.TenantId, token);
-        Assert.Null(roles[Domain.Access.Role.Administrator]);
-        Assert.Equal(tenant.Id, roles[Domain.Access.Role.Auditor]);
+        // Step T.3a: building roles belong to records now, so the auditor assignment of an account is deleted, not
+        // converted (no data migration before 1.0).
+        var role = Assert.Single(await db.RoleAssignments.IgnoreQueryFilters().ToListAsync(token));
+        Assert.Equal((Domain.Access.Role.Administrator, (long?)null, (long?)user), (role.Role, role.TenantId, role.UserId));
 
         // Step T.2: the route joins the route history, and an installation with an administrator is installed.
         var route = await db.TenantRoutes.SingleAsync(token);

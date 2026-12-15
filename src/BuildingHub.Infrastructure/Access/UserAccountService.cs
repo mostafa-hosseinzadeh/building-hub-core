@@ -1,5 +1,4 @@
 using BuildingHub.Application.Access;
-using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
@@ -25,16 +24,16 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         return user.Id;
     }
 
-    public async Task<Result<long>> CreateWithoutPasswordAsync(CreateUserRequest account, CancellationToken cancellationToken)
+    public async Task<Result<long>> CreateVerifiedAsync(string displayName, string phone, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(account);
         var errors = new List<DomainError>();
-        var user = await BuildAsync(account.DisplayName, account.Phone, account.Email, account.UserName, errors, cancellationToken);
+        var user = await BuildAsync(displayName, phone, null, null, errors, cancellationToken);
         if (errors.Count > 0)
         {
             return Result.Failure<long>(errors);
         }
 
+        user.PhoneNumberConfirmed = true;
         Succeeded(await users.CreateAsync(user));
         return user.Id;
     }
@@ -73,20 +72,23 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         return ([.. page.Select(Describe)], total);
     }
 
-    public async Task<Result<string>> ChangePhoneAsync(long userId, string? phone, CancellationToken cancellationToken)
+    public async Task<Result<bool>> MarkVerifiedAsync(long userId, string phone, string displayName, CancellationToken cancellationToken)
     {
         var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
         var errors = new List<DomainError>();
         var normalized = await CheckPhoneAsync(phone, userId, errors, cancellationToken);
+        var display = TextRules.RequiredText(displayName, AccountRules.DisplayNameMaxLength, "displayName", errors);
         if (errors.Count > 0)
         {
-            return Result.Failure<string>(errors);
+            return Result.Failure<bool>(errors);
         }
 
         user.PhoneNumber = normalized;
-        user.PhoneNumberConfirmed = false;
-        Succeeded(await users.UpdateAsync(user));
-        return normalized!;
+        user.PhoneNumberConfirmed = true;
+        user.DisplayName = display;
+        // A verification change ends the account's sessions (ADR 0021 point 11); the new stamp also saves the above.
+        Succeeded(await users.UpdateSecurityStampAsync(user));
+        return true;
     }
 
     public async Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken)

@@ -2,6 +2,7 @@ using BuildingHub.Api.Access;
 using BuildingHub.Application.People;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
+using BuildingHub.Contracts.Tenancy;
 
 namespace BuildingHub.Api.Endpoints;
 
@@ -80,6 +81,42 @@ internal static class PeopleEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // A record as an invitation (ADR 0021 points 4 and 6; R-0023 FR-7).
+        parties.MapGet("/{id:long}/invitation", async (long id, PartyInvitations service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("GetPartyInvitation")
+            .Produces<PartyInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        parties.MapPost("/{id:long}/invite-again", async (long id, PartyInvitations service, CancellationToken cancellationToken) =>
+                Problems.From(await service.InviteAgainAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("InviteAgain")
+            .Produces<PartyInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        parties.MapPost("/{id:long}/confirm-link", async (long id, PartyInvitations service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ConfirmAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("ConfirmLink")
+            .Produces<PartyInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        parties.MapPost("/{id:long}/release-number", async (long id, ReleaseNumberRequest request, PartyInvitations service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ReleaseNumberAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("ReleaseNumber")
+            .Produces<PartyInvitationResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         parties.MapPost("/lookup", async (MobileLookupRequest request, Parties service, CancellationToken cancellationToken) =>
                 Problems.From(await service.LookUpAsync(request, cancellationToken)))

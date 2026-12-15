@@ -17,16 +17,11 @@ public static class AccessErrors
     /// <summary>Only an administrator may act on an account with a privileged role (R-0003 FR-9).</summary>
     public const string AdministratorOnly = "access.administrator_only";
 
-    /// <summary>The account already has a password; issue a reset code instead of an invitation.</summary>
-    public const string AccountAlreadyActive = "access.account_already_active";
-
     /// <summary>The login and code do not match an open code.</summary>
     public const string CodeInvalid = "access.code_invalid";
 
     /// <summary>The reset code is older than 24 hours (R-0003 AC-3).</summary>
     public const string ResetCodeExpired = "access.reset_code_expired";
-
-    public const string InvitationExpired = "access.invitation_expired";
 
     /// <summary>The emailed reset link is wrong, used or older than 24 hours.</summary>
     public const string ResetLinkInvalid = "access.reset_link_invalid";

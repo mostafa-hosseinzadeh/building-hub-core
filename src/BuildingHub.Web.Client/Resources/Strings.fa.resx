@@ -98,7 +98,6 @@
   <data name="InvalidGregorianDate" xml:space="preserve"><value>تاریخ را به شکل سال-ماه-روز بنویسید، مانند 2025-09-23.</value></data>
   <data name="GregorianDateHint" xml:space="preserve"><value>سال-ماه-روز، مانند 2025-09-23</value></data>
   <data name="Code" xml:space="preserve"><value>کد</value></data>
-  <data name="InvitationCodeIntro" xml:space="preserve"><value>این کد دعوت را حضوری یا تلفنی به {0} بدهید. او با این کد و شمارهٔ تلفنش در صفحهٔ ورود گذرواژه‌اش را می‌گذارد.</value></data>
   <data name="ResetCodeIntro" xml:space="preserve"><value>این کد بازنشانی را حضوری یا تلفنی به {0} بدهید. او با آن در صفحهٔ ورود گذرواژهٔ تازه می‌گذارد.</value></data>
   <data name="CodeExpires" xml:space="preserve"><value>معتبر تا {0}.</value></data>
   <data name="CodeShownOnce" xml:space="preserve"><value>فقط همین حالا نشان داده می‌شود؛ اگر گم شد، کد تازه بسازید.</value></data>
@@ -132,7 +131,7 @@
   <data name="Error.server.unavailable" xml:space="preserve"><value>سامانه اکنون در دسترس نیست. چند دقیقهٔ دیگر امتحان کنید.</value></data>
   <data name="Error.concurrency.conflict" xml:space="preserve"><value>کس دیگری در این میان این را تغییر داد. دوباره بارگیری کنید و امتحان کنید.</value></data>
   <data name="Error.access.invalid_credentials" xml:space="preserve"><value>شمارهٔ تلفن، نام کاربری یا گذرواژه نادرست است.</value></data>
-  <data name="Error.access.locked_out" xml:space="preserve"><value>گذرواژهٔ نادرست بیش از اندازه وارد شد: این حساب 15 دقیقه قفل است. مدیر ساختمان یا مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
+  <data name="Error.access.locked_out" xml:space="preserve"><value>گذرواژهٔ نادرست بیش از اندازه وارد شد: این حساب 15 دقیقه قفل است. مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
   <data name="Error.access.totp_invalid" xml:space="preserve"><value>کد نادرست است یا گذشته است. کد کنونی برنامه را وارد کنید.</value></data>
   <data name="Error.access.totp_enrolment_required" xml:space="preserve"><value>نخست تأیید دومرحله‌ای را فعال کنید.</value></data>
   <data name="Error.access.forbidden_role" xml:space="preserve"><value>نقش‌های شما اجازهٔ این کار را نمی‌دهد.</value></data>
@@ -146,12 +145,10 @@
   <data name="Error.access.role_already_assigned" xml:space="preserve"><value>این کاربر در آن دوره همین نقش را دارد.</value></data>
   <data name="Error.access.last_administrator" xml:space="preserve"><value>ساختمان دست‌کم یک مدیر سامانه باید داشته باشد.</value></data>
   <data name="Error.access.administrator_only" xml:space="preserve"><value>برای حسابی با نقش حساس، فقط مدیر سامانه این کار را می‌کند.</value></data>
-  <data name="Error.access.account_already_active" xml:space="preserve"><value>این حساب گذرواژه دارد؛ به جای دعوت، کد بازنشانی بدهید.</value></data>
   <data name="Error.access.code_invalid" xml:space="preserve"><value>کد نادرست است یا به این شمارهٔ تلفن تعلق ندارد.</value></data>
   <data name="Error.access.reset_code_expired" xml:space="preserve"><value>کد بازنشانی گذشته است (24 ساعت). کد تازه بخواهید.</value></data>
-  <data name="Error.access.invitation_expired" xml:space="preserve"><value>دعوت گذشته است (7 روز). دعوت تازه بخواهید.</value></data>
   <data name="Error.access.reset_link_invalid" xml:space="preserve"><value>پیوند گذشته است یا پیش‌تر به کار رفته. پیوند تازه بخواهید.</value></data>
-  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>بازنشانی با ایمیل این‌جا راه‌اندازی نشده است. مدیر ساختمان یا مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
+  <data name="Error.access.email_reset_unavailable" xml:space="preserve"><value>بازنشانی با ایمیل این‌جا راه‌اندازی نشده است. مدیر سامانه می‌تواند کد بازنشانی به شما بدهد.</value></data>
   <data name="Error.access.wrong_password" xml:space="preserve"><value>گذرواژهٔ کنونی نادرست است.</value></data>
   <data name="Error.building.not_set_up" xml:space="preserve"><value>ساختمان هنوز راه‌اندازی نشده است.</value></data>
   <data name="Error.building.already_live" xml:space="preserve"><value>پس از شروع کار، تاریخ شروع عوض نمی‌شود.</value></data>
@@ -212,7 +209,7 @@
   <data name="PasswordHint" xml:space="preserve"><value>دست‌کم 10 نویسه. عبارتی بلند و به‌یادماندنی بهتر از رمز پیچیده و کوتاه است.</value></data>
   <data name="LoginName" xml:space="preserve"><value>شمارهٔ تلفن یا نام کاربری</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>گذرواژه را فراموش کرده‌ام</value></data>
-  <data name="HaveACode" xml:space="preserve"><value>کد دعوت یا کد بازنشانی دارید؟</value></data>
+  <data name="HaveACode" xml:space="preserve"><value>کد بازنشانی دارید؟</value></data>
   <data name="SetPasswordWithCode" xml:space="preserve"><value>گذرواژه بگذارید</value></data>
   <data name="TotpTitle" xml:space="preserve"><value>کد تأیید دومرحله‌ای</value></data>
   <data name="TotpIntro" xml:space="preserve"><value>کد شش‌رقمی برنامهٔ احراز هویت (مثل Google Authenticator) را وارد کنید.</value></data>
@@ -223,17 +220,17 @@
   <data name="Verify" xml:space="preserve"><value>تأیید</value></data>
   <data name="TotpTimeLimit" xml:space="preserve"><value>پنج دقیقه برای وارد کردن کد فرصت دارید؛ پس از آن گذرواژه را دوباره وارد کنید.</value></data>
   <data name="ForgotPasswordTitle" xml:space="preserve"><value>فراموشی گذرواژه</value></data>
-  <data name="NoEmailReset" xml:space="preserve"><value>در این ساختمان بازنشانی با ایمیل فعال نیست. از مدیر ساختمان یا مدیر سامانه بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد 24 ساعت اعتبار دارد.</value></data>
+  <data name="NoEmailReset" xml:space="preserve"><value>بازنشانی با ایمیل این‌جا فعال نیست. از مدیر سامانه بخواهید برایتان کد بازنشانی بسازد؛ سپس کد را این‌جا وارد کنید. کد 24 ساعت اعتبار دارد.</value></data>
   <data name="IHaveAResetCode" xml:space="preserve"><value>کد بازنشانی دارم</value></data>
   <data name="ResetLinkRequested" xml:space="preserve"><value>اگر این حساب ایمیل داشته باشد، پیوند بازنشانی تا چند دقیقهٔ دیگر می‌رسد. پوشهٔ هرزنامه را هم ببینید.</value></data>
   <data name="ResetLinkPrivacy" xml:space="preserve"><value>برای حفظ حریم خصوصی، این صفحه نمی‌گوید آیا چنین حسابی وجود دارد یا نه.</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>بازگشت به ورود</value></data>
   <data name="ForgotPasswordIntro" xml:space="preserve"><value>اگر برای حساب شما ایمیل ثبت شده باشد، پیوند بازنشانی به آن فرستاده می‌شود. پیوند 24 ساعت اعتبار دارد.</value></data>
   <data name="SendLink" xml:space="preserve"><value>فرستادن پیوند</value></data>
-  <data name="NoEmailAsk" xml:space="preserve"><value>ایمیل ندارید؟ از مدیر ساختمان یا مدیر سامانه کد بازنشانی بخواهید و</value></data>
+  <data name="NoEmailAsk" xml:space="preserve"><value>ایمیل ندارید؟ از مدیر سامانه کد بازنشانی بخواهید و</value></data>
   <data name="EnterCodeHere" xml:space="preserve"><value>آن را این‌جا وارد کنید.</value></data>
   <data name="RedeemTitle" xml:space="preserve"><value>گذاشتن گذرواژه با کد</value></data>
-  <data name="RedeemIntro" xml:space="preserve"><value>کد دعوت (برای حساب تازه) یا کد بازنشانی را که مدیر به شما داده است وارد کنید.</value></data>
+  <data name="RedeemIntro" xml:space="preserve"><value>کد بازنشانی را که مدیر سامانه به شما داده است وارد کنید.</value></data>
   <data name="CodeFormatHint" xml:space="preserve"><value>خط تیره و بزرگی و کوچکی حروف مهم نیست.</value></data>
   <data name="NewPassword" xml:space="preserve"><value>گذرواژهٔ تازه</value></data>
   <data name="SetPassword" xml:space="preserve"><value>ثبت گذرواژه</value></data>
@@ -342,15 +339,6 @@
   <data name="AllPeople" xml:space="preserve"><value>همهٔ اشخاص</value></data>
   <data name="Details" xml:space="preserve"><value>مشخصات</value></data>
   <data name="ResetCode" xml:space="preserve"><value>کد بازنشانی گذرواژه</value></data>
-  <data name="NewInvitationCode" xml:space="preserve"><value>کد دعوت تازه</value></data>
-  <data name="ChangeAccountPhone" xml:space="preserve"><value>تغییر تلفن حساب</value></data>
-  <data name="ChangePhone" xml:space="preserve"><value>تغییر تلفن</value></data>
-  <data name="CurrentPhone" xml:space="preserve"><value>تلفن کنونی</value></data>
-  <data name="NewPhone" xml:space="preserve"><value>تلفن تازه</value></data>
-  <data name="PhoneChangeIntro" xml:space="preserve"><value>تلفن، نام ورود و شناسهٔ حساب است. اتصال‌های پیام‌رسانی که با تلفن قبلی ساخته شده‌اند معلق می‌شوند.</value></data>
-  <data name="PhoneChangeAudit" xml:space="preserve"><value>تغییر در گزارش رویدادها با چهار رقم آخر ثبت می‌شود. تلفن مدیر سامانه، مدیر ساختمان و حسابرس را فقط مدیر سامانه عوض می‌کند.</value></data>
-  <data name="PhoneChanged" xml:space="preserve"><value>تلفن عوض شد.</value></data>
-  <data name="InvitationCodeFor" xml:space="preserve"><value>کد دعوت {0}</value></data>
   <data name="ResetCodeFor" xml:space="preserve"><value>کد بازنشانی گذرواژهٔ {0}</value></data>
   <data name="NoTenuresForPerson" xml:space="preserve"><value>هنوز به واحدی پیوند نخورده است.</value></data>
   <data name="Kind" xml:space="preserve"><value>نوع</value></data>
@@ -358,11 +346,6 @@
   <data name="Percent" xml:space="preserve"><value>{0}٪</value></data>
   <data name="TenureKind.Ownership" xml:space="preserve"><value>مالکیت</value></data>
   <data name="TenureKind.Residency" xml:space="preserve"><value>سکونت</value></data>
-  <data name="NewUser" xml:space="preserve"><value>کاربر تازه</value></data>
-  <data name="NewUserIntro" xml:space="preserve"><value>برای مالکان و ساکنان، حساب را از صفحهٔ «اشخاص» بسازید تا به شخص پیوند بخورد. این‌جا برای حسابرس یا مدیر سامانهٔ دیگر است.</value></data>
-  <data name="CreateAndGetCode" xml:space="preserve"><value>ساختن و گرفتن کد دعوت</value></data>
-  <data name="AssignRoleAfterInvite" xml:space="preserve"><value>پس از ساختن حساب، نقش را در صفحهٔ کاربر بدهید.</value></data>
-  <data name="GoToUser" xml:space="preserve"><value>رفتن به صفحهٔ کاربر</value></data>
   <data name="RolesToday" xml:space="preserve"><value>نقش‌های امروز</value></data>
   <data name="TwoStep" xml:space="preserve"><value>تأیید دومرحله‌ای</value></data>
   <data name="On" xml:space="preserve"><value>فعال</value></data>
@@ -372,7 +355,7 @@
   <data name="OpenPerson" xml:space="preserve"><value>دیدن پروندهٔ شخص</value></data>
   <data name="Roles" xml:space="preserve"><value>نقش‌ها</value></data>
   <data name="Role" xml:space="preserve"><value>نقش</value></data>
-  <data name="NoRoleAssignments" xml:space="preserve"><value>نقش مدیر سامانه یا حسابرس ندارد.</value></data>
+  <data name="NoRoleAssignments" xml:space="preserve"><value>نقش مدیر سامانه ندارد. حسابرس را هر ساختمان برای اشخاص خودش تعیین می‌کند.</value></data>
   <data name="RoleChangeRefresh" xml:space="preserve"><value>تغییر نقش، نشست‌های باز کاربر را در یک دقیقه نو می‌کند.</value></data>
   <data name="ManagerByHandover" xml:space="preserve"><value>مدیر ساختمان فقط با تحویل‌وتحول عوض می‌شود.</value></data>
   <data name="ToOptional" xml:space="preserve"><value>تا (اختیاری)</value></data>
@@ -497,4 +480,18 @@
   <data name="PartyLinked" xml:space="preserve"><value>پذیرفته</value></data>
   <data name="PartyNotLinked" xml:space="preserve"><value>پذیرفته نشده</value></data>
   <data name="SameNationalCode" xml:space="preserve"><value>پرونده‌های دیگری در این ساختمان همین کد ملی را دارند: {0}. بررسی کنید که همان شخص نباشند.</value></data>
+  <data name="MobileVerified" xml:space="preserve"><value>(تأییدشده)</value></data>
+  <data name="MobileNotVerified" xml:space="preserve"><value>(تأییدنشده)</value></data>
+  <data name="VerifyMobile" xml:space="preserve"><value>تأیید شماره همراه</value></data>
+  <data name="ManualVerificationIntro" xml:space="preserve"><value>فقط وقتی از این استفاده کنید که شخص نمی‌تواند در ربات سامانه تأیید کند، و فقط پس از آن‌که بیرون از سامانه بررسی کردید که شماره از آنِ اوست؛ برای نمونه حضوری یا با تماس با همان شماره. حسابی که این شماره را دارد تأیید می‌شود، یا حسابی تازه بدون گذرواژه ساخته می‌شود؛ به شخص کد بازنشانی بدهید تا گذرواژه بگذارد.</value></data>
+  <data name="MobileVerifiedByHand" xml:space="preserve"><value>شماره همراه تأیید شد.</value></data>
+  <data name="VerificationReason" xml:space="preserve"><value>شماره چگونه بررسی شد</value></data>
+  <data name="VerificationReasonHint" xml:space="preserve"><value>در سابقه رویدادها نگه داشته می‌شود.</value></data>
+  <data name="Error.tenancy.verification_required" xml:space="preserve"><value>نخست شماره همراه خود را در ربات سامانه تأیید کنید.</value></data>
+  <data name="Error.tenancy.invitation_not_open" xml:space="preserve"><value>این دعوت دیگر باز نیست.</value></data>
+  <data name="Error.tenancy.nothing_to_confirm" xml:space="preserve"><value>کسی برای این پرونده منتظر تأیید نیست.</value></data>
+  <data name="Error.tenancy.not_invitable" xml:space="preserve"><value>این پرونده را نمی‌توان دعوت کرد: باید نام شخص، شماره همراه و نقشی در ساختمان داشته باشد و پیوند نخورده باشد.</value></data>
+  <data name="Error.identity.mobile_already_verified" xml:space="preserve"><value>این شماره همراه را پیش‌تر شخص تأییدشده‌ای دارد.</value></data>
+  <data name="Error.identity.account_already_verified" xml:space="preserve"><value>شماره همراه این حساب پیش‌تر تأیید شده است.</value></data>
+  <data name="Error.parties.same_mobile" xml:space="preserve"><value>این همان شماره‌ای است که پرونده دارد.</value></data>
 </root>

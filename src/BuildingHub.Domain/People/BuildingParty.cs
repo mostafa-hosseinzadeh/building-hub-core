@@ -67,6 +67,14 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
 
     public bool IsLinked => PersonId is not null;
 
+    /// <summary>The verified person who accepted the record's invitation under a different name, waiting for the
+    /// manager's confirmation (ADR 0021 point 4, fault 3); null otherwise.</summary>
+    public long? PendingPersonId { get; private set; }
+
+    /// <summary>True when the record can be an invitation, given that it has a role in the building: an unlinked Real
+    /// record with a mobile (ADR 0021 point 4).</summary>
+    public bool IsInvitable => Kind == PartyKind.Real && Mobile is not null && PersonId is null;
+
     public static Result<BuildingParty> Create(PartyInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -116,14 +124,26 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
             }
         }
 
+        var mobile = Mobile;
         Apply(input);
+        if (Mobile != mobile)
+        {
+            // An acceptance was for the old number; whoever holds the new one is invited afresh.
+            PendingPersonId = null;
+        }
+
         return [];
     }
+
+    /// <summary>Records an acceptance that waits for the manager, because the verified name differs from the
+    /// recorded one (ADR 0021 point 4).</summary>
+    public void AwaitConfirmation(long personId) => PendingPersonId = personId;
 
     /// <summary>Links the record to a verified person, copying their name and mobile (ADR 0021 point 4).</summary>
     public void Link(long personId, string firstName, string lastName, string mobile)
     {
         PersonId = personId;
+        PendingPersonId = null;
         Kind = PartyKind.Real;
         FirstName = firstName;
         LastName = lastName;
@@ -134,6 +154,37 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
 
     /// <summary>Ends the link; the record keeps the last copy of the name (ADR 0021 point 5).</summary>
     public void Unlink() => PersonId = null;
+
+    /// <summary>"This number no longer belongs to this person" (ADR 0021 point 6): ends the link and any acceptance
+    /// waiting for confirmation, and records <paramref name="newMobile"/>, which may be empty. The record keeps its
+    /// name, history and tenures, and becomes an invitation for the new number.</summary>
+    public IReadOnlyList<DomainError> ReleaseNumber(string? newMobile)
+    {
+        string? mobile = null;
+        if (!string.IsNullOrWhiteSpace(newMobile))
+        {
+            mobile = AccountRules.NormalizePhone(newMobile);
+            if (mobile is null)
+            {
+                return [new DomainError(TextRules.InvalidFormat, "newMobile")];
+            }
+
+            if (mobile == Mobile)
+            {
+                return [new DomainError(PartyErrors.SameMobile, "newMobile")];
+            }
+        }
+
+        if (Kind != PartyKind.Real)
+        {
+            return [new DomainError(PeopleErrors.NotApplicable, "newMobile")];
+        }
+
+        PersonId = null;
+        PendingPersonId = null;
+        Mobile = mobile;
+        return [];
+    }
 
     private List<DomainError> Apply(PartyInput input)
     {
@@ -209,6 +260,9 @@ public static class PartyErrors
 
     /// <summary>The manager reached the day's limit of mobile lookups (R-0023 AC-5).</summary>
     public const string LookupLimit = "tenancy.lookup_limit";
+
+    /// <summary>The new number is the one the record already has.</summary>
+    public const string SameMobile = "parties.same_mobile";
 
     /// <summary>Two records cannot be merged: the same record, different kinds, or linked to different persons.</summary>
     public const string MergeNotAllowed = "parties.merge_not_allowed";
