@@ -74,37 +74,6 @@ public sealed class Accounts(
             cancellationToken);
     }
 
-    /// <summary>Creates the account of a recorded person, with the person's name, phone and email, links it and returns
-    /// its invitation code (manager, R-0003 FR-2). The person must have a phone number, the account's identity.</summary>
-    public Task<Result<IssuedCodeResponse>> InvitePersonAsync(long personId, CancellationToken cancellationToken) =>
-        db.InTransactionAsync<IssuedCodeResponse>(
-            async token =>
-            {
-                var person = await db.Persons.SingleOrDefaultAsync(p => p.Id == personId, token);
-                if (person is null)
-                {
-                    return NotFound;
-                }
-
-                if (person.UserAccountId is not null)
-                {
-                    return new DomainError(AccessErrors.PersonHasAccount);
-                }
-
-                var created = await users.CreateWithoutPasswordAsync(new CreateUserRequest(person.DisplayName, person.Phone ?? "", person.Email, null), token);
-                if (!created.IsSuccess)
-                {
-                    // Only the phone can fail: the name and email were checked when the person was saved.
-                    return Result.Failure<IssuedCodeResponse>(created.Errors);
-                }
-
-                person.LinkAccount(created.Value);
-                await db.SaveAsync(token);
-                audit.Record("access.account_created", "UserAccount", created.Value, new { PersonId = person.Id, HasEmail = person.Email is not null });
-                return await IssueAsync(created.Value, AccessCodePurpose.Invitation, token);
-            },
-            cancellationToken);
-
     /// <summary>Issues a new invitation (accounts without a password) or reset code; earlier open codes stop working.</summary>
     public async Task<Result<IssuedCodeResponse>> IssueCodeAsync(long userId, AccessCodePurpose purpose, CancellationToken cancellationToken)
     {
@@ -246,7 +215,7 @@ public sealed class Accounts(
 
     private async Task<UserSummary> SummarizeAsync(AccountInfo account, CancellationToken cancellationToken)
     {
-        var personId = await db.Persons.AsNoTracking().Where(p => p.UserAccountId == account.Id).Select(p => (long?)p.Id).SingleOrDefaultAsync(cancellationToken);
+        var personId = await db.VerifiedPersons.AsNoTracking().Where(v => v.UserAccountId == account.Id).Select(v => (long?)v.Id).SingleOrDefaultAsync(cancellationToken);
         var held = (await roles.GetPlatformAsync(account.Id, cancellationToken)).Concat(await roles.GetAsync(account.Id, cancellationToken)).Distinct().Order();
         return new UserSummary(
             account.Id,

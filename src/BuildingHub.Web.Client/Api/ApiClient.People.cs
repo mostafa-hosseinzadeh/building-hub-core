@@ -1,4 +1,3 @@
-using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
 
@@ -7,30 +6,28 @@ namespace BuildingHub.Web.Client.Api;
 /// <summary>People, tenures, headcounts, vacancies and occupancy of the building entered (R-0002).</summary>
 public sealed partial class ApiClient
 {
-    public Task<ApiResult<PagedList<PersonSummary>>> ListPersonsAsync(string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
-        GetAsync<PagedList<PersonSummary>>(
-            InBuilding("people/persons") + Query(("search", string.IsNullOrWhiteSpace(search) ? null : search.Trim()), ("sort", "name"), ("page", page), ("pageSize", pageSize)),
+    public Task<ApiResult<PagedList<PartySummary>>> ListPersonsAsync(string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
+        GetAsync<PagedList<PartySummary>>(
+            InBuilding("people/parties") + Query(("search", string.IsNullOrWhiteSpace(search) ? null : search.Trim()), ("sort", "name"), ("page", page), ("pageSize", pageSize)),
             cancellationToken);
 
-    public Task<ApiResult<PersonSummary>> GetPersonAsync(long id, CancellationToken cancellationToken = default) =>
-        GetAsync<PersonSummary>(InBuilding($"people/persons/{id}"), cancellationToken);
+    public Task<ApiResult<PartySummary>> GetPersonAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<PartySummary>(InBuilding($"people/parties/{id}"), cancellationToken);
 
-    public Task<ApiResult<PersonSummary>> CreatePersonAsync(SavePersonRequest request) => PostAsync<PersonSummary>(InBuilding("people/persons"), request);
+    public Task<ApiResult<SavePartyResponse>> CreatePersonAsync(SavePartyRequest request) => PostAsync<SavePartyResponse>(InBuilding("people/parties"), request);
 
-    public Task<ApiResult<PersonSummary>> UpdatePersonAsync(long id, SavePersonRequest request) =>
-        PostAsync<PersonSummary>(InBuilding($"people/persons/{id}/update"), request);
-
-    public Task<ApiResult<IssuedCodeResponse>> InvitePersonAsync(long id) => PostAsync<IssuedCodeResponse>(InBuilding($"people/persons/{id}/invite"));
+    public Task<ApiResult<SavePartyResponse>> UpdatePersonAsync(long id, SavePartyRequest request) =>
+        PostAsync<SavePartyResponse>(InBuilding($"people/parties/{id}/update"), request);
 
     public Task<ApiResult<PagedList<TenureSummary>>> ListTenuresAsync(
         long? apartmentId,
-        long? personId,
+        long? partyId,
         DateOnly? activeOn = null,
         int page = 1,
         int pageSize = 100,
         CancellationToken cancellationToken = default) =>
         GetAsync<PagedList<TenureSummary>>(
-            InBuilding("people/tenures") + Query(("apartmentId", apartmentId), ("personId", personId), ("activeOn", activeOn), ("page", page), ("pageSize", pageSize)),
+            InBuilding("people/tenures") + Query(("apartmentId", apartmentId), ("partyId", partyId), ("activeOn", activeOn), ("page", page), ("pageSize", pageSize)),
             cancellationToken);
 
     public Task<ApiResult<CreateTenureResponse>> CreateTenureAsync(CreateTenureRequest request) =>

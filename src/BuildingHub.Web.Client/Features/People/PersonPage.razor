@@ -9,16 +9,16 @@
 @inject ApiClient Api
 @inject SessionState Session
 
-@* One person (R-0002 FR-1; R-0003 FR-2, FR-5, FR-9), from prototypes/m1/people.html, person state: details, the
-   account with its invitation and reset codes and phone change, and the person's tenures. Codes are shown once and
-   given in person or by phone. *@
+@* One building record (ADR 0021, R-0002 FR-1), from prototypes/m1/people.html, person state: details and tenures.
+   A linked record's name and mobile belong to the verified person and are read-only; a national code that another
+   record of the building has is warned about, not refused. Invitations and their acceptance come in step T.3a. *@
 <PageTitle>@(_person?.DisplayName ?? L["NavPeople"])</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
   <p><a href="@Session.Href("people")">@L["AllPeople"]</a></p>
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_person is { } person)
     {
-      <h1>@person.DisplayName</h1>
+      <h1>@person.DisplayName @if (person.Linked) { <span class="badge ok">@L["PartyLinked"]</span> }</h1>
       @if (_message is not null)
       {
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
@@ -30,7 +30,13 @@
           {
             <UnsavedChangesGuard Dirty="@_draft.Differs(person)" />
             <ProblemBar Problem="_saveProblem" />
-            <PersonFields Draft="_draft" Problem="_saveProblem" Tried="_saveTried" />
+            @if (_sameCode.Count > 0)
+            {
+              <div class="message-block" role="status">
+                <FluentMessageBar Intent="MessageBarIntent.Warning">@L["SameNationalCode", string.Join("، ", _sameCode.Select(s => s.DisplayName))]</FluentMessageBar>
+              </div>
+            }
+            <PersonFields Draft="_draft" Problem="_saveProblem" Tried="_saveTried" Linked="person.Linked" />
             <div class="actions">
               <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
             </div>
@@ -38,33 +44,12 @@
           else
           {
             <dl class="facts">
-              <dt>@L["Phone"]</dt><dd>@if (person.Phone is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</dd>
+              <dt>@L["Mobile"]</dt><dd>@if (person.Mobile is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</dd>
               <dt>@L["Email"]</dt><dd>@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</dd>
             </dl>
           }
         </section>
 
-        @if (CanEdit)
-        {
-          <section class="card" aria-labelledby="account-title">
-            <h2 id="account-title" class="dialog-title">@L["UserAccount"]</h2>
-            <ProblemBar Problem="_accountProblem" />
-            @if (!person.HasAccount)
-            {
-              <p>@L["NoAccountExplained"]</p>
-              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="InviteAsync" Loading="_busy" Disabled="_busy">@L["CreateAccountAndCode"]</FluentButton>
-            }
-            else
-            {
-              <p><span class="badge ok">@L["HasAccount"]</span></p>
-              <div class="actions" style="justify-content: start">
-                <FluentButton OnClick="ResetCodeAsync" Disabled="_busy">@L["ResetCode"]</FluentButton>
-                <FluentButton OnClick="NewInvitationAsync" Disabled="_busy">@L["NewInvitationCode"]</FluentButton>
-                <FluentButton OnClick="OpenPhone" Disabled="_busy">@L["ChangeAccountPhone"]</FluentButton>
-              </div>
-            }
-          </section>
-        }
       </div>
 
       <h2>@L["NavOccupancy"]</h2>
@@ -84,7 +69,7 @@
             <tbody>
               @foreach (var tenure in _tenures)
               {
-                var share = tenure.CoOwners.FirstOrDefault(c => c.PersonId == Id)?.SharePercent;
+                var share = tenure.CoOwners.FirstOrDefault(c => c.PartyId == Id)?.SharePercent;
                 <tr>
                   <td data-label="@L["Apartment"]"><a href="@Session.Href($"occupancy?apartment={tenure.ApartmentId}")">@tenure.ApartmentNumber</a></td>
                   <td data-label="@L["Kind"]">@L["TenureKind." + tenure.Kind]</td>
@@ -98,28 +83,6 @@
         </ChildContent>
       </LoadView>
 
-      <ModalDialog Open="@(_code is not null)" Title="@CodeTitle" OnClose="() => _code = null">
-        <ChildContent><IssuedCodePanel Code="_code!" Name="@person.DisplayName" /></ChildContent>
-        <Actions><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _code = null">@L["Close"]</FluentButton></Actions>
-      </ModalDialog>
-
-      <ModalDialog Open="_phoneOpen" Title="@L["ChangeAccountPhone"]" OnClose="() => _phoneOpen = false" Busy="_busy">
-        <ChildContent>
-          <p>@L["PhoneChangeIntro"]</p>
-          <ProblemBar Problem="_phoneProblem" />
-          @if (person.Phone is { } current)
-          {
-            <p>@L["CurrentPhone"]: <span class="ltr">@current</span></p>
-          }
-          <TextField Label="@L["NewPhone"]" @bind-Value="_newPhone" Ltr="true" Type="TextInputType.Telephone" Required="true"
-                     Error="@(ProblemText.Required(_phoneTried, _newPhone, L) ?? ProblemText.ForField(_phoneProblem, "phone", L))" />
-          <p class="small muted">@L["PhoneChangeAudit"]</p>
-        </ChildContent>
-        <Actions>
-          <FluentButton OnClick="() => _phoneOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
-          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangePhoneAsync" Loading="_busy" Disabled="_busy">@L["ChangePhone"]</FluentButton>
-        </Actions>
-      </ModalDialog>
     }
   </LoadView>
 </RequireRole>
@@ -128,31 +91,22 @@
     /// <summary>The route of the building, entered by the layout.</summary>
     [Parameter] public string Building { get; set; } = string.Empty;
 
-    private PersonSummary? _person;
+    private PartySummary? _person;
     private PersonDraft _draft = new();
     private IReadOnlyList<TenureSummary> _tenures = [];
-    private IssuedCodeResponse? _code;
-    private string? _newPhone;
+    private IReadOnlyList<PartyReference> _sameCode = [];
     private string? _message;
     private bool _loading = true;
     private bool _tenuresLoading = true;
     private bool _busy;
     private bool _saveTried;
-    private bool _phoneOpen;
-    private bool _phoneTried;
     private ApiProblem? _loadProblem;
     private ApiProblem? _tenuresProblem;
     private ApiProblem? _saveProblem;
-    private ApiProblem? _accountProblem;
-    private ApiProblem? _phoneProblem;
 
     [Parameter] public long Id { get; set; }
 
     private bool CanEdit => Session.Has(Role.Manager);
-
-    private string CodeTitle => _code?.Purpose == AccessCodePurpose.Invitation
-        ? L["InvitationCodeFor", _person?.DisplayName ?? string.Empty]
-        : L["ResetCodeFor", _person?.DisplayName ?? string.Empty];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -175,13 +129,13 @@
     private async Task LoadTenuresAsync()
     {
         _tenuresLoading = true;
-        var result = await Api.ListTenuresAsync(apartmentId: null, personId: Id);
+        var result = await Api.ListTenuresAsync(apartmentId: null, partyId: Id);
         _tenuresLoading = false;
         _tenures = result.Value?.Items ?? [];
         _tenuresProblem = result.Problem;
     }
 
-    private void Show(PersonSummary person)
+    private void Show(PartySummary person)
     {
         _person = person;
         _draft = PersonDraft.From(person);
@@ -190,7 +144,7 @@
     private async Task SaveAsync()
     {
         _saveTried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_draft.DisplayName))
+        if (_busy || !_draft.IsComplete)
         {
             return;
         }
@@ -200,59 +154,11 @@
         var result = await Api.UpdatePersonAsync(Id, _draft.ToRequest());
         _busy = false;
         _saveProblem = result.Problem;
-        if (result.Value is { } person)
+        if (result.Value is { } saved)
         {
-            Show(person);
+            Show(saved.Party);
+            _sameCode = saved.SameNationalCode;
             (_saveTried, _message) = (false, L["Saved"]);
-        }
-    }
-
-    private async Task InviteAsync()
-    {
-        await IssueAsync(() => Api.InvitePersonAsync(Id));
-        if (_code is not null)
-        {
-            await LoadAsync();
-        }
-    }
-
-    private Task ResetCodeAsync() => IssueAsync(() => Api.IssueResetCodeAsync(_person!.UserAccountId!.Value));
-
-    private Task NewInvitationAsync() => IssueAsync(() => Api.IssueInvitationAsync(_person!.UserAccountId!.Value));
-
-    private async Task IssueAsync(Func<Task<ApiResult<IssuedCodeResponse>>> call)
-    {
-        _busy = true;
-        (_message, _accountProblem) = (null, null);
-        var result = await call();
-        _busy = false;
-        _accountProblem = result.Problem;
-        _code = result.Value;
-    }
-
-    private void OpenPhone()
-    {
-        (_newPhone, _phoneProblem, _phoneTried, _phoneOpen) = (null, null, false, true);
-    }
-
-    private async Task ChangePhoneAsync()
-    {
-        _phoneTried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_newPhone))
-        {
-            return;
-        }
-
-        _busy = true;
-        _phoneProblem = null;
-        var result = await Api.ChangePhoneAsync(_person!.UserAccountId!.Value, new ChangePhoneRequest(_newPhone.Trim()));
-        _busy = false;
-        _phoneProblem = result.Problem;
-        if (result.IsSuccess)
-        {
-            _phoneOpen = false;
-            _message = L["PhoneChanged"];
-            await LoadAsync();
         }
     }
 }

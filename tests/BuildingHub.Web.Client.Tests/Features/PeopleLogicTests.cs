@@ -11,9 +11,9 @@ public sealed class TenureDraftTests
     public void Ownership_shares_must_total_100_r0002_ac1()
     {
         var draft = TenureDraft.New(TenureKind.Ownership, new DateOnly(2026, 3, 21));
-        draft.CoOwners[0].PersonId = 1;
+        draft.CoOwners[0].PartyId = 1;
         draft.CoOwners[0].Share = "60";
-        draft.CoOwners.Add(new CoOwnerDraft { PersonId = 2, Share = "۳۰" });
+        draft.CoOwners.Add(new CoOwnerDraft { PartyId = 2, Share = "۳۰" });
 
         Assert.Equal(90, draft.ShareTotal);
         Assert.False(draft.IsValid);
@@ -30,7 +30,7 @@ public sealed class TenureDraftTests
 
         Assert.True(draft.IsValid);
         var request = draft.ToCreateRequest(7);
-        Assert.Null(request.ContactPersonId);
+        Assert.Null(request.ContactPartyId);
         Assert.Null(request.CoOwners);
         Assert.False(request.OwnerOccupied);
     }

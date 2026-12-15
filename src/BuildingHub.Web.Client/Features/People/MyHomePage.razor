@@ -68,7 +68,7 @@
           <h2 id="me-title" class="dialog-title">@L["MyDetails"]</h2>
           <p>
             @me.DisplayName
-            @if (me.Phone is { } phone) { @(" · ")<span class="ltr">@phone</span> }
+            @if (me.Mobile is { } phone) { @(" · ")<span class="ltr">@phone</span> }
             @if (me.Email is { } email) { @(" · ")<span class="ltr">@email</span> }
           </p>
           <p class="small muted">@L["AskManagerToChange"]</p>
@@ -85,7 +85,7 @@
     private sealed record Home(long ApartmentId, string ApartmentNumber, IReadOnlyList<TenureSummary> Tenures, IReadOnlyList<HeadcountItem> Headcounts);
 
     private IReadOnlyList<Home> _homes = [];
-    private PersonSummary? _me;
+    private PartySummary? _me;
     private bool _loading = true;
     private ApiProblem? _problem;
 
@@ -97,10 +97,9 @@
     {
         _loading = true;
         var persons = await Api.ListPersonsAsync(null, 1, 50);
-        var tenures = await Api.ListTenuresAsync(apartmentId: null, personId: null);
+        var tenures = await Api.ListTenuresAsync(apartmentId: null, partyId: null);
         _problem = persons.Problem ?? tenures.Problem;
-        var userId = Session.Session?.UserId;
-        _me = persons.Value?.Items.FirstOrDefault(p => p.UserAccountId == userId);
+        _me = persons.Value?.Items.FirstOrDefault(p => p.IsMine);
         var mine = (tenures.Value?.Items ?? []).Where(t => IsMine(t, _me?.Id)).ToList();
         var homes = new List<Home>();
         foreach (var group in mine.GroupBy(t => (t.ApartmentId, t.ApartmentNumber)))
@@ -119,12 +118,12 @@
         _loading = false;
     }
 
-    private static bool IsMine(TenureSummary tenure, long? personId) =>
-        personId is { } id && (tenure.ContactPersonId == id || tenure.CoOwners.Any(c => c.PersonId == id));
+    private static bool IsMine(TenureSummary tenure, long? partyId) =>
+        partyId is { } id && (tenure.ContactPartyId == id || tenure.CoOwners.Any(c => c.PartyId == id));
 
     private string TenureLine(TenureSummary tenure)
     {
-        var share = tenure.CoOwners.FirstOrDefault(c => c.PersonId == _me?.Id)?.SharePercent;
+        var share = tenure.CoOwners.FirstOrDefault(c => c.PartyId == _me?.Id)?.SharePercent;
         var kind = tenure.Kind == TenureKind.Ownership && share is { } s
             ? L["OwnerWithShare", NumberText.Format(s)].Value
             : L["TenureKind." + tenure.Kind].Value;

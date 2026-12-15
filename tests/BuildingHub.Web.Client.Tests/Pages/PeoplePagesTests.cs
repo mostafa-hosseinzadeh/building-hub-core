@@ -13,13 +13,13 @@ namespace BuildingHub.Web.Client.Tests.Pages;
 public sealed class PeoplePagesTests() : ClientTestContext("en")
 {
     private static readonly ApartmentSummary Five = new(5, "5", null, null, true, 120m, 1, 0);
-    private static readonly PersonSummary Maryam = new(11, "Maryam Sample", "+989120000102", null, true, 21);
+    private static readonly PartySummary Maryam = new(11, PartyKind.Real, "Maryam", "Sample", null, "Maryam Sample", "+989120000102", null, null, true, true);
     private static readonly DateOnly Start = new(2026, 3, 21);
 
     private void Occupancy(params TenureSummary[] tenures)
     {
         Api.Json("GET buildings/sample-tower/apartments", new PagedList<ApartmentSummary>([Five], 1, 200, 1))
-           .Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 200, 1))
+           .Json("GET buildings/sample-tower/people/parties", new PagedList<PartySummary>([Maryam], 1, 200, 1))
            .Json("GET buildings/sample-tower/people/tenures", new PagedList<TenureSummary>(tenures, 1, 100, tenures.Length))
            .Json("GET buildings/sample-tower/people/headcounts", Array.Empty<HeadcountItem>())
            .Json("GET buildings/sample-tower/people/vacancies", Array.Empty<VacancyItem>())
@@ -66,31 +66,32 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
 
         page.WaitForAssertion(() => Assert.Contains("Resident of apartment 5", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("New residency", page.Markup, StringComparison.Ordinal);
-        Assert.DoesNotContain(Api.Requests, r => r.Path.StartsWith("buildings/sample-tower/people/persons", StringComparison.Ordinal));
+        Assert.DoesNotContain(Api.Requests, r => r.Path.StartsWith("buildings/sample-tower/people/parties", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task A_phone_taken_by_another_person_is_reported_under_the_phone()
+    public async Task A_national_code_with_a_wrong_check_digit_is_reported_under_its_field()
     {
         await SignInAsync(2, Role.Manager);
-        Api.Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
-           .Problem("POST buildings/sample-tower/people/persons", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("phone", ErrorCodes.PhoneTaken));
+        Api.Json("GET buildings/sample-tower/people/parties", new PagedList<PartySummary>([Maryam], 1, 50, 1))
+           .Problem("POST buildings/sample-tower/people/parties", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("nationalCode", ErrorCodes.InvalidFormat));
         var page = Render<PeoplePage>();
         page.WaitForAssertion(() => Assert.Contains("Maryam Sample", page.Markup, StringComparison.Ordinal));
 
         await ClickAsync(page, "Add person");
-        await TypeAsync(page, "Display name", "Reza Sample");
-        await TypeAsync(page, "Mobile phone (optional; needed for an account)", "09120000102");
+        await TypeAsync(page, "First name", "Reza");
+        await TypeAsync(page, "Last name", "Sample");
+        await TypeAsync(page, "National code (optional)", "0012345678");
         await ClickAsync(page, "Save");
 
-        Assert.Contains("This number already belongs to another account.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("The format is not valid.", page.Markup, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task A_resident_sees_only_their_own_apartments_r0004_fr5()
     {
         await SignInAsync(21, Role.Resident);
-        Api.Json("GET buildings/sample-tower/people/persons", new PagedList<PersonSummary>([Maryam], 1, 50, 1))
+        Api.Json("GET buildings/sample-tower/people/parties", new PagedList<PartySummary>([Maryam], 1, 50, 1))
            .Json("GET buildings/sample-tower/people/tenures", new PagedList<TenureSummary>(
            [
                new(1, 5, "5", TenureKind.Residency, Start, new DateOnly(2026, 6, 21), 11, "Maryam Sample", []),

@@ -54,14 +54,14 @@ public sealed class UserRoles(IAppDb db, ITenantContext tenant, TimeProvider clo
             roles.Add(Role.PastManager);
         }
 
-        var people = db.Persons.AsNoTracking().Where(p => p.UserAccountId == userId).Select(p => p.Id);
+        var people = db.Parties.AsNoTracking().Where(p => p.PersonId != null && db.VerifiedPersons.Any(v => v.Id == p.PersonId && v.UserAccountId == userId)).Select(p => p.Id);
         var started = db.Tenures.AsNoTracking().Where(t => t.FromDate <= today);
-        if (await started.AnyAsync(t => t.Kind == TenureKind.Ownership && t.CoOwners.Any(c => people.Contains(c.PersonId)), cancellationToken))
+        if (await started.AnyAsync(t => t.Kind == TenureKind.Ownership && t.CoOwners.Any(c => people.Contains(c.PartyId)), cancellationToken))
         {
             roles.Add(Role.Owner);
         }
 
-        if (await started.AnyAsync(t => t.Kind == TenureKind.Residency && t.ContactPersonId != null && people.Contains(t.ContactPersonId.Value), cancellationToken))
+        if (await started.AnyAsync(t => t.Kind == TenureKind.Residency && t.ContactPartyId != null && people.Contains(t.ContactPartyId.Value), cancellationToken))
         {
             roles.Add(Role.Resident);
         }
@@ -104,10 +104,10 @@ public sealed class UserRoles(IAppDb db, ITenantContext tenant, TimeProvider clo
         var assigned = db.RoleAssignments.IgnoreQueryFilters()
             .Where(a => a.TenantId != null && a.UserId == userId && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
             .Select(a => a.TenantId!.Value);
-        var people = db.Persons.IgnoreQueryFilters().Where(p => p.UserAccountId == userId);
+        var people = db.Parties.IgnoreQueryFilters().Where(p => p.PersonId != null && db.VerifiedPersons.Any(v => v.Id == p.PersonId && v.UserAccountId == userId));
         var tenured = db.Tenures.IgnoreQueryFilters()
-            .Where(t => t.FromDate <= today && (people.Any(p => p.TenantId == t.TenantId && p.Id == t.ContactPersonId)
-                || t.CoOwners.Any(c => people.Any(p => p.TenantId == c.TenantId && p.Id == c.PersonId))))
+            .Where(t => t.FromDate <= today && (people.Any(p => p.TenantId == t.TenantId && p.Id == t.ContactPartyId)
+                || t.CoOwners.Any(c => people.Any(p => p.TenantId == c.TenantId && p.Id == c.PartyId))))
             .Select(t => t.TenantId);
         var ids = managed.Union(assigned).Union(tenured);
         return await (from t in db.Tenants.AsNoTracking()

@@ -1,0 +1,215 @@
+using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Common;
+
+namespace BuildingHub.Domain.People;
+
+/// <summary>A natural person (حقیقی) or a company or organisation (حقوقی).</summary>
+public enum PartyKind
+{
+    Real,
+    Legal,
+}
+
+/// <summary>The fields of a building record as the manager enters them. A Real record has a first and a last name and
+/// no legal name; a Legal record has a legal name only.</summary>
+public sealed record PartyInput(
+    PartyKind Kind,
+    string? FirstName,
+    string? LastName,
+    string? LegalName,
+    string? Mobile,
+    string? NationalCode,
+    string? Email);
+
+/// <summary>
+/// A building's own record of a person or company (ADR 0021, revised; R-0023 FR-6): an owner, a co-owner, a
+/// residency's contact. Its mobile is not verified, and the manager edits the record freely while it is unlinked. A
+/// Real record may be linked to one verified person (<see cref="PersonId"/>) once that person accepts the building's
+/// invitation; from then on the name and mobile are the verified person's and the building cannot change them.
+/// </summary>
+public sealed class BuildingParty : TrackedEntity, ITenantOwned
+{
+    public const int NameMaxLength = 100;
+
+    public const int LegalNameMaxLength = AccountRules.DisplayNameMaxLength;
+
+    private BuildingParty()
+    {
+        DisplayName = "";
+    }
+
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
+    public PartyKind Kind { get; private set; }
+
+    public string? FirstName { get; private set; }
+
+    public string? LastName { get; private set; }
+
+    public string? LegalName { get; private set; }
+
+    /// <summary>"First Last" for a Real record, the legal name for a Legal one; kept for lists, search and sorting.
+    /// It is the building's own copy, so the record still reads correctly if it is unlinked later.</summary>
+    public string DisplayName { get; private set; }
+
+    /// <summary>Not verified; stored in the normalised form of <see cref="AccountRules.NormalizePhone"/>.</summary>
+    public string? Mobile { get; private set; }
+
+    /// <summary>The national code (کد ملی, 10 digits) of a Real record or the national ID (شناسه ملی, 11 digits) of a
+    /// Legal one; checked, not unique.</summary>
+    public string? NationalCode { get; private set; }
+
+    public string? Email { get; private set; }
+
+    /// <summary>The verified person this record is linked to (<c>Identity.Person</c>), or null.</summary>
+    public long? PersonId { get; private set; }
+
+    public bool IsLinked => PersonId is not null;
+
+    public static Result<BuildingParty> Create(PartyInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var party = new BuildingParty();
+        var errors = party.Apply(input);
+        return errors.Count > 0 ? Result.Failure<BuildingParty>(errors) : party;
+    }
+
+    /// <summary>Changes the record. A linked record keeps its kind, name and mobile, which belong to the verified
+    /// person (R-0023 FR-9b, AC-7); its national code and email stay the building's.</summary>
+    public IReadOnlyList<DomainError> Change(PartyInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var check = Create(input);
+        if (!check.IsSuccess)
+        {
+            return check.Errors;
+        }
+
+        var candidate = check.Value;
+        if (IsLinked)
+        {
+            var errors = new List<DomainError>();
+            if (candidate.Kind != Kind)
+            {
+                errors.Add(new DomainError(PartyErrors.LinkedChangeNotAllowed, "kind"));
+            }
+
+            if (candidate.FirstName != FirstName)
+            {
+                errors.Add(new DomainError(PartyErrors.NameChangeNotAllowed, "firstName"));
+            }
+
+            if (candidate.LastName != LastName)
+            {
+                errors.Add(new DomainError(PartyErrors.NameChangeNotAllowed, "lastName"));
+            }
+
+            if (candidate.Mobile != Mobile)
+            {
+                errors.Add(new DomainError(PartyErrors.LinkedChangeNotAllowed, "mobile"));
+            }
+
+            if (errors.Count > 0)
+            {
+                return errors;
+            }
+        }
+
+        Apply(input);
+        return [];
+    }
+
+    /// <summary>Links the record to a verified person, copying their name and mobile (ADR 0021 point 4).</summary>
+    public void Link(long personId, string firstName, string lastName, string mobile)
+    {
+        PersonId = personId;
+        Kind = PartyKind.Real;
+        FirstName = firstName;
+        LastName = lastName;
+        LegalName = null;
+        DisplayName = $"{firstName} {lastName}";
+        Mobile = mobile;
+    }
+
+    /// <summary>Ends the link; the record keeps the last copy of the name (ADR 0021 point 5).</summary>
+    public void Unlink() => PersonId = null;
+
+    private List<DomainError> Apply(PartyInput input)
+    {
+        var errors = new List<DomainError>();
+        Kind = input.Kind;
+        if (input.Kind == PartyKind.Real)
+        {
+            FirstName = TextRules.RequiredText(input.FirstName, NameMaxLength, "firstName", errors);
+            LastName = TextRules.RequiredText(input.LastName, NameMaxLength, "lastName", errors);
+            if (!string.IsNullOrWhiteSpace(input.LegalName))
+            {
+                errors.Add(new DomainError(PeopleErrors.NotApplicable, "legalName"));
+            }
+
+            LegalName = null;
+            DisplayName = $"{FirstName} {LastName}";
+        }
+        else
+        {
+            LegalName = TextRules.RequiredText(input.LegalName, LegalNameMaxLength, "legalName", errors);
+            foreach (var (value, field) in new[] { (input.FirstName, "firstName"), (input.LastName, "lastName") })
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    errors.Add(new DomainError(PeopleErrors.NotApplicable, field));
+                }
+            }
+
+            FirstName = null;
+            LastName = null;
+            DisplayName = LegalName;
+        }
+
+        Mobile = null;
+        if (!string.IsNullOrWhiteSpace(input.Mobile))
+        {
+            Mobile = AccountRules.NormalizePhone(input.Mobile);
+            if (Mobile is null)
+            {
+                errors.Add(new DomainError(TextRules.InvalidFormat, "mobile"));
+            }
+        }
+
+        NationalCode = null;
+        if (!string.IsNullOrWhiteSpace(input.NationalCode))
+        {
+            NationalCode = input.Kind == PartyKind.Real
+                ? NationalNumbers.NormalizeNationalCode(input.NationalCode)
+                : NationalNumbers.NormalizeLegalId(input.NationalCode);
+            if (NationalCode is null)
+            {
+                errors.Add(new DomainError(TextRules.InvalidFormat, "nationalCode"));
+            }
+        }
+
+        Email = string.IsNullOrWhiteSpace(input.Email) ? null : input.Email.Trim();
+        if (Email is not null && (Email.Length > AccountRules.EmailMaxLength || !AccountRules.IsPlausibleEmail(Email)))
+        {
+            errors.Add(new DomainError(TextRules.InvalidFormat, "email"));
+        }
+
+        return errors;
+    }
+}
+
+public static class PartyErrors
+{
+    /// <summary>The record is linked to a verified person, whose name only they change (R-0023 AC-7).</summary>
+    public const string NameChangeNotAllowed = "parties.name_change_not_allowed";
+
+    /// <summary>The record is linked to a verified person: its kind and mobile cannot change (ADR 0021 point 5).</summary>
+    public const string LinkedChangeNotAllowed = "parties.linked_change_not_allowed";
+
+    /// <summary>The manager reached the day's limit of mobile lookups (R-0023 AC-5).</summary>
+    public const string LookupLimit = "tenancy.lookup_limit";
+
+    /// <summary>Two records cannot be merged: the same record, different kinds, or linked to different persons.</summary>
+    public const string MergeNotAllowed = "parties.merge_not_allowed";
+}

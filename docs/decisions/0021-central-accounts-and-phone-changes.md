@@ -107,7 +107,7 @@ Harder:
 - the bot is needed for anyone to get access: its basic part (contact-share verification, invitations, sign-in and reset links) moves from M4B into M1T, with the spike for the chosen messenger (risk K31);
 - a person's details are typed again in every building until they accept;
 - entering a mobile shows the verified name behind it (accepted, limited and audited);
-- the M1 `People.Person` records become building records in step T.3, unlinked; M1 accounts verify on their next sign-in;
+- the M1 `People.Person` model is replaced in step T.3 without converting its data (nothing is deployed before 1.0, owner's decision 2026-12-14); M1 accounts verify on their next sign-in;
 - R-0002, R-0003 FR-2, FR-5 and FR-9, R-0020, R-0021 FR-3 and FR-4, and ADR 0018 change wording accordingly.
 
 Accounts stay optional (R-0003 FR-1): a building record without an account works as before.
@@ -120,3 +120,4 @@ Accounts stay optional (R-0003 FR-1): a building record without an account works
 | 2026-12-14 | Names on the shared party, editable by the administrator, the creating building's manager and the person in the bot | Project owner |
 | 2026-12-14 | Revised after the prototype review: people kept per building and unverified; central verified persons only through the platform bot; linking on acceptance; lookup limit 60, set by the administrator | Owner's decisions |
 | 2026-12-14 | Bale for the platform bot; name-mismatch confirmation, number move in the messenger, manual verification, no manager codes and the single bot link accepted | Project owner |
+| 2026-12-14 | No conversion of M1 people (no data migration before 1.0); the merge of verified persons comes with the bot (T.3b) | Owner's decisions at the start of step T.3 |

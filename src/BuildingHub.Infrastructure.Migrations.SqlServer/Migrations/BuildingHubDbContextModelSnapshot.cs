@@ -501,6 +501,186 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Identity.MobileLookupDay", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "Day");
+
+                    b.ToTable("MobileLookupDay", "Identity", t =>
+                        {
+                            t.HasCheckConstraint("CK_MobileLookupDay_Count", "\"Count\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Identity.VerifiedPerson", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NationalCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<long?>("UserAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("VerifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Mobile")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Person_Mobile");
+
+                    b.HasIndex("NationalCode")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Person_NationalCode")
+                        .HasFilter("\"NationalCode\" IS NOT NULL");
+
+                    b.HasIndex("UserAccountId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Person_UserAccountId")
+                        .HasFilter("\"UserAccountId\" IS NOT NULL");
+
+                    b.ToTable("Person", "Identity");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.People.BuildingParty", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(101)
+                        .HasColumnType("nvarchar(101)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LegalName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Mobile")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NationalCode")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<long?>("PersonId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_BuildingParty_TenantId_Id");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("IX_BuildingParty_PersonId1");
+
+                    b.HasIndex("TenantId", "Mobile")
+                        .HasDatabaseName("IX_BuildingParty_Mobile");
+
+                    b.HasIndex("TenantId", "NationalCode")
+                        .HasDatabaseName("IX_BuildingParty_NationalCode");
+
+                    b.HasIndex("TenantId", "PersonId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BuildingParty_PersonId")
+                        .HasFilter("\"PersonId\" IS NOT NULL");
+
+                    b.ToTable("BuildingParty", "People", t =>
+                        {
+                            t.HasCheckConstraint("CK_BuildingParty_Kind", "(\"Kind\" = 'Real' AND \"FirstName\" IS NOT NULL AND \"LastName\" IS NOT NULL AND \"LegalName\" IS NULL) OR (\"Kind\" = 'Legal' AND \"LegalName\" IS NOT NULL AND \"FirstName\" IS NULL AND \"LastName\" IS NULL AND \"PersonId\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.People.CoOwner", b =>
                 {
                     b.Property<long>("Id")
@@ -522,7 +702,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("PersonId")
+                    b.Property<long>("PartyId")
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("SharePercent")
@@ -545,9 +725,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("AK_CoOwner_TenantId_Id");
 
-                    b.HasIndex("TenantId", "PersonId");
+                    b.HasIndex("TenantId", "PartyId");
 
-                    b.HasIndex("TenantId", "TenureId", "PersonId")
+                    b.HasIndex("TenantId", "TenureId", "PartyId")
                         .IsUnique()
                         .HasDatabaseName("IX_CoOwner_TenureId_PersonId");
 
@@ -617,67 +797,6 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
-            modelBuilder.Entity("BuildingHub.Domain.People.Person", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<long?>("CreatedBy")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(254)
-                        .HasColumnType("nvarchar(254)");
-
-                    b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<long?>("ModifiedBy")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<long>("TenantId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("UserAccountId")
-                        .HasColumnType("bigint");
-
-                    b.Property<byte[]>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.HasKey("Id");
-
-                    b.HasAlternateKey("TenantId", "Id")
-                        .HasName("AK_Person_TenantId_Id");
-
-                    b.HasIndex("UserAccountId")
-                        .HasDatabaseName("IX_Person_UserAccountId1");
-
-                    b.HasIndex("TenantId", "UserAccountId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Person_UserAccountId")
-                        .HasFilter("[UserAccountId] IS NOT NULL");
-
-                    b.ToTable("Person", "People");
-                });
-
             modelBuilder.Entity("BuildingHub.Domain.People.Tenure", b =>
                 {
                     b.Property<long>("Id")
@@ -690,7 +809,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long>("ApartmentId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("ContactPersonId")
+                    b.Property<long?>("ContactPartyId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -729,7 +848,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("AK_Tenure_TenantId_Id");
 
-                    b.HasIndex("TenantId", "ContactPersonId");
+                    b.HasIndex("TenantId", "ContactPartyId");
 
                     b.HasIndex("TenantId", "ApartmentId", "Kind", "FromDate")
                         .HasDatabaseName("IX_Tenure_ApartmentId_Kind_FromDate");
@@ -738,7 +857,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         {
                             t.HasTrigger("TR_Tenure_NoOverlap");
 
-                            t.HasCheckConstraint("CK_Tenure_Contact", "\"Kind\" = 'Residency' OR \"ContactPersonId\" IS NULL");
+                            t.HasCheckConstraint("CK_Tenure_Contact", "\"Kind\" = 'Residency' OR \"ContactPartyId\" IS NULL");
 
                             t.HasCheckConstraint("CK_Tenure_Dates", "\"ToDate\" IS NULL OR \"ToDate\" >= \"FromDate\"");
 
@@ -1245,6 +1364,37 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Identity.MobileLookupDay", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Identity.VerifiedPerson", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.People.BuildingParty", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.People.CoOwner", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
@@ -1253,9 +1403,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BuildingHub.Domain.People.Person", null)
+                    b.HasOne("BuildingHub.Domain.People.BuildingParty", null)
                         .WithMany()
-                        .HasForeignKey("TenantId", "PersonId")
+                        .HasForeignKey("TenantId", "PartyId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1284,20 +1434,6 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("BuildingHub.Domain.People.Person", b =>
-                {
-                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
-                        .WithMany()
-                        .HasForeignKey("UserAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-                });
-
             modelBuilder.Entity("BuildingHub.Domain.People.Tenure", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
@@ -1313,9 +1449,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BuildingHub.Domain.People.Person", null)
+                    b.HasOne("BuildingHub.Domain.People.BuildingParty", null)
                         .WithMany()
-                        .HasForeignKey("TenantId", "ContactPersonId")
+                        .HasForeignKey("TenantId", "ContactPartyId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
                 });

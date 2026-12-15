@@ -80,13 +80,13 @@ public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal([_earlyTenure], tenures.Items.Select(t => t.Id));
         await ApiClient.AssertProblemAsync(await past.GetAsync($"buildings/sample-tower/people/tenures/{_lateTenure}"), HttpStatusCode.NotFound, "http.not_found");
 
-        var people = await past.GetOkAsync<PagedList<PersonSummary>>("buildings/sample-tower/people/persons?pageSize=200");
+        var people = await past.GetOkAsync<PagedList<PartySummary>>("buildings/sample-tower/people/parties?pageSize=200");
         var early = Assert.Single(people.Items, p => p.Id == _earlyTenant);
-        Assert.Equal(("Sample Early Tenant", (string?)null, (string?)null), (early.DisplayName, early.Phone, early.Email));
+        Assert.Equal(("Sample Early Tenant", (string?)null, (string?)null), (early.DisplayName, early.Mobile, early.Email));
         Assert.DoesNotContain(people.Items, p => p.Id == _lateTenant);
-        Assert.All(people.Items, p => Assert.Null(p.Phone));
-        await ApiClient.AssertProblemAsync(await past.GetAsync($"buildings/sample-tower/people/persons/{_lateTenant}"), HttpStatusCode.NotFound, "http.not_found");
-        Assert.Empty((await past.GetOkAsync<PagedList<PersonSummary>>("buildings/sample-tower/people/persons?search=%2B989120000503")).Items);
+        Assert.All(people.Items, p => Assert.Null(p.Mobile));
+        await ApiClient.AssertProblemAsync(await past.GetAsync($"buildings/sample-tower/people/parties/{_lateTenant}"), HttpStatusCode.NotFound, "http.not_found");
+        Assert.Empty((await past.GetOkAsync<PagedList<PartySummary>>("buildings/sample-tower/people/parties?search=%2B989120000503")).Items);
 
         var headcount = Assert.Single(await past.GetOkAsync<List<HeadcountItem>>($"buildings/sample-tower/people/headcounts?apartmentId={_apartment8}"));
         Assert.Equal((Farvardin1403, (DateOnly?)TermEnd, 3), (headcount.FromDate, headcount.ToDate, headcount.Count));
@@ -103,12 +103,8 @@ public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("AC", "R-0004.AC-3")]
     public async Task A_resident_who_moved_sees_each_apartment_for_the_days_they_lived_there()
     {
-        var invitation = await _manager.PostOkAsync<IssuedCodeResponse>($"buildings/sample-tower/people/persons/{_resident}/invite", null);
+        await AccountForAsync(_host, _resident, "09120000501", ResidentPassword);
         using var resident = _host.CreateClient();
-        using (var redeemed = await resident.PostAsync("access/password/redeem", new RedeemCodeRequest("09120000501", invitation.Code, ResidentPassword)))
-        {
-            Assert.Equal(HttpStatusCode.NoContent, redeemed.StatusCode);
-        }
 
         Assert.Equal(LoginOutcome.SignedIn, await resident.LoginAsync("09120000501", ResidentPassword));
         Assert.Contains(Role.Resident, (await resident.GetOkAsync<BuildingSessionResponse>("buildings/sample-tower/access/session")).Roles);
@@ -126,9 +122,10 @@ public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
         var headcount = Assert.Single(await resident.GetOkAsync<List<HeadcountItem>>($"buildings/sample-tower/people/headcounts?apartmentId={_apartment5}"));
         Assert.Equal((Farvardin1403, (DateOnly?)LastOf1403), (headcount.FromDate, headcount.ToDate));
 
-        var own = await resident.GetOkAsync<PersonSummary>($"buildings/sample-tower/people/persons/{_resident}");
-        Assert.Equal("+989120000501", own.Phone);
-        await ApiClient.AssertProblemAsync(await resident.GetAsync($"buildings/sample-tower/people/persons/{_neighbour}"), HttpStatusCode.NotFound, "http.not_found");
+        var own = await resident.GetOkAsync<PartySummary>($"buildings/sample-tower/people/parties/{_resident}");
+        Assert.Equal("+989120000501", own.Mobile);
+        Assert.True(own.IsMine);
+        await ApiClient.AssertProblemAsync(await resident.GetAsync($"buildings/sample-tower/people/parties/{_neighbour}"), HttpStatusCode.NotFound, "http.not_found");
     }
 
     [Fact]
@@ -136,7 +133,7 @@ public sealed class DataScopeTests(DatabaseFixture database) : IAsyncLifetime
     {
         using var past = await StaffAccounts.SignInAsync(_host, "pastmanager", StaffAccounts.Password);
 
-        using var refused = await past.PostAsync("buildings/sample-tower/people/persons", new SavePersonRequest("Sample Intruder", null, null));
+        using var refused = await past.PostAsync("buildings/sample-tower/people/parties", Real("Sample Intruder"));
 
         await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
     }

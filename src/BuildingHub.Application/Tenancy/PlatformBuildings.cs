@@ -171,9 +171,9 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             .Where(a => a.TenantId != null && ids.Contains(a.TenantId.Value) && a.FromDate <= today && (a.ToDate == null || a.ToDate >= today))
             .Select(a => new { TenantId = a.TenantId!.Value, a.UserId })
             .ToListAsync(cancellationToken);
-        var linked = await db.Persons.IgnoreQueryFilters().AsNoTracking()
-            .Where(p => ids.Contains(p.TenantId) && p.UserAccountId != null)
-            .Select(p => new { p.TenantId, UserId = p.UserAccountId!.Value })
+        var linked = await db.Parties.IgnoreQueryFilters().AsNoTracking()
+            .Where(p => ids.Contains(p.TenantId) && p.PersonId != null)
+            .Join(db.VerifiedPersons.Where(v => v.UserAccountId != null), p => p.PersonId, v => v.Id, (p, v) => new { p.TenantId, UserId = v.UserAccountId!.Value })
             .ToListAsync(cancellationToken);
         var members = terms.Concat(assigned).Concat(linked)
             .GroupBy(m => m.TenantId)

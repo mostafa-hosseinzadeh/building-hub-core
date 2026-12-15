@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 namespace BuildingHub.Infrastructure.Access;
 
 /// <summary>A login account (ASP.NET Core Identity, table <c>"Access"."UserAccount"</c>). People link to an account
-/// through <c>People.Person.UserAccountId</c>; administrators and auditors need not be people. The phone number, in
+/// through <c>People.BuildingParty.UserAccountId</c>; administrators and auditors need not be people. The phone number, in
 /// international form, is the main identity (R-0003 FR-8); the user name is optional. An account without a password
 /// cannot sign in to the site until it accepts an invitation or reset code (FR-10).</summary>
 public sealed class UserAccount : IdentityUser<long>

@@ -6,7 +6,7 @@ namespace BuildingHub.Web.Client.Features.People;
 /// <summary>One co-owner row as typed: the person and the share in percent.</summary>
 public sealed class CoOwnerDraft
 {
-    public long? PersonId { get; set; }
+    public long? PartyId { get; set; }
 
     public string? Share { get; set; }
 }
@@ -25,7 +25,7 @@ public sealed class TenureDraft
 
     public DateOnly? ToDate { get; set; }
 
-    public long? ContactPersonId { get; set; }
+    public long? ContactPartyId { get; set; }
 
     public List<CoOwnerDraft> CoOwners { get; } = [];
 
@@ -38,7 +38,7 @@ public sealed class TenureDraft
     public decimal ShareTotal => CoOwners.Sum(c => NumberText.TryParseDecimal(c.Share, out var share) ? share : 0);
 
     public bool SharesComplete =>
-        CoOwners.Count > 0 && CoOwners.All(c => c.PersonId is not null && NumberText.TryParseDecimal(c.Share, out _)) && ShareTotal == 100;
+        CoOwners.Count > 0 && CoOwners.All(c => c.PartyId is not null && NumberText.TryParseDecimal(c.Share, out _)) && ShareTotal == 100;
 
     public bool IsValid => FromDate is not null && (Kind == TenureKind.Residency || SharesComplete);
 
@@ -62,20 +62,20 @@ public sealed class TenureDraft
             Kind = tenure.Kind,
             FromDate = tenure.FromDate,
             ToDate = tenure.ToDate,
-            ContactPersonId = tenure.ContactPersonId,
+            ContactPartyId = tenure.ContactPartyId,
         };
-        draft.CoOwners.AddRange(tenure.CoOwners.Select(c => new CoOwnerDraft { PersonId = c.PersonId, Share = NumberText.Format(c.SharePercent) }));
+        draft.CoOwners.AddRange(tenure.CoOwners.Select(c => new CoOwnerDraft { PartyId = c.PartyId, Share = NumberText.Format(c.SharePercent) }));
         return draft;
     }
 
     public CreateTenureRequest ToCreateRequest(long apartmentId) =>
-        new(apartmentId, Kind, FromDate!.Value, ToDate, Kind == TenureKind.Residency ? ContactPersonId : null, Shares(), Kind == TenureKind.Ownership && OwnerOccupied);
+        new(apartmentId, Kind, FromDate!.Value, ToDate, Kind == TenureKind.Residency ? ContactPartyId : null, Shares(), Kind == TenureKind.Ownership && OwnerOccupied);
 
     public UpdateTenureRequest ToUpdateRequest() =>
-        new(FromDate!.Value, ToDate, Kind == TenureKind.Residency ? ContactPersonId : null, Shares());
+        new(FromDate!.Value, ToDate, Kind == TenureKind.Residency ? ContactPartyId : null, Shares());
 
     private List<CoOwnerShare>? Shares() =>
         Kind == TenureKind.Ownership
-            ? CoOwners.Select(c => new CoOwnerShare(c.PersonId ?? 0, NumberText.TryParseDecimal(c.Share, out var share) ? share : 0)).ToList()
+            ? CoOwners.Select(c => new CoOwnerShare(c.PartyId ?? 0, NumberText.TryParseDecimal(c.Share, out var share) ? share : 0)).ToList()
             : null;
 }

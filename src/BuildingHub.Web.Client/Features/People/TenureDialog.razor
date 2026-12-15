@@ -31,8 +31,8 @@
           var row = Draft.CoOwners[index];
           <div class="row co-owner">
             <div class="grow-3">
-              <ChoiceField TValue="long?" Label="@L["Owner"]" @bind-Value="row.PersonId" Items="PersonChoices" Text="PersonName" Required="true"
-                           Error="@(ProblemText.Required(_tried, row.PersonId, L) ?? Field($"coOwners[{index}].personId"))" />
+              <ChoiceField TValue="long?" Label="@L["Owner"]" @bind-Value="row.PartyId" Items="PersonChoices" Text="PersonName" Required="true"
+                           Error="@(ProblemText.Required(_tried, row.PartyId, L) ?? Field($"coOwners[{index}].partyId"))" />
             </div>
             <div class="grow-1">
               <TextField Label="@L["SharePercent"]" @bind-Value="row.Share" Ltr="true" InputMode="TextInputMode.Decimal" Required="true"
@@ -62,8 +62,8 @@
     }
     else
     {
-      <ChoiceField TValue="long?" Label="@L["ContactOptional"]" @bind-Value="Draft.ContactPersonId" Items="ContactChoices" Text="ContactName"
-                   Hint="@L["ContactHint", ApartmentNumber]" Error="@Field("contactPersonId")" />
+      <ChoiceField TValue="long?" Label="@L["ContactOptional"]" @bind-Value="Draft.ContactPartyId" Items="ContactChoices" Text="ContactName"
+                   Hint="@L["ContactHint", ApartmentNumber]" Error="@Field("contactPartyId")" />
     }
   </ChildContent>
   <Actions>
@@ -83,7 +83,7 @@
 
     [Parameter, EditorRequired] public string ApartmentNumber { get; set; } = string.Empty;
 
-    [Parameter, EditorRequired] public IReadOnlyList<PersonSummary> Persons { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<PartySummary> Persons { get; set; } = [];
 
     [Parameter] public EventCallback OnClose { get; set; }
 

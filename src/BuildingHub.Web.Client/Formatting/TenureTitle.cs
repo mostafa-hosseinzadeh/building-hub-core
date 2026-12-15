@@ -15,7 +15,7 @@ public static class TenureTitle
         ArgumentNullException.ThrowIfNull(tenure);
         ArgumentNullException.ThrowIfNull(text);
         var names = tenure.Kind == TenureKind.Residency
-            ? (tenure.ContactPersonName is { } contact ? [contact] : [])
+            ? (tenure.ContactPartyName is { } contact ? [contact] : [])
             : tenure.CoOwners.Select(c => c.DisplayName).ToList();
         if (names.Count > 0)
         {

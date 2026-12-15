@@ -26,7 +26,7 @@ public static class DependencyInjection
         services.AddScoped<PlatformSettingsService>();
         services.AddScoped<BuildingSettings>();
         services.AddScoped<Apartments>();
-        services.AddScoped<Persons>();
+        services.AddScoped<Parties>();
         services.AddScoped<Tenures>();
         services.AddScoped<Occupancy>();
         return services;

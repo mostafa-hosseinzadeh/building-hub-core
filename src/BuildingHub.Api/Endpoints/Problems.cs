@@ -14,6 +14,10 @@ internal static class Problems
         [ErrorCodes.TenantBuildingNotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.RouteTaken] = StatusCodes.Status409Conflict,
         [ErrorCodes.RouteFixed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.LookupLimit] = StatusCodes.Status429TooManyRequests,
+        [ErrorCodes.NameChangeNotAllowed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.LinkedChangeNotAllowed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.MergeNotAllowed] = StatusCodes.Status409Conflict,
         [ErrorCodes.RedirectNotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.BuildingSuspended] = StatusCodes.Status403Forbidden,
         [ErrorCodes.BuildingReadOnly] = StatusCodes.Status403Forbidden,
@@ -32,7 +36,6 @@ internal static class Problems
         [ErrorCodes.RoleAlreadyAssigned] = StatusCodes.Status409Conflict,
         [ErrorCodes.LastAdministrator] = StatusCodes.Status409Conflict,
         [ErrorCodes.AccountAlreadyActive] = StatusCodes.Status409Conflict,
-        [ErrorCodes.PersonHasAccount] = StatusCodes.Status409Conflict,
         [ErrorCodes.EmailResetUnavailable] = StatusCodes.Status409Conflict,
     };
 

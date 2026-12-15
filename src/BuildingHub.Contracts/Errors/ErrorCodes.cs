@@ -35,7 +35,6 @@ public static class ErrorCodes
     public const string LastAdministrator = "access.last_administrator";
     public const string AdministratorOnly = "access.administrator_only";
     public const string AccountAlreadyActive = "access.account_already_active";
-    public const string PersonHasAccount = "access.person_has_account";
     public const string CodeInvalid = "access.code_invalid";
     public const string ResetCodeExpired = "access.reset_code_expired";
     public const string InvitationExpired = "access.invitation_expired";
@@ -54,6 +53,18 @@ public static class ErrorCodes
     public const string RouteReserved = "tenancy.route_reserved";
     public const string RouteTaken = "tenancy.route_taken";
     public const string RouteFixed = "tenancy.route_fixed";
+
+    /// <summary>The manager reached the day's limit of mobile lookups (R-0023 AC-5).</summary>
+    public const string LookupLimit = "tenancy.lookup_limit";
+
+    /// <summary>A linked record's name belongs to its verified person (R-0023 AC-7).</summary>
+    public const string NameChangeNotAllowed = "parties.name_change_not_allowed";
+
+    /// <summary>A linked record's kind and mobile belong to its verified person.</summary>
+    public const string LinkedChangeNotAllowed = "parties.linked_change_not_allowed";
+
+    /// <summary>Two records cannot be merged.</summary>
+    public const string MergeNotAllowed = "parties.merge_not_allowed";
     public const string RouteUnchanged = "tenancy.route_unchanged";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";

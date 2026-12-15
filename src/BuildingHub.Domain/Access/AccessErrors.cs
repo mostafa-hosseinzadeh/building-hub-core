@@ -20,9 +20,6 @@ public static class AccessErrors
     /// <summary>The account already has a password; issue a reset code instead of an invitation.</summary>
     public const string AccountAlreadyActive = "access.account_already_active";
 
-    /// <summary>The person already has an account.</summary>
-    public const string PersonHasAccount = "access.person_has_account";
-
     /// <summary>The login and code do not match an open code.</summary>
     public const string CodeInvalid = "access.code_invalid";
 

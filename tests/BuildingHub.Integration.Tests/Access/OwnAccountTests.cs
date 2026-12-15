@@ -66,8 +66,8 @@ public sealed class OwnAccountTests(DatabaseFixture database) : IAsyncLifetime
     {
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
         using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
-        var person = await manager.PostOkAsync<PersonSummary>("buildings/sample-tower/people/persons", new SavePersonRequest("Sample Mover", "0912 000 0301", null));
-        var invitation = await manager.PostOkAsync<IssuedCodeResponse>($"buildings/sample-tower/people/persons/{person.Id}/invite", null);
+        var person = (await manager.PostOkAsync<SavePartyResponse>(People.PeopleData.Parties, People.PeopleData.Real("Sample Mover", "0912 000 0301"))).Party;
+        var invitation = await admin.PostOkAsync<IssuedCodeResponse>("access/users", new CreateUserRequest("Sample Mover", "0912 000 0301", null, null));
 
         using var byManager = await manager.PostAsync($"access/users/{invitation.UserId}/phone", new ChangePhoneRequest("0912 000 0302"));
         await ApiClient.AssertProblemAsync(byManager, HttpStatusCode.Forbidden, "access.forbidden_role");
@@ -75,7 +75,7 @@ public sealed class OwnAccountTests(DatabaseFixture database) : IAsyncLifetime
 
         Assert.Equal("+989120000302", changed.Phone);
         // The building keeps the mobile it recorded (ADR 0021, revised).
-        Assert.Equal("+989120000301", (await manager.GetOkAsync<PersonSummary>($"buildings/sample-tower/people/persons/{person.Id}")).Phone);
+        Assert.Equal("+989120000301", (await manager.GetOkAsync<PartySummary>($"buildings/sample-tower/people/parties/{person.Id}")).Mobile);
         var audit = await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().AsNoTracking().SingleAsync(e => e.Action == "access.phone_changed"));
         Assert.Equal("Administrator", audit.ActingRole);
         Assert.Equal(Domain.Audit.AuditChannel.Web, audit.Channel);

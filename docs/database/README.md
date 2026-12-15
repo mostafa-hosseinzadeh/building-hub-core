@@ -34,10 +34,12 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, BotStepUpMinutes (0–60, default 15) |
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
-| `People.Person` | DisplayName, Phone, Email, UserAccountId (unique, nullable) |
-| `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPersonId (residency only), SettledAt (added with balances in M4) |
-| `People.CoOwner` | TenureId, PersonId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
-| `People.PersonBankIdentifier` | PersonId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
+| `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021) |
+| `Identity.Person` (central) | Mobile (verified, unique), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt |
+| `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
+| `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
+| `People.CoOwner` | TenureId, PartyId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
+| `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
 | `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building) |
