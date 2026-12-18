@@ -315,13 +315,7 @@ internal static class AccessEndpoints
             : Problems.Of(ErrorCodes.TotpInvalid, "The code is wrong.");
     }
 
-    private static string NormalizeCode(string? code) =>
-        new([.. (code ?? "").Where(c => c is not (' ' or '-')).Select(c => c switch
-        {
-            >= '۰' and <= '۹' => (char)('0' + (c - '۰')),
-            >= '٠' and <= '٩' => (char)('0' + (c - '٠')),
-            _ => c,
-        })]);
+    private static string NormalizeCode(string? code) => Domain.Access.AccountRules.NormalizeCode(code);
 
     private static string FormatKey(string key)
     {

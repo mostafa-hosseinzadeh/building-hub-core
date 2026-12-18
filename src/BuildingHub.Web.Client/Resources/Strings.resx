@@ -503,6 +503,36 @@
   <data name="VerifyMobileText" xml:space="preserve"><value>Before you can open a building, verify your mobile number in the platform bot: open the bot from here and share your contact with its button.</value></data>
   <data name="OpenBot" xml:space="preserve"><value>Open the bot</value></data>
   <data name="Error.access.link_invalid" xml:space="preserve"><value>This link is used, expired or wrong. Ask the bot for a new one.</value></data>
-  <data name="Error.access.link_totp_account" xml:space="preserve"><value>Your account uses an authenticator code. Sign in with your password and the code.</value></data>
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>The platform bot is not set up yet.</value></data>
+  <data name="NewBuildingTitle" xml:space="preserve"><value>Create a building</value></data>
+  <data name="NewBuildingText" xml:space="preserve"><value>You become the manager of the building you create. You can set its address in the site later.</value></data>
+  <data name="NewBuildingCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewBuildingAllowance" xml:space="preserve"><value>You have created {0} of the {1} buildings you may create.</value></data>
+  <data name="NewBuildingLimitReached" xml:space="preserve"><value>You have created as many buildings as you may. Ask the administrator if you need more.</value></data>
+  <data name="NewBuildingVerifyFirst" xml:space="preserve"><value>Verify your mobile in the platform bot before you create a building.</value></data>
+  <data name="MyBuildingsTitle" xml:space="preserve"><value>Buildings</value></data>
+  <data name="MyBuildingsText" xml:space="preserve"><value>Create a building that you will manage.</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>My number moved</value></data>
+  <data name="MergeText" xml:space="preserve"><value>If you verified your new number in the bot as someone new, open the bot from here in that chat and confirm that both are you. After the administrator approves, this account keeps its password and roles and takes the new number.</value></data>
+  <data name="PersonMergesTitle" xml:space="preserve"><value>Merges of persons</value></data>
+  <data name="PersonMergesIntro" xml:space="preserve"><value>Each request was confirmed by the person in the bot, from the chat of the new person, after signing in to the old account. Approving keeps the old account with the new number and closes the new one.</value></data>
+  <data name="PersonMergesEmpty" xml:space="preserve"><value>No merge waits for a decision.</value></data>
+  <data name="MergeKept" xml:space="preserve"><value>Kept (old account)</value></data>
+  <data name="MergeMerged" xml:space="preserve"><value>Merged (new person)</value></data>
+  <data name="MergeBuildings" xml:space="preserve"><value>{0} buildings</value></data>
+  <data name="MergeApprove" xml:space="preserve"><value>Approve</value></data>
+  <data name="MergeRefuse" xml:space="preserve"><value>Refuse</value></data>
+  <data name="MergeDone" xml:space="preserve"><value>The decision was recorded.</value></data>
+  <data name="BuildingLimitTitle" xml:space="preserve"><value>Buildings this user may create</value></data>
+  <data name="BuildingLimitHint" xml:space="preserve"><value>Empty follows the platform's limit.</value></data>
+  <data name="BuildingLimitSaved" xml:space="preserve"><value>The limit was saved.</value></data>
+  <data name="Error.tenancy.building_limit" xml:space="preserve"><value>You have created as many buildings as you may.</value></data>
+  <data name="Error.tenancy.administrator_creates_none" xml:space="preserve"><value>The administrator does not create buildings.</value></data>
+  <data name="Error.identity.merge_not_open" xml:space="preserve"><value>This merge was decided already, or one of its persons changed.</value></data>
+  <data name="Error.identity.nothing_to_merge" xml:space="preserve"><value>This account has no verified person yet; verify it with the bot instead.</value></data>
+  <data name="Error.access.account_merged" xml:space="preserve"><value>This account was merged into another and is closed.</value></data>
+  <data name="BuildingRoute" xml:space="preserve"><value>Address in the site</value></data>
+  <data name="BuildingRouteHint" xml:space="preserve"><value>Lowercase Latin letters, digits and hyphens, for example sample-tower. It cannot be changed later without the administrator.</value></data>
+  <data name="Error.tenancy.route_invalid" xml:space="preserve"><value>Use 3 to 40 lowercase Latin letters, digits and hyphens.</value></data>
+  <data name="Error.tenancy.route_reserved" xml:space="preserve"><value>This address is reserved by the site; choose another.</value></data>
 </root>

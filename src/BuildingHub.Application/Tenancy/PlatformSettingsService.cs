@@ -8,7 +8,7 @@ using DomainMessenger = BuildingHub.Domain.Platform.Messenger;
 namespace BuildingHub.Application.Tenancy;
 
 /// <summary>The installation's settings, by the administrator (R-0023 FR-6, FR-11): the managers' daily lookup limit
-/// and the platform bot's messenger and user name. Changes are audited in the platform chain.</summary>
+/// the platform bot's messenger and user name, and how many buildings one user may create (step T.3c). Changes are audited in the platform chain.</summary>
 public sealed class PlatformSettingsService(IAppDb db, AuditLog audit)
 {
     public async Task<PlatformSettingsResponse> GetAsync(CancellationToken cancellationToken) =>
@@ -21,7 +21,7 @@ public sealed class PlatformSettingsService(IAppDb db, AuditLog audit)
             async token =>
             {
                 var settings = await db.PlatformSettings.SingleAsync(token);
-                var updated = settings.Update(input.LookupLimitPerDay, (DomainMessenger)(int)input.BotMessenger, input.BotUserName);
+                var updated = settings.Update(input.LookupLimitPerDay, (DomainMessenger)(int)input.BotMessenger, input.BotUserName, input.MaxBuildingsPerUser);
                 if (!updated.IsSuccess)
                 {
                     return Result.Failure<PlatformSettingsResponse>(updated.Errors);
@@ -32,6 +32,7 @@ public sealed class PlatformSettingsService(IAppDb db, AuditLog audit)
                     settings.LookupLimitPerDay,
                     BotMessenger = settings.BotMessenger.ToString(),
                     settings.BotUserName,
+                    settings.MaxBuildingsPerUser,
                 });
                 await db.SaveAsync(token);
                 return Describe(settings);
@@ -43,5 +44,6 @@ public sealed class PlatformSettingsService(IAppDb db, AuditLog audit)
         settings.LookupLimitPerDay,
         (Messenger)(int)settings.BotMessenger,
         settings.BotUserName,
-        settings.BotLink);
+        settings.BotLink,
+        settings.MaxBuildingsPerUser);
 }

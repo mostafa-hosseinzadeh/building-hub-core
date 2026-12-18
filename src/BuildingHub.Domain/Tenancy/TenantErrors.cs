@@ -2,6 +2,13 @@ namespace BuildingHub.Domain.Tenancy;
 
 public static class TenantErrors
 {
+    /// <summary>The user created as many buildings as their limit allows (R-0023 FR-2; owner's decision at the start of
+    /// step T.3c).</summary>
+    public const string BuildingLimit = "tenancy.building_limit";
+
+    /// <summary>The administrator does not create buildings (R-0023 FR-2).</summary>
+    public const string AdministratorCreatesNone = "tenancy.administrator_creates_none";
+
     /// <summary>A route breaks the format rules of R-0023 FR-3.</summary>
     public const string RouteInvalid = "tenancy.route_invalid";
 

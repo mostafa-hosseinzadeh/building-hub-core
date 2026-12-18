@@ -35,7 +35,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021), PendingPersonId (a verified person who accepted under another name and waits for the manager's confirmation, unique per building, nullable) |
-| `Identity.Person` (central) | Mobile (verified, unique when given; null after the number moved, with MobileReleasedAt, `CK_Person_Mobile`), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual) |
+| `Identity.Person` (central) | Mobile (verified, unique when given; null after the number moved, with MobileReleasedAt, `CK_Person_Mobile`), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual), MergedIntoId (the survivor of a merge; no mobile then, `CK_Person_MergedIntoId`) |
+| `Identity.PersonMerge` (central, step T.3c) | KeptPersonId, MergedPersonId, RequestedByUserId, RequestedAt, Status (Pending, Approved, Refused), DecidedAt, DecidedByUserId; one pending merge per pair (ADR 0021 point 9) |
 | `Tenancy.Membership` | UserId (unique per building), Status (Invited, Active, Declined, Removed): every account but the administrator needs an active membership to enter the building (ADR 0021) |
 | `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
@@ -43,7 +44,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
-| `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building) |
+| `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building), MaxBuildings (null follows the platform), MergedIntoId (the account a merge kept; this one is locked, without password or TOTP) |
+| `System.PlatformSettings` (one row) | LookupLimitPerDay, MaxBuildingsPerUser (default 3), BotMessenger, BotUserName, BotTokenProtected, BotProxyProtected, BotWebhookSecretProtected (Data Protection), BotConnectedAt, InstalledAt |
 | `Access.RoleAssignment` | UserId (the administrator, platform), PartyId (the auditor, a record of the building), Role, FromDate, ToDate |
 | `Access.AccessCode` | UserId, Purpose (PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
 | `Access.OneTimeLink` | UserId, Purpose (SignIn, PasswordReset, Connect), TokenHash (SHA-256, unique), ExpiresAt (15 minutes), UsedAt, RevokedAt; the row version stops a second use |

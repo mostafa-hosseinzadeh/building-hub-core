@@ -46,7 +46,11 @@ internal static class Problems
         [ErrorCodes.BotNotConfigured] = StatusCodes.Status409Conflict,
         [ErrorCodes.BotUnreachable] = StatusCodes.Status502BadGateway,
         [ErrorCodes.LinkInvalid] = StatusCodes.Status400BadRequest,
-        [ErrorCodes.LinkTotpAccount] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountMerged] = StatusCodes.Status409Conflict,
+        [ErrorCodes.MergeNotOpen] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NothingToMerge] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BuildingLimit] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AdministratorCreatesNone] = StatusCodes.Status403Forbidden,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

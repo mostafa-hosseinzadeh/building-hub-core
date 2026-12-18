@@ -23,6 +23,9 @@ public interface IMessengerChannel
     /// <summary>Stops the button's waiting state; Bale requires it even when nothing is shown.</summary>
     Task AnswerCallbackAsync(string callbackId, CancellationToken cancellationToken);
 
+    /// <summary>Deletes a message from the chat: a TOTP code the person typed (step T.3c). Best effort.</summary>
+    Task DeleteMessageAsync(long chatId, long messageId, CancellationToken cancellationToken);
+
     Task<ChannelResult<bool>> SetWebhookAsync(Uri url, CancellationToken cancellationToken);
 
     Task<ChannelResult<bool>> DeleteWebhookAsync(CancellationToken cancellationToken);
@@ -63,7 +66,8 @@ public sealed record IncomingUpdate(
     SharedContact? Contact,
     string? CallbackId,
     string? CallbackData,
-    bool Forwarded);
+    bool Forwarded,
+    long? MessageId = null);
 
 /// <summary>A shared contact card. <see cref="UserId"/> is the messenger user the card belongs to, when it is one.</summary>
 public sealed record SharedContact(string PhoneNumber, long? UserId, string? FirstName, string? LastName);

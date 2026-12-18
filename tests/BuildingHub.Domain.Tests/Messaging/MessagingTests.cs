@@ -84,4 +84,52 @@ public sealed class MessagingTests
         link.End(Now.AddDays(2));
         Assert.Equal(Now.AddDays(1), link.EndedAt);
     }
+
+    [Fact]
+    public void A_merge_is_decided_once_and_the_merged_person_gives_up_the_mobile()
+    {
+        var merge = PersonMerge.Request(1, 2, 7, Now);
+        Assert.True(merge.IsPending);
+        merge.Decide(true, 9, Now.AddHours(1));
+        Assert.Equal((PersonMergeStatus.Approved, (long?)9, (DateTimeOffset?)Now.AddHours(1)), (merge.Status, merge.DecidedByUserId, merge.DecidedAt));
+        Assert.Throws<InvalidOperationException>(() => merge.Decide(false, 9, Now));
+
+        var person = VerifiedPerson.Create("+989120000701", "Sample", "Merged", Now).Value;
+        person.MergeInto(5, Now);
+        Assert.Equal((null, (long?)5, (DateTimeOffset?)Now), (person.Mobile, person.MergedIntoId, person.MobileReleasedAt));
+    }
+
+    [Fact]
+    public void The_totp_and_merge_steps_keep_what_the_bot_needs_next()
+    {
+        var conversation = new Conversation(Messenger.Bale, 1, 1);
+        conversation.Connect(42, Now);
+        conversation.AskTotp("+989120000702", Now);
+        Assert.Equal((ConversationStep.AwaitingTotp, "+989120000702", (long?)42), (conversation.Step, conversation.ProvedMobile, conversation.ConnectUserId));
+
+        conversation.AskMerge(43, Now);
+        Assert.Equal((ConversationStep.AwaitingMergeConfirmation, null, (long?)43), (conversation.Step, conversation.ProvedMobile, conversation.ConnectUserId));
+    }
+
+    [Theory]
+    [InlineData("123 456", "123456")]
+    [InlineData("۱۲۳-۴۵۶", "123456")]
+    [InlineData("١٢٣٤٥٦", "123456")]
+    [InlineData(null, "")]
+    public void Typed_codes_are_read_with_any_digits(string? typed, string read) =>
+        Assert.Equal(read, AccountRules.NormalizeCode(typed));
+
+    [Theory]
+    [InlineData(null, 3)]
+    [InlineData(0, 0)]
+    [InlineData(1000, 1000)]
+    public void The_platform_limits_the_buildings_one_user_creates(int? given, int kept)
+    {
+        // The one row is created by the migration; the domain has no public constructor for it.
+        var settings = (PlatformSettings)Activator.CreateInstance(typeof(PlatformSettings), nonPublic: true)!;
+        Assert.True(settings.Update(60, Messenger.Bale, null, given).IsSuccess);
+        Assert.Equal(kept, settings.MaxBuildingsPerUser);
+        Assert.False(settings.Update(60, Messenger.Bale, null, 1001).IsSuccess);
+        Assert.False(settings.Update(60, Messenger.Bale, null, -1).IsSuccess);
+    }
 }

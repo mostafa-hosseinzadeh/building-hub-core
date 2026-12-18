@@ -44,6 +44,9 @@ public sealed class Membership : TrackedEntity, ITenantOwned
 
     public static Membership Start(long userId, MembershipStatus status) => new() { UserId = userId, Status = status };
 
+    /// <summary>A merge of verified persons moved the membership to the surviving account (ADR 0021 point 9).</summary>
+    public void MoveToUser(long userId) => UserId = userId;
+
     /// <summary>Changes the status; true when it changed.</summary>
     public bool MoveTo(MembershipStatus status)
     {

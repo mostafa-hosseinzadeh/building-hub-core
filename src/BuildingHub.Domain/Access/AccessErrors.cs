@@ -33,6 +33,9 @@ public static class AccessErrors
 
     public const string UserNameTaken = "access.user_name_taken";
     public const string PhoneTaken = "access.phone_taken";
+
+    /// <summary>The account was merged into another by the administrator (ADR 0021 point 9) and stays locked.</summary>
+    public const string AccountMerged = "access.account_merged";
     public const string PasswordTooShort = "validation.password_too_short";
     public const string PasswordTooCommon = "validation.password_too_common";
     public const string InvalidFormat = "validation.invalid_format";

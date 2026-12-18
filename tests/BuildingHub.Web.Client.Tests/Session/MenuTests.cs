@@ -12,7 +12,7 @@ public sealed class MenuTests
 
     [Fact]
     public void The_administrator_manages_the_platform_users() =>
-        Assert.Equal(["users", "account"], Links(null, Role.Administrator));
+        Assert.Equal(["users", "users/merges", "account"], Links(null, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>

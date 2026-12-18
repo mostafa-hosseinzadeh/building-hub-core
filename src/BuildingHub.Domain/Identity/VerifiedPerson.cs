@@ -47,6 +47,10 @@ public sealed class VerifiedPerson : TrackedEntity
 
     public VerificationMethod Method { get; private set; }
 
+    /// <summary>The person this one was merged into by the administrator (ADR 0021 point 9); kept for the audit trail,
+    /// with no mobile and a locked account.</summary>
+    public long? MergedIntoId { get; private set; }
+
     public string DisplayName => $"{FirstName} {LastName}";
 
     public static Result<VerifiedPerson> Create(
@@ -96,6 +100,14 @@ public sealed class VerifiedPerson : TrackedEntity
         VerifiedAt = now;
         Method = method;
     }
+
+    /// <summary>Merged into <paramref name="survivorId"/>: this person gives up their mobile, which the survivor takes.</summary>
+    public void MergeInto(long survivorId, DateTimeOffset now)
+    {
+        Mobile = null;
+        MobileReleasedAt = now;
+        MergedIntoId = survivorId;
+    }
 }
 
 public static class IdentityErrors
@@ -106,6 +118,13 @@ public static class IdentityErrors
 
     /// <summary>The account already belongs to a verified person.</summary>
     public const string AccountAlreadyVerified = "identity.account_already_verified";
+
+    /// <summary>The merge is not open any more: approved, refused, or one of the persons changed meanwhile.</summary>
+    public const string MergeNotOpen = "identity.merge_not_open";
+
+    /// <summary>The signed-in account has no verified person to keep, so there is nothing to merge into: it verifies
+    /// with the connect link instead.</summary>
+    public const string NothingToMerge = "identity.nothing_to_merge";
 }
 
 /// <summary>How many mobile lookups a user made on one day of the platform's calendar (R-0023 FR-6, AC-5).</summary>

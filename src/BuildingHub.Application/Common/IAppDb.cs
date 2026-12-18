@@ -33,6 +33,9 @@ public interface IAppDb
 
     DbSet<MobileLookupDay> MobileLookupDays { get; }
 
+    /// <summary>Merges of two verified persons (ADR 0021 point 9; step T.3c).</summary>
+    DbSet<PersonMerge> PersonMerges { get; }
+
     DbSet<Tenure> Tenures { get; }
 
     DbSet<Headcount> Headcounts { get; }

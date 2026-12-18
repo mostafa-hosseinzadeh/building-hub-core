@@ -15,6 +15,10 @@ public enum OneTimeLinkPurpose
     /// <summary>Opens the bot from the site for the signed-in account, so the contact shared there verifies that
     /// account (an unverified account: the first administrator, or one whose number moved).</summary>
     Connect,
+
+    /// <summary>Opens the bot from the site for the signed-in old account, so the person confirms in the chat verified
+    /// as their new person that the two are one (ADR 0021 point 9; step T.3c).</summary>
+    Merge,
 }
 
 /// <summary>
@@ -75,7 +79,4 @@ public static class OneTimeLinkErrors
 {
     /// <summary>The link is unknown, used, revoked or expired; the person asks the bot for a new one.</summary>
     public const string Invalid = "access.link_invalid";
-
-    /// <summary>The account has TOTP; it signs in with password and code until the bot asks for TOTP (step T.3c).</summary>
-    public const string TotpAccount = "access.link_totp_account";
 }

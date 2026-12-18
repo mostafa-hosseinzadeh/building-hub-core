@@ -53,6 +53,26 @@ public sealed class Accounts(
             ? await SummarizeAsync(account, cancellationToken)
             : NotFound;
 
+    /// <summary>Sets the account's own limit on buildings it may create, or clears it to follow the platform's
+    /// (R-0023 FR-2; owner's decision at the start of step T.3c). Audited.</summary>
+    public async Task<Result<UserSummary>> SetBuildingLimitAsync(long userId, int? maxBuildings, CancellationToken cancellationToken)
+    {
+        if (maxBuildings is < 0 or > Domain.Platform.PlatformSettings.MaxBuildingsLimit)
+        {
+            return new DomainError(TextRules.InvalidFormat, "maxBuildings");
+        }
+
+        if (await users.FindAsync(userId, cancellationToken) is null)
+        {
+            return NotFound;
+        }
+
+        audit.Record("access.building_limit_set", "UserAccount", userId, new { MaxBuildings = maxBuildings });
+        // Saves the audit event with the account.
+        await users.SetBuildingLimitAsync(userId, maxBuildings, cancellationToken);
+        return await SummarizeAsync((await users.FindAsync(userId, cancellationToken))!, cancellationToken);
+    }
+
     /// <summary>Issues a new reset code; earlier open codes stop working (R-0003 FR-5, revised: the administrator
     /// only, ADR 0021 point 8). An account without a password sets its first one with it (FR-10).</summary>
     public async Task<Result<IssuedCodeResponse>> IssueResetCodeAsync(long userId, CancellationToken cancellationToken) =>
@@ -139,6 +159,8 @@ public sealed class Accounts(
             account.TotpEnabled,
             account.IsLockedOut,
             personId,
-            [.. held.Select(r => Enum.Parse<Contracts.Access.Role>(r.ToString()))]);
+            [.. held.Select(r => Enum.Parse<Contracts.Access.Role>(r.ToString()))],
+            account.MaxBuildings,
+            account.MergedIntoId);
     }
 }

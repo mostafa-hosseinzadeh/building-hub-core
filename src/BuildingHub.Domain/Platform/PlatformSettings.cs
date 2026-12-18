@@ -21,6 +21,8 @@ public sealed partial class PlatformSettings : TrackedEntity
     public const int DefaultLookupLimit = 60;
     public const int MaxLookupLimit = 1000;
     public const int BotUserNameMaxLength = 64;
+    public const int DefaultMaxBuildingsPerUser = 3;
+    public const int MaxBuildingsLimit = 1000;
 
     private PlatformSettings()
     {
@@ -32,6 +34,10 @@ public sealed partial class PlatformSettings : TrackedEntity
 
     /// <summary>How many verified mobiles each manager may look up a day (R-0023 FR-6).</summary>
     public int LookupLimitPerDay { get; private set; } = DefaultLookupLimit;
+
+    /// <summary>How many buildings one user may create (R-0023 FR-2), unless their account has its own limit
+    /// (owner's decision at the start of step T.3c).</summary>
+    public int MaxBuildingsPerUser { get; private set; } = DefaultMaxBuildingsPerUser;
 
     public Messenger BotMessenger { get; private set; }
 
@@ -84,9 +90,14 @@ public sealed partial class PlatformSettings : TrackedEntity
         BotConnectedAt = now;
     }
 
-    public Result<PlatformSettings> Update(int lookupLimitPerDay, Messenger botMessenger, string? botUserName)
+    public Result<PlatformSettings> Update(int lookupLimitPerDay, Messenger botMessenger, string? botUserName, int? maxBuildingsPerUser = null)
     {
         var errors = new List<DomainError>();
+        if (maxBuildingsPerUser is < 0 or > MaxBuildingsLimit)
+        {
+            errors.Add(new DomainError(TextRules.InvalidFormat, "maxBuildingsPerUser"));
+        }
+
         if (lookupLimitPerDay is < 1 or > MaxLookupLimit)
         {
             errors.Add(new DomainError(TextRules.InvalidFormat, "lookupLimitPerDay"));
@@ -113,6 +124,7 @@ public sealed partial class PlatformSettings : TrackedEntity
         }
 
         LookupLimitPerDay = lookupLimitPerDay;
+        MaxBuildingsPerUser = maxBuildingsPerUser ?? MaxBuildingsPerUser;
         BotMessenger = botMessenger;
         BotUserName = userName;
         return this;

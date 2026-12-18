@@ -48,7 +48,9 @@ public sealed record IssuedCodeResponse(long UserId, AccessCodePurpose Purpose, 
 
 /// <summary>An account as the administrator sees it. <c>HasPassword</c> is false for an account that has not set a
 /// password yet, such as one created by verification (R-0003 FR-10). <c>PersonId</c> is the verified person who owns
-/// it, null while the mobile is not verified. <c>Roles</c> are the roles held today.</summary>
+/// it, null while the mobile is not verified. <c>Roles</c> are the roles held today. <c>MaxBuildings</c> is the
+/// account's own limit on buildings it may create (null follows the platform's); <c>MergedIntoId</c> names the account
+/// this one was merged into, which leaves it locked.</summary>
 public sealed record UserSummary(
     long Id,
     string DisplayName,
@@ -59,7 +61,13 @@ public sealed record UserSummary(
     bool TotpEnabled,
     bool IsLockedOut,
     long? PersonId,
-    IReadOnlyList<Role> Roles);
+    IReadOnlyList<Role> Roles,
+    int? MaxBuildings = null,
+    long? MergedIntoId = null);
+
+/// <summary>The account's own limit on buildings it may create (R-0023 FR-2): 0 to 1000, or null to follow the
+/// platform's.</summary>
+public sealed record BuildingLimitRequest(int? MaxBuildings);
 
 /// <summary>An administrator assignment to an account (<c>UserId</c>), or an auditor assignment to a building's record
 /// (<c>PartyId</c>) (R-0004 FR-3). <c>ToDate</c> is the last day, inclusive.</summary>

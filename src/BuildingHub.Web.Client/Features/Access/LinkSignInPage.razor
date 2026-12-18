@@ -62,6 +62,13 @@
         _problem = result.Problem;
         if (result.Value is { } login)
         {
+            if (login.Outcome == LoginOutcome.TotpRequired)
+            {
+                // The link replaced the password; the account's code is still asked for.
+                Navigation.NavigateTo("login?step=totp");
+                return;
+            }
+
             Navigation.NavigateTo(login.Outcome == LoginOutcome.TotpEnrolmentRequired ? "account/totp" : "", forceLoad: true);
         }
     }

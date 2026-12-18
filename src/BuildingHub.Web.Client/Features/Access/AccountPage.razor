@@ -39,6 +39,23 @@
   </div>
 </section>
 
+<section class="card" aria-labelledby="buildings-title">
+  <h2 id="buildings-title" class="dialog-title">@L["MyBuildingsTitle"]</h2>
+  <p>@L["MyBuildingsText"]</p>
+  <div class="actions">
+    <FluentAnchorButton Href="account/buildings/new" Appearance="ButtonAppearance.Primary">@L["NewBuildingTitle"]</FluentAnchorButton>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="merge-title">
+  <h2 id="merge-title" class="dialog-title">@L["MergeTitle"]</h2>
+  <p>@L["MergeText"]</p>
+  <ProblemBar Problem="_mergeProblem" />
+  <div class="actions">
+    <FluentButton Appearance="ButtonAppearance.Outline" OnClick="OpenMergeAsync" Loading="_merging" Disabled="_merging">@L["OpenBot"]</FluentButton>
+  </div>
+</section>
+
 <section class="card" aria-labelledby="pw-title">
   <h2 id="pw-title" class="dialog-title">@L["ChangePassword"]</h2>
   @if (_passwordChanged)
@@ -78,6 +95,22 @@
     private string? _newPassword;
     private bool _changingPassword;
     private bool _passwordTried;
+    private bool _merging;
+    private ApiProblem? _mergeProblem;
+
+    /// <summary>A one-time merge link: opened in the chat verified as the new person, the person confirms there that
+    /// this account and that person are one (ADR 0021 point 9).</summary>
+    private async Task OpenMergeAsync()
+    {
+        _merging = true;
+        var result = await Api.CreateMergeLinkAsync();
+        _merging = false;
+        _mergeProblem = result.Problem;
+        if (result.Value is { } link)
+        {
+            Navigation.NavigateTo(link.Link);
+        }
+    }
     private bool _passwordChanged;
     private ApiProblem? _passwordProblem;
 

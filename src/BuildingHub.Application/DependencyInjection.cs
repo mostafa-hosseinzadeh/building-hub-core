@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<Outbox>();
         services.AddScoped<BotSettings>();
         services.AddScoped<MobileVerification>();
+        services.AddScoped<PersonMerges>();
+        services.AddScoped<NewBuildings>();
         services.AddScoped<Memberships>();
         services.AddScoped<Invitations>();
         services.AddScoped<PartyInvitations>();

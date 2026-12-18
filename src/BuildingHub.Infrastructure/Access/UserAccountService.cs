@@ -108,6 +108,11 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         }
 
         var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        if (user.MergedIntoId is not null)
+        {
+            return new DomainError(AccessErrors.AccountMerged, field);
+        }
+
         user.PasswordHash = users.PasswordHasher.HashPassword(user, password!);
         user.AccessFailedCount = 0;
         user.LockoutEnd = null;
@@ -115,6 +120,57 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         // A new stamp ends the account's other sessions; it also saves the changes above.
         Succeeded(await users.UpdateSecurityStampAsync(user));
         return true;
+    }
+
+    public async Task<TotpCheck> CheckTotpAsync(long userId, string? code, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        if (!user.TwoFactorEnabled)
+        {
+            return TotpCheck.NotEnabled;
+        }
+
+        if (user.MergedIntoId is not null || await users.IsLockedOutAsync(user))
+        {
+            return TotpCheck.LockedOut;
+        }
+
+        if (await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, AccountRules.NormalizeCode(code)))
+        {
+            Succeeded(await users.ResetAccessFailedCountAsync(user));
+            return TotpCheck.Valid;
+        }
+
+        user.LastFailedLoginAt = clock.GetUtcNow();
+        Succeeded(await users.AccessFailedAsync(user));
+        return await users.IsLockedOutAsync(user) ? TotpCheck.LockedOut : TotpCheck.Invalid;
+    }
+
+    public async Task<Result<bool>> MergeAsync(long mergedUserId, long keptUserId, string? phone, string displayName, CancellationToken cancellationToken)
+    {
+        var merged = await users.Users.SingleAsync(u => u.Id == mergedUserId, cancellationToken);
+        merged.MergedIntoId = keptUserId;
+        merged.PhoneNumberConfirmed = false;
+        merged.PasswordHash = null;
+        merged.TwoFactorEnabled = false;
+        merged.LockoutEnabled = true;
+        merged.LockoutEnd = DateTimeOffset.MaxValue;
+        // The new stamp ends the merged account's sessions and saves the above, so the phone is free for the kept one.
+        Succeeded(await users.UpdateSecurityStampAsync(merged));
+        if (phone is not null)
+        {
+            return await MarkVerifiedAsync(keptUserId, phone, displayName, cancellationToken);
+        }
+
+        await InvalidateSessionsAsync(keptUserId, cancellationToken);
+        return true;
+    }
+
+    public async Task SetBuildingLimitAsync(long userId, int? maxBuildings, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        user.MaxBuildings = maxBuildings;
+        Succeeded(await users.UpdateAsync(user));
     }
 
     public async Task InvalidateSessionsAsync(long userId, CancellationToken cancellationToken)
@@ -245,7 +301,9 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.PasswordHash is not null,
         user.TwoFactorEnabled,
         user.LockoutEnd > clock.GetUtcNow(),
-        user.LastSignInAt);
+        user.LastSignInAt,
+        user.MaxBuildings,
+        user.MergedIntoId);
 
     private static void Succeeded(IdentityResult result)
     {

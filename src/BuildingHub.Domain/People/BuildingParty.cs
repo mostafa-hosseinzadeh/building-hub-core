@@ -139,6 +139,9 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     /// recorded one (ADR 0021 point 4).</summary>
     public void AwaitConfirmation(long personId) => PendingPersonId = personId;
 
+    /// <summary>Drops an acceptance waiting for the manager (a merge left it pointing at a person merged away).</summary>
+    public void ClearPending() => PendingPersonId = null;
+
     /// <summary>Links the record to a verified person, copying their name and mobile (ADR 0021 point 4). A person whose
     /// number moved has no verified mobile; the record then keeps its own copy.</summary>
     public void Link(long personId, string firstName, string lastName, string? mobile)

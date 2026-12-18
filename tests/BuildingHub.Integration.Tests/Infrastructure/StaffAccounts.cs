@@ -95,6 +95,19 @@ public static class StaffAccounts
     public static string NextPhone() =>
         "+98913" + Interlocked.Increment(ref _phones).ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>A current TOTP code of <paramref name="login"/>, enrolled by <see cref="SignInAsync"/>.</summary>
+    public static string TotpCode(AppHost host, string login) => Totp.Code(Keys.GetOrCreateValue(host)[login], DateTimeOffset.UtcNow);
+
+    /// <summary>Enrols TOTP for the client's account and returns a function giving its current code.</summary>
+    public static async Task<Func<string>> EnrolTotpAsync(ApiClient client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        var setup = await client.PostOkAsync<TotpSetupResponse>("access/account/totp/setup", null);
+        await client.PostOkAsync<TotpEnableResponse>("access/account/totp/enable", new TotpEnableRequest(Totp.Code(setup.SharedKey, DateTimeOffset.UtcNow)));
+        await client.GetSessionAsync();
+        return () => Totp.Code(setup.SharedKey, DateTimeOffset.UtcNow);
+    }
+
     /// <summary>A client signed in as <paramref name="login"/>, with TOTP enrolled when the roles require it.</summary>
     public static async Task<ApiClient> SignInAsync(AppHost host, string login, string password, bool followRedirects = true)
     {
