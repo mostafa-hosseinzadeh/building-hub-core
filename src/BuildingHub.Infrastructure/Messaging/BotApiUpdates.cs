@@ -81,7 +81,8 @@ public static class BotApiUpdates
             contact,
             null,
             null,
-            message["forward_from"] is not null || message["forward_from_chat"] is not null || message["forward_date"] is not null);
+            message["forward_from"] is not null || message["forward_from_chat"] is not null || message["forward_date"] is not null,
+            message["message_id"]?.GetValue<long>());
     }
 
     /// <summary>Bale reads every text as Markdown and a backslash does not escape it (spike): link and instant-view

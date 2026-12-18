@@ -50,6 +50,8 @@ public sealed class BotApiUpdatesTests
         var update = BotApiUpdates.Parse(Start)!;
 
         Assert.Equal("/start a.b~c/d", update.Text);
+        // The message's ID, so the bot can delete a TOTP code from the chat (step T.3c).
+        Assert.Equal(12L, update.MessageId);
         Assert.Null(update.Contact);
     }
 

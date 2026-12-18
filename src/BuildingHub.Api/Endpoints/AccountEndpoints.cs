@@ -28,6 +28,7 @@ internal static class AccountEndpoints
         MapUsers(access.MapGroup("/users"));
         MapPlatformRoleAssignments(access.MapGroup("/role-assignments"));
         MapInvitations(access.MapGroup("/invitations"));
+        MapPersonMerges(access.MapGroup("/person-merges"));
 
         access.MapPost("/persons/verify", async (ManualVerificationRequest request, ManualVerification service, CancellationToken cancellationToken) =>
                 Problems.From(await service.VerifyAsync(request, cancellationToken)))
@@ -133,6 +134,43 @@ internal static class AccountEndpoints
             .Produces<IssuedCodeResponse>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        users.MapPost("/{id:long}/building-limit", async (long id, BuildingLimitRequest request, Accounts accounts, CancellationToken cancellationToken) =>
+                Problems.From(await accounts.SetBuildingLimitAsync(id, request.MaxBuildings, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("SetBuildingLimit")
+            .Produces<UserSummary>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+
+    /// <summary>Merges of verified persons, confirmed by the person in the bot, decided by the administrator (ADR 0021
+    /// point 9; step T.3c).</summary>
+    private static void MapPersonMerges(RouteGroupBuilder merges)
+    {
+        merges.MapGet("/", async (PersonMergeStatus? status, PersonMerges service, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await service.ListAsync(status, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("ListPersonMerges")
+            .Produces<IReadOnlyList<PersonMergeItem>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        merges.MapPost("/{id:long}/approve", async (long id, IRequestContext request, PersonMerges service, CancellationToken cancellationToken) =>
+                NoContent(await service.ApproveAsync(id, request.UserId!.Value, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("ApprovePersonMerge")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        merges.MapPost("/{id:long}/refuse", async (long id, IRequestContext request, PersonMerges service, CancellationToken cancellationToken) =>
+                NoContent(await service.RefuseAsync(id, request.UserId!.Value, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("RefusePersonMerge")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     /// <summary>The signed-in verified person's invitations (ADR 0021 point 4; R-0023 FR-7). Accepting refreshes the

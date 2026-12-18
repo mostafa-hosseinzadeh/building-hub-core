@@ -200,7 +200,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("OneTimeLink", "Access", t =>
                         {
-                            t.HasCheckConstraint("CK_OneTimeLink_Purpose", "\"Purpose\" IN ('SignIn', 'PasswordReset', 'Connect')");
+                            t.HasCheckConstraint("CK_OneTimeLink_Purpose", "\"Purpose\" IN ('SignIn', 'PasswordReset', 'Connect', 'Merge')");
                         });
                 });
 
@@ -569,6 +569,78 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Identity.PersonMerge", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("DecidedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("KeptPersonId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MergedPersonId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("RequestedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("MergedPersonId");
+
+                    b.HasIndex("RequestedAt");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.HasIndex("KeptPersonId", "MergedPersonId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PersonMerge_Pending")
+                        .HasFilter("\"Status\" = 'Pending'");
+
+                    b.ToTable("PersonMerge", "Identity", t =>
+                        {
+                            t.HasCheckConstraint("CK_PersonMerge_Persons", "\"KeptPersonId\" <> \"MergedPersonId\"");
+
+                            t.HasCheckConstraint("CK_PersonMerge_Status", "\"Status\" IN ('Pending', 'Approved', 'Refused')");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Identity.VerifiedPerson", b =>
                 {
                     b.Property<long>("Id")
@@ -592,6 +664,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<long?>("MergedIntoId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Method")
                         .IsRequired()
@@ -629,6 +704,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MergedIntoId");
+
                     b.HasIndex("Mobile")
                         .IsUnique()
                         .HasDatabaseName("IX_Person_Mobile")
@@ -646,6 +723,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("Person", "Identity", t =>
                         {
+                            t.HasCheckConstraint("CK_Person_MergedIntoId", "\"MergedIntoId\" IS NULL OR \"Mobile\" IS NULL");
+
                             t.HasCheckConstraint("CK_Person_Method", "\"Method\" IN ('Messenger', 'Manual')");
 
                             t.HasCheckConstraint("CK_Person_Mobile", "\"Mobile\" IS NOT NULL OR \"MobileReleasedAt\" IS NOT NULL");
@@ -689,7 +768,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         {
                             t.HasCheckConstraint("CK_Conversation_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
 
-                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName')");
+                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName', 'AwaitingTotp', 'AwaitingMergeConfirmation')");
                         });
                 });
 
@@ -1232,6 +1311,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<int>("LookupLimitPerDay")
                         .HasColumnType("integer");
 
+                    b.Property<int>("MaxBuildingsPerUser")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1251,6 +1335,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                             t.HasCheckConstraint("CK_PlatformSettings_BotMessenger", "\"BotMessenger\" IN ('Bale', 'Telegram')");
 
                             t.HasCheckConstraint("CK_PlatformSettings_LookupLimitPerDay", "\"LookupLimitPerDay\" BETWEEN 1 AND 1000");
+
+                            t.HasCheckConstraint("CK_PlatformSettings_MaxBuildingsPerUser", "\"MaxBuildingsPerUser\" BETWEEN 0 AND 1000");
 
                             t.HasCheckConstraint("CK_PlatformSettings_Single", "\"Id\" = 1");
                         });
@@ -1465,6 +1551,12 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("MaxBuildings")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("MergedIntoId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -1512,6 +1604,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MergedIntoId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -1526,6 +1620,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("UserAccount", "Access", t =>
                         {
+                            t.HasCheckConstraint("CK_UserAccount_MaxBuildings", "\"MaxBuildings\" IS NULL OR \"MaxBuildings\" BETWEEN 0 AND 1000");
+
                             t.HasCheckConstraint("CK_UserAccount_PhoneNumber", "\"PhoneNumber\" LIKE '+%'");
 
                             t.HasCheckConstraint("CK_UserAccount_PreferredCalendar", "\"PreferredCalendar\" IS NULL OR \"PreferredCalendar\" IN ('Jalali', 'Gregorian')");
@@ -1719,8 +1815,39 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Identity.PersonMerge", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
+                        .WithMany()
+                        .HasForeignKey("KeptPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
+                        .WithMany()
+                        .HasForeignKey("MergedPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Identity.VerifiedPerson", b =>
                 {
+                    b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserAccountId")
@@ -1854,6 +1981,14 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Infrastructure.Access.UserAccount", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<long>", b =>

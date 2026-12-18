@@ -65,6 +65,9 @@ internal sealed class PlatformSettingsConfiguration : IEntityTypeConfiguration<P
         entity.ToTable(t => t.HasCheckConstraint("CK_PlatformSettings_Single", "\"Id\" = 1"));
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_PlatformSettings_LookupLimitPerDay", $"\"LookupLimitPerDay\" BETWEEN 1 AND {PlatformSettings.MaxLookupLimit}"));
+        entity.Property(s => s.MaxBuildingsPerUser).HasDefaultValue(PlatformSettings.DefaultMaxBuildingsPerUser);
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_PlatformSettings_MaxBuildingsPerUser", $"\"MaxBuildingsPerUser\" BETWEEN 0 AND {PlatformSettings.MaxBuildingsLimit}"));
     }
 }
 

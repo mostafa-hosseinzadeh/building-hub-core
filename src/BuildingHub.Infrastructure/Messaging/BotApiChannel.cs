@@ -54,6 +54,9 @@ public abstract class BotApiChannel(IAppDb db, IBotSecrets secrets, BotHttpClien
     public async Task AnswerCallbackAsync(string callbackId, CancellationToken cancellationToken) =>
         await CallAsync("answerCallbackQuery", new { callback_query_id = callbackId }, cancellationToken);
 
+    public async Task DeleteMessageAsync(long chatId, long messageId, CancellationToken cancellationToken) =>
+        await CallAsync("deleteMessage", new { chat_id = chatId, message_id = messageId }, cancellationToken);
+
     public async Task<ChannelResult<bool>> SetWebhookAsync(Uri url, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(url);

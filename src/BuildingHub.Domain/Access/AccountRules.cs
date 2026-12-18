@@ -22,6 +22,15 @@ public static partial class AccountRules
     /// (<c>912…</c>); they always have ten digits after <c>+98</c>. Other countries need <c>+</c> or <c>00</c>.
     /// Persian and Arabic digits, spaces, hyphens and brackets are accepted. Returns null when the input is not a
     /// plausible phone number.</summary>
+    /// <summary>A typed TOTP or recovery code without spaces and dashes, with Persian and Arabic digits as ASCII.</summary>
+    public static string NormalizeCode(string? code) =>
+        new([.. (code ?? "").Where(c => !char.IsWhiteSpace(c) && c != '-').Select(c => c switch
+        {
+            >= '۰' and <= '۹' => (char)('0' + (c - '۰')),
+            >= '٠' and <= '٩' => (char)('0' + (c - '٠')),
+            _ => c,
+        })]);
+
     public static string? NormalizePhone(string? phone)
     {
         if (string.IsNullOrWhiteSpace(phone))

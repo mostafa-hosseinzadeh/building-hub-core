@@ -1,0 +1,79 @@
+@page "/users/merges"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* Merges of two verified persons waiting for the administrator (ADR 0021 point 9; step T.3c). The person proved both
+   sides in one session: signed in to the old account on the site, then confirmed in the bot chat of the new person.
+   Approving keeps the old account, which takes the new mobile; the new person and account are closed. *@
+<PageTitle>@L["PersonMergesTitle"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["PersonMergesTitle"]</h1>
+  <p>@L["PersonMergesIntro"]</p>
+  @if (_done)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["MergeDone"]</FluentMessageBar></div>
+  }
+  <ProblemBar Problem="_problem" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_merges.Count == 0)">
+    <Empty><div class="card"><p>@L["PersonMergesEmpty"]</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["MergeKept"]</th>
+            <th scope="col">@L["MergeMerged"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var merge in _merges)
+          {
+            <tr>
+              <td data-label="@L["MergeKept"]"><Side Value="merge.Kept" /></td>
+              <td data-label="@L["MergeMerged"]"><Side Value="merge.Merged" /></td>
+              <td>
+                <FluentButton Appearance="ButtonAppearance.Primary" Disabled="_busy" OnClick="() => DecideAsync(merge.Id, true)">@L["MergeApprove"]</FluentButton>
+                <FluentButton Disabled="_busy" OnClick="() => DecideAsync(merge.Id, false)">@L["MergeRefuse"]</FluentButton>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private IReadOnlyList<PersonMergeItem> _merges = [];
+    private bool _loading = true;
+    private bool _busy;
+    private bool _done;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListPersonMergesAsync(PersonMergeStatus.Pending);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _merges = result.Value ?? [];
+    }
+
+    private async Task DecideAsync(long id, bool approve)
+    {
+        _busy = true;
+        _done = false;
+        var result = await Api.DecidePersonMergeAsync(id, approve);
+        _busy = false;
+        _problem = result.Problem;
+        _done = result.Problem is null;
+        await LoadAsync();
+    }
+}

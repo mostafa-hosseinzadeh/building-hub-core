@@ -12,8 +12,8 @@ namespace BuildingHub.Application.Tenancy;
 
 /// <summary>
 /// Creates a building (R-0023 FR-2): its tenant, its settings, its route when one is given, and the first management
-/// term and active membership of its manager, in one transaction. Step T.3b offers it to users who verified their mobile in the platform bot,
-/// who become the manager; until then only tests and tools call it. The chart of accounts and the funds join in
+/// term and active membership of its manager, in one transaction. <see cref="NewBuildings"/> offers it to users who
+/// verified their mobile in the platform bot, who become the manager (step T.3c). The chart of accounts and the funds join in
 /// milestone 2.
 /// </summary>
 public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant, TimeProvider clock)

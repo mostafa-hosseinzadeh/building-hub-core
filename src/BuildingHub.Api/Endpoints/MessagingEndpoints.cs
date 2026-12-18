@@ -80,6 +80,16 @@ internal static class MessagingEndpoints
             .WithName("CreateConnectLink")
             .Produces<ConnectLinkResponse>()
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // The old account, signed in with its full second factor, opens the bot to confirm a merge (ADR 0021 point 9).
+        api.MapPost("/access/account/merge-link", async (IRequestContext request, PersonMerges merges, CancellationToken cancellationToken) =>
+                Problems.From(await merges.LinkAsync(request.UserId!.Value, cancellationToken)))
+            .RequireAuthorization(Policies.Authenticated)
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithTags("Access")
+            .WithName("CreateMergeLink")
+            .Produces<ConnectLinkResponse>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
         return api;
     }
 
@@ -119,13 +129,13 @@ internal static class MessagingEndpoints
     }
 
     /// <summary>Signs the person in with a one-time link from the bot (R-0021 FR-15). The link is used up in the same
-    /// save as the sign-in's audit event; a second use loses the row's concurrency check. An account with TOTP is
-    /// refused, so it keeps its second factor (the bot asks for TOTP in step T.3c).</summary>
+    /// save as the sign-in's audit event; a second use loses the row's concurrency check. The link replaces the
+    /// password only: an account with TOTP is then asked for its code, as after a password (step T.3c).</summary>
     private static async Task<IResult> SignInWithLinkAsync(
         SignInLinkRequest request,
         OneTimeLinks links,
         UserManager<UserAccount> users,
-        SignInManager<UserAccount> signIn,
+        BuildingHubSignInManager signIn,
         AuditLog audit,
         IAppDb db,
         TimeProvider clock,
@@ -138,13 +148,20 @@ internal static class MessagingEndpoints
         }
 
         var user = await users.FindByIdAsync(link.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        var refusal = user is null || await users.IsLockedOutAsync(user) ? OneTimeLinkErrors.Invalid
-            : user.TwoFactorEnabled ? OneTimeLinkErrors.TotpAccount
-            : null;
-        if (refusal is null)
+        var refused = user is null || user.MergedIntoId is not null || await users.IsLockedOutAsync(user);
+        if (!refused)
         {
-            user!.LastSignInAt = clock.GetUtcNow();
-            audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Method = "sign_in_link" }, user.Id);
+            if (!user!.TwoFactorEnabled)
+            {
+                user.LastSignInAt = clock.GetUtcNow();
+            }
+
+            audit.Record(
+                user.TwoFactorEnabled ? "access.login_password_accepted" : "access.login_succeeded",
+                nameof(UserAccount),
+                user.Id,
+                new { Method = "sign_in_link" },
+                user.Id);
         }
 
         if (!await SaveOnceAsync(db, cancellationToken))
@@ -152,12 +169,16 @@ internal static class MessagingEndpoints
             return Problems.Of(ErrorCodes.LinkInvalid);
         }
 
-        if (refusal is not null)
+        if (refused)
         {
-            return Problems.Of(refusal);
+            return Problems.Of(ErrorCodes.LinkInvalid);
         }
 
-        await signIn.SignInAsync(user!, isPersistent: false);
+        if ((await signIn.SignInWithoutPasswordAsync(user!)).RequiresTwoFactor)
+        {
+            return TypedResults.Ok(new LoginResponse(LoginOutcome.TotpRequired));
+        }
+
         var principal = await signIn.CreateUserPrincipalAsync(user!);
         return TypedResults.Ok(new LoginResponse(principal.HasClaim(AccessClaims.Totp, AccessClaims.EnrolmentRequired)
             ? LoginOutcome.TotpEnrolmentRequired

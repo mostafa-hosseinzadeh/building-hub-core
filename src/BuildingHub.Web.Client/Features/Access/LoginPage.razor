@@ -77,8 +77,12 @@
 
     [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
 
+    /// <summary><c>totp</c> after a one-time sign-in link from the bot, which replaced the password only.</summary>
+    [SupplyParameterFromQuery] public string? Step { get; set; }
+
     protected override void OnInitialized()
     {
+        _totpStep = Step == "totp";
         if (Session.Session is { SetupRequired: true })
         {
             Navigation.NavigateTo("setup", replace: true);

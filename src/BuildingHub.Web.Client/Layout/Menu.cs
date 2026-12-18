@@ -36,7 +36,7 @@ public static class Menu
 
         if (roles.Contains(Role.Administrator))
         {
-            groups.Add(new("MenuSystem", [new("users", "NavUsers")]));
+            groups.Add(new("MenuSystem", [new("users", "NavUsers"), new("users/merges", "PersonMergesTitle")]));
         }
 
         groups.Add(new("MenuMyAccount", [new("account", "NavAccount")]));

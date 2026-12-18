@@ -38,6 +38,18 @@ public interface IUserAccounts
     /// field errors on <paramref name="field"/>.</summary>
     Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken);
 
+    /// <summary>Checks a current TOTP code of an account with TOTP, counting a wrong code as a failed sign-in, so the
+    /// account locks out after as many wrong codes as wrong passwords (R-0021 FR-5; step T.3c).</summary>
+    Task<TotpCheck> CheckTotpAsync(long userId, string? code, CancellationToken cancellationToken);
+
+    /// <summary>A merge of verified persons (ADR 0021 point 9): the merged account is locked for good, loses its
+    /// password, TOTP and confirmed phone, and its sessions end; then the kept account takes the verified
+    /// <paramref name="phone"/> (when there is one) and <paramref name="displayName"/>, and its sessions end too.</summary>
+    Task<Result<bool>> MergeAsync(long mergedUserId, long keptUserId, string? phone, string displayName, CancellationToken cancellationToken);
+
+    /// <summary>The account's own limit on buildings it may create; null follows the platform's (R-0023 FR-2).</summary>
+    Task SetBuildingLimitAsync(long userId, int? maxBuildings, CancellationToken cancellationToken);
+
     /// <summary>Makes open sessions of the account re-read its roles, or end, at their next check (within a minute).</summary>
     Task InvalidateSessionsAsync(long userId, CancellationToken cancellationToken);
 }
@@ -53,4 +65,18 @@ public sealed record AccountInfo(
     bool HasPassword,
     bool TotpEnabled,
     bool IsLockedOut,
-    DateTimeOffset? LastSignInAt);
+    DateTimeOffset? LastSignInAt,
+    int? MaxBuildings = null,
+    long? MergedIntoId = null);
+
+public enum TotpCheck
+{
+    Valid,
+    Invalid,
+
+    /// <summary>Too many wrong codes or passwords: the account is locked out for a while, or merged for good.</summary>
+    LockedOut,
+
+    /// <summary>The account has no TOTP to check.</summary>
+    NotEnabled,
+}

@@ -60,8 +60,13 @@ public sealed record ArchiveBuildingRequest(int RetentionYears);
 
 /// <summary>The installation's settings (R-0023 FR-6, FR-11). <c>BotLink</c> is the link users open to start the
 /// platform bot, or null while no bot user name is set.</summary>
-public sealed record PlatformSettingsResponse(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, string? BotLink);
+public sealed record PlatformSettingsResponse(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, string? BotLink, int MaxBuildingsPerUser = 3);
 
 /// <summary>Changes the installation's settings. <c>LookupLimitPerDay</c> is 1 to 1000; <c>BotUserName</c> is the
 /// bot's messenger user name, with or without <c>@</c>, or null.</summary>
-public sealed record UpdatePlatformSettingsRequest(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName);
+public sealed record UpdatePlatformSettingsRequest(int LookupLimitPerDay, Messenger BotMessenger, string? BotUserName, int? MaxBuildingsPerUser = null);
+
+/// <summary>The buildings the signed-in user created and may create (R-0023 FR-2).</summary>
+public sealed record BuildingAllowanceResponse(bool Verified, int Created, int Limit);
+
+public sealed record NewBuildingResponse(long Id);

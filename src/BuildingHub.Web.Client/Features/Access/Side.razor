@@ -1,0 +1,19 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* One side of a merge: the person, their mobile, account and buildings. *@
+<div>@Value.Name</div>
+<div class="small">
+  @if (Value.Mobile is { } mobile) { <span class="ltr">@mobile</span> } else { @DateText.Missing }
+  @if (Value.UserId is { } id)
+  {
+    @(" · ")<a href="users/@id">@(Value.UserName ?? L["UserAccount"].Value)</a>
+  }
+</div>
+<div class="small muted">@L["MergeBuildings", Value.Buildings]</div>
+
+@code {
+    [Parameter, EditorRequired] public MergeSide Value { get; set; } = null!;
+}

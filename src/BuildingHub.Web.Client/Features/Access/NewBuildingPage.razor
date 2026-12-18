@@ -1,0 +1,100 @@
+@page "/account/buildings/new"
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+@* A verified user creates a building and becomes its manager (R-0023 FR-2, AC-13; step T.3c), up to their limit.
+   The bot's menu links here (R-0021 FR-12). After creating, the page reloads: a new manager enrols TOTP first. *@
+<PageTitle>@L["NewBuildingTitle"]</PageTitle>
+<h1>@L["NewBuildingTitle"]</h1>
+
+<LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+  <section class="card">
+    @if (_allowance is { Verified: false })
+    {
+      <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["NewBuildingVerifyFirst"]</FluentMessageBar></div>
+    }
+    else if (_allowance is { } allowance && allowance.Created >= allowance.Limit)
+    {
+      <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["NewBuildingLimitReached"]</FluentMessageBar></div>
+    }
+    else if (_allowance is { } open)
+    {
+      <p>@L["NewBuildingText"]</p>
+      <p class="small muted">@L["NewBuildingAllowance", open.Created, open.Limit]</p>
+      <ProblemBar Problem="_problem" />
+      <form @onsubmit="CreateAsync" @onsubmit:preventDefault>
+        <TextField Label="@L["BuildingName"]" @bind-Value="_name" Required="true" Id="building-name"
+                   Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+        <TextField Label="@L["AddressOptional"]" @bind-Value="_address" Error="@ProblemText.ForField(_problem, "address", L)" />
+        <div class="row">
+          <TextField Label="@L["BuildingRoute"]" @bind-Value="_route" Ltr="true" Required="true" Hint="@L["BuildingRouteHint"]" Id="building-route"
+                     Error="@(ProblemText.Required(_tried, _route, L) ?? ProblemText.ForField(_problem, "route", L))" />
+          <DateField Label="@L["GoLiveDate"]" @bind-Value="_goLive" Required="true" Hint="@L["GoLiveHint"]"
+                     Error="@(ProblemText.Required(_tried, _goLive, L) ?? ProblemText.ForField(_problem, "goLiveDate", L))" />
+        </div>
+        <div class="row">
+          <ChoiceField TValue="CurrencyUnit" Label="@L["DefaultCurrencyUnit"]" @bind-Value="_currency" Items="Enum.GetValues<CurrencyUnit>()"
+                       Text="@(c => L["CurrencyUnit." + c])" Hint="@L["DefaultCurrencyHint"]" />
+          <ChoiceField TValue="DigitStyle" Label="@L["DefaultDigits"]" @bind-Value="_digits" Items="Enum.GetValues<DigitStyle>()"
+                       Text="@(d => L["DigitStyle." + d])" Hint="@L["DefaultDigitsHint"]" />
+        </div>
+        <div class="actions">
+          <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["NewBuildingCreate"]</FluentButton>
+        </div>
+      </form>
+    }
+  </section>
+</LoadView>
+
+@code {
+    private BuildingAllowanceResponse? _allowance;
+    private string? _name;
+    private string? _address;
+    private string? _route;
+    private DateOnly? _goLive;
+    private CurrencyUnit _currency = CurrencyUnit.Irt;
+    private DigitStyle _digits = DigitStyle.Persian;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetBuildingAllowanceAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _allowance = result.Value;
+    }
+
+    private async Task CreateAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_name) || string.IsNullOrWhiteSpace(_route) || _goLive is null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.CreateBuildingAsync(new BuildingSetup(
+            _route.Trim(), _name.Trim(), string.IsNullOrWhiteSpace(_address) ? null : _address.Trim(), null, _goLive.Value, _currency, _digits));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is not null)
+        {
+            // A reload reads the session afresh: the new building, and TOTP enrolment for the new manager.
+            Navigation.NavigateTo(_route.Trim().ToLowerInvariant(), forceLoad: true);
+        }
+    }
+}

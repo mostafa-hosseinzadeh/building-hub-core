@@ -20,6 +20,9 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         entity.MapNullableEnumAsText(u => u.PreferredCurrencyUnit, nameof(UserAccount.PreferredCurrencyUnit));
         entity.MapNullableEnumAsText(u => u.PreferredDigits, nameof(UserAccount.PreferredDigits));
         entity.MapNullableEnumAsText(u => u.PreferredCalendar, nameof(UserAccount.PreferredCalendar));
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_UserAccount_MaxBuildings", $"\"MaxBuildings\" IS NULL OR \"MaxBuildings\" BETWEEN 0 AND {Domain.Platform.PlatformSettings.MaxBuildingsLimit}"));
+        entity.HasOne<UserAccount>().WithMany().HasForeignKey(u => u.MergedIntoId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

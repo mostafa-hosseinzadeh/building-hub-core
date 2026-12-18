@@ -503,6 +503,36 @@
   <data name="VerifyMobileText" xml:space="preserve"><value>پیش از باز کردن ساختمان، شماره همراه خود را در ربات سامانه تأیید کنید: ربات را از اینجا باز کنید و شمارهٔ خود را با دکمهٔ آن به اشتراک بگذارید.</value></data>
   <data name="OpenBot" xml:space="preserve"><value>باز کردن ربات</value></data>
   <data name="Error.access.link_invalid" xml:space="preserve"><value>این پیوند به کار رفته، منقضی شده یا نادرست است. از ربات پیوند تازه‌ای بخواهید.</value></data>
-  <data name="Error.access.link_totp_account" xml:space="preserve"><value>حساب شما کد احراز هویت دارد. با گذرواژه و کد وارد شوید.</value></data>
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>ربات سامانه هنوز راه‌اندازی نشده است.</value></data>
+  <data name="NewBuildingTitle" xml:space="preserve"><value>ساختن ساختمان</value></data>
+  <data name="NewBuildingText" xml:space="preserve"><value>شما مدیر ساختمانی می‌شوید که می‌سازید. نشانی آن در سایت را بعداً هم می‌توانید تعیین کنید.</value></data>
+  <data name="NewBuildingCreate" xml:space="preserve"><value>ساختن</value></data>
+  <data name="NewBuildingAllowance" xml:space="preserve"><value>شما {0} ساختمان از {1} ساختمانی که می‌توانید بسازید را ساخته‌اید.</value></data>
+  <data name="NewBuildingLimitReached" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید. اگر بیشتر نیاز دارید، از مدیر سامانه بخواهید.</value></data>
+  <data name="NewBuildingVerifyFirst" xml:space="preserve"><value>پیش از ساختن ساختمان، شمارهٔ همراه خود را در بات سامانه تأیید کنید.</value></data>
+  <data name="MyBuildingsTitle" xml:space="preserve"><value>ساختمان‌ها</value></data>
+  <data name="MyBuildingsText" xml:space="preserve"><value>ساختمانی بسازید که مدیر آن خواهید بود.</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>شمارهٔ من جابه‌جا شد</value></data>
+  <data name="MergeText" xml:space="preserve"><value>اگر شمارهٔ تازهٔ خود را در بات به‌عنوان شخص تازه‌ای تأیید کرده‌اید، بات را از این‌جا در همان گفتگو باز کنید و تأیید کنید که هر دو شما هستید. پس از تأیید مدیر سامانه، این حساب گذرواژه و نقش‌هایش را نگه می‌دارد و شمارهٔ تازه را می‌گیرد.</value></data>
+  <data name="PersonMergesTitle" xml:space="preserve"><value>یکی‌سازی اشخاص</value></data>
+  <data name="PersonMergesIntro" xml:space="preserve"><value>هر درخواست را خود شخص در بات، از گفتگوی شخص تازه و پس از ورود به حساب قدیمی، تأیید کرده است. با تأیید، حساب قدیمی با شمارهٔ تازه می‌ماند و حساب تازه بسته می‌شود.</value></data>
+  <data name="PersonMergesEmpty" xml:space="preserve"><value>یکی‌سازی‌ای در انتظار تصمیم نیست.</value></data>
+  <data name="MergeKept" xml:space="preserve"><value>ماندنی (حساب قدیمی)</value></data>
+  <data name="MergeMerged" xml:space="preserve"><value>یکی‌شونده (شخص تازه)</value></data>
+  <data name="MergeBuildings" xml:space="preserve"><value>{0} ساختمان</value></data>
+  <data name="MergeApprove" xml:space="preserve"><value>تأیید</value></data>
+  <data name="MergeRefuse" xml:space="preserve"><value>نپذیرفتن</value></data>
+  <data name="MergeDone" xml:space="preserve"><value>تصمیم ثبت شد.</value></data>
+  <data name="BuildingLimitTitle" xml:space="preserve"><value>شمار ساختمان‌هایی که این کاربر می‌تواند بسازد</value></data>
+  <data name="BuildingLimitHint" xml:space="preserve"><value>خالی یعنی همان سقف سامانه.</value></data>
+  <data name="BuildingLimitSaved" xml:space="preserve"><value>سقف ذخیره شد.</value></data>
+  <data name="Error.tenancy.building_limit" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید.</value></data>
+  <data name="Error.tenancy.administrator_creates_none" xml:space="preserve"><value>مدیر سامانه ساختمان نمی‌سازد.</value></data>
+  <data name="Error.identity.merge_not_open" xml:space="preserve"><value>دربارهٔ این یکی‌سازی پیش‌تر تصمیم گرفته شده یا یکی از اشخاص آن تغییر کرده است.</value></data>
+  <data name="Error.identity.nothing_to_merge" xml:space="preserve"><value>این حساب هنوز شخص تأییدشده ندارد؛ به‌جای آن با بات تأییدش کنید.</value></data>
+  <data name="Error.access.account_merged" xml:space="preserve"><value>این حساب با حساب دیگری یکی شده و بسته است.</value></data>
+  <data name="BuildingRoute" xml:space="preserve"><value>نشانی در سایت</value></data>
+  <data name="BuildingRouteHint" xml:space="preserve"><value>حروف کوچک لاتین، رقم و خط تیره، برای نمونه sample-tower. پس از این بدون مدیر سامانه تغییر نمی‌کند.</value></data>
+  <data name="Error.tenancy.route_invalid" xml:space="preserve"><value>۳ تا ۴۰ حرف کوچک لاتین، رقم و خط تیره به کار ببرید.</value></data>
+  <data name="Error.tenancy.route_reserved" xml:space="preserve"><value>این نشانی را خود سایت به کار می‌برد؛ نشانی دیگری برگزینید.</value></data>
 </root>

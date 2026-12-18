@@ -71,7 +71,7 @@ public sealed class PasswordResetEmails(
         }
 
         var user = await users.FindByIdAsync(userId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        if (user is null || string.IsNullOrEmpty(token)
+        if (user is null || user.MergedIntoId is not null || string.IsNullOrEmpty(token)
             || !await users.VerifyUserTokenAsync(user, users.Options.Tokens.PasswordResetTokenProvider, UserManager<UserAccount>.ResetPasswordTokenPurpose, token))
         {
             audit.Record("access.reset_link_failed", nameof(UserAccount), user?.Id, null, user?.Id);

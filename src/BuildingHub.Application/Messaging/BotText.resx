@@ -34,8 +34,7 @@ Name the building recorded: {2}</value></data>
   <data name="ResetLink" xml:space="preserve"><value>Open this link within 15 minutes to set a new password. It works once; do not send it to anyone.</value></data>
   <data name="OpenSite" xml:space="preserve"><value>Open the site</value></data>
   <data name="SiteNotConfigured" xml:space="preserve"><value>The site's address is not set up yet. Ask the platform administrator.</value></data>
-  <data name="TotpAccount" xml:space="preserve"><value>Your account uses an authenticator code. Sign in on the site with your password and the code.</value></data>
-  <data name="NumberMoved" xml:space="preserve"><value>Your mobile number was verified by another messenger account, so this chat no longer acts for you and your sessions were closed. Sign in on the site with your user name and password, and verify your new number.</value></data>
+  <data name="NumberMoved" xml:space="preserve"><value>Your mobile number was verified by another messenger account, so this chat no longer acts for you and your sessions were closed. Sign in on the site with your user name and password, then verify your new number or ask from your account page to merge it with your account.</value></data>
   <data name="ConnectStarted" xml:space="preserve"><value>Share your contact with the button below to verify the account {0}.</value></data>
   <data name="ConnectInvalid" xml:space="preserve"><value>This link is no longer valid. Get a new one on the site.</value></data>
   <data name="ConnectMismatch" xml:space="preserve"><value>This is not the number of your account. Share the contact of the number your account has, or ask the administrator.</value></data>
@@ -46,4 +45,20 @@ Name the building recorded: {2}</value></data>
   <data name="Role.Auditor" xml:space="preserve"><value>Auditor</value></data>
   <data name="Role.Owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Role.Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="AskTotp" xml:space="preserve"><value>Your account uses an authenticator code. Send the current 6-digit code from your authenticator app to finish linking this chat. The message is deleted after it is read.</value></data>
+  <data name="TotpWrong" xml:space="preserve"><value>That code is not right. Send the current code from your authenticator app.</value></data>
+  <data name="TotpLockedOut" xml:space="preserve"><value>Too many wrong codes or passwords: your account is locked for a while. Try again later.</value></data>
+  <data name="EnrolTotpFirst" xml:space="preserve"><value>Your account needs an authenticator code before it can use the bot. Sign in on the site, set up the authenticator, then share your contact here again.</value></data>
+  <data name="MenuNewBuilding" xml:space="preserve"><value>Create a building</value></data>
+  <data name="NewBuilding" xml:space="preserve"><value>Create your building on the site. You become its manager.</value></data>
+  <data name="MergeAsk" xml:space="preserve"><value>Do you confirm that the account {0} and this chat's verified person {1} are both you? After the administrator approves, the account {0} keeps its password and roles and takes this chat's mobile; {1} is closed.</value></data>
+  <data name="MergeYes" xml:space="preserve"><value>Yes, both are me</value></data>
+  <data name="MergeNo" xml:space="preserve"><value>No</value></data>
+  <data name="MergeRequested" xml:space="preserve"><value>Thank you. The administrator will review the merge; you will be told here.</value></data>
+  <data name="MergeCancelled" xml:space="preserve"><value>Nothing was changed.</value></data>
+  <data name="MergeInvalid" xml:space="preserve"><value>This merge link is no longer valid. Get a new one on the site.</value></data>
+  <data name="MergeNeedsVerified" xml:space="preserve"><value>Share your contact in this chat first to verify your new number, then open the merge link from the site again.</value></data>
+  <data name="MergeSame" xml:space="preserve"><value>This chat already acts for that account; there is nothing to merge.</value></data>
+  <data name="MergeApproved" xml:space="preserve"><value>The administrator approved the merge: this chat now acts for your account {0}.</value></data>
+  <data name="MergeRefused" xml:space="preserve"><value>The administrator refused the merge; nothing was changed.</value></data>
 </root>

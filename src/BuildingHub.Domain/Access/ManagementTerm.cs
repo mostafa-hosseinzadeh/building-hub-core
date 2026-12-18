@@ -25,6 +25,9 @@ public sealed class ManagementTerm : TrackedEntity, ITenantOwned
 
     public bool IsOpen => EndedAt is null;
 
+    /// <summary>A merge of verified persons moved the term to the surviving account (ADR 0021 point 9).</summary>
+    public void MoveToUser(long userId) => UserId = userId;
+
     public static ManagementTerm StartFirst(long userId, DateTimeOffset startedAt) =>
         new() { UserId = userId, StartedAt = startedAt };
 }

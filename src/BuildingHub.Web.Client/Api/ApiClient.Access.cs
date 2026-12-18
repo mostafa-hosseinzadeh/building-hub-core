@@ -1,4 +1,5 @@
 using BuildingHub.Contracts.Access;
+using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Messaging;
 using BuildingHub.Contracts.Tenancy;
@@ -54,6 +55,24 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<ConnectLinkResponse>> CreateConnectLinkAsync() =>
         PostAsync<ConnectLinkResponse>("access/account/connect-link");
+
+    public Task<ApiResult<ConnectLinkResponse>> CreateMergeLinkAsync() =>
+        PostAsync<ConnectLinkResponse>("access/account/merge-link");
+
+    public Task<ApiResult<BuildingAllowanceResponse>> GetBuildingAllowanceAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<BuildingAllowanceResponse>("access/buildings/allowance", cancellationToken);
+
+    public Task<ApiResult<NewBuildingResponse>> CreateBuildingAsync(BuildingSetup request) =>
+        PostAsync<NewBuildingResponse>("access/buildings", request);
+
+    public Task<ApiResult<IReadOnlyList<PersonMergeItem>>> ListPersonMergesAsync(PersonMergeStatus? status, CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<PersonMergeItem>>("access/person-merges" + Query(("status", status?.ToString())), cancellationToken);
+
+    public Task<ApiResult<NoContent>> DecidePersonMergeAsync(long id, bool approve) =>
+        PostAsync<NoContent>($"access/person-merges/{id}/{(approve ? "approve" : "refuse")}");
+
+    public Task<ApiResult<UserSummary>> SetBuildingLimitAsync(long userId, BuildingLimitRequest request) =>
+        PostAsync<UserSummary>($"access/users/{userId}/building-limit", request);
 
     public Task<ApiResult<BuildingSessionResponse>> GetBuildingSessionAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BuildingSessionResponse>(InBuilding("access/session"), cancellationToken);

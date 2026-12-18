@@ -52,6 +52,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<VerifiedPerson> VerifiedPersons => Set<VerifiedPerson>();
 
+    public DbSet<PersonMerge> PersonMerges => Set<PersonMerge>();
+
     public DbSet<MobileLookupDay> MobileLookupDays => Set<MobileLookupDay>();
 
     public DbSet<Tenure> Tenures => Set<Tenure>();

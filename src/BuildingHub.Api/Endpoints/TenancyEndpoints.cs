@@ -1,9 +1,14 @@
 using BuildingHub.Api.Access;
 using BuildingHub.Api.Hosting;
+using BuildingHub.Application.Common;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Tenancy;
+using BuildingHub.Domain.Common;
+using BuildingHub.Infrastructure.Access;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Api.Endpoints;
 
@@ -41,6 +46,46 @@ internal static class TenancyEndpoints
             .Produces<SetupResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // A verified user creates a building and becomes its manager (R-0023 FR-2). The session is refreshed, so a new
+        // manager is sent to TOTP enrolment at once.
+        api.MapGet("/access/buildings/allowance", async (IRequestContext request, NewBuildings buildings, IAppDb db, CancellationToken cancellationToken) =>
+            {
+                var userId = request.UserId!.Value;
+                var (created, limit) = await buildings.CountAsync(userId, cancellationToken);
+                var verified = await db.VerifiedPersons.AsNoTracking().AnyAsync(p => p.UserAccountId == userId && p.Mobile != null, cancellationToken);
+                return TypedResults.Ok(new BuildingAllowanceResponse(verified, created, limit));
+            })
+            .RequirePolicy(Policies.Authenticated)
+            .WithTags("Access")
+            .WithName("GetBuildingAllowance")
+            .Produces<BuildingAllowanceResponse>();
+
+        api.MapPost("/access/buildings", async (
+                BuildingSetup request,
+                HttpContext context,
+                IRequestContext caller,
+                NewBuildings buildings,
+                UserManager<UserAccount> users,
+                SignInManager<UserAccount> signIn,
+                CancellationToken cancellationToken) =>
+            {
+                var created = await buildings.CreateAsync(caller.UserId!.Value, request, cancellationToken);
+                if (created.IsSuccess && await users.GetUserAsync(context.User) is { } user)
+                {
+                    await signIn.RefreshSignInAsync(user);
+                }
+
+                return Problems.From(created.IsSuccess ? Result.Success(new NewBuildingResponse(created.Value)) : Result.Failure<NewBuildingResponse>(created.Errors));
+            })
+            .RequirePolicy(Policies.Authenticated)
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithTags("Access")
+            .WithName("CreateBuilding")
+            .Produces<NewBuildingResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         // The manager reaches a building without a route by its id, to set the route (R-0023 FR-3).
         api.MapPost("/access/buildings/{id:long}/route", async (long id, RouteRequest request, BuildingRoutes routes, CancellationToken cancellationToken) =>

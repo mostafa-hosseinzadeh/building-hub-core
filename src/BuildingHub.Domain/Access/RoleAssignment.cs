@@ -83,6 +83,18 @@ public sealed class RoleAssignment : TrackedEntity
         PartyId = partyId;
     }
 
+    /// <summary>Moves a role held by an account to the surviving account of a merge of verified persons (ADR 0021
+    /// point 9).</summary>
+    public void MoveToUser(long userId)
+    {
+        if (UserId is null)
+        {
+            throw new InvalidOperationException("Only a role held by an account moves to another account.");
+        }
+
+        UserId = userId;
+    }
+
     /// <summary>Ends the assignment on <paramref name="toDate"/>, the last day it is held.</summary>
     public IReadOnlyList<DomainError> End(DateOnly toDate)
     {

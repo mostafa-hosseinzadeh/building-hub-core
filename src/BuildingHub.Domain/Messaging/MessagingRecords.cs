@@ -36,6 +36,14 @@ public enum ConversationStep
 
     /// <summary>The bot asked for the last name.</summary>
     AwaitingLastName,
+
+    /// <summary>The proved mobile belongs to an account with TOTP: the bot asked for a current code before it links
+    /// the chat (R-0021 FR-5; step T.3c).</summary>
+    AwaitingTotp,
+
+    /// <summary>A merge link from the site was opened: the bot asked the person to confirm that the old account and
+    /// the chat's verified person are one (ADR 0021 point 9).</summary>
+    AwaitingMergeConfirmation,
 }
 
 /// <summary>
@@ -90,6 +98,24 @@ public sealed class Conversation
         Step = ConversationStep.AwaitingFirstName;
         ProvedMobile = provedMobile;
         FirstName = null;
+        UpdatedAt = now;
+    }
+
+    public void AskTotp(string provedMobile, DateTimeOffset now)
+    {
+        Step = ConversationStep.AwaitingTotp;
+        ProvedMobile = provedMobile;
+        FirstName = null;
+        UpdatedAt = now;
+    }
+
+    /// <summary>A merge link for <paramref name="oldUserId"/> was opened in this chat.</summary>
+    public void AskMerge(long oldUserId, DateTimeOffset now)
+    {
+        Step = ConversationStep.AwaitingMergeConfirmation;
+        ProvedMobile = null;
+        FirstName = null;
+        ConnectUserId = oldUserId;
         UpdatedAt = now;
     }
 

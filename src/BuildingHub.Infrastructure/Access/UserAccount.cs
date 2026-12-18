@@ -29,4 +29,12 @@ public sealed class UserAccount : IdentityUser<long>
     public DigitStyle? PreferredDigits { get; set; }
 
     public CalendarSystem? PreferredCalendar { get; set; }
+
+    /// <summary>How many buildings this user may create; null follows the platform's limit (R-0023 FR-2; owner's
+    /// decision at the start of step T.3c).</summary>
+    public int? MaxBuildings { get; set; }
+
+    /// <summary>The account this one was merged into (ADR 0021 point 9): locked, without password or TOTP, kept for
+    /// the audit trail.</summary>
+    public long? MergedIntoId { get; set; }
 }

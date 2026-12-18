@@ -26,7 +26,7 @@ namespace BuildingHub.Integration.Tests.Messaging;
 /// sign-in and reset links, unverified accounts sent to verify, de-duplication, private chats only, the webhook's
 /// secret and the outbox. Synthetic people, numbers and messenger IDs only.
 /// </summary>
-public sealed class PlatformBotTests(DatabaseFixture database) : IAsyncLifetime
+public sealed partial class PlatformBotTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string PublicBaseUrl = "https://hub.example/";
     private static readonly DateOnly From = new(2026, 3, 21);
@@ -285,7 +285,11 @@ public sealed class PlatformBotTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Single(_bale.TakeFor(sender));
         Assert.False(await _host.WithDbAsync(db => db.VerifiedPersons.AnyAsync(p => p.Mobile == "+989120000399")));
 
+        // The administrator's account has TOTP: the chat is linked only after a current code (R-0021 FR-5).
         await SendAsync(_bale.Contact(sender, "989120000001", sender));
+        Assert.Equal(BotText.For(null)["AskTotp"], Assert.Single(_bale.TakeFor(sender)).Text);
+        await SendAsync(_bale.Text(sender, StaffAccounts.TotpCode(_host, "admin")));
+        Assert.Single(_bale.TakeFor(sender));
         await SendAsync(_bale.Text(sender, "Sample"));
         await SendAsync(_bale.Text(sender, "Admin"));
 

@@ -106,8 +106,20 @@ public static class ErrorCodes
     /// <summary>The sign-in or reset link is unknown, used, revoked or expired.</summary>
     public const string LinkInvalid = "access.link_invalid";
 
-    /// <summary>A sign-in link cannot open an account with TOTP; it signs in with password and code.</summary>
-    public const string LinkTotpAccount = "access.link_totp_account";
+    /// <summary>The account was merged into another and stays locked.</summary>
+    public const string AccountMerged = "access.account_merged";
+
+    /// <summary>The merge is approved, refused, or one of its persons changed meanwhile.</summary>
+    public const string MergeNotOpen = "identity.merge_not_open";
+
+    /// <summary>The account has no verified person to keep in a merge; it verifies with the connect link.</summary>
+    public const string NothingToMerge = "identity.nothing_to_merge";
+
+    /// <summary>The user created as many buildings as their limit allows.</summary>
+    public const string BuildingLimit = "tenancy.building_limit";
+
+    /// <summary>The administrator does not create buildings.</summary>
+    public const string AdministratorCreatesNone = "tenancy.administrator_creates_none";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";
     public const string BuildingSuspended = "tenancy.building_suspended";

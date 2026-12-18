@@ -46,7 +46,7 @@ internal static class AccessSetup
                 options.User.RequireUniqueEmail = false;
             })
             .AddEntityFrameworkStores<BuildingHubDbContext>()
-            .AddSignInManager()
+            .AddSignInManager<BuildingHubSignInManager>()
             .AddDefaultTokenProviders()
             .AddClaimsPrincipalFactory<BuildingHubClaimsFactory>()
             .AddPasswordValidator<CommonPasswordValidator>();

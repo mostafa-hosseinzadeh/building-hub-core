@@ -40,6 +40,15 @@ public sealed class FakeMessenger : IMessengerChannel
 
     public Task AnswerCallbackAsync(string callbackId, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    /// <summary>The messages the bot deleted, as (chat, message).</summary>
+    public ConcurrentQueue<(long ChatId, long MessageId)> Deleted { get; } = new();
+
+    public Task DeleteMessageAsync(long chatId, long messageId, CancellationToken cancellationToken)
+    {
+        Deleted.Enqueue((chatId, messageId));
+        return Task.CompletedTask;
+    }
+
     public Task<ChannelResult<bool>> SetWebhookAsync(Uri url, CancellationToken cancellationToken) => Task.FromResult(ChannelResult.Success(true));
 
     public Task<ChannelResult<bool>> DeleteWebhookAsync(CancellationToken cancellationToken) => Task.FromResult(ChannelResult.Success(true));
@@ -107,14 +116,15 @@ public sealed class FakeMessenger : IMessengerChannel
 
     private string Message(long sender, long? updateId, string chatType, Action<JsonObject> fill)
     {
+        var id = updateId ?? NextUpdateId();
         var message = new JsonObject
         {
-            ["message_id"] = 1,
+            ["message_id"] = id + 1_000_000,
             ["from"] = new JsonObject { ["id"] = sender, ["is_bot"] = false, ["first_name"] = "Sample" },
             ["date"] = 1797607755,
             ["chat"] = new JsonObject { ["id"] = chatType == "private" ? sender : -1000 - sender, ["type"] = chatType },
         };
         fill(message);
-        return new JsonObject { ["update_id"] = updateId ?? NextUpdateId(), ["message"] = message }.ToJsonString();
+        return new JsonObject { ["update_id"] = id, ["message"] = message }.ToJsonString();
     }
 }
