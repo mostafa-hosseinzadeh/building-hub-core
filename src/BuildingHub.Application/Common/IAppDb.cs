@@ -3,6 +3,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
+using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
@@ -46,6 +47,21 @@ public interface IAppDb
     DbSet<Membership> Memberships { get; }
 
     DbSet<AccessCode> AccessCodes { get; }
+
+    /// <summary>One-time sign-in, reset and connect links; central.</summary>
+    DbSet<OneTimeLink> OneTimeLinks { get; }
+
+    /// <summary>Messenger accounts linked to verified persons by the platform bot; central.</summary>
+    DbSet<MessengerAccount> MessengerAccounts { get; }
+
+    /// <summary>Bot updates already handled, for de-duplication; central.</summary>
+    DbSet<ReceivedUpdate> ReceivedUpdates { get; }
+
+    /// <summary>The state of each private chat with the bot; central.</summary>
+    DbSet<Conversation> Conversations { get; }
+
+    /// <summary>Notices waiting to be sent to chats; central.</summary>
+    DbSet<OutboundMessage> OutboundMessages { get; }
 
     DbSet<AuditEvent> AuditEvents { get; }
 

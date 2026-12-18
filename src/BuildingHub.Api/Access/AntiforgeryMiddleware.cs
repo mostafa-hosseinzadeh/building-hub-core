@@ -13,7 +13,9 @@ internal sealed class AntiforgeryMiddleware(RequestDelegate next)
         // Only requests that reached a POST endpoint: unknown routes and wrong methods keep their 404 and 405 problems.
         if (HttpMethods.IsPost(context.Request.Method)
             && context.Request.Path.StartsWithSegments(ApiRoutes.Prefix, StringComparison.OrdinalIgnoreCase)
-            && context.GetEndpoint()?.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods.Contains(HttpMethods.Post) == true)
+            && context.GetEndpoint()?.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods.Contains(HttpMethods.Post) == true
+            // The messenger's webhook carries no browser session; its secret path segment is checked instead.
+            && context.GetEndpoint()?.Metadata.GetMetadata<IAntiforgeryMetadata>()?.RequiresValidation != false)
         {
             try
             {

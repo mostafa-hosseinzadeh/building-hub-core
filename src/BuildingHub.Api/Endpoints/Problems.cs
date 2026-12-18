@@ -42,6 +42,11 @@ internal static class Problems
         [ErrorCodes.MobileAlreadyVerified] = StatusCodes.Status409Conflict,
         [ErrorCodes.AccountAlreadyVerified] = StatusCodes.Status409Conflict,
         [ErrorCodes.EmailResetUnavailable] = StatusCodes.Status409Conflict,
+        [ErrorCodes.UnknownWebhook] = StatusCodes.Status404NotFound,
+        [ErrorCodes.BotNotConfigured] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BotUnreachable] = StatusCodes.Status502BadGateway,
+        [ErrorCodes.LinkInvalid] = StatusCodes.Status400BadRequest,
+        [ErrorCodes.LinkTotpAccount] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

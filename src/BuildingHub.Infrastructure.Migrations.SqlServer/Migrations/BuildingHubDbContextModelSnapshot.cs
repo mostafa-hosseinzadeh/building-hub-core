@@ -142,6 +142,69 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Access.OneTimeLink", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nchar(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+                    b.ToTable("OneTimeLink", "Access", t =>
+                        {
+                            t.HasCheckConstraint("CK_OneTimeLink_Purpose", "\"Purpose\" IN ('SignIn', 'PasswordReset', 'Connect')");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Access.RoleAssignment", b =>
                 {
                     b.Property<long>("Id")
@@ -556,9 +619,11 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("Mobile")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("MobileReleasedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetimeoffset");
@@ -585,7 +650,8 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     b.HasIndex("Mobile")
                         .IsUnique()
-                        .HasDatabaseName("IX_Person_Mobile");
+                        .HasDatabaseName("IX_Person_Mobile")
+                        .HasFilter("\"Mobile\" IS NOT NULL");
 
                     b.HasIndex("NationalCode")
                         .IsUnique()
@@ -600,6 +666,209 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.ToTable("Person", "Identity", t =>
                         {
                             t.HasCheckConstraint("CK_Person_Method", "\"Method\" IN ('Messenger', 'Manual')");
+
+                            t.HasCheckConstraint("CK_Person_Mobile", "\"Mobile\" IS NOT NULL OR \"MobileReleasedAt\" IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Messaging.Conversation", b =>
+                {
+                    b.Property<string>("Messenger")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ConnectUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ProvedMobile")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long>("ProviderUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Messenger", "ChatId");
+
+                    b.ToTable("Conversation", "Messaging", t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversation_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
+
+                            t.HasCheckConstraint("CK_Conversation_Step", "\"Step\" IN ('Idle', 'AwaitingFirstName', 'AwaitingLastName')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Messaging.MessengerAccount", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("LinkedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Messenger")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PersonId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProviderUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("VerifiedMobile")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Messenger", "ProviderUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MessengerAccount_Messenger_ProviderUserId")
+                        .HasFilter("\"EndedAt\" IS NULL");
+
+                    b.HasIndex("PersonId", "Messenger")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MessengerAccount_PersonId_Messenger")
+                        .HasFilter("\"EndedAt\" IS NULL");
+
+                    b.ToTable("MessengerAccount", "Messaging", t =>
+                        {
+                            t.HasCheckConstraint("CK_MessengerAccount_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Messaging.OutboundMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Messenger")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("OutboundMessage", "Messaging", t =>
+                        {
+                            t.HasCheckConstraint("CK_OutboundMessage_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
+
+                            t.HasCheckConstraint("CK_OutboundMessage_Status", "\"Status\" IN ('Pending', 'Sent', 'Failed')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Messaging.ReceivedUpdate", b =>
+                {
+                    b.Property<string>("Messenger")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<long>("UpdateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Messenger", "UpdateId")
+                        .HasName("PK_ReceivedUpdate");
+
+                    b.HasIndex("ReceivedAt");
+
+                    b.ToTable("ReceivedUpdate", "Messaging", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReceivedUpdate_Messenger", "\"Messenger\" IN ('Bale', 'Telegram')");
                         });
                 });
 
@@ -959,14 +1228,29 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<DateTimeOffset?>("BotConnectedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("BotMessenger")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("BotProxyProtected")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("BotTokenProtected")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("BotUserName")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BotWebhookSecretProtected")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -1268,7 +1552,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.HasIndex("PhoneNumber")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_UserAccount_PhoneNumber")
+                        .HasFilter("[PhoneNumberConfirmed] = 1");
 
                     b.ToTable("UserAccount", "Access", t =>
                         {
@@ -1395,6 +1681,15 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Access.OneTimeLink", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Access.RoleAssignment", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
@@ -1463,6 +1758,15 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .WithMany()
                         .HasForeignKey("UserAccountId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Messaging.MessengerAccount", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.People.BuildingParty", b =>

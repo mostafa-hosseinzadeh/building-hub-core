@@ -1,0 +1,82 @@
+@page "/link/reset"
+@layout PublicLayout
+@using BuildingHub.Contracts.Messaging
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BrowserPage Browser
+
+@* The page of the bot's one-time password reset link (ADR 0021 point 8). The token is in the fragment (#token=…). *@
+<PageTitle>@L["LinkResetTitle"]</PageTitle>
+
+<section class="card">
+  <h1>@L["LinkResetTitle"]</h1>
+  @if (_done)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["PasswordSetSignIn"]</FluentMessageBar></div>
+    <div class="actions"><FluentAnchorButton Href="login" Appearance="ButtonAppearance.Primary">@L["SignIn"]</FluentAnchorButton></div>
+  }
+  else if (_ready && _token is null)
+  {
+    <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Error">@L["Error.access.link_invalid"]</FluentMessageBar></div>
+  }
+  else if (_ready)
+  {
+    <ProblemBar Problem="_problem" />
+    <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+      <TextField Label="@L["NewPassword"]" @bind-Value="_password" Type="TextInputType.Password" AutoComplete="new-password" Required="true"
+                 Hint="@L["PasswordHint"]" Id="link-reset-password"
+                 Error="@(ProblemText.Required(_tried, _password, L) ?? ProblemText.ForField(_problem, "newPassword", L))" />
+      <div class="actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["SetPassword"]</FluentButton>
+      </div>
+    </form>
+  }
+</section>
+
+@code {
+    private string? _token;
+    private string? _password;
+    private bool _ready;
+    private bool _busy;
+    private bool _done;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _token = LinkFragment.Token(await Browser.GetFragmentAsync());
+        _ready = true;
+        StateHasChanged();
+    }
+
+    private async Task SubmitAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrEmpty(_password))
+        {
+            await Browser.FocusAsync("link-reset-password");
+            return;
+        }
+
+        if (_busy || _token is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.ResetPasswordWithLinkAsync(new ResetLinkRequest(_token, _password));
+        _busy = false;
+        _done = result.IsSuccess;
+        _problem = result.Problem;
+    }
+}

@@ -5,11 +5,22 @@
 @inject IStringLocalizer<Strings> L
 @inject NavigationManager Navigation
 @inject SessionState Session
+@inject BuildingHub.Web.Client.Api.ApiClient Api
 
 @* The start address leads into the user's building, or lets them choose when they belong to several (R-0023 FR-8);
    the administrator without a building goes to the users. The layout sends visitors to setup or sign-in. *@
 <PageTitle>@L["AppTitle"]</PageTitle>
-@if (_choose)
+@if (_verify)
+{
+  @* An account without a verified mobile verifies in the platform bot before it sees any building (ADR 0021 point 2). *@
+  <h1>@L["VerifyMobileTitle"]</h1>
+  <p>@L["VerifyMobileText"]</p>
+  <ProblemBar Problem="_problem" />
+  <div class="actions">
+    <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="OpenBotAsync">@L["OpenBot"]</FluentButton>
+  </div>
+}
+else if (_choose)
 {
   <h1>@L["ChooseBuilding"]</h1>
   <ul class="building-list">
@@ -32,11 +43,20 @@ else
 @code {
     private bool _choose;
     private bool _none;
+    private bool _verify;
+    private bool _busy;
+    private BuildingHub.Web.Client.Api.ApiProblem? _problem;
 
     protected override void OnInitialized()
     {
         if (Session.Session is not { IsAuthenticated: true, TotpEnrolmentRequired: false })
         {
+            return;
+        }
+
+        if (Session.Session.VerificationRequired)
+        {
+            _verify = true;
             return;
         }
 
@@ -59,6 +79,19 @@ else
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>A one-time connect link, so the contact shared in the bot verifies this account.</summary>
+    private async Task OpenBotAsync()
+    {
+        _busy = true;
+        var result = await Api.CreateConnectLinkAsync();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } link)
+        {
+            Navigation.NavigateTo(link.Link);
         }
     }
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="Welcome" xml:space="preserve"><value>به BuildingHub خوش آمدید. برای تأیید شماره همراه خود، دکمهٔ «اشتراک شمارهٔ من» را در پایین بزنید. فقط شمارهٔ خود شما پذیرفته می‌شود.</value></data>
+  <data name="ShareContactButton" xml:space="preserve"><value>اشتراک شمارهٔ من</value></data>
+  <data name="ContactNotOwn" xml:space="preserve"><value>این شماره از آنِ شما نیست. شمارهٔ خود را با دکمهٔ پایین به اشتراک بگذارید.</value></data>
+  <data name="ContactNotAccepted" xml:space="preserve"><value>این شماره را نمی‌توان به کار برد. شماره همراه خود را به اشتراک بگذارید.</value></data>
+  <data name="AskFirstName" xml:space="preserve"><value>شمارهٔ شما تأیید شد. نام شما چیست؟</value></data>
+  <data name="AskLastName" xml:space="preserve"><value>و نام خانوادگی شما؟</value></data>
+  <data name="NameInvalid" xml:space="preserve"><value>نامی با ۱ تا {0} نویسه بفرستید.</value></data>
+  <data name="Verified" xml:space="preserve"><value>سپاس، {0}. شماره همراه شما تأیید شد و اکنون می‌توانید از ربات و سایت استفاده کنید.</value></data>
+  <data name="AccountVerified" xml:space="preserve"><value>شماره همراه شما تأیید شد. اکنون می‌توانید از ربات و سایت استفاده کنید.</value></data>
+  <data name="NumberChanged" xml:space="preserve"><value>شمارهٔ تازهٔ شما تأیید شد.</value></data>
+  <data name="AlreadyVerified" xml:space="preserve"><value>شماره همراه شما پیش‌تر تأیید شده است.</value></data>
+  <data name="Menu" xml:space="preserve"><value>چه کاری می‌خواهید انجام دهید؟</value></data>
+  <data name="MenuInvitations" xml:space="preserve"><value>دعوت‌های من</value></data>
+  <data name="MenuSignIn" xml:space="preserve"><value>ورود به سایت</value></data>
+  <data name="MenuReset" xml:space="preserve"><value>گذرواژهٔ تازه</value></data>
+  <data name="NoInvitations" xml:space="preserve"><value>دعوت بازی ندارید.</value></data>
+  <data name="Invitation" xml:space="preserve"><value>ساختمان: {0}
+نقش: {1}
+نامی که ساختمان ثبت کرده: {2}</value></data>
+  <data name="InvitationAwaiting" xml:space="preserve"><value>در انتظار تأیید نام شما از سوی مدیر ساختمان.</value></data>
+  <data name="Accept" xml:space="preserve"><value>می‌پذیرم</value></data>
+  <data name="Decline" xml:space="preserve"><value>نمی‌پذیرم</value></data>
+  <data name="Joined" xml:space="preserve"><value>شما به {0} پیوستید.</value></data>
+  <data name="JoinAwaiting" xml:space="preserve"><value>نام شما با نامی که {0} ثبت کرده یکی نیست. مدیر ساختمان آن را تأیید می‌کند و پس از آن دسترسی خواهید داشت.</value></data>
+  <data name="DeclinedInvitation" xml:space="preserve"><value>دعوت {0} را نپذیرفتید.</value></data>
+  <data name="InvitationClosed" xml:space="preserve"><value>این دعوت دیگر باز نیست.</value></data>
+  <data name="SignInLink" xml:space="preserve"><value>این پیوند را تا ۱۵ دقیقهٔ دیگر باز کنید تا به سایت وارد شوید. فقط یک بار کار می‌کند؛ آن را برای کسی نفرستید.</value></data>
+  <data name="ResetLink" xml:space="preserve"><value>این پیوند را تا ۱۵ دقیقهٔ دیگر باز کنید تا گذرواژهٔ تازه بگذارید. فقط یک بار کار می‌کند؛ آن را برای کسی نفرستید.</value></data>
+  <data name="OpenSite" xml:space="preserve"><value>باز کردن سایت</value></data>
+  <data name="SiteNotConfigured" xml:space="preserve"><value>نشانی سایت هنوز تنظیم نشده است. از مدیر سامانه بپرسید.</value></data>
+  <data name="TotpAccount" xml:space="preserve"><value>حساب شما کد احراز هویت دارد. در سایت با گذرواژه و کد وارد شوید.</value></data>
+  <data name="NumberMoved" xml:space="preserve"><value>شماره همراه شما با حساب پیام‌رسان دیگری تأیید شد؛ از این رو این گفتگو دیگر از سوی شما کار نمی‌کند و نشست‌های شما بسته شد. در سایت با نام کاربری و گذرواژه وارد شوید و شمارهٔ تازهٔ خود را تأیید کنید.</value></data>
+  <data name="ConnectStarted" xml:space="preserve"><value>برای تأیید حساب {0}، شمارهٔ خود را با دکمهٔ پایین به اشتراک بگذارید.</value></data>
+  <data name="ConnectInvalid" xml:space="preserve"><value>این پیوند دیگر معتبر نیست. پیوند تازه‌ای از سایت بگیرید.</value></data>
+  <data name="ConnectMismatch" xml:space="preserve"><value>این شمارهٔ حساب شما نیست. شماره‌ای را که حساب شما دارد به اشتراک بگذارید، یا از مدیر سامانه بپرسید.</value></data>
+  <data name="Role.Administrator" xml:space="preserve"><value>مدیر سامانه</value></data>
+  <data name="Role.Manager" xml:space="preserve"><value>مدیر ساختمان</value></data>
+  <data name="Role.IncomingManager" xml:space="preserve"><value>مدیر تازه</value></data>
+  <data name="Role.PastManager" xml:space="preserve"><value>مدیر پیشین</value></data>
+  <data name="Role.Auditor" xml:space="preserve"><value>حسابرس</value></data>
+  <data name="Role.Owner" xml:space="preserve"><value>مالک</value></data>
+  <data name="Role.Resident" xml:space="preserve"><value>ساکن</value></data>
+</root>

@@ -88,6 +88,26 @@ public static class ErrorCodes
     public const string AccountAlreadyVerified = "identity.account_already_verified";
 
     public const string RouteUnchanged = "tenancy.route_unchanged";
+
+    // The platform bot and one-time links (R-0021 FR-15; ADR 0018, ADR 0021)
+
+    /// <summary>The shared contact is not the sender's own (R-0021 AC-2, R-0023 AC-10); said in the bot.</summary>
+    public const string ContactNotOwn = "messaging.contact_not_own";
+
+    /// <summary>The webhook's provider or secret is wrong.</summary>
+    public const string UnknownWebhook = "messaging.unknown_webhook";
+
+    /// <summary>The platform bot has no token yet.</summary>
+    public const string BotNotConfigured = "messaging.bot_not_configured";
+
+    /// <summary>The messenger refused the token or could not be reached.</summary>
+    public const string BotUnreachable = "messaging.bot_unreachable";
+
+    /// <summary>The sign-in or reset link is unknown, used, revoked or expired.</summary>
+    public const string LinkInvalid = "access.link_invalid";
+
+    /// <summary>A sign-in link cannot open an account with TOTP; it signs in with password and code.</summary>
+    public const string LinkTotpAccount = "access.link_totp_account";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";
     public const string BuildingSuspended = "tenancy.building_suspended";

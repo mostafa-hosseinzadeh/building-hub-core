@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="Welcome" xml:space="preserve"><value>Welcome to BuildingHub. To verify your mobile number, press «Share my contact» below. Only your own number is accepted.</value></data>
+  <data name="ShareContactButton" xml:space="preserve"><value>Share my contact</value></data>
+  <data name="ContactNotOwn" xml:space="preserve"><value>This contact is not yours. Share your own contact with the button below.</value></data>
+  <data name="ContactNotAccepted" xml:space="preserve"><value>This number cannot be used here. Share your own mobile number.</value></data>
+  <data name="AskFirstName" xml:space="preserve"><value>Your number is verified. What is your first name?</value></data>
+  <data name="AskLastName" xml:space="preserve"><value>And your last name?</value></data>
+  <data name="NameInvalid" xml:space="preserve"><value>Send a name of 1 to {0} characters.</value></data>
+  <data name="Verified" xml:space="preserve"><value>Thank you, {0}. Your mobile is verified, and you can now use the bot and the site.</value></data>
+  <data name="AccountVerified" xml:space="preserve"><value>Your mobile is verified. You can now use the bot and the site.</value></data>
+  <data name="NumberChanged" xml:space="preserve"><value>Your new number is verified.</value></data>
+  <data name="AlreadyVerified" xml:space="preserve"><value>Your mobile is already verified.</value></data>
+  <data name="Menu" xml:space="preserve"><value>What would you like to do?</value></data>
+  <data name="MenuInvitations" xml:space="preserve"><value>My invitations</value></data>
+  <data name="MenuSignIn" xml:space="preserve"><value>Sign in to the site</value></data>
+  <data name="MenuReset" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="NoInvitations" xml:space="preserve"><value>You have no open invitations.</value></data>
+  <data name="Invitation" xml:space="preserve"><value>Building: {0}
+Role: {1}
+Name the building recorded: {2}</value></data>
+  <data name="InvitationAwaiting" xml:space="preserve"><value>Waiting for the building manager to confirm your name.</value></data>
+  <data name="Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Decline" xml:space="preserve"><value>Decline</value></data>
+  <data name="Joined" xml:space="preserve"><value>You joined {0}.</value></data>
+  <data name="JoinAwaiting" xml:space="preserve"><value>Your name differs from the one {0} recorded. The manager will confirm it, and you will have access then.</value></data>
+  <data name="DeclinedInvitation" xml:space="preserve"><value>You declined the invitation of {0}.</value></data>
+  <data name="InvitationClosed" xml:space="preserve"><value>This invitation is no longer open.</value></data>
+  <data name="SignInLink" xml:space="preserve"><value>Open this link within 15 minutes to sign in to the site. It works once; do not send it to anyone.</value></data>
+  <data name="ResetLink" xml:space="preserve"><value>Open this link within 15 minutes to set a new password. It works once; do not send it to anyone.</value></data>
+  <data name="OpenSite" xml:space="preserve"><value>Open the site</value></data>
+  <data name="SiteNotConfigured" xml:space="preserve"><value>The site's address is not set up yet. Ask the platform administrator.</value></data>
+  <data name="TotpAccount" xml:space="preserve"><value>Your account uses an authenticator code. Sign in on the site with your password and the code.</value></data>
+  <data name="NumberMoved" xml:space="preserve"><value>Your mobile number was verified by another messenger account, so this chat no longer acts for you and your sessions were closed. Sign in on the site with your user name and password, and verify your new number.</value></data>
+  <data name="ConnectStarted" xml:space="preserve"><value>Share your contact with the button below to verify the account {0}.</value></data>
+  <data name="ConnectInvalid" xml:space="preserve"><value>This link is no longer valid. Get a new one on the site.</value></data>
+  <data name="ConnectMismatch" xml:space="preserve"><value>This is not the number of your account. Share the contact of the number your account has, or ask the administrator.</value></data>
+  <data name="Role.Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Role.IncomingManager" xml:space="preserve"><value>Incoming manager</value></data>
+  <data name="Role.PastManager" xml:space="preserve"><value>Past manager</value></data>
+  <data name="Role.Auditor" xml:space="preserve"><value>Auditor</value></data>
+  <data name="Role.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Role.Resident" xml:space="preserve"><value>Resident</value></data>
+</root>

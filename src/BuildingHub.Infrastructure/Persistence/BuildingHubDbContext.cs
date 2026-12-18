@@ -4,6 +4,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
+using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
 using BuildingHub.Domain.Tenancy;
@@ -34,7 +35,7 @@ public sealed class BuildingHubDbContext(
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging",
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -66,6 +67,16 @@ public sealed class BuildingHubDbContext(
     public DbSet<Membership> Memberships => Set<Membership>();
 
     public DbSet<AccessCode> AccessCodes => Set<AccessCode>();
+
+    public DbSet<OneTimeLink> OneTimeLinks => Set<OneTimeLink>();
+
+    public DbSet<MessengerAccount> MessengerAccounts => Set<MessengerAccount>();
+
+    public DbSet<ReceivedUpdate> ReceivedUpdates => Set<ReceivedUpdate>();
+
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<OutboundMessage> OutboundMessages => Set<OutboundMessage>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
@@ -186,6 +197,9 @@ public sealed class BuildingHubDbContext(
         builder.Entity<IdentityUserToken<long>>().ToTable("UserToken", "Access");
         builder.ApplyConfigurationsFromAssembly(typeof(BuildingHubDbContext).Assembly);
         AddTenantFilters(builder);
+        builder.Entity<UserAccount>().HasIndex(u => u.PhoneNumber).IsUnique()
+            .HasFilter(OnSqlServer ? "[PhoneNumberConfirmed] = 1" : "\"PhoneNumberConfirmed\"")
+            .HasDatabaseName("IX_UserAccount_PhoneNumber");
         if (OnSqlServer)
         {
             ConfigureSqlServer(builder);

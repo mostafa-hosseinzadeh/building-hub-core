@@ -4,6 +4,7 @@
 - **Date:** 2026-12-12
 - **Deciders:** Project owner
 - **Requirements:** R-0021, R-0003, R-0019
+- **Confirmed by:** the M1T step T.3b spike (2026-12-18, `docs/plan/spikes/m1t-3b-bale-bot.md`): Bale's Bot API is Telegram-shaped; it documents no webhook secret header, so Bale's webhook secret is the path segment; shared numbers arrive without `+`; Bale reads all text as Markdown that a backslash does not escape.
 - **Amended by:** ADR 0021 (revised 2026-12-14): one platform bot on Bale at the start, Telegram later; accounts are created only by verifying one's own contact in the bot, not by the manager; managers no longer change verified numbers or create bot-only accounts; a verified number shared by another messenger account moves to it.
 
 ## Context

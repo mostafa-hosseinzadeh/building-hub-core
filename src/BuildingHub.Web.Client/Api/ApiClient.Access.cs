@@ -1,5 +1,6 @@
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Messaging;
 using BuildingHub.Contracts.Tenancy;
 
 namespace BuildingHub.Web.Client.Api;
@@ -44,6 +45,15 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<NoContent>> RedeemCodeAsync(RedeemCodeRequest request) =>
         PostAsync<NoContent>("access/password/redeem", request);
+
+    public Task<ApiResult<LoginResponse>> SignInWithLinkAsync(SignInLinkRequest request) =>
+        PostAsync<LoginResponse>("access/links/sign-in", request);
+
+    public Task<ApiResult<NoContent>> ResetPasswordWithLinkAsync(ResetLinkRequest request) =>
+        PostAsync<NoContent>("access/links/reset", request);
+
+    public Task<ApiResult<ConnectLinkResponse>> CreateConnectLinkAsync() =>
+        PostAsync<ConnectLinkResponse>("access/account/connect-link");
 
     public Task<ApiResult<BuildingSessionResponse>> GetBuildingSessionAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BuildingSessionResponse>(InBuilding("access/session"), cancellationToken);

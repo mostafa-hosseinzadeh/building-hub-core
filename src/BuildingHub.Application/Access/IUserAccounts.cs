@@ -30,6 +30,10 @@ public interface IUserAccounts
     /// sessions (ADR 0021 points 2 and 11). Errors are field errors on <c>phone</c> and <c>displayName</c>.</summary>
     Task<Result<bool>> MarkVerifiedAsync(long userId, string phone, string displayName, CancellationToken cancellationToken);
 
+    /// <summary>The account's mobile moved to another messenger account (ADR 0021 point 7): the phone stays on the
+    /// account but is no longer confirmed, so another account may verify it, and the account's sessions end.</summary>
+    Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken);
+
     /// <summary>Sets a new password without the old one, unlocks the account and ends its other sessions. Errors are
     /// field errors on <paramref name="field"/>.</summary>
     Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken);
@@ -45,6 +49,7 @@ public sealed record AccountInfo(
     string? UserName,
     string Phone,
     string? Email,
+    bool PhoneVerified,
     bool HasPassword,
     bool TotpEnabled,
     bool IsLockedOut,

@@ -494,4 +494,15 @@
   <data name="Error.identity.mobile_already_verified" xml:space="preserve"><value>این شماره همراه را پیش‌تر شخص تأییدشده‌ای دارد.</value></data>
   <data name="Error.identity.account_already_verified" xml:space="preserve"><value>شماره همراه این حساب پیش‌تر تأیید شده است.</value></data>
   <data name="Error.parties.same_mobile" xml:space="preserve"><value>این همان شماره‌ای است که پرونده دارد.</value></data>
+  <data name="LinkSignInTitle" xml:space="preserve"><value>ورود از ربات</value></data>
+  <data name="LinkSignInText" xml:space="preserve"><value>این پیوند ربات سامانه شما را یک بار وارد می‌کند، تا ۱۵ دقیقه پس از درخواست آن.</value></data>
+  <data name="LinkSignInButton" xml:space="preserve"><value>ورود</value></data>
+  <data name="LinkResetTitle" xml:space="preserve"><value>گذرواژهٔ تازه</value></data>
+  <data name="LinkAskBot" xml:space="preserve"><value>از ربات پیوند تازه‌ای بخواهید.</value></data>
+  <data name="VerifyMobileTitle" xml:space="preserve"><value>تأیید شماره همراه</value></data>
+  <data name="VerifyMobileText" xml:space="preserve"><value>پیش از باز کردن ساختمان، شماره همراه خود را در ربات سامانه تأیید کنید: ربات را از اینجا باز کنید و شمارهٔ خود را با دکمهٔ آن به اشتراک بگذارید.</value></data>
+  <data name="OpenBot" xml:space="preserve"><value>باز کردن ربات</value></data>
+  <data name="Error.access.link_invalid" xml:space="preserve"><value>این پیوند به کار رفته، منقضی شده یا نادرست است. از ربات پیوند تازه‌ای بخواهید.</value></data>
+  <data name="Error.access.link_totp_account" xml:space="preserve"><value>حساب شما کد احراز هویت دارد. با گذرواژه و کد وارد شوید.</value></data>
+  <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>ربات سامانه هنوز راه‌اندازی نشده است.</value></data>
 </root>

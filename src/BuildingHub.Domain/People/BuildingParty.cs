@@ -139,8 +139,9 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     /// recorded one (ADR 0021 point 4).</summary>
     public void AwaitConfirmation(long personId) => PendingPersonId = personId;
 
-    /// <summary>Links the record to a verified person, copying their name and mobile (ADR 0021 point 4).</summary>
-    public void Link(long personId, string firstName, string lastName, string mobile)
+    /// <summary>Links the record to a verified person, copying their name and mobile (ADR 0021 point 4). A person whose
+    /// number moved has no verified mobile; the record then keeps its own copy.</summary>
+    public void Link(long personId, string firstName, string lastName, string? mobile)
     {
         PersonId = personId;
         PendingPersonId = null;
@@ -149,7 +150,7 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
         LastName = lastName;
         LegalName = null;
         DisplayName = $"{firstName} {lastName}";
-        Mobile = mobile;
+        Mobile = mobile ?? Mobile;
     }
 
     /// <summary>Ends the link; the record keeps the last copy of the name (ADR 0021 point 5).</summary>

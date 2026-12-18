@@ -1,7 +1,9 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Infrastructure.Access;
 using BuildingHub.Infrastructure.Email;
+using BuildingHub.Infrastructure.Messaging;
 using BuildingHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -26,6 +28,12 @@ public static class DependencyInjection
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<EmailOutbox>();
         services.AddHostedService<EmailOutboxWorker>();
+        services.AddSingleton<IBotSecrets, DataProtectionBotSecrets>();
+        services.AddSingleton<ISiteLinks, SiteLinks>();
+        services.AddSingleton<BotHttpClients>();
+        services.AddScoped<IMessengerChannel, BaleChannel>();
+        services.AddHostedService<OutboxWorker>();
+        services.AddHostedService<PollingWorker>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");
         services.AddSingleton<DataProtectionKeyStore>();

@@ -29,7 +29,10 @@ public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
 /// "forgot password" can send an email; when false, the page explains that a manager or administrator can issue a
 /// reset code (R-0003 AC-2). <paramref name="Roles"/> are the platform roles (the administrator);
 /// <paramref name="Buildings"/> lists the buildings the user holds a role in, whose roles come from
-/// <c>GET buildings/{route}/access/session</c> (ADR 0020).</summary>
+/// <c>GET buildings/{route}/access/session</c> (ADR 0020). <paramref name="VerificationRequired"/> is true for a
+/// signed-in account whose mobile is not verified while the platform bot is set up: it enters no building until it
+/// verifies in the bot (ADR 0021 point 2), through <c>POST access/account/connect-link</c> or the
+/// <paramref name="BotLink"/>.</summary>
 public sealed record SessionResponse(
     bool IsAuthenticated,
     long? UserId,
@@ -40,7 +43,9 @@ public sealed record SessionResponse(
     bool SetupRequired,
     string AntiforgeryToken,
     UserPreferences? Preferences,
-    bool PasswordResetByEmail);
+    bool PasswordResetByEmail,
+    bool VerificationRequired = false,
+    string? BotLink = null);
 
 /// <summary>A building the user belongs to, for the building switcher (R-0023 FR-8). <c>Route</c> is null until its
 /// manager sets it (<c>POST access/buildings/{id}/route</c>).</summary>
