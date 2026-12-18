@@ -6,7 +6,7 @@ opening the pull request.
 
 ```text
 Usage:
-  Task: R-0021 FR-5, R-0023 FR-2 and AC-13, ADR 0021 point 9 / M1T step T.3c · Pull request: (to be added) · Type: feature · Size: not planned (the plan predates AGT-13) → L
+  Task: R-0021 FR-5, R-0023 FR-2 and AC-13, ADR 0021 point 9 / M1T step T.3c · Pull request: #19 · Type: feature · Size: not planned (the plan predates AGT-13) → L
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: five questions to the owner (building creation, TOTP in the bot,
          merge proof, survivor, schema), implementation, migrations on both engines, tests, docs
