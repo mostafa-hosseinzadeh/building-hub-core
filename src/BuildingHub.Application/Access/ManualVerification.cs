@@ -41,7 +41,7 @@ public sealed class ManualVerification(IAppDb db, IUserAccounts users, AuditLog 
             return Result.Failure<VerifiedPersonResponse>(errors);
         }
 
-        var mobile = check.Value.Mobile;
+        var mobile = check.Value.Mobile!;
         if (await db.VerifiedPersons.AnyAsync(p => p.Mobile == mobile, cancellationToken))
         {
             return new DomainError(IdentityErrors.MobileAlreadyVerified);
@@ -102,7 +102,7 @@ public sealed class ManualVerification(IAppDb db, IUserAccounts users, AuditLog 
                     await db.SaveAsync(token);
                     return new VerifiedPersonResponse(
                         person.Id,
-                        person.Mobile,
+                        mobile,
                         person.FirstName,
                         person.LastName,
                         accountId,

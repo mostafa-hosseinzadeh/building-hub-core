@@ -8,7 +8,7 @@ Status: accepted in planning, 2026-12-11. Decision: ADR 0010.
 
 Areas: `building`, `people`, `access`, `rules`, `ledger`, `charges`, `payments`, `treasury`, `bankimport`, `handover`, `reports`, `files`, `importing`, `exports`, `system`.
 
-The data of one building is under its route (ADR 0020): `/api/buildinghub/v1/buildings/{route}/{area}/...`, for example `GET buildings/sample-tower/people/parties`. The building is resolved before authorization; a building that does not exist or that the caller holds no role in answers 404 `tenancy.building_not_found`, so routes cannot be probed. The administrator enters every building read-only; a suspended building answers its members 403 `tenancy.building_suspended`; in an archived building, and for the administrator without a role there, every POST answers 403 `tenancy.building_read_only`. An old route answers 308 to the same path under the building's current route until the administrator removes the redirect (pages answer 301; R-0023 FR-4). `GET buildings/{route}/access/session` gives the caller's roles there. Sign-in, the own account, the session (which lists the caller's buildings, those without a route included, by id), the installation wizard (`POST setup`), the manager's first route (`POST access/buildings/{id}/route`) and the platform's administration (`access/users`, `access/role-assignments`, `platform/buildings`, `platform/settings`) stay outside any building.
+The data of one building is under its route (ADR 0020): `/api/buildinghub/v1/buildings/{route}/{area}/...`, for example `GET buildings/sample-tower/people/parties`. The building is resolved before authorization; a building that does not exist or that the caller holds no role in answers 404 `tenancy.building_not_found`, so routes cannot be probed. The administrator enters every building read-only; a suspended building answers its members 403 `tenancy.building_suspended`; in an archived building, and for the administrator without a role there, every POST answers 403 `tenancy.building_read_only`. An old route answers 308 to the same path under the building's current route until the administrator removes the redirect (pages answer 301; R-0023 FR-4). `GET buildings/{route}/access/session` gives the caller's roles there. Sign-in, the own account, the session (which lists the caller's buildings, those without a route included, by id), the installation wizard (`POST setup`), the manager's first route (`POST access/buildings/{id}/route`) and the platform's administration (`access/users`, `access/role-assignments`, `platform/buildings`, `platform/settings`, `platform/bot`) and the platform bot's webhook (`messengers/{provider}/updates/{secret}`) stay outside any building.
 
 ## Methods
 
@@ -29,7 +29,7 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 
 ## Session
 
-The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`. The session also carries the user's display preferences (null values follow the building) and whether "forgot password" can send email.
+The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`. The session also carries the user's display preferences (null values follow the building), whether "forgot password" can send email, and `verificationRequired` with the platform bot's `botLink`: once the bot is set up, an account whose mobile is not verified enters no building (409 `tenancy.verification_required`) until it verifies in the bot (ADR 0021 point 2).
 
 ## Accounts
 
@@ -46,6 +46,10 @@ The client reads `GET access/session` first: it says whether the user is signed 
 | `GET`/`POST access/role-assignments`, `POST access/role-assignments/{id}/end` | administrator | Administrator roles, to accounts (R-0004 FR-3) |
 | `GET access/invitations` | signed in, verified | The verified person's invitations: building, route, roles, the recorded name, `Open` or `AwaitingConfirmation`; 409 `tenancy.verification_required` before verification |
 | `POST access/invitations/{partyId}/accept`, `.../decline` | signed in, verified | Accept (`Joined`, or `AwaitingConfirmation` when the names differ) or decline; 409 `tenancy.invitation_not_open` |
+
+| `POST access/account/connect-link` | signed in, unverified | A one-time link (15 minutes) that opens the platform bot for this account, so the contact shared there verifies it; 409 `messaging.bot_not_configured`, `identity.account_already_verified` |
+| `POST access/links/sign-in` | anyone | Signs in with a one-time link from the bot (`token` from the link's fragment); `SignedIn` or `TotpEnrolmentRequired`; 400 `access.link_invalid`, 409 `access.link_totp_account` |
+| `POST access/links/reset` | anyone | New password with a one-time reset link from the bot; 400 `access.link_invalid` |
 
 Accounts are created by verification only: the platform bot (step T.3b) or the administrator's manual verification. Nobody creates accounts by hand, invitation codes are gone, and managers issue no codes (ADR 0021 point 8).
 
@@ -67,6 +71,17 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | `POST parties/{id}/release-number` | manager | "This number no longer belongs to this person": ends the link and the membership at once, keeps the record and its tenures, records `newMobile` (optional) |
 
 A Real record with a mobile and a role (a co-owner, a residency's contact, or an auditor assignment) is an invitation to whoever verifies that mobile. The building's auditors are assigned to records with `GET`/`POST buildings/{route}/access/role-assignments` (`partyId`, role `Auditor`) and `.../{id}/end`, by the manager (owner's decision at the start of step T.3a).
+
+## Platform bot
+
+The platform bot (R-0021 FR-15; ADR 0018, ADR 0021; step T.3b):
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `POST messengers/{provider}/updates/{secret}` | the messenger | Webhook. The secret path segment is checked in constant time (Bale sends no secret header); a wrong one answers 404 `messaging.unknown_webhook`. Every update with the right secret answers 200, so it is not resent. No antiforgery token |
+| `GET platform/bot` | administrator | Whether a token and proxy are set (never their values), the bot's user name and link, when it was connected, `Webhook` or `Polling` |
+| `POST platform/bot` | administrator | Sets (`token`, `proxy`), keeps (null) or removes (empty) them; a new token renews the webhook secret |
+| `POST platform/bot/connect` | administrator | Checks the token with the messenger, takes the bot's user name, and sets the webhook to `{App:PublicBaseUrl}/api/buildinghub/v1/messengers/{provider}/updates/{secret}` (HTTPS), or removes it when polling; 502 `messaging.bot_unreachable` |
 
 ## Errors
 

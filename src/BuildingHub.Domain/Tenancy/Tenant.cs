@@ -36,7 +36,7 @@ public sealed partial class Tenant : TrackedEntity
     {
         "api", "health", "css", "fonts", "js", "assets",
         "setup", "login", "account", "users", "forgot-password", "reset-password", "redeem-code",
-        "admin", "buildings", "platform", "help", "docs", "verify",
+        "admin", "buildings", "platform", "help", "docs", "verify", "link",
     };
 
     private Tenant()

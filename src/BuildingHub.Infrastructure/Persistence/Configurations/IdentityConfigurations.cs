@@ -12,7 +12,7 @@ internal sealed class VerifiedPersonConfiguration : IEntityTypeConfiguration<Ver
     {
         entity.ToTable("Person", "Identity");
         entity.MapTracked();
-        entity.Property(p => p.Mobile).HasMaxLength(20).IsRequired();
+        entity.Property(p => p.Mobile).HasMaxLength(20);
         entity.Property(p => p.FirstName).HasMaxLength(BuildingParty.NameMaxLength).IsRequired();
         entity.Property(p => p.LastName).HasMaxLength(BuildingParty.NameMaxLength).IsRequired();
         entity.Property(p => p.NationalCode).HasMaxLength(10);
@@ -22,7 +22,9 @@ internal sealed class VerifiedPersonConfiguration : IEntityTypeConfiguration<Ver
         entity.ToTable(t => t.HasCheckConstraint("CK_Person_Method", "\"Method\" IN ('Messenger', 'Manual')"));
         // A mobile is verified for one person, a national code belongs to one person, and a person owns at most one
         // account (ADR 0021 point 1).
-        entity.HasIndex(p => p.Mobile).IsUnique().HasDatabaseName("IX_Person_Mobile");
+        entity.HasIndex(p => p.Mobile).IsUnique().HasFilter("\"Mobile\" IS NOT NULL").HasDatabaseName("IX_Person_Mobile");
+        // A mobile is taken away only by a number move, which records when (ADR 0021 point 7).
+        entity.ToTable(t => t.HasCheckConstraint("CK_Person_Mobile", "\"Mobile\" IS NOT NULL OR \"MobileReleasedAt\" IS NOT NULL"));
         entity.HasIndex(p => p.NationalCode).IsUnique().HasFilter("\"NationalCode\" IS NOT NULL").HasDatabaseName("IX_Person_NationalCode");
         entity.HasIndex(p => p.UserAccountId).IsUnique().HasFilter("\"UserAccountId\" IS NOT NULL").HasDatabaseName("IX_Person_UserAccountId");
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(p => p.UserAccountId).OnDelete(DeleteBehavior.Restrict);

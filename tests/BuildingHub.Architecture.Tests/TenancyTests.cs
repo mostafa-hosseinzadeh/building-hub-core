@@ -31,6 +31,11 @@ public sealed class TenancyTests
         [typeof(IdentityUserToken<long>)] = "part of the central account",
         [typeof(AccessCode)] = "codes of central accounts; replaced in step T.3",
         [typeof(DataProtectionKey)] = "the app's own keys",
+        [typeof(OneTimeLink)] = "links of central accounts",
+        [typeof(BuildingHub.Domain.Messaging.MessengerAccount)] = "the platform bot's links to verified persons, who are central (ADR 0021)",
+        [typeof(BuildingHub.Domain.Messaging.ReceivedUpdate)] = "updates reach the platform bot before any building is known",
+        [typeof(BuildingHub.Domain.Messaging.Conversation)] = "a chat with the platform bot belongs to no building",
+        [typeof(BuildingHub.Domain.Messaging.OutboundMessage)] = "notices to chats of the platform bot",
         [typeof(RoleAssignment)] = "platform roles have no building; building roles carry it (CK_RoleAssignment_Tenant)",
         [typeof(AuditEvent)] = "one chain per building and one for the platform, which has no building",
     };

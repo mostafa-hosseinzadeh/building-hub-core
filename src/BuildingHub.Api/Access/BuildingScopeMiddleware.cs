@@ -3,6 +3,7 @@ using System.Security.Claims;
 using BuildingHub.Api.Endpoints;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Domain.Access;
@@ -34,7 +35,9 @@ internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly)
 /// exist (AC-4); the administrator enters every building, read-only (FR-5, AC-12);</item>
 /// <item>a suspended building answers its members 403 <c>tenancy.building_suspended</c> (FR-10);</item>
 /// <item>in an archived building, and for the administrator without a role in the building, every POST answers 403
-/// <c>tenancy.building_read_only</c> (FR-5, FR-10).</item>
+/// <c>tenancy.building_read_only</c> (FR-5, FR-10);</item>
+/// <item>an account whose mobile is not verified, once the platform bot is set up, answers 409
+/// <c>tenancy.verification_required</c>: it verifies in the bot before it sees any building (ADR 0021 point 2).</item>
 /// </list>
 /// The user's roles in the building are added for this request only, so the role policies apply per building.
 /// Anonymous requests pass through, and authorization answers them with 401.
@@ -43,7 +46,14 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
 {
     public const string RouteParameter = "route";
 
-    public async Task InvokeAsync(HttpContext context, IAppDb db, TenantScope scope, UserRoles roles, IOptions<IdentityOptions> identity, IProblemDetailsService problems)
+    public async Task InvokeAsync(
+        HttpContext context,
+        IAppDb db,
+        TenantScope scope,
+        UserRoles roles,
+        MobileVerification verification,
+        IOptions<IdentityOptions> identity,
+        IProblemDetailsService problems)
     {
         if (context.GetEndpoint()?.Metadata.GetMetadata<BuildingScopeMetadata>() is null)
         {
@@ -81,6 +91,12 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         if (held.Count == 0 && !administrator)
         {
             await RefuseAsync(context, problems, StatusCodes.Status404NotFound, ErrorCodes.TenantBuildingNotFound, "No such building.");
+            return;
+        }
+
+        if (await verification.IsRequiredAsync(userId, context.RequestAborted))
+        {
+            await RefuseAsync(context, problems, StatusCodes.Status409Conflict, ErrorCodes.VerificationRequired, "Verify your mobile in the platform bot first.");
             return;
         }
 

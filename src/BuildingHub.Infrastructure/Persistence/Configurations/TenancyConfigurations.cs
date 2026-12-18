@@ -56,6 +56,10 @@ internal sealed class PlatformSettingsConfiguration : IEntityTypeConfiguration<P
         entity.MapEnumAsText(s => s.BotMessenger, nameof(PlatformSettings.BotMessenger));
         entity.Property(s => s.BotUserName).HasMaxLength(PlatformSettings.BotUserNameMaxLength);
         entity.Ignore(s => s.BotLink);
+        entity.Ignore(s => s.BotConfigured);
+        entity.Property(s => s.BotTokenProtected).HasMaxLength(2000);
+        entity.Property(s => s.BotProxyProtected).HasMaxLength(2000);
+        entity.Property(s => s.BotWebhookSecretProtected).HasMaxLength(2000);
 
         // One row, created by the migration.
         entity.ToTable(t => t.HasCheckConstraint("CK_PlatformSettings_Single", "\"Id\" = 1"));

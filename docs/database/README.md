@@ -22,11 +22,11 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 | Concurrency | `xmin` mapped as row version on mutable aggregates (`rowversion` on SQL Server) |
 | Enums | `text` with `CHECK` constraint listing allowed values |
 | Files | Metadata only in `Files.StoredFile`; content in file storage (DATA-05) |
-| Identity tables | ASP.NET Core Identity user tables in schema `Access`: `UserAccount`, `UserClaim`, `UserLogin`, `UserToken`. Identity role tables are not used; roles come from `RoleAssignment`, `ManagementTerm` and tenures. Phone numbers are required, in international form and unique (the main identity, R-0003 FR-8); `PasswordHash` is null for bot-only accounts. |
+| Identity tables | ASP.NET Core Identity user tables in schema `Access`: `UserAccount`, `UserClaim`, `UserLogin`, `UserToken`. Identity role tables are not used; roles come from `RoleAssignment`, `ManagementTerm` and tenures. Phone numbers are required, in international form and unique among accounts that verified them (`PhoneNumberConfirmed`; the main identity, R-0003 FR-8): after a number moved to another messenger account the old account keeps its phone unverified (ADR 0021 point 7), and the filter is engine-specific; `PasswordHash` is null for bot-only accounts. |
 
 ## Main tables
 
-Every table of a building's data carries `TenantId` (ADR 0020); the central tables are `Tenancy.Tenant`, the account tables, `Access.AccessCode`, `System.DataProtectionKey`, and `Access.RoleAssignment` and `Audit.AuditEvent`, whose `TenantId` is null for the platform. An architecture test keeps this classification complete.
+Every table of a building's data carries `TenantId` (ADR 0020); the central tables are `Tenancy.Tenant`, the account tables, `Access.AccessCode`, `Access.OneTimeLink`, the `Messaging` tables, `System.DataProtectionKey`, and `Access.RoleAssignment` and `Audit.AuditEvent`, whose `TenantId` is null for the platform. An architecture test keeps this classification complete.
 
 | Schema.Table | Key columns |
 | --- | --- |
@@ -35,7 +35,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021), PendingPersonId (a verified person who accepted under another name and waits for the manager's confirmation, unique per building, nullable) |
-| `Identity.Person` (central) | Mobile (verified, unique), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual) |
+| `Identity.Person` (central) | Mobile (verified, unique when given; null after the number moved, with MobileReleasedAt, `CK_Person_Mobile`), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual) |
 | `Tenancy.Membership` | UserId (unique per building), Status (Invited, Active, Declined, Removed): every account but the administrator needs an active membership to enter the building (ADR 0021) |
 | `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
@@ -46,6 +46,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building) |
 | `Access.RoleAssignment` | UserId (the administrator, platform), PartyId (the auditor, a record of the building), Role, FromDate, ToDate |
 | `Access.AccessCode` | UserId, Purpose (PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
+| `Access.OneTimeLink` | UserId, Purpose (SignIn, PasswordReset, Connect), TokenHash (SHA-256, unique), ExpiresAt (15 minutes), UsedAt, RevokedAt; the row version stops a second use |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` | DecisionDate, Source, Title, Notes |
 | `Rules.Rule` / `Rules.RuleVersion` | Key, Category / RuleId, DecisionId, EffectiveFrom, EffectiveTo, TextFa, TextEn, Settings (jsonb), IsLocked |
@@ -69,13 +70,11 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Audit.AuditEvent` | OccurredAt, UserId, ActingRole, Channel (Web, Telegram, Bale, …), Action, EntityType, EntityId, Changes (`json`, not `jsonb`, so the hashed text is kept exactly), CorrelationId, PreviousHash, Hash |
 | `Importing.ImportBatch` / `ImportSheet` / `ImportRow` / `ImportIssue` | status, auditor approval / sheet name / raw values (jsonb) / severity, code, column |
 | `System.JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | as named; `JobLease` also keeps NextDueAt and Checkpoint (ADR 0017) |
-| `Messaging.MessengerLink` | UserAccountId, Provider, ExternalUserId, ChatId, VerifiedPhone, HandleSnapshot, Method (SharedContact, LinkCode), LinkedAt, SuspendedAt, RevokedAt, RevokedBy; unique (Provider, ExternalUserId) among active links |
-| `Messaging.RecordedHandle` | PersonId, Provider, Handle (a hint the manager edits; never used to identify) |
-| `Messaging.LinkCode` | UserAccountId, CodeHash, ExpiresAt, UsedAt |
-| `Messaging.Conversation` | MessengerLinkId or (Provider, ExternalUserId), Flow, Step, Data, StepUpAt, ExpiresAt |
-| `Messaging.InboundUpdate` | Provider, UpdateId (unique together), ReceivedAt; kept 7 days |
-| `Messaging.OutboundMessage` | Provider, ChatId, Kind, Payload, Status, Attempts, NextAttemptAt, SentAt |
-| `Messaging.NotificationPreference` | UserAccountId, Notification, Provider, IsEnabled |
+| `Messaging.MessengerAccount` (central, step T.3b) | Messenger, ProviderUserId, ChatId, PersonId (`Identity.Person`), VerifiedMobile, LinkedAt, EndedAt; one open link per messenger user and per person and messenger |
+| `Messaging.ReceivedUpdate` (central, step T.3b) | Messenger, UpdateId (the key), ReceivedAt; clean-up comes with the job runner (step 1.7) |
+| `Messaging.Conversation` (central, step T.3b) | Messenger, ChatId (the key), ProviderUserId, Step (Idle, AwaitingFirstName, AwaitingLastName), ProvedMobile, FirstName, ConnectUserId, UpdatedAt; a step starts over after 30 minutes |
+| `Messaging.OutboundMessage` (central, step T.3b) | Messenger, ChatId, Text (cleared once sent or failed; never a link), Status (Pending, Sent, Failed), Attempts, NextAttemptAt, SentAt, LastError |
+| `Messaging.RecordedHandle`, `Messaging.LinkCode`, `Messaging.NotificationPreference` (M4B) | as planned in ADR 0018: handles as hints, link codes, notification choices |
 | `System.DataProtectionKey` | FriendlyName, Xml (the ASP.NET Core Data Protection key ring for cookies and tokens) |
 
 ## Integrity enforced in the database

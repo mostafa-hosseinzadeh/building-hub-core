@@ -15,6 +15,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__BuildingHub: Host=postgres;Database=buildinghub_dev;Username=buildinghub;Password=buildinghub-dev-only
       App__PublicBaseUrl: http://localhost:8085
+      Messaging__Polling: "true"
       Email__From: BuildingHub <noreply@buildinghub.test>
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"

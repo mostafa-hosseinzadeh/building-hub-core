@@ -494,4 +494,15 @@
   <data name="Error.identity.mobile_already_verified" xml:space="preserve"><value>A verified person already holds this mobile number.</value></data>
   <data name="Error.identity.account_already_verified" xml:space="preserve"><value>This account's mobile is already verified.</value></data>
   <data name="Error.parties.same_mobile" xml:space="preserve"><value>This is the number the record already has.</value></data>
+  <data name="LinkSignInTitle" xml:space="preserve"><value>Sign in from the bot</value></data>
+  <data name="LinkSignInText" xml:space="preserve"><value>This link from the platform bot signs you in once, within 15 minutes of asking for it.</value></data>
+  <data name="LinkSignInButton" xml:space="preserve"><value>Sign in</value></data>
+  <data name="LinkResetTitle" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="LinkAskBot" xml:space="preserve"><value>Ask the bot for a new link.</value></data>
+  <data name="VerifyMobileTitle" xml:space="preserve"><value>Verify your mobile</value></data>
+  <data name="VerifyMobileText" xml:space="preserve"><value>Before you can open a building, verify your mobile number in the platform bot: open the bot from here and share your contact with its button.</value></data>
+  <data name="OpenBot" xml:space="preserve"><value>Open the bot</value></data>
+  <data name="Error.access.link_invalid" xml:space="preserve"><value>This link is used, expired or wrong. Ask the bot for a new one.</value></data>
+  <data name="Error.access.link_totp_account" xml:space="preserve"><value>Your account uses an authenticator code. Sign in with your password and the code.</value></data>
+  <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>The platform bot is not set up yet.</value></data>
 </root>

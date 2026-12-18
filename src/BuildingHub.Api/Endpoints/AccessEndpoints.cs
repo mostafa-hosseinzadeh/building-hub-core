@@ -6,6 +6,7 @@ using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Errors;
@@ -84,6 +85,7 @@ internal static class AccessEndpoints
         PasswordResetEmails resetEmails,
         UserRoles userRoles,
         Installation installation,
+        MobileVerification verification,
         IConfiguration configuration,
         CancellationToken cancellationToken)
     {
@@ -111,7 +113,9 @@ internal static class AccessEndpoints
             setupRequired,
             token,
             AccountEndpoints.Preferences(account),
-            resetEmails.IsAvailable));
+            resetEmails.IsAvailable,
+            await verification.IsRequiredAsync(account.Id, cancellationToken),
+            await verification.BotLinkAsync(cancellationToken)));
     }
 
     private static async Task<IResult> LoginAsync(

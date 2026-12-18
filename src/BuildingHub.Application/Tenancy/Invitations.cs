@@ -124,6 +124,13 @@ public sealed class Invitations(IAppDb db, Memberships memberships, AuditLog aud
     /// <summary>The open invitations of the person, or the one of <paramref name="partyId"/>.</summary>
     private async Task<IReadOnlyList<InvitationItem>> OpenAsync(VerifiedPerson person, long userId, long? partyId, CancellationToken cancellationToken)
     {
+        // A person whose number moved holds no verified mobile, so no record invites them (ADR 0021 point 7). Without
+        // this check, comparing with a null mobile would match the records that have none.
+        if (person.Mobile is null)
+        {
+            return [];
+        }
+
         var closed = db.Memberships.IgnoreQueryFilters().Where(m => m.UserId == userId && Closed.Contains(m.Status)).Select(m => m.TenantId);
         var linked = db.Parties.IgnoreQueryFilters().Where(p => p.PersonId == person.Id).Select(p => p.TenantId);
         var query = db.Parties.IgnoreQueryFilters().AsNoTracking()

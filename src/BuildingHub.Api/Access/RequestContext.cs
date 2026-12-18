@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using BuildingHub.Api.Hosting;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Messaging;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
 
@@ -9,15 +10,22 @@ namespace BuildingHub.Api.Access;
 /// <summary>Marks the roles an endpoint is used as, in order of preference, for the acting role of audit events.</summary>
 internal sealed record ActingRolesMetadata(IReadOnlyList<Role> Roles);
 
-internal sealed class RequestContext(IHttpContextAccessor accessor) : IRequestContext
+/// <summary>The HTTP user, or during a bot update the verified person behind the messenger user (<see cref="BotActor"/>).</summary>
+internal sealed class RequestContext(IHttpContextAccessor accessor, BotActor bot) : IRequestContext
 {
-    public long? UserId =>
-        long.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+    public long? UserId => bot.Active
+        ? bot.UserId
+        : long.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
     public Role? ActingRole
     {
         get
         {
+            if (bot.Active)
+            {
+                return null;
+            }
+
             var context = accessor.HttpContext;
             var roles = context?.GetEndpoint()?.Metadata.GetMetadata<ActingRolesMetadata>()?.Roles ?? [];
             foreach (var role in roles)
@@ -33,10 +41,11 @@ internal sealed class RequestContext(IHttpContextAccessor accessor) : IRequestCo
     }
 
     /// <summary>The web, or the system for server commands, which run without a request.</summary>
-    public AuditChannel Channel => accessor.HttpContext is null ? AuditChannel.System : AuditChannel.Web;
+    public AuditChannel Channel => bot.Active ? bot.Channel : accessor.HttpContext is null ? AuditChannel.System : AuditChannel.Web;
 
-    public IReadOnlySet<Role> Roles =>
-        accessor.HttpContext?.User.FindAll(ClaimTypes.Role)
+    public IReadOnlySet<Role> Roles => bot.Active
+        ? new HashSet<Role>()
+        : accessor.HttpContext?.User.FindAll(ClaimTypes.Role)
             .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
             .OfType<Role>()
             .ToHashSet() ?? [];

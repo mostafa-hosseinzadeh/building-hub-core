@@ -1,0 +1,68 @@
+@page "/link/sign-in"
+@layout PublicLayout
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Messaging
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BrowserPage Browser
+@inject NavigationManager Navigation
+
+@* The page of the bot's one-time sign-in link (R-0021 FR-15). The token is in the fragment (#token=…), which the
+   browser never sends to the server or its logs. The person presses the button, so a link preview that opens the page
+   cannot use the link up. *@
+<PageTitle>@L["LinkSignInTitle"]</PageTitle>
+
+<section class="card">
+  <h1>@L["LinkSignInTitle"]</h1>
+  @if (_ready && _token is null)
+  {
+    <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Error">@L["Error.access.link_invalid"]</FluentMessageBar></div>
+  }
+  else if (_ready)
+  {
+    <p>@L["LinkSignInText"]</p>
+    <ProblemBar Problem="_problem" />
+    <div class="actions">
+      <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy || _problem is not null" OnClick="SignInAsync">@L["LinkSignInButton"]</FluentButton>
+    </div>
+  }
+</section>
+
+@code {
+    private string? _token;
+    private bool _ready;
+    private bool _busy;
+    private ApiProblem? _problem;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _token = LinkFragment.Token(await Browser.GetFragmentAsync());
+        _ready = true;
+        StateHasChanged();
+    }
+
+    private async Task SignInAsync()
+    {
+        if (_busy || _token is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.SignInWithLinkAsync(new SignInLinkRequest(_token));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } login)
+        {
+            Navigation.NavigateTo(login.Outcome == LoginOutcome.TotpEnrolmentRequired ? "account/totp" : "", forceLoad: true);
+        }
+    }
+}

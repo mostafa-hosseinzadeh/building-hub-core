@@ -60,7 +60,9 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `App__TotpIssuer` | `BuildingHub` | Name shown in authenticator apps |
 | `Proxy__KnownNetworks__N` | loopback and `172.16.0.0/12` | Proxies whose `X-Forwarded-For` is trusted |
 | `App__ErrorTypeBaseUrl` | `https://buildinghub.example/errors` | Base of the `type` URL in error responses |
-| `App__PublicBaseUrl` | — | Used for QR links and email links; password reset by email needs it (R-0003 FR-5) |
+| `App__PublicBaseUrl` | — | Used for QR links, email links and the bot's sign-in and reset links; password reset by email needs it (R-0003 FR-5), and the bot's webhook needs it with HTTPS |
+| `Messaging__Polling` | `false` | The platform bot polls the messenger instead of receiving a webhook: for the container profile and development, where the messenger cannot reach the server (ADR 0018) |
+| `Messaging__OutboxIntervalSeconds` | `5` | How often the bot's outbox is sent; `0` turns the worker off |
 | `App__SourceCodeUrl` | repository URL | Footer link with the release tag (AGPL) |
 | `FeatureManagement__*` | per flag | Feature flags |
 | `Build__RegistryMirror` | empty | Optional mirror for base images (build argument) |

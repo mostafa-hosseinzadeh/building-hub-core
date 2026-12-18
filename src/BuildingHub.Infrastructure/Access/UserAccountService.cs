@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Infrastructure.Access;
 
-public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvider clock) : IUserAccounts
+public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvider clock, BuildingHub.Application.Common.IAppDb db) : IUserAccounts
 {
     public async Task<Result<long>> CreateAsync(NewAccount account, CancellationToken cancellationToken)
     {
@@ -27,7 +27,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
     public async Task<Result<long>> CreateVerifiedAsync(string displayName, string phone, CancellationToken cancellationToken)
     {
         var errors = new List<DomainError>();
-        var user = await BuildAsync(displayName, phone, null, null, errors, cancellationToken);
+        var user = await BuildAsync(displayName, phone, null, null, errors, cancellationToken, verified: true);
         if (errors.Count > 0)
         {
             return Result.Failure<long>(errors);
@@ -76,7 +76,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
     {
         var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
         var errors = new List<DomainError>();
-        var normalized = await CheckPhoneAsync(phone, userId, errors, cancellationToken);
+        var normalized = await CheckPhoneAsync(phone, userId, errors, cancellationToken, verified: true);
         var display = TextRules.RequiredText(displayName, AccountRules.DisplayNameMaxLength, "displayName", errors);
         if (errors.Count > 0)
         {
@@ -89,6 +89,13 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         // A verification change ends the account's sessions (ADR 0021 point 11); the new stamp also saves the above.
         Succeeded(await users.UpdateSecurityStampAsync(user));
         return true;
+    }
+
+    public async Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        user.PhoneNumberConfirmed = false;
+        Succeeded(await users.UpdateSecurityStampAsync(user));
     }
 
     public async Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken)
@@ -148,7 +155,9 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         var phone = AccountRules.NormalizePhone(text);
         if (phone is not null && !text.Any(char.IsAsciiLetter))
         {
-            return await users.Users.SingleOrDefaultAsync(u => u.PhoneNumber == phone, cancellationToken);
+            // After a number move two accounts may hold the phone: the one that verified it signs in with it (ADR 0021
+            // point 7); the other signs in with its user name.
+            return await users.Users.Where(u => u.PhoneNumber == phone).OrderByDescending(u => u.PhoneNumberConfirmed).FirstOrDefaultAsync(cancellationToken);
         }
 
         return await users.FindByNameAsync(text.ToLowerInvariant());
@@ -160,7 +169,8 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         string? email,
         string? userName,
         List<DomainError> errors,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool verified = false)
     {
         var name = string.IsNullOrWhiteSpace(userName) ? null : userName.Trim().ToLowerInvariant();
         if (name is not null)
@@ -176,7 +186,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         }
 
         var display = TextRules.RequiredText(displayName, AccountRules.DisplayNameMaxLength, "displayName", errors);
-        var normalizedPhone = await CheckPhoneAsync(phone, null, errors, cancellationToken);
+        var normalizedPhone = await CheckPhoneAsync(phone, null, errors, cancellationToken, verified);
 
         var mail = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         if (mail is not null && !AccountRules.IsPlausibleEmail(mail))
@@ -194,7 +204,14 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         };
     }
 
-    private async Task<string?> CheckPhoneAsync(string? phone, long? exceptUserId, List<DomainError> errors, CancellationToken cancellationToken)
+    /// <summary>A phone is taken when another account has it. Only a verification may take the phone of an account
+    /// that lost it in a number move: one whose verified person no longer holds a mobile (ADR 0021 point 7).</summary>
+    private async Task<string?> CheckPhoneAsync(
+        string? phone,
+        long? exceptUserId,
+        List<DomainError> errors,
+        CancellationToken cancellationToken,
+        bool verified = false)
     {
         if (string.IsNullOrWhiteSpace(phone))
         {
@@ -207,7 +224,10 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         {
             errors.Add(new DomainError(AccessErrors.InvalidFormat, "phone"));
         }
-        else if (await users.Users.AnyAsync(u => u.PhoneNumber == normalized && u.Id != exceptUserId, cancellationToken))
+        else if (await users.Users.AnyAsync(
+            u => u.PhoneNumber == normalized && u.Id != exceptUserId
+                && (u.PhoneNumberConfirmed || !verified || !db.VerifiedPersons.Any(p => p.UserAccountId == u.Id && p.Mobile == null)),
+            cancellationToken))
         {
             errors.Add(new DomainError(AccessErrors.PhoneTaken, "phone"));
         }
@@ -221,6 +241,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.UserName,
         user.PhoneNumber ?? "",
         user.Email,
+        user.PhoneNumberConfirmed,
         user.PasswordHash is not null,
         user.TwoFactorEnabled,
         user.LockoutEnd > clock.GetUtcNow(),

@@ -24,13 +24,16 @@ public sealed class VerifiedPerson : TrackedEntity
 {
     private VerifiedPerson()
     {
-        Mobile = "";
         FirstName = "";
         LastName = "";
     }
 
-    /// <summary>In the normalised form of <see cref="AccountRules.NormalizePhone"/>.</summary>
-    public string Mobile { get; private set; }
+    /// <summary>In the normalised form of <see cref="AccountRules.NormalizePhone"/>; null after the number moved to
+    /// another messenger account, until the person verifies a new one (ADR 0021 point 7).</summary>
+    public string? Mobile { get; private set; }
+
+    /// <summary>When the mobile was last taken away by a number move; null while it is verified.</summary>
+    public DateTimeOffset? MobileReleasedAt { get; private set; }
 
     public string FirstName { get; private set; }
 
@@ -75,6 +78,24 @@ public sealed class VerifiedPerson : TrackedEntity
     }
 
     public void AttachAccount(long userAccountId) => UserAccountId = userAccountId;
+
+    /// <summary>The number moved to another messenger account: this person keeps their account, links and
+    /// memberships, but no longer holds a verified mobile (ADR 0021 point 7).</summary>
+    public void ReleaseMobile(DateTimeOffset now)
+    {
+        Mobile = null;
+        MobileReleasedAt = now;
+    }
+
+    /// <summary>The person proved <paramref name="mobile"/> (normalised) in the bot: after a move, or through the
+    /// messenger's own change of number on the same messenger account.</summary>
+    public void VerifyMobile(string mobile, DateTimeOffset now, VerificationMethod method)
+    {
+        Mobile = mobile;
+        MobileReleasedAt = null;
+        VerifiedAt = now;
+        Method = method;
+    }
 }
 
 public static class IdentityErrors

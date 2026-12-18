@@ -13,7 +13,8 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         entity.Property(u => u.DisplayName).HasMaxLength(AccountRules.DisplayNameMaxLength).IsRequired();
         // The phone number is the main identity and a login name: required and unique (R-0003 FR-8).
         entity.Property(u => u.PhoneNumber).HasMaxLength(AccountRules.PhoneMaxLength).IsRequired();
-        entity.HasIndex(u => u.PhoneNumber).IsUnique();
+        // Unique among accounts that verified it, with an engine-specific filter set in BuildingHubDbContext: after a
+        // number move the old account keeps the phone unverified (ADR 0021 point 7).
         entity.ToTable(t => t.HasCheckConstraint("CK_UserAccount_PhoneNumber", "\"PhoneNumber\" LIKE '+%'"));
         entity.MapNullableEnumAsText(u => u.PreferredLanguage, nameof(UserAccount.PreferredLanguage));
         entity.MapNullableEnumAsText(u => u.PreferredCurrencyUnit, nameof(UserAccount.PreferredCurrencyUnit));
@@ -75,5 +76,20 @@ internal sealed class AccessCodeConfiguration : IEntityTypeConfiguration<AccessC
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(c => c.UserId).HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
         entity.Ignore(c => c.IsOpen);
+    }
+}
+
+internal sealed class OneTimeLinkConfiguration : IEntityTypeConfiguration<OneTimeLink>
+{
+    public void Configure(EntityTypeBuilder<OneTimeLink> entity)
+    {
+        entity.ToTable("OneTimeLink", "Access");
+        entity.MapTracked();
+        entity.MapEnumAsText(l => l.Purpose, nameof(OneTimeLink.Purpose));
+        entity.Property(l => l.TokenHash).HasMaxLength(64).IsFixedLength().IsRequired();
+        entity.HasIndex(l => l.TokenHash).IsUnique();
+        entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+        entity.HasIndex(l => l.UserId).HasFilter("\"UsedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+        entity.Ignore(l => l.IsOpen);
     }
 }
