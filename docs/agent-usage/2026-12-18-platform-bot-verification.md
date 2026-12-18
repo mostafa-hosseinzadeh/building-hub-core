@@ -6,7 +6,7 @@ request.
 
 ```text
 Usage:
-  Task: R-0021 FR-15, R-0023 / M1T step T.3b · Pull request: see the branch · Type: feature · Size: not planned (the plan predates AGT-13) → L
+  Task: R-0021 FR-15, R-0023 / M1T step T.3b · Pull request: #18 · Type: feature · Size: not planned (the plan predates AGT-13) → L
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: four questions to the owner (spike, split, token store, schema),
          live spike with the owner on a Bale test bot, implementation, migrations on both engines, tests, docs
