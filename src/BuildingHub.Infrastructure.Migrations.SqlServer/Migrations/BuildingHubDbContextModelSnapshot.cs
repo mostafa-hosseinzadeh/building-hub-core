@@ -2086,6 +2086,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("ReadOnlyUntil")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Route")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
@@ -2098,6 +2101,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<string>("StatusReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()

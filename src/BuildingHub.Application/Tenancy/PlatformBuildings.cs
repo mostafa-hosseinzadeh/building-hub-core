@@ -92,14 +92,35 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             tenant.StatusReason,
             tenant.ArchivedAt,
             tenant.DeleteAfter,
-            [.. routes.Select(r => new BuildingRouteItem(r.Route, r.Route == tenant.Route && r.RedirectRemovedAt == null, r.CreatedAt, r.RedirectRemovedAt))]);
+            [.. routes.Select(r => new BuildingRouteItem(r.Route, r.Route == tenant.Route && r.RedirectRemovedAt == null, r.CreatedAt, r.RedirectRemovedAt))],
+            tenant.SuspendedAt,
+            tenant.ReadOnlyUntil);
     }
 
-    /// <summary>Closes the building to its members until it is reactivated; nothing is deleted.</summary>
+    /// <summary>Makes the building read-only for its members for the read-only period, then closes it to them until it
+    /// is reactivated; nothing is deleted.</summary>
     public Task<Result<PlatformBuildingDetails>> SuspendAsync(long tenantId, SuspendBuildingRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return ChangeStatusAsync(tenantId, "tenancy.building_suspended", t => t.Suspend(input.Reason), t => new { t.StatusReason }, cancellationToken);
+        var now = clock.GetUtcNow();
+        return ChangeStatusAsync(
+            tenantId,
+            "tenancy.building_suspended",
+            t => t.Suspend(input.Reason, input.ReadOnlyDays, now),
+            t => new { t.StatusReason, t.ReadOnlyUntil },
+            cancellationToken);
+    }
+
+    /// <summary>Changes a suspended building's read-only period, counted from the day it was suspended.</summary>
+    public Task<Result<PlatformBuildingDetails>> ChangeSuspensionPeriodAsync(long tenantId, SuspensionPeriodRequest input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return ChangeStatusAsync(
+            tenantId,
+            "tenancy.building_suspension_changed",
+            t => t.ChangeReadOnlyPeriod(input.ReadOnlyDays),
+            t => new { input.ReadOnlyDays, t.ReadOnlyUntil },
+            cancellationToken);
     }
 
     public Task<Result<PlatformBuildingDetails>> ReactivateAsync(long tenantId, CancellationToken cancellationToken) =>

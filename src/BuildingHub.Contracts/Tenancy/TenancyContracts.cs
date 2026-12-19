@@ -43,17 +43,25 @@ public sealed record PlatformBuildingSummary(
 /// <c>RedirectRemovedAt</c> is null (R-0023 FR-4).</summary>
 public sealed record BuildingRouteItem(string Route, bool Current, DateTimeOffset CreatedAt, DateTimeOffset? RedirectRemovedAt);
 
-/// <summary>One building for the administrator: the list's columns, the suspension reason, the archive dates and the
-/// route history, newest first.</summary>
+/// <summary>One building for the administrator: the list's columns, the suspension reason and dates, the archive dates
+/// and the route history, newest first. A suspended building is read-only for its members until
+/// <c>ReadOnlyUntil</c>, then closed to them (R-0023 FR-10).</summary>
 public sealed record PlatformBuildingDetails(
     PlatformBuildingSummary Building,
     string? StatusReason,
     DateTimeOffset? ArchivedAt,
     DateTimeOffset? DeleteAfter,
-    IReadOnlyList<BuildingRouteItem> Routes);
+    IReadOnlyList<BuildingRouteItem> Routes,
+    DateTimeOffset? SuspendedAt = null,
+    DateTimeOffset? ReadOnlyUntil = null);
 
-/// <summary>Suspends a building (R-0023 FR-10); the reason is shown to its manager.</summary>
-public sealed record SuspendBuildingRequest(string Reason);
+/// <summary>Suspends a building (R-0023 FR-10); the reason is shown to its members. The building stays read-only for
+/// its members for <c>ReadOnlyDays</c> days, 0 to 365 (30 when null; 0 closes it at once), then is closed to them.</summary>
+public sealed record SuspendBuildingRequest(string Reason, int? ReadOnlyDays = null);
+
+/// <summary>Changes how long a suspended building stays read-only, 0 to 365 days counted from the day it was
+/// suspended (R-0023 FR-10).</summary>
+public sealed record SuspensionPeriodRequest(int ReadOnlyDays);
 
 /// <summary>Archives a building (R-0023 FR-10); it is deleted after 1, 2 or 5 years.</summary>
 public sealed record ArchiveBuildingRequest(int RetentionYears);

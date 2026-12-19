@@ -6,7 +6,7 @@ namespace BuildingHub.Web.Client.Api;
 /// A refused or failed call: the RFC 9457 problem the server sent (status, stable <c>code</c>, field errors and the
 /// correlation ID), or a client-side failure with status 0 (<see cref="ClientCodes"/>).
 /// </summary>
-public sealed record ApiProblem(int Status, string Code, IReadOnlyList<FieldError> Errors, string? CorrelationId)
+public sealed record ApiProblem(int Status, string Code, IReadOnlyList<FieldError> Errors, string? CorrelationId, string? Reason = null)
 {
     public static ApiProblem Client(string code) => new(0, code, [], null);
 

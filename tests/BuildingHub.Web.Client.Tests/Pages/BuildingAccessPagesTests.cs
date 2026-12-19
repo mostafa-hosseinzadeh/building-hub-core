@@ -108,4 +108,39 @@ public sealed class BuildingAccessPagesTests() : ClientTestContext("en")
         Assert.Contains("This building is archived", banner.Markup, StringComparison.Ordinal);
         Assert.False(session.CanChange(Role.Manager));
     }
+
+    [Fact]
+    public async Task A_suspended_building_in_its_read_only_period_shows_until_when_and_why()
+    {
+        await SignInAsync(2, Role.Manager);
+        var until = new DateTimeOffset(2027, 1, 18, 8, 0, 0, TimeSpan.Zero);
+        Api.Json(
+            $"GET buildings/{SampleRoute}/access/session",
+            new BuildingSessionResponse(SampleRoute, "Sample Tower", [Role.Manager], BuildingStatus.Suspended, ReadOnly: true, StatusReason: "Unpaid hosting", ReadOnlyUntil: until));
+        var session = Services.GetRequiredService<SessionState>();
+        session.Leave();
+        await session.EnterAsync(SampleRoute, Xunit.TestContext.Current.CancellationToken);
+
+        var banner = Render<BuildingBanner>();
+
+        Assert.Contains("it is read-only until", banner.Markup, StringComparison.Ordinal);
+        Assert.Contains("Reason: Unpaid hosting", banner.Markup, StringComparison.Ordinal);
+        Assert.False(session.CanChange(Role.Manager));
+    }
+
+    [Fact]
+    public async Task A_closed_suspended_building_keeps_the_reason_for_its_members()
+    {
+        await SignInAsync(2, Role.Manager);
+        Api.Json(
+            $"GET buildings/{SampleRoute}/access/session",
+            new { code = "tenancy.building_suspended", reason = "Unpaid hosting" },
+            System.Net.HttpStatusCode.Forbidden);
+        var session = Services.GetRequiredService<SessionState>();
+        session.Leave();
+
+        Assert.False(await session.EnterAsync(SampleRoute, Xunit.TestContext.Current.CancellationToken));
+
+        Assert.Equal(("tenancy.building_suspended", "Unpaid hosting"), (session.LoadProblem?.Code, session.LoadProblem?.Reason));
+    }
 }

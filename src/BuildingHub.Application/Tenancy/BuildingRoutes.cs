@@ -45,7 +45,7 @@ public sealed class BuildingRoutes(IAppDb db, AuditLog audit, TenantScope scope,
                     return new DomainError(TenantErrors.BuildingSuspended);
                 }
 
-                if (tenant.IsReadOnly)
+                if (tenant.IsReadOnlyAt(clock.GetUtcNow()))
                 {
                     return new DomainError(TenantErrors.BuildingReadOnly);
                 }

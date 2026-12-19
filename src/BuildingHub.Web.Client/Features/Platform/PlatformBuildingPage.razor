@@ -1,5 +1,6 @@
 @page "/platform/buildings/{Id:long}"
 @using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Errors
 @using BuildingHub.Contracts.Tenancy
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
@@ -10,7 +11,8 @@
 @inject BuildingHub.Web.Client.Session.BrowserPage Browser
 
 @* One building for the administrator (R-0023 FR-4, FR-9, FR-10), from prototypes/m1t/buildings.html, details:
-   its facts, suspension with a reason shown to the manager, reactivation, archiving with a retention of 1, 2 or 5
+   its facts, suspension with a reason shown to the members and a read-only period (30 days unless changed, also
+   later), reactivation, archiving with a retention of 1, 2 or 5
    years, and the routes it held, whose redirects the administrator removes. The route itself changes only on the
    manager's ticket (FR-4), on the ticket's page. The administrator opens the building read-only (FR-5). Each action
    is audited in the building's own chain. *@
@@ -46,6 +48,14 @@
             {
               <dt>@L["SuspensionReason"]</dt><dd>@reason</dd>
             }
+            @if (details.SuspendedAt is { } suspendedAt)
+            {
+              <dt>@L["SuspendedAt"]</dt><dd>@DateText.Format(suspendedAt, null)</dd>
+            }
+            @if (details.ReadOnlyUntil is { } until)
+            {
+              <dt>@(until > DateTimeOffset.UtcNow ? L["ReadOnlyUntil"] : L["ClosedSince"])</dt><dd>@DateText.Format(until, null)</dd>
+            }
             @if (details.ArchivedAt is { } archivedAt)
             {
               <dt>@L["ArchivedAt"]</dt><dd>@DateText.Format(archivedAt, null)</dd>
@@ -72,6 +82,10 @@
             else
             {
               <FluentButton OnClick="ReactivateAsync" Loading="_busy" Disabled="_busy">@L["Reactivate"]</FluentButton>
+            }
+            @if (building.Status == BuildingStatus.Suspended)
+            {
+              <FluentButton OnClick="OpenPeriod" Disabled="_busy">@L["ChangeReadOnlyPeriod"]</FluentButton>
             }
             @if (building.Status != BuildingStatus.Archived)
             {
@@ -139,10 +153,25 @@
           <ProblemBar Problem="_dialogProblem" />
           <TextField Label="@L["SuspensionReasonLabel"]" @bind-Value="_reason" Required="true" Id="suspend-reason"
                      Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_dialogProblem, "reason", L))" />
+          <TextField Label="@L["ReadOnlyDays"]" @bind-Value="_days" Required="true" Id="suspend-days" Ltr="true" InputMode="TextInputMode.Numeric"
+                     Hint="@L["ReadOnlyDaysHint"]" Error="@(ProblemText.Required(_tried, _days, L) ?? ProblemText.ForField(_dialogProblem, "readOnlyDays", L))" />
         </ChildContent>
         <Actions>
           <FluentButton OnClick="() => _suspendOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
           <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SuspendAsync" Loading="_busy" Disabled="_busy">@L["Suspend"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+
+      <ModalDialog Open="_periodOpen" Title="@L["ChangeReadOnlyPeriodTitle", building.Name]" OnClose="() => _periodOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["ChangeReadOnlyPeriodIntro"]</p>
+          <ProblemBar Problem="_dialogProblem" />
+          <TextField Label="@L["ReadOnlyDays"]" @bind-Value="_days" Required="true" Id="period-days" Ltr="true" InputMode="TextInputMode.Numeric"
+                     Hint="@L["ReadOnlyDaysHint"]" Error="@(ProblemText.Required(_tried, _days, L) ?? ProblemText.ForField(_dialogProblem, "readOnlyDays", L))" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _periodOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangePeriodAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
         </Actions>
       </ModalDialog>
 
@@ -163,16 +192,20 @@
 </RequireRole>
 
 @code {
+    private const int DefaultReadOnlyDays = 30;
+
     private static readonly int[] RetentionYears = [1, 2, 5];
 
     private PlatformBuildingDetails? _details;
     private string? _reason;
+    private string? _days;
     private int _years = 1;
     private string? _message;
     private bool _loading = true;
     private bool _busy;
     private bool _tried;
     private bool _suspendOpen;
+    private bool _periodOpen;
     private bool _archiveOpen;
     private ApiProblem? _loadProblem;
     private ApiProblem? _actionProblem;
@@ -191,20 +224,51 @@
         _details = result.Value ?? _details;
     }
 
-    private void OpenSuspend() => (_reason, _tried, _dialogProblem, _message, _suspendOpen) = (null, false, null, null, true);
+    private void OpenSuspend() =>
+        (_reason, _days, _tried, _dialogProblem, _message, _suspendOpen) = (null, NumberText.Format(DefaultReadOnlyDays), false, null, null, true);
+
+    private void OpenPeriod()
+    {
+        var days = _details is { SuspendedAt: { } since, ReadOnlyUntil: { } until } ? (int)Math.Round((until - since).TotalDays) : DefaultReadOnlyDays;
+        (_days, _tried, _dialogProblem, _message, _periodOpen) = (NumberText.Format(days), false, null, null, true);
+    }
+
+    /// <summary>The field's number, or a client-side problem when it is not one.</summary>
+    private int? ParseDays()
+    {
+        if (NumberText.TryParseInt(_days, out var days))
+        {
+            return days;
+        }
+
+        _dialogProblem = new ApiProblem(0, ErrorCodes.InvalidRequest, [new FieldError("readOnlyDays", ErrorCodes.InvalidFormat)], null);
+        return null;
+    }
 
     private void OpenArchive() => (_years, _dialogProblem, _message, _archiveOpen) = (1, null, null, true);
 
     private async Task SuspendAsync()
     {
         _tried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_reason))
+        if (_busy || string.IsNullOrWhiteSpace(_reason) || string.IsNullOrWhiteSpace(_days) || ParseDays() is not { } days)
         {
             return;
         }
 
-        await RunAsync(() => Api.SuspendBuildingAsync(Id, new SuspendBuildingRequest(_reason.Trim())), L["BuildingSuspended"], dialog: true);
+        await RunAsync(() => Api.SuspendBuildingAsync(Id, new SuspendBuildingRequest(_reason.Trim(), days)), L["BuildingSuspended"], dialog: true);
         _suspendOpen &= _dialogProblem is not null;
+    }
+
+    private async Task ChangePeriodAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_days) || ParseDays() is not { } days)
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.ChangeSuspensionPeriodAsync(Id, new SuspensionPeriodRequest(days)), L["ReadOnlyPeriodChanged"], dialog: true);
+        _periodOpen &= _dialogProblem is not null;
     }
 
     private async Task ArchiveAsync()

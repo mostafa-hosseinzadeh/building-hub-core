@@ -57,7 +57,7 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
     }
 
     [Fact]
-    public async Task Suspending_needs_a_reason_and_shows_it_afterwards()
+    public async Task Suspending_needs_a_reason_and_sends_the_read_only_period()
     {
         await SignInAsync(1, Role.Administrator);
         Api.Json("GET platform/buildings/1", Details(Tower))
@@ -70,12 +70,40 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
         Assert.Contains("Required.", page.Markup, StringComparison.Ordinal);
         Assert.Empty(Api.Posts("platform/buildings/1/suspend"));
 
-        await TypeAsync(page, "Reason (shown to the building's manager)", "Asked for in ticket 22");
+        Assert.Equal("30", page.Find("#suspend-days").GetAttribute("value"));
+        await TypeAsync(page, "Reason (shown to the building's members)", "Asked for in ticket 22");
+        await TypeAsync(page, "Read-only period (days)", "۱۰");
         await ClickAsync(page, "Suspend");
 
-        Assert.Contains("\"reason\":\"Asked for in ticket 22\"", Api.Posts("platform/buildings/1/suspend").Single().Body, StringComparison.Ordinal);
+        var body = Api.Posts("platform/buildings/1/suspend").Single().Body;
+        Assert.Contains("\"reason\":\"Asked for in ticket 22\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"readOnlyDays\":10", body, StringComparison.Ordinal);
         page.WaitForAssertion(() => Assert.Contains("The building is suspended.", page.Markup, StringComparison.Ordinal));
         Assert.Contains("Reactivate", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_read_only_period_of_a_suspended_building_is_changed()
+    {
+        await SignInAsync(1, Role.Administrator);
+        var since = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var suspended = Details(Tower with { Status = BuildingStatus.Suspended }, "Unpaid") with { SuspendedAt = since, ReadOnlyUntil = since.AddDays(30) };
+        Api.Json("GET platform/buildings/1", suspended)
+           .Json("POST platform/buildings/1/suspension", suspended with { ReadOnlyUntil = since.AddDays(45) });
+        var page = Render<PlatformBuildingPage>(p => p.Add(x => x.Id, 1L));
+        page.WaitForAssertion(() => Assert.Contains("Change read-only period", page.Markup, StringComparison.Ordinal));
+
+        await ClickAsync(page, "Change read-only period");
+        Assert.Equal("30", page.Find("#period-days").GetAttribute("value"));
+        await TypeAsync(page, "Read-only period (days)", "abc");
+        await ClickAsync(page, "Save");
+        Assert.Empty(Api.Posts("platform/buildings/1/suspension"));
+
+        await TypeAsync(page, "Read-only period (days)", "45");
+        await ClickAsync(page, "Save");
+
+        Assert.Contains("\"readOnlyDays\":45", Api.Posts("platform/buildings/1/suspension").Single().Body, StringComparison.Ordinal);
+        page.WaitForAssertion(() => Assert.Contains("The read-only period is changed.", page.Markup, StringComparison.Ordinal));
     }
 
     [Fact]

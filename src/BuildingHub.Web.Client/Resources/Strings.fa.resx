@@ -571,8 +571,8 @@
   <data name="RemoveRedirect" xml:space="preserve"><value>برداشتن هدایت</value></data>
   <data name="RedirectNote" xml:space="preserve"><value>تا هدایت برداشته نشود، نشانی پیشین به ساختمان دیگری داده نمی‌شود. با برداشتن هدایت، پیوندهای قدیمی دیگر کار نمی‌کنند.</value></data>
   <data name="SuspendTitle" xml:space="preserve"><value>تعلیق {0}</value></data>
-  <data name="SuspendIntro" xml:space="preserve"><value>اعضا تا فعال‌سازی دوباره نمی‌توانند وارد این ساختمان شوند و دلیلش را می‌بینند. چیزی پاک نمی‌شود. برای پرداخت‌نشدن اشتراک تعلیق لازم نیست: ساختمان پس از مهلت پرداخت خودبه‌خود فقط‌خواندنی می‌شود.</value></data>
-  <data name="SuspensionReasonLabel" xml:space="preserve"><value>دلیل (به مدیر ساختمان نشان داده می‌شود)</value></data>
+  <data name="SuspendIntro" xml:space="preserve"><value>اعضا در دورهٔ فقط‌خواندنی هنوز این ساختمان را می‌بینند ولی چیزی را تغییر نمی‌دهند؛ پس از آن تا فعال‌سازی دوباره نمی‌توانند وارد آن شوند. دلیل را می‌بینند. چیزی پاک نمی‌شود. برای پرداخت‌نشدن اشتراک تعلیق لازم نیست: ساختمان پس از مهلت پرداخت خودبه‌خود فقط‌خواندنی می‌شود.</value></data>
+  <data name="SuspensionReasonLabel" xml:space="preserve"><value>دلیل (به اعضای ساختمان نشان داده می‌شود)</value></data>
   <data name="ArchiveTitle" xml:space="preserve"><value>بایگانی {0}</value></data>
   <data name="ArchiveIntro" xml:space="preserve"><value>ساختمان برای اعضا فقط‌خواندنی می‌شود و پس از دورهٔ نگه‌داری پاک می‌شود. تا آن روز داده‌هایش خوانده و برون‌بری می‌شود.</value></data>
   <data name="RetentionPeriod" xml:space="preserve"><value>دورهٔ نگه‌داری</value></data>
@@ -658,4 +658,15 @@
   <data name="BotSave" xml:space="preserve"><value>ذخیرهٔ توکن و پراکسی</value></data>
   <data name="BuildingSuspendedTitle" xml:space="preserve"><value>این ساختمان معلق است</value></data>
   <data name="LoadFailedTitle" xml:space="preserve"><value>صفحه بارگذاری نشد</value></data>
+  <data name="ReadOnlyDays" xml:space="preserve"><value>دورهٔ فقط‌خواندنی (روز)</value></data>
+  <data name="ReadOnlyDaysHint" xml:space="preserve"><value>۰ تا ۳۶۵ روز، از روز تعلیق؛ ۰ ساختمان را همان دم می‌بندد.</value></data>
+  <data name="SuspendedAt" xml:space="preserve"><value>معلق شده در</value></data>
+  <data name="ReadOnlyUntil" xml:space="preserve"><value>فقط‌خواندنی برای اعضا تا</value></data>
+  <data name="ClosedSince" xml:space="preserve"><value>بسته برای اعضا از</value></data>
+  <data name="ChangeReadOnlyPeriod" xml:space="preserve"><value>تغییر دورهٔ فقط‌خواندنی</value></data>
+  <data name="ChangeReadOnlyPeriodTitle" xml:space="preserve"><value>دورهٔ فقط‌خواندنی {0}</value></data>
+  <data name="ChangeReadOnlyPeriodIntro" xml:space="preserve"><value>اعضا تا پایان دوره ساختمان را می‌بینند و پس از آن نمی‌توانند وارد آن شوند. دوره‌ای که گذشته باشد ساختمان را همان دم می‌بندد.</value></data>
+  <data name="ReadOnlyPeriodChanged" xml:space="preserve"><value>دورهٔ فقط‌خواندنی تغییر کرد.</value></data>
+  <data name="BuildingSuspendedBanner" xml:space="preserve"><value>این ساختمان معلق است: تا {0} فقط‌خواندنی است و پس از آن اعضا تا فعال‌سازی دوباره به دست مدیر سامانه نمی‌توانند وارد آن شوند.</value></data>
+  <data name="SuspensionReasonText" xml:space="preserve"><value>دلیل: {0}</value></data>
 </root>

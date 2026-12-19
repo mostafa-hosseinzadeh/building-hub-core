@@ -2054,6 +2054,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long?>("ModifiedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("ReadOnlyUntil")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Route")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
@@ -2066,6 +2069,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<string>("StatusReason")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()

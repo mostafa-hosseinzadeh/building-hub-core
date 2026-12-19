@@ -16,12 +16,17 @@
   <TopBar />
   @if (Session.LoadProblem is { Code: ErrorCodes.BuildingSuspended })
   {
-    @* A suspended building is closed to its members until the administrator reactivates it (R-0023 FR-10). *@
+    @* A suspended building past its read-only period is closed to its members until the administrator reactivates
+       it; they see why (R-0023 FR-10). *@
     <div class="layout">
       <NavMenu />
       <main class="page" id="content">
         <h1>@L["BuildingSuspendedTitle"]</h1>
         <p>@L["Error.tenancy.building_suspended"]</p>
+        @if (Session.LoadProblem.Reason is { } reason)
+        {
+          <p>@L["SuspensionReasonText", reason]</p>
+        }
         <p><a href="" @onclick="LeaveBuilding" @onclick:preventDefault>@L["BackToStart"]</a></p>
       </main>
     </div>

@@ -145,6 +145,15 @@ internal static class TenancyEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        buildings.MapPost("/{id:long}/suspension", async (long id, SuspensionPeriodRequest request, PlatformBuildings service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ChangeSuspensionPeriodAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("ChangeBuildingSuspensionPeriod")
+            .Produces<PlatformBuildingDetails>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         buildings.MapPost("/{id:long}/reactivate", async (long id, PlatformBuildings service, CancellationToken cancellationToken) =>
                 Problems.From(await service.ReactivateAsync(id, cancellationToken)))
             .RequirePolicy(Policies.Administration)

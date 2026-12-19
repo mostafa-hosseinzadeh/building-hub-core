@@ -23,7 +23,6 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         entity.ToTable(t => t.HasCheckConstraint(RouteCheck, "\"Route\" = LOWER(\"Route\")"));
         entity.MapEnumAsText(t => t.Status, nameof(Tenant.Status));
         entity.Property(t => t.StatusReason).HasMaxLength(Tenant.ReasonMaxLength);
-        entity.Ignore(t => t.IsReadOnly);
     }
 }
 
