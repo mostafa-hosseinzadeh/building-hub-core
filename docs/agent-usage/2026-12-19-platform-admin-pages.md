@@ -6,7 +6,7 @@ the full gate before opening the pull request.
 
 ```text
 Usage:
-  Task: R-0023 FR-1, FR-3 to FR-6, FR-8 to FR-11; R-0026 (month basis) / M1T step T.6a · Pull request: (pending) · Type: feature · Size: not planned (the plan predates AGT-13) → M
+  Task: R-0023 FR-1, FR-3 to FR-6, FR-8 to FR-11; R-0026 (month basis) / M1T step T.6a · Pull request: #22 · Type: feature · Size: not planned (the plan predates AGT-13) → M
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: two questions to the owner (how to split T.6, the choices
          proposed with T.5), pages, strings, bUnit tests, headless Chromium check with axe, docs
