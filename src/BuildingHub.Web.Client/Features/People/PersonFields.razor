@@ -7,22 +7,35 @@
 @* A building record's fields (ADR 0021, R-0002 FR-1): a person's first and last name or a company's legal name, and
    an optional mobile, national code and email. Once a person accepts the building's invitation (Linked), their name
    and mobile are theirs and are shown read-only. *@
-<ChoiceField TValue="PartyKind" Label="@L["PartyKindLabel"]" @bind-Value="Draft.Kind" Items="Kinds" Text="@(k => L["PartyKind." + k])"
-             Disabled="@(Disabled || Linked)" Error="@ProblemText.ForField(Problem, "kind", L)" />
-@if (Draft.Kind == PartyKind.Real)
+@if (Linked)
 {
-  <TextField Label="@L["FirstName"]" @bind-Value="Draft.FirstName" Required="true" Disabled="@(Disabled || Linked)"
-             Error="@(ProblemText.Required(Tried, Draft.FirstName, L) ?? ProblemText.ForField(Problem, "firstName", L))" />
-  <TextField Label="@L["LastName"]" @bind-Value="Draft.LastName" Required="true" Disabled="@(Disabled || Linked)"
-             Error="@(ProblemText.Required(Tried, Draft.LastName, L) ?? ProblemText.ForField(Problem, "lastName", L))" />
+  @* The verified person's own name and mobile, shown as facts rather than disabled fields (prototype,
+     person-linked state). *@
+  <dl class="facts">
+    <dt>@L["Name"]</dt><dd>@Draft.FirstName @Draft.LastName</dd>
+    <dt>@L["Mobile"]</dt><dd>@if (Draft.Mobile is { } mobile) { <span class="ltr">@mobile</span> } else { @DateText.Missing }</dd>
+  </dl>
+  <p class="small muted">@L["LinkedFieldsHint"]</p>
 }
 else
 {
-  <TextField Label="@L["LegalName"]" @bind-Value="Draft.LegalName" Required="true" Disabled="Disabled"
-             Error="@(ProblemText.Required(Tried, Draft.LegalName, L) ?? ProblemText.ForField(Problem, "legalName", L))" />
+  <ChoiceField TValue="PartyKind" Label="@L["PartyKindLabel"]" Value="Draft.Kind" ValueChanged="SetKindAsync" Items="Kinds" Text="@(k => L["PartyKind." + k])"
+               Disabled="Disabled" Error="@ProblemText.ForField(Problem, "kind", L)" />
+  @if (Draft.Kind == PartyKind.Real)
+  {
+    <TextField Label="@L["FirstName"]" @bind-Value="Draft.FirstName" Required="true" Disabled="Disabled"
+               Error="@(ProblemText.Required(Tried, Draft.FirstName, L) ?? ProblemText.ForField(Problem, "firstName", L))" />
+    <TextField Label="@L["LastName"]" @bind-Value="Draft.LastName" Required="true" Disabled="Disabled"
+               Error="@(ProblemText.Required(Tried, Draft.LastName, L) ?? ProblemText.ForField(Problem, "lastName", L))" />
+  }
+  else
+  {
+    <TextField Label="@L["LegalName"]" @bind-Value="Draft.LegalName" Required="true" Disabled="Disabled"
+               Error="@(ProblemText.Required(Tried, Draft.LegalName, L) ?? ProblemText.ForField(Problem, "legalName", L))" />
+  }
+  <TextField Label="@L["MobilePhoneOptional"]" Value="@Draft.Mobile" ValueChanged="SetMobileAsync" Ltr="true" Type="TextInputType.Telephone" Disabled="Disabled"
+             Hint="@L["PersonPhoneHint"]" Error="@ProblemText.ForField(Problem, "mobile", L)" />
 }
-<TextField Label="@L["MobilePhoneOptional"]" @bind-Value="Draft.Mobile" Ltr="true" Type="TextInputType.Telephone" Disabled="@(Disabled || Linked)"
-           Hint="@(Linked ? L["LinkedFieldsHint"] : L["PersonPhoneHint"])" Error="@ProblemText.ForField(Problem, "mobile", L)" />
 <TextField Label="@(Draft.Kind == PartyKind.Real ? L["NationalCodeOptional"] : L["LegalIdOptional"])" @bind-Value="Draft.NationalCode" Ltr="true"
            Disabled="Disabled" Error="@ProblemText.ForField(Problem, "nationalCode", L)" />
 <TextField Label="@L["EmailOptional"]" @bind-Value="Draft.Email" Ltr="true" Type="TextInputType.Email" Disabled="Disabled"
@@ -41,4 +54,20 @@ else
 
     /// <summary>The record is linked to a verified person: kind, name and mobile cannot change.</summary>
     [Parameter] public bool Linked { get; set; }
+
+    /// <summary>The kind or the mobile changed, for a page that shows more beside them (the lookup when adding a
+    /// person).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private async Task SetKindAsync(PartyKind kind)
+    {
+        Draft.Kind = kind;
+        await Changed.InvokeAsync();
+    }
+
+    private async Task SetMobileAsync(string? mobile)
+    {
+        Draft.Mobile = mobile;
+        await Changed.InvokeAsync();
+    }
 }

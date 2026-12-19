@@ -334,8 +334,8 @@
   <data name="Email" xml:space="preserve"><value>ایمیل</value></data>
   <data name="UserName" xml:space="preserve"><value>نام کاربری</value></data>
   <data name="UserAccount" xml:space="preserve"><value>حساب کاربری</value></data>
-  <data name="MobilePhoneOptional" xml:space="preserve"><value>تلفن همراه (اختیاری؛ برای ساختن حساب لازم است)</value></data>
-  <data name="PersonPhoneHint" xml:space="preserve"><value>شماره همراه تأیید نشده است. وقتی شخص آن را در بات سامانه تأیید کند، می‌تواند دعوت ساختمان را بپذیرد.</value></data>
+  <data name="MobilePhoneOptional" xml:space="preserve"><value>شمارهٔ همراه (اختیاری؛ برای دعوت لازم است)</value></data>
+  <data name="PersonPhoneHint" xml:space="preserve"><value>شماره همراه تأیید نشده است. وقتی شخص آن را در ربات سامانه تأیید کند، می‌تواند دعوت ساختمان را بپذیرد.</value></data>
   <data name="AllPeople" xml:space="preserve"><value>همهٔ اشخاص</value></data>
   <data name="Details" xml:space="preserve"><value>مشخصات</value></data>
   <data name="ResetCode" xml:space="preserve"><value>کد بازنشانی گذرواژه</value></data>
@@ -477,8 +477,8 @@
   <data name="LegalIdOptional" xml:space="preserve"><value>شناسه ملی (اختیاری)</value></data>
   <data name="Mobile" xml:space="preserve"><value>شماره همراه</value></data>
   <data name="Invitation" xml:space="preserve"><value>دعوت</value></data>
-  <data name="PartyLinked" xml:space="preserve"><value>پذیرفته</value></data>
-  <data name="PartyNotLinked" xml:space="preserve"><value>پذیرفته نشده</value></data>
+  <data name="PartyLinked" xml:space="preserve"><value>پیوندخورده</value></data>
+  <data name="PartyNotLinked" xml:space="preserve"><value>دعوت در انتظار</value></data>
   <data name="SameNationalCode" xml:space="preserve"><value>پرونده‌های دیگری در این ساختمان همین کد ملی را دارند: {0}. بررسی کنید که همان شخص نباشند.</value></data>
   <data name="MobileVerified" xml:space="preserve"><value>(تأییدشده)</value></data>
   <data name="MobileNotVerified" xml:space="preserve"><value>(تأییدنشده)</value></data>
@@ -509,13 +509,13 @@
   <data name="NewBuildingCreate" xml:space="preserve"><value>ساختن</value></data>
   <data name="NewBuildingAllowance" xml:space="preserve"><value>شما {0} ساختمان از {1} ساختمانی که می‌توانید بسازید را ساخته‌اید.</value></data>
   <data name="NewBuildingLimitReached" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید. اگر بیشتر نیاز دارید، از مدیر سامانه بخواهید.</value></data>
-  <data name="NewBuildingVerifyFirst" xml:space="preserve"><value>پیش از ساختن ساختمان، شمارهٔ همراه خود را در بات سامانه تأیید کنید.</value></data>
+  <data name="NewBuildingVerifyFirst" xml:space="preserve"><value>پیش از ساختن ساختمان، شمارهٔ همراه خود را در ربات سامانه تأیید کنید.</value></data>
   <data name="MyBuildingsTitle" xml:space="preserve"><value>ساختمان‌ها</value></data>
   <data name="MyBuildingsText" xml:space="preserve"><value>ساختمانی بسازید که مدیر آن خواهید بود.</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>شمارهٔ من جابه‌جا شد</value></data>
-  <data name="MergeText" xml:space="preserve"><value>اگر شمارهٔ تازهٔ خود را در بات به‌عنوان شخص تازه‌ای تأیید کرده‌اید، بات را از این‌جا در همان گفتگو باز کنید و تأیید کنید که هر دو شما هستید. پس از تأیید مدیر سامانه، این حساب گذرواژه و نقش‌هایش را نگه می‌دارد و شمارهٔ تازه را می‌گیرد.</value></data>
+  <data name="MergeText" xml:space="preserve"><value>اگر شمارهٔ تازهٔ خود را در ربات به‌عنوان شخص تازه‌ای تأیید کرده‌اید، ربات را از این‌جا در همان گفتگو باز کنید و تأیید کنید که هر دو شما هستید. پس از تأیید مدیر سامانه، این حساب گذرواژه و نقش‌هایش را نگه می‌دارد و شمارهٔ تازه را می‌گیرد.</value></data>
   <data name="PersonMergesTitle" xml:space="preserve"><value>یکی‌سازی اشخاص</value></data>
-  <data name="PersonMergesIntro" xml:space="preserve"><value>هر درخواست را خود شخص در بات، از گفتگوی شخص تازه و پس از ورود به حساب قدیمی، تأیید کرده است. با تأیید، حساب قدیمی با شمارهٔ تازه می‌ماند و حساب تازه بسته می‌شود.</value></data>
+  <data name="PersonMergesIntro" xml:space="preserve"><value>هر درخواست را خود شخص در ربات، از گفتگوی شخص تازه و پس از ورود به حساب قدیمی، تأیید کرده است. با تأیید، حساب قدیمی با شمارهٔ تازه می‌ماند و حساب تازه بسته می‌شود.</value></data>
   <data name="PersonMergesEmpty" xml:space="preserve"><value>یکی‌سازی‌ای در انتظار تصمیم نیست.</value></data>
   <data name="MergeKept" xml:space="preserve"><value>ماندنی (حساب قدیمی)</value></data>
   <data name="MergeMerged" xml:space="preserve"><value>یکی‌شونده (شخص تازه)</value></data>
@@ -529,7 +529,7 @@
   <data name="Error.tenancy.building_limit" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید.</value></data>
   <data name="Error.tenancy.administrator_creates_none" xml:space="preserve"><value>مدیر سامانه ساختمان نمی‌سازد.</value></data>
   <data name="Error.identity.merge_not_open" xml:space="preserve"><value>دربارهٔ این یکی‌سازی پیش‌تر تصمیم گرفته شده یا یکی از اشخاص آن تغییر کرده است.</value></data>
-  <data name="Error.identity.nothing_to_merge" xml:space="preserve"><value>این حساب هنوز شخص تأییدشده ندارد؛ به‌جای آن با بات تأییدش کنید.</value></data>
+  <data name="Error.identity.nothing_to_merge" xml:space="preserve"><value>این حساب هنوز شخص تأییدشده ندارد؛ به‌جای آن با ربات تأییدش کنید.</value></data>
   <data name="Error.access.account_merged" xml:space="preserve"><value>این حساب با حساب دیگری یکی شده و بسته است.</value></data>
   <data name="BuildingRoute" xml:space="preserve"><value>نشانی در سایت</value></data>
   <data name="BuildingRouteHint" xml:space="preserve"><value>حروف کوچک لاتین، رقم و خط تیره، برای نمونه sample-tower. پس از این بدون مدیر سامانه تغییر نمی‌کند.</value></data>
@@ -589,7 +589,7 @@
   <data name="BotConnected" xml:space="preserve"><value>وصل</value></data>
   <data name="BotConnectedAt" xml:space="preserve"><value>از {0}</value></data>
   <data name="BotNotConnected" xml:space="preserve"><value>وصل نیست</value></data>
-  <data name="BotNotSetUp" xml:space="preserve"><value>راه‌اندازی نشده</value></data>
+  <data name="BotNotSetUp" xml:space="preserve"><value>ربات سامانه هنوز راه‌اندازی نشده است، پس پیوندی برای فرستادن نیست.</value></data>
   <data name="BotUserName" xml:space="preserve"><value>ربات</value></data>
   <data name="BotDelivery" xml:space="preserve"><value>دریافت پیام‌ها</value></data>
   <data name="BotDelivery.Webhook" xml:space="preserve"><value>وب‌هوک</value></data>
@@ -669,4 +669,73 @@
   <data name="ReadOnlyPeriodChanged" xml:space="preserve"><value>دورهٔ فقط‌خواندنی تغییر کرد.</value></data>
   <data name="BuildingSuspendedBanner" xml:space="preserve"><value>این ساختمان معلق است: تا {0} فقط‌خواندنی است و پس از آن اعضا تا فعال‌سازی دوباره به دست مدیر سامانه نمی‌توانند وارد آن شوند.</value></data>
   <data name="SuspensionReasonText" xml:space="preserve"><value>دلیل: {0}</value></data>
+  <data name="InvitationsTitle" xml:space="preserve"><value>دعوت‌ها</value></data>
+  <data name="InvitationsIntro" xml:space="preserve"><value>ساختمان‌هایی که شمارهٔ همراه تأییدشدهٔ شما را ثبت کرده‌اند، اینجا شما را دعوت می‌کنند. فقط دعوت‌هایی را بپذیرید که از آنِ شماست.</value></data>
+  <data name="InvitationsEmpty" xml:space="preserve"><value>دعوت بازی ندارید.</value></data>
+  <data name="InvitationRoles" xml:space="preserve"><value>نقش‌ها: {0}</value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>، </value></data>
+  <data name="InvitationRecordedName" xml:space="preserve"><value>ثبت‌شده با نام: {0}</value></data>
+  <data name="InvitationAwaiting" xml:space="preserve"><value>پذیرفته شد؛ در انتظار تأیید مدیر ساختمان</value></data>
+  <data name="AcceptInvitation" xml:space="preserve"><value>می‌پذیرم</value></data>
+  <data name="DeclineInvitation" xml:space="preserve"><value>نمی‌پذیرم</value></data>
+  <data name="InvitationsNotYou" xml:space="preserve"><value>اگر دعوتی برای شما نیست، آن را نپذیرید تا مدیر ساختمان بداند شماره درست نیست.</value></data>
+  <data name="InvitationAcceptedAwaiting" xml:space="preserve"><value>دعوت {0} را با نامی پذیرفتید که ساختمان ثبت نکرده است؛ پس نخست مدیر ساختمان تأیید می‌کند. پس از تأیید او، ساختمان را می‌بینید.</value></data>
+  <data name="ConfirmDeclineInvitation" xml:space="preserve"><value>دعوت {0} را نمی‌پذیرید؟</value></data>
+  <data name="InvitationDeclined" xml:space="preserve"><value>دعوت {0} را نپذیرفتید.</value></data>
+  <data name="InvitationsWaiting" xml:space="preserve"><value>{0} دعوت باز دارید.</value></data>
+  <data name="InvitationsOpen" xml:space="preserve"><value>دیدن دعوت‌ها</value></data>
+  <data name="AddCompany" xml:space="preserve"><value>افزودن شرکت</value></data>
+  <data name="PartyAwaitingConfirmation" xml:space="preserve"><value>نیاز به تأیید شما</value></data>
+  <data name="PartyNoMobile" xml:space="preserve"><value>بی شمارهٔ همراه</value></data>
+  <data name="LookupCheck" xml:space="preserve"><value>بررسی شماره</value></data>
+  <data name="LookupHint" xml:space="preserve"><value>اگر کسی این شماره را تأیید کرده باشد، نامش را می‌بینید و چیز دیگری دربارهٔ او نشان داده نمی‌شود. هر بررسی ثبت می‌شود و از سقف روزانهٔ شما کم می‌شود.</value></data>
+  <data name="LookupFound" xml:space="preserve"><value>{0} این شماره را تأیید کرده است. اگر همین شخص است، نامش پر می‌شود و پس از پذیرفتن دعوت، پرونده به او پیوند می‌خورد.</value></data>
+  <data name="LookupSamePerson" xml:space="preserve"><value>همین شخص است</value></data>
+  <data name="LookupOtherPerson" xml:space="preserve"><value>نه، شخص دیگری است</value></data>
+  <data name="LookupUsed" xml:space="preserve"><value>نام تأییدشده پر شد.</value></data>
+  <data name="LookupOtherPersonText" xml:space="preserve"><value>شمارهٔ همراهی که دارید به نام کس دیگری تأیید شده است؛ شاید شماره عوض شده باشد. پرونده بی شمارهٔ همراه ذخیره می‌شود؛ شمارهٔ درست را از خود شخص بپرسید.</value></data>
+  <data name="LookupNotFound" xml:space="preserve"><value>هنوز کسی این شماره را تأیید نکرده است. دعوت منتظر می‌ماند تا صاحب شماره آن را در ربات سامانه تأیید کند.</value></data>
+  <data name="LookupRemaining" xml:space="preserve"><value>بررسی‌های باقی‌ماندهٔ امروز: {0}</value></data>
+  <data name="Access" xml:space="preserve"><value>دسترسی</value></data>
+  <data name="InvitationStatus.NotInvitable" xml:space="preserve"><value>دعوت نشده</value></data>
+  <data name="InvitationStatus.Open" xml:space="preserve"><value>دعوت در انتظار</value></data>
+  <data name="InvitationStatus.AwaitingConfirmation" xml:space="preserve"><value>نیاز به تأیید شما</value></data>
+  <data name="InvitationStatus.Declined" xml:space="preserve"><value>نپذیرفت</value></data>
+  <data name="InvitationStatus.Removed" xml:space="preserve"><value>شماره آزاد شد</value></data>
+  <data name="InvitationStatus.Linked" xml:space="preserve"><value>پیوندخورده</value></data>
+  <data name="AccessNoMobile" xml:space="preserve"><value>پرونده بی شمارهٔ همراه دعوت نمی‌شود؛ برای دعوت، شمارهٔ همراه بیفزایید.</value></data>
+  <data name="AccessNoRole" xml:space="preserve"><value>شخص وقتی دعوت می‌شود که اینجا نقشی داشته باشد: مالکیت یا سکونت، یا نقش حسابرس.</value></data>
+  <data name="AccessOpen" xml:space="preserve"><value>هر کس این شماره را در ربات سامانه تأیید کند، دعوت را می‌بیند و آن را می‌پذیرد یا نمی‌پذیرد.</value></data>
+  <data name="BotLinkButton" xml:space="preserve"><value>پیوند ربات برای فرستادن</value></data>
+  <data name="AccessAwaiting" xml:space="preserve"><value>صاحب این شماره دعوت را با نام {0} پذیرفته است، ولی شما {1} ثبت کرده‌اید. تا شما تأیید نکنید، دسترسی ندارد.</value></data>
+  <data name="ConfirmLink" xml:space="preserve"><value>همین شخص است، پیوند بخورد</value></data>
+  <data name="AnotherPerson" xml:space="preserve"><value>شخص دیگری است</value></data>
+  <data name="AccessDeclined" xml:space="preserve"><value>شخص دعوت را نپذیرفت. پرونده همچنان در دست شماست؛ با دعوت دوباره، دعوت دوباره به او نشان داده می‌شود.</value></data>
+  <data name="AccessRemoved" xml:space="preserve"><value>ثبت کردید که شماره دیگر مال این شخص نیست. وقتی شمارهٔ درستش را ثبت کردید، دوباره دعوت کنید.</value></data>
+  <data name="InviteAgain" xml:space="preserve"><value>دعوت دوباره</value></data>
+  <data name="AccessLinked" xml:space="preserve"><value>شخص پذیرفت: نام و شماره‌اش از آنِ خود اوست و این ساختمان را می‌بیند.</value></data>
+  <data name="ReleaseNumber" xml:space="preserve"><value>شماره دیگر مال این شخص نیست</value></data>
+  <data name="ReleaseNumberTitle" xml:space="preserve"><value>شمارهٔ همراه دیگر مال این شخص نیست</value></data>
+  <data name="ReleaseNumberPoint1" xml:space="preserve"><value>اگر پرونده پیوند خورده باشد، پیوند و دسترسی او به این ساختمان همین حالا پایان می‌یابد.</value></data>
+  <data name="ReleaseNumberPoint2" xml:space="preserve"><value>سابقهٔ سکونت و مالکیت و حساب‌هایش در این ساختمان می‌ماند.</value></data>
+  <data name="ReleaseNumberPoint3" xml:space="preserve"><value>دسترسی او در ساختمان‌های دیگر تغییر نمی‌کند.</value></data>
+  <data name="NewMobileOptional" xml:space="preserve"><value>شمارهٔ همراه تازه (اگر می‌دانید)</value></data>
+  <data name="NewMobileHint" xml:space="preserve"><value>دعوت به شمارهٔ تازه می‌رود؛ سپس پیوند ربات را برایش بفرستید.</value></data>
+  <data name="LinkConfirmed" xml:space="preserve"><value>پرونده پیوند خورد.</value></data>
+  <data name="InvitedAgain" xml:space="preserve"><value>دعوت دوباره باز شد.</value></data>
+  <data name="NumberReleased" xml:space="preserve"><value>شماره آزاد شد.</value></data>
+  <data name="BotLinkTitle" xml:space="preserve"><value>پیوند ربات برای {0}</value></data>
+  <data name="BotLinkIntro" xml:space="preserve"><value>این پیام را با پیام‌رسان یا پیامک خودتان برایش بفرستید:</value></data>
+  <data name="BotLinkMessage" xml:space="preserve"><value>سلام، برای دیدن حساب واحدتان در {0}، ربات BuildingHub را باز کنید و شمارهٔ همراهتان را با دکمهٔ «اشتراک شماره» بفرستید:</value></data>
+  <data name="BotLinkNote" xml:space="preserve"><value>پیوند برای همه یکی است و کسی را شناسایی نمی‌کند؛ فقط صاحب شمارهٔ ثبت‌شده دعوت را می‌بیند.</value></data>
+  <data name="AuditorRole" xml:space="preserve"><value>نقش حسابرس</value></data>
+  <data name="NoAuditorRole" xml:space="preserve"><value>این شخص اینجا نقش حسابرس ندارد.</value></data>
+  <data name="AuditorRoleHint" xml:space="preserve"><value>حسابرس پرونده‌ها و حساب‌های ساختمان را می‌خواند. نقش پس از پذیرفتن دعوت به دست شخص اعمال می‌شود.</value></data>
+  <data name="GiveAuditorRole" xml:space="preserve"><value>دادن نقش حسابرس</value></data>
+  <data name="MergeInto" xml:space="preserve"><value>یکی کردن با پروندهٔ دیگر</value></data>
+  <data name="MergeIntoTitle" xml:space="preserve"><value>یکی کردن {0} با پروندهٔ دیگر</value></data>
+  <data name="MergeIntoIntro" xml:space="preserve"><value>پروندهٔ دیگر همه چیز را نگه می‌دارد: سابقه‌های سکونت و مالکیت، سهم‌ها (جمع‌شده) و پیوند این پرونده به آن می‌رود و این پرونده برداشته می‌شود. فقط پرونده‌های یک نوع یکی می‌شوند.</value></data>
+  <data name="MergeTarget" xml:space="preserve"><value>پرونده‌ای که می‌ماند</value></data>
+  <data name="Merge" xml:space="preserve"><value>یکی کردن</value></data>
+  <data name="ConfirmMerge" xml:space="preserve"><value>{0} با {1} یکی شود؟ این کار برگشت‌پذیر نیست.</value></data>
 </root>

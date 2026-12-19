@@ -1,5 +1,7 @@
+using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
+using BuildingHub.Contracts.Tenancy;
 
 namespace BuildingHub.Web.Client.Api;
 
@@ -18,6 +20,33 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<SavePartyResponse>> UpdatePersonAsync(long id, SavePartyRequest request) =>
         PostAsync<SavePartyResponse>(InBuilding($"people/parties/{id}/update"), request);
+
+    public Task<ApiResult<PartySummary>> MergePersonAsync(long id, MergePartiesRequest request) =>
+        PostAsync<PartySummary>(InBuilding($"people/parties/{id}/merge"), request);
+
+    public Task<ApiResult<MobileLookupResponse>> LookUpMobileAsync(MobileLookupRequest request) =>
+        PostAsync<MobileLookupResponse>(InBuilding("people/parties/lookup"), request);
+
+    public Task<ApiResult<PartyInvitationResponse>> GetPartyInvitationAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/invitation"), cancellationToken);
+
+    public Task<ApiResult<PartyInvitationResponse>> InviteAgainAsync(long id) =>
+        PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/invite-again"));
+
+    public Task<ApiResult<PartyInvitationResponse>> ConfirmLinkAsync(long id) =>
+        PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/confirm-link"));
+
+    public Task<ApiResult<PartyInvitationResponse>> ReleaseNumberAsync(long id, ReleaseNumberRequest request) =>
+        PostAsync<PartyInvitationResponse>(InBuilding($"people/parties/{id}/release-number"), request);
+
+    public Task<ApiResult<IReadOnlyList<RoleAssignmentItem>>> ListPartyRolesAsync(long partyId, CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<RoleAssignmentItem>>(InBuilding("access/role-assignments") + Query(("partyId", partyId)), cancellationToken);
+
+    public Task<ApiResult<RoleAssignmentItem>> AssignPartyRoleAsync(AssignBuildingRoleRequest request) =>
+        PostAsync<RoleAssignmentItem>(InBuilding("access/role-assignments"), request);
+
+    public Task<ApiResult<RoleAssignmentItem>> EndPartyRoleAsync(long id, EndRoleAssignmentRequest request) =>
+        PostAsync<RoleAssignmentItem>(InBuilding($"access/role-assignments/{id}/end"), request);
 
     public Task<ApiResult<PagedList<TenureSummary>>> ListTenuresAsync(
         long? apartmentId,

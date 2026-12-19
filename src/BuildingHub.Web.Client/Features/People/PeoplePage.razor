@@ -11,8 +11,11 @@
 @inject SessionState Session
 @inject NavigationManager Navigation
 
-@* People (R-0002 FR-1), from prototypes/m1/people.html. The manager records owners and residents; the auditor and
-   past managers read within their data scope (R-0004 FR-4 to FR-6). *@
+@* People and companies (R-0002 FR-1, R-0023 FR-6, FR-7), from prototypes/m1t/parties.html. The manager records
+   owners and residents, and before recording a mobile may check whether a verified person holds it: only the name is
+   shown, each check is audited and counted against the daily limit (AC-5). The status column says whether a record
+   is linked, waits for the manager's confirmation (AC-8), is open to whoever verifies its mobile, or has no mobile.
+   The auditor and past managers read within their data scope (R-0004 FR-4 to FR-6). *@
 <PageTitle>@L["NavPeople"]</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <h1>@L["NavPeople"]</h1>
@@ -21,7 +24,8 @@
     <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
     @if (CanEdit)
     {
-      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenCreate">@L["AddPerson"]</FluentButton>
+      <FluentButton OnClick="() => OpenCreate(PartyKind.Legal)">@L["AddCompany"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenCreate(PartyKind.Real)">@L["AddPerson"]</FluentButton>
     }
   </form>
 
@@ -46,7 +50,7 @@
             <th scope="col">@L["Name"]</th>
             <th scope="col">@L["Mobile"]</th>
             <th scope="col">@L["Email"]</th>
-            <th scope="col">@L["Invitation"]</th>
+            <th scope="col">@L["Status"]</th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +60,16 @@
               <td data-label="@L["Name"]"><a href="@Session.Href($"people/{person.Id}")">@person.DisplayName</a></td>
               <td data-label="@L["Mobile"]">@if (person.Mobile is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
               <td data-label="@L["Email"]">@if (person.Email is { } email) { <span class="ltr">@email</span> } else { @DateText.Missing }</td>
-              <td data-label="@L["Invitation"]"><span class="badge @(person.Linked ? "ok" : null)">@(person.Linked ? L["PartyLinked"] : L["PartyNotLinked"])</span></td>
+              <td data-label="@L["Status"]">
+                @if (Status(person) is { } status)
+                {
+                  <span class="badge @status.Css">@L[status.Key]</span>
+                }
+                else
+                {
+                  @DateText.Missing
+                }
+              </td>
             </tr>
           }
         </tbody>
@@ -65,10 +78,54 @@
     </ChildContent>
   </LoadView>
 
-  <ModalDialog Open="_createOpen" Title="@L["AddPerson"]" OnClose="() => _createOpen = false" Busy="_busy">
+  <ModalDialog Open="_createOpen" Title="@(_draft.Kind == PartyKind.Legal ? L["AddCompany"] : L["AddPerson"])" OnClose="() => _createOpen = false" Busy="_busy">
     <ChildContent>
       <ProblemBar Problem="_problem" />
-      <PersonFields Draft="_draft" Problem="_problem" Tried="_tried" />
+      <PersonFields Draft="_draft" Problem="_problem" Tried="_tried" Changed="() => _otherPerson &= string.IsNullOrWhiteSpace(_draft.Mobile)" />
+      @if (_draft.Kind == PartyKind.Real)
+      {
+        @* A verified person's name for one exact mobile (R-0023 FR-6, AC-5). *@
+        <div class="lookup">
+          <ProblemBar Problem="_lookupProblem" />
+          @if (_lookup is { } found && _lookupFor == _draft.Mobile)
+          {
+            @if (found.Found && !_otherPerson)
+            {
+              <div class="message-block" role="status">
+                <FluentMessageBar Intent="MessageBarIntent.Info">@L["LookupFound", $"{found.FirstName} {found.LastName}"]</FluentMessageBar>
+              </div>
+              @if (_used)
+              {
+                <p class="small muted" role="status">@L["LookupUsed"]</p>
+              }
+              else
+              {
+                <div class="actions" style="justify-content: start">
+                  <FluentButton OnClick="UseFound">@L["LookupSamePerson"]</FluentButton>
+                  <FluentButton OnClick="OtherPerson">@L["LookupOtherPerson"]</FluentButton>
+                </div>
+              }
+            }
+            else if (!found.Found)
+            {
+              <p class="small muted" role="status">@L["LookupNotFound"]</p>
+            }
+
+            <p class="small muted">@L["LookupRemaining", found.RemainingToday]</p>
+          }
+          else
+          {
+            <FluentButton OnClick="LookUpAsync" Loading="_lookingUp" Disabled="_lookingUp">@L["LookupCheck"]</FluentButton>
+            <p class="small muted">@L["LookupHint"]</p>
+          }
+        </div>
+      }
+      @if (_otherPerson)
+      {
+        <div class="message-block" role="alert">
+          <FluentMessageBar Intent="MessageBarIntent.Warning">@L["LookupOtherPersonText"]</FluentMessageBar>
+        </div>
+      }
     </ChildContent>
     <Actions>
       <FluentButton OnClick="() => _createOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
@@ -94,6 +151,12 @@
     private bool _busy;
     private bool _tried;
     private ApiProblem? _problem;
+    private MobileLookupResponse? _lookup;
+    private string? _lookupFor;
+    private ApiProblem? _lookupProblem;
+    private bool _lookingUp;
+    private bool _otherPerson;
+    private bool _used;
 
     private bool CanEdit => Session.CanChange(Role.Manager);
 
@@ -121,10 +184,52 @@
         await LoadAsync();
     }
 
-    private void OpenCreate()
+    /// <summary>The status badge of a record, or null for a company, which is never invited.</summary>
+    private static (string Key, string? Css)? Status(PartySummary person) => person switch
     {
-        _draft = new PersonDraft();
-        (_problem, _tried, _createOpen) = (null, false, true);
+        { Kind: PartyKind.Legal } => null,
+        { Linked: true } => ("PartyLinked", "ok"),
+        { AwaitingConfirmation: true } => ("PartyAwaitingConfirmation", "off"),
+        { Mobile: null } => ("PartyNoMobile", null),
+        _ => ("PartyNotLinked", "brand"),
+    };
+
+    private void OpenCreate(PartyKind kind)
+    {
+        _draft = new PersonDraft { Kind = kind };
+        (_problem, _tried, _lookup, _lookupFor, _lookupProblem, _otherPerson, _used, _createOpen) = (null, false, null, null, null, false, false, true);
+    }
+
+    private async Task LookUpAsync()
+    {
+        if (_lookingUp || string.IsNullOrWhiteSpace(_draft.Mobile))
+        {
+            return;
+        }
+
+        (_lookingUp, _lookupProblem, _otherPerson, _used) = (true, null, false, false);
+        var mobile = _draft.Mobile;
+        var result = await Api.LookUpMobileAsync(new MobileLookupRequest(mobile.Trim()));
+        _lookingUp = false;
+        _lookupProblem = result.Problem;
+        (_lookup, _lookupFor) = (result.Value, mobile);
+    }
+
+    /// <summary>The verified person is the one being recorded: their verified name goes into the record, so the
+    /// acceptance links it without waiting for the manager (R-0023 AC-8).</summary>
+    private void UseFound()
+    {
+        if (_lookup is { Found: true } found)
+        {
+            (_draft.FirstName, _draft.LastName, _used) = (found.FirstName, found.LastName, true);
+        }
+    }
+
+    /// <summary>Someone else verified the mobile, which may have changed hands: the record is kept without it.</summary>
+    private void OtherPerson()
+    {
+        _draft.Mobile = null;
+        (_lookup, _lookupFor, _otherPerson) = (null, null, true);
     }
 
     private async Task CreateAsync()

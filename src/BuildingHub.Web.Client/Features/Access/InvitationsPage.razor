@@ -1,0 +1,113 @@
+@page "/account/invitations"
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject BrowserPage Browser
+
+@* The verified person's invitations on the site (R-0023 FR-7, AC-8, AC-9; ADR 0021 point 4), the same as the bot
+   lists them (prototypes/m1t/verify.html, invitations): the building, the roles its record gives and the name it
+   recorded. Accepting under a different name waits for the manager's confirmation. *@
+<PageTitle>@L["InvitationsTitle"]</PageTitle>
+<h1>@L["InvitationsTitle"]</h1>
+<p>@L["InvitationsIntro"]</p>
+@if (_message is not null)
+{
+  <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+}
+<ProblemBar Problem="_problem" />
+<LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_items.Count == 0)">
+  <Empty><div class="card"><p>@L["InvitationsEmpty"]</p></div></Empty>
+  <ChildContent>
+    <ul class="invitation-list">
+      @foreach (var item in _items)
+      {
+        <li class="card">
+          <h2 class="dialog-title">@item.BuildingName</h2>
+          <p>@L["InvitationRoles", string.Join(L["ListSeparator"], item.Roles.Select(r => L["Role." + r].Value))]</p>
+          <p>@L["InvitationRecordedName", $"{item.RecordedFirstName} {item.RecordedLastName}"]</p>
+          @if (item.State == InvitationState.AwaitingConfirmation)
+          {
+            <p><span class="badge">@L["InvitationAwaiting"]</span></p>
+          }
+          else
+          {
+            <div class="actions" style="justify-content: start">
+              <FluentButton Appearance="ButtonAppearance.Primary" Disabled="_busy" OnClick="() => AcceptAsync(item)">@L["AcceptInvitation"]</FluentButton>
+              <FluentButton Disabled="_busy" OnClick="() => DeclineAsync(item)">@L["DeclineInvitation"]</FluentButton>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    <p class="small muted">@L["InvitationsNotYou"]</p>
+  </ChildContent>
+</LoadView>
+
+@code {
+    private IReadOnlyList<InvitationItem> _items = [];
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListInvitationsAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _items = result.Value ?? [];
+    }
+
+    private async Task AcceptAsync(InvitationItem item)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _message, _problem) = (true, null, null);
+        var result = await Api.AcceptInvitationAsync(item.PartyId);
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is not { } accepted)
+        {
+            return;
+        }
+
+        if (accepted.Outcome == AcceptOutcome.Joined)
+        {
+            // The session's buildings and roles changed: load the client again, in the building joined.
+            Navigation.NavigateTo(accepted.Route ?? "", forceLoad: true);
+            return;
+        }
+
+        _message = L["InvitationAcceptedAwaiting", item.BuildingName];
+        await LoadAsync();
+    }
+
+    private async Task DeclineAsync(InvitationItem item)
+    {
+        if (_busy || !await Browser.ConfirmAsync(L["ConfirmDeclineInvitation", item.BuildingName]))
+        {
+            return;
+        }
+
+        (_busy, _message, _problem) = (true, null, null);
+        var result = await Api.DeclineInvitationAsync(item.PartyId);
+        _busy = false;
+        _problem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _message = L["InvitationDeclined", item.BuildingName];
+            await LoadAsync();
+        }
+    }
+}

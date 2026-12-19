@@ -44,7 +44,10 @@ public static class Menu
             ]));
         }
 
-        groups.Add(new("MenuMyAccount", [new("account", "NavAccount")]));
+        // Invitations go to verified persons; the administrator is invited to no building (R-0023 FR-2, FR-7).
+        groups.Add(new("MenuMyAccount", roles.Contains(Role.Administrator)
+            ? [new("account", "NavAccount")]
+            : [new("account", "NavAccount"), new("account/invitations", "InvitationsTitle")]));
         return groups;
     }
 

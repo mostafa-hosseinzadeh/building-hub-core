@@ -8,10 +8,14 @@
 @inject IStringLocalizer<Strings> L
 @inject ApiClient Api
 @inject SessionState Session
+@inject NavigationManager Navigation
+@inject BrowserPage Browser
 
-@* One building record (ADR 0021, R-0002 FR-1), from prototypes/m1/people.html, person state: details and tenures.
-   A linked record's name and mobile belong to the verified person and are read-only; a national code that another
-   record of the building has is warned about, not refused. Invitations and their acceptance come in step T.3a. *@
+@* One building record (ADR 0021, R-0002 FR-1, R-0023 FR-6, FR-7, FR-9b), from prototypes/m1t/parties.html, person
+   states: details, access and tenures. A linked record's name and mobile belong to the verified person and are
+   read-only; a national code that another record of the building has is warned about, not refused. A person record
+   shows its invitation (PartyAccessCard) and, for the manager, the auditor role (PartyAuditorCard). The manager merges
+   a duplicate into another record of the same kind, which keeps the tenures, summed shares and the link. *@
 <PageTitle>@(_person?.DisplayName ?? L["NavPeople"])</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <p><a href="@Session.Href("people")">@L["AllPeople"]</a></p>
@@ -38,6 +42,7 @@
             }
             <PersonFields Draft="_draft" Problem="_saveProblem" Tried="_saveTried" Linked="person.Linked" />
             <div class="actions">
+              <FluentButton OnClick="OpenMerge" Disabled="_busy">@L["MergeInto"]</FluentButton>
               <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
             </div>
           }
@@ -50,7 +55,15 @@
           }
         </section>
 
+        @if (person.Kind == PartyKind.Real && Session.HasAny(Role.Manager, Role.Auditor, Role.Administrator))
+        {
+          <PartyAccessCard Person="person" Changed="RefreshAsync" />
+        }
       </div>
+      @if (person.Kind == PartyKind.Real && CanEdit)
+      {
+        <PartyAuditorCard Person="person" />
+      }
 
       <h2>@L["NavOccupancy"]</h2>
       <LoadView Loading="_tenuresLoading" Problem="_tenuresProblem" OnRetry="LoadTenuresAsync" IsEmpty="@(_tenures.Count == 0)">
@@ -83,6 +96,44 @@
         </ChildContent>
       </LoadView>
 
+      <ModalDialog Open="_mergeOpen" Title="@L["MergeIntoTitle", person.DisplayName]" OnClose="() => _mergeOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["MergeIntoIntro"]</p>
+          <ProblemBar Problem="_mergeProblem" />
+          <form class="toolbar" role="search" @onsubmit="SearchMergeAsync" @onsubmit:preventDefault>
+            <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_mergeSearch" Type="TextInputType.Search" Id="merge-search" /></div>
+            <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+          </form>
+          @if (_candidates is { } candidates)
+          {
+            @if (candidates.Count == 0)
+            {
+              <p class="muted">@L["NoSearchResults"]</p>
+            }
+            else
+            {
+              <fieldset class="plain choice-list">
+                <legend class="sr-only">@L["MergeTarget"]</legend>
+                @foreach (var candidate in candidates)
+                {
+                  <label>
+                    <input type="radio" name="merge-target" checked="@(_target == candidate.Id)" @onchange="() => _target = candidate.Id" />
+                    @candidate.DisplayName
+                    @if (candidate.Mobile is { } phone)
+                    {
+                      @(" ")<span class="ltr muted small">@phone</span>
+                    }
+                  </label>
+                }
+              </fieldset>
+            }
+          }
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _mergeOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="MergeAsync" Loading="_busy" Disabled="_busy">@L["Merge"]</FluentButton>
+        </Actions>
+      </ModalDialog>
     }
   </LoadView>
 </RequireRole>
@@ -103,6 +154,11 @@
     private ApiProblem? _loadProblem;
     private ApiProblem? _tenuresProblem;
     private ApiProblem? _saveProblem;
+    private bool _mergeOpen;
+    private string? _mergeSearch;
+    private IReadOnlyList<PartySummary>? _candidates;
+    private long? _target;
+    private ApiProblem? _mergeProblem;
 
     [Parameter] public long Id { get; set; }
 
@@ -126,6 +182,15 @@
         }
     }
 
+    /// <summary>Reads the record again in place, keeping the cards beside it (and their messages) on the page.</summary>
+    private async Task RefreshAsync()
+    {
+        if ((await Api.GetPersonAsync(Id)).Value is { } person)
+        {
+            Show(person);
+        }
+    }
+
     private async Task LoadTenuresAsync()
     {
         _tenuresLoading = true;
@@ -139,6 +204,36 @@
     {
         _person = person;
         _draft = PersonDraft.From(person);
+    }
+
+    private void OpenMerge() => (_mergeSearch, _candidates, _target, _mergeProblem, _message, _mergeOpen) = (null, null, null, null, null, true);
+
+    /// <summary>Records of the same kind but this one: a merge joins records of one kind only.</summary>
+    private async Task SearchMergeAsync()
+    {
+        var result = await Api.ListPersonsAsync(_mergeSearch, 1, 20);
+        _mergeProblem = result.Problem;
+        _candidates = result.Value?.Items.Where(p => p.Id != Id && p.Kind == _person!.Kind).ToList();
+        _target = _candidates?.Any(c => c.Id == _target) == true ? _target : null;
+    }
+
+    private async Task MergeAsync()
+    {
+        if (_busy || _target is not { } into || _candidates?.FirstOrDefault(c => c.Id == into) is not { } target
+            || !await Browser.ConfirmAsync(L["ConfirmMerge", _person!.DisplayName, target.DisplayName]))
+        {
+            return;
+        }
+
+        (_busy, _mergeProblem) = (true, null);
+        var result = await Api.MergePersonAsync(Id, new MergePartiesRequest(into));
+        _busy = false;
+        _mergeProblem = result.Problem;
+        if (result.Value is { } kept)
+        {
+            _mergeOpen = false;
+            Navigation.NavigateTo(Session.Href($"people/{kept.Id}"));
+        }
     }
 
     private async Task SaveAsync()

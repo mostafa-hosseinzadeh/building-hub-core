@@ -24,6 +24,7 @@
 else if (_choose)
 {
   <h1>@L["ChooseBuilding"]</h1>
+  <InvitationsNotice Count="_invitations" />
   <ul class="building-list">
     @foreach (var building in Session.Buildings)
     {
@@ -46,6 +47,7 @@ else if (_choose)
 else if (_none)
 {
   <h1>@L["NoBuildingsTitle"]</h1>
+  <InvitationsNotice Count="_invitations" />
   <p>@L["NoBuildingsText"]</p>
   <div class="actions">
     <FluentAnchorButton Href="account/buildings/new" Appearance="ButtonAppearance.Primary">@L["NewBuildingTitle"]</FluentAnchorButton>
@@ -61,9 +63,21 @@ else
     private bool _none;
     private bool _verify;
     private bool _busy;
+    private int _invitations;
     private BuildingHub.Web.Client.Api.ApiProblem? _problem;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
+    {
+        Choose();
+        if ((_choose || _none) && !Session.Has(BuildingHub.Contracts.Access.Role.Administrator))
+        {
+            // Open invitations wait on their own page (R-0023 FR-7); the start page only points to them.
+            var result = await Api.ListInvitationsAsync();
+            _invitations = result.Value?.Count(i => i.State == BuildingHub.Contracts.Tenancy.InvitationState.Open) ?? 0;
+        }
+    }
+
+    private void Choose()
     {
         if (Session.Session is not { IsAuthenticated: true, TotpEnrolmentRequired: false })
         {

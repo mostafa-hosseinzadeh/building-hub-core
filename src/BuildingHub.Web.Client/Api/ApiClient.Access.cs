@@ -74,6 +74,15 @@ public sealed partial class ApiClient
     public Task<ApiResult<UserSummary>> SetBuildingLimitAsync(long userId, BuildingLimitRequest request) =>
         PostAsync<UserSummary>($"access/users/{userId}/building-limit", request);
 
+    public Task<ApiResult<IReadOnlyList<InvitationItem>>> ListInvitationsAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<IReadOnlyList<InvitationItem>>("access/invitations", cancellationToken);
+
+    public Task<ApiResult<AcceptInvitationResponse>> AcceptInvitationAsync(long partyId) =>
+        PostAsync<AcceptInvitationResponse>($"access/invitations/{partyId}/accept");
+
+    public Task<ApiResult<NoContent>> DeclineInvitationAsync(long partyId) =>
+        PostAsync<NoContent>($"access/invitations/{partyId}/decline");
+
     public Task<ApiResult<BuildingSessionResponse>> GetBuildingSessionAsync(CancellationToken cancellationToken = default) =>
         GetAsync<BuildingSessionResponse>(InBuilding("access/session"), cancellationToken);
 

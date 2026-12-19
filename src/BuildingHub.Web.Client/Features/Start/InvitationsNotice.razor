@@ -1,0 +1,16 @@
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Points to the open invitations from the start page (R-0023 FR-7). *@
+@if (Count > 0)
+{
+  <div class="message-block" role="status">
+    <FluentMessageBar Intent="MessageBarIntent.Info">
+      @L["InvitationsWaiting", Count] <a href="account/invitations">@L["InvitationsOpen"]</a>
+    </FluentMessageBar>
+  </div>
+}
+
+@code {
+    [Parameter] public int Count { get; set; }
+}
