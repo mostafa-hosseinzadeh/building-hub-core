@@ -44,6 +44,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 - Blazor encodes output by default; no `MarkupString` from user input.
 - Content Security Policy without external sources: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'`; plus HSTS, `X-Content-Type-Options`, `Referrer-Policy: same-origin` (set in nginx and the app).
 - Regular expressions run with a 100 ms timeout.
+- A building whose subscription is unpaid past the grace days is read-only for its members in the building scope middleware, before authorization: every POST answers 402 `billing.subscription_inactive` unless its endpoint is marked as allowed when unpaid (the manager's subscription claims and tickets, later the export; R-0026 FR-8). Subscription money is recorded in the `Billing` schema only, never in a building's ledger (FR-9).
 - Tickets and feedback (R-0024 NFR-1) are stored as plain text and shown escaped; a feedback page is a path of this site only, never a link elsewhere. Notices to the platform bot and by email carry the ticket number and category, never text a user wrote, so user input cannot steer the bot's formatting. The administrator reads tickets of every building at the ticket desk (`platform/tickets`) and acts on a building only through a typed ticket's action, audited in the building's chain; inside a building the administrator stays read-only.
 
 ## Files

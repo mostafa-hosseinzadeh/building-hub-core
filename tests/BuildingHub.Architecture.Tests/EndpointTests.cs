@@ -65,6 +65,7 @@ public sealed class EndpointTests : IAsyncLifetime
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:BuildingHub", "Host=127.0.0.1;Port=1;Database=None");
             builder.UseSetting("Messaging:OutboxIntervalSeconds", "0");
+            builder.UseSetting("Billing:CheckIntervalMinutes", "0");
         }
     }
 }

@@ -509,6 +509,21 @@ public sealed class Tickets(
             manual = new ManualVerificationData(partyId, party?.DisplayName ?? "", mobile, party?.PersonId is not null, personId);
         }
 
+        // A subscription claim's ticket carries the claim, which the administrator decides on the billing desk (R-0026 FR-4).
+        Contracts.Billing.SubscriptionClaimItem? claimItem = null;
+        if (ticket.Category == Category.Subscription)
+        {
+            var claim = await db.SubscriptionClaims.IgnoreQueryFilters().AsNoTracking()
+                .SingleOrDefaultAsync(c => c.TenantId == ticket.TenantId && c.TicketId == ticket.Id, token);
+            if (claim is not null)
+            {
+                var periodId = await db.SubscriptionPeriods.IgnoreQueryFilters().AsNoTracking()
+                    .Where(p => p.TenantId == ticket.TenantId && p.ClaimId == claim.Id).Select(p => (long?)p.Id).SingleOrDefaultAsync(token);
+                var (claimRoute, claimName) = buildings.TryGetValue(ticket.TenantId, out var named) ? named : (null, "");
+                claimItem = Billing.Subscriptions.Item(claim, claimRoute, claimName, periodId);
+            }
+        }
+
         return new TicketDetails(
             Summary(ticket, buildings, administrator),
             Name(ticket.OpenedByUserId),
@@ -518,7 +533,8 @@ public sealed class Tickets(
             ticket.DecidedAt,
             routeChange,
             manual,
-            [.. messages.Select(m => new TicketMessageItem(m.Id, m.ByAdministrator, Name(m.AuthorUserId), m.Body, m.SentAt))]);
+            [.. messages.Select(m => new TicketMessageItem(m.Id, m.ByAdministrator, Name(m.AuthorUserId), m.Body, m.SentAt))],
+            claimItem);
     }
 
     private static TicketSummary Summary(Ticket ticket, IReadOnlyDictionary<long, (string? Route, string Name)> buildings, bool administrator)

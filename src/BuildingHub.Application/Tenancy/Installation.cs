@@ -38,7 +38,7 @@ public sealed class Installation(IAppDb db, IUserAccounts accounts, AuditLog aud
     /// <summary>Creates an administrator with a password and marks the installation installed. From the wizard it is
     /// refused as not found once installed (R-0023 AC-1). Account errors name the fields under
     /// <c>administrator</c>.</summary>
-    public async Task<Result<long>> CreateAdministratorAsync(NewAccount account, AdministratorSource source, CancellationToken cancellationToken)
+    public async Task<Result<long>> CreateAdministratorAsync(NewAccount account, AdministratorSource source, Domain.Billing.MonthBasis? monthBasis, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(account);
         if (source == AdministratorSource.Wizard && await IsInstalledAsync(cancellationToken))
@@ -57,6 +57,18 @@ public sealed class Installation(IAppDb db, IUserAccounts accounts, AuditLog aud
                     return new DomainError(ErrorCodes.NotFound);
                 }
 
+                // The month basis of subscription periods is chosen once, with the installation (owner's decision at
+                // the start of step T.5); Jalali unless chosen.
+                var billing = await db.BillingSettings.SingleAsync(token);
+                if (billing.MonthBasisSetAt is null)
+                {
+                    billing.ChooseMonthBasis(monthBasis ?? Domain.Billing.MonthBasis.Jalali, now);
+                }
+                else if (monthBasis is { } basis && basis != billing.MonthBasis)
+                {
+                    return new DomainError(Domain.Billing.BillingErrors.MonthBasisFixed);
+                }
+
                 var created = await accounts.CreateAsync(account, token);
                 if (!created.IsSuccess)
                 {
@@ -64,7 +76,7 @@ public sealed class Installation(IAppDb db, IUserAccounts accounts, AuditLog aud
                 }
 
                 db.RoleAssignments.Add(RoleAssignment.Create(created.Value, Role.Administrator, UserRoles.PlatformDate(now)).Value);
-                audit.Record("platform.administrator_created", "UserAccount", created.Value, new { Source = source.ToString() }, created.Value);
+                audit.Record("platform.administrator_created", "UserAccount", created.Value, new { Source = source.ToString(), MonthBasis = billing.MonthBasis.ToString() }, created.Value);
                 await db.SaveAsync(token);
                 return created.Value;
             },

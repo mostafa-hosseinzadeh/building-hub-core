@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Rials" xml:space="preserve"><value>{0} ریال</value></data>
+  <data name="ReceiptTitle" xml:space="preserve"><value>رسید اشتراک شمارهٔ {0}</value></data>
+  <data name="ReceiptPeriod" xml:space="preserve"><value>دوره از {0} تا {1}</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>عنوان</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>مقدار</value></data>
+  <data name="RowKind" xml:space="preserve"><value>دوره</value></data>
+  <data name="RowApartments" xml:space="preserve"><value>واحدهای فعال</value></data>
+  <data name="RowPrice" xml:space="preserve"><value>بهای هر واحد در ماه</value></data>
+  <data name="RowFee" xml:space="preserve"><value>هزینه</value></data>
+  <data name="RowPaidOn" xml:space="preserve"><value>تاریخ پرداخت</value></data>
+  <data name="RowReference" xml:space="preserve"><value>شمارهٔ پیگیری</value></data>
+  <data name="RowAccepted" xml:space="preserve"><value>تاریخ پذیرش</value></data>
+  <data name="RowAmount" xml:space="preserve"><value>مبلغ دریافتی</value></data>
+  <data name="ReceiptFooter" xml:space="preserve"><value>هزینهٔ اشتراک برای میزبانی و نگهداری سامانه است. این پول از آنِ گردانندهٔ سامانه است و در حساب‌های ساختمان نمی‌آید.</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>ماهانه</value></data>
+  <data name="PeriodQuarterly" xml:space="preserve"><value>سه‌ماهه</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>سالانه</value></data>
+</root>

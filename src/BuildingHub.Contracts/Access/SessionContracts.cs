@@ -53,8 +53,15 @@ public sealed record SessionBuilding(long Id, string? Route, string Name, Tenanc
 
 /// <summary>The signed-in user in one building: the building's route and name, and the user's roles there.
 /// <c>ReadOnly</c> is true when the building is archived, or when the user reads it as the administrator without a role
-/// in it (R-0023 FR-5, FR-10): every change is then refused with <c>tenancy.building_read_only</c>.</summary>
-public sealed record BuildingSessionResponse(string Route, string Name, IReadOnlyList<Role> Roles, Tenancy.BuildingStatus Status, bool ReadOnly);
+/// in it (R-0023 FR-5, FR-10): every change is then refused with <c>tenancy.building_read_only</c>. <c>Subscription</c>
+/// is the subscription banner, or null when there is nothing to show (R-0026 FR-6 to FR-8).</summary>
+public sealed record BuildingSessionResponse(
+    string Route,
+    string Name,
+    IReadOnlyList<Role> Roles,
+    Tenancy.BuildingStatus Status,
+    bool ReadOnly,
+    Billing.SubscriptionNotice? Subscription = null);
 
 /// <summary>TOTP enrolment data. <c>SharedKey</c> is the secret in groups of four, for typing into an authenticator app
 /// by hand; <c>AuthenticatorUri</c> is the <c>otpauth://</c> link, which on a phone opens the authenticator app

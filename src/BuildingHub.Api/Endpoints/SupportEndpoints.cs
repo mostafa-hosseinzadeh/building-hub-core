@@ -21,7 +21,8 @@ internal static class SupportEndpoints
     /// <summary>The active manager's tickets for their building (R-0024 FR-1, FR-2).</summary>
     public static RouteGroupBuilder MapBuildingSupportEndpoints(this RouteGroupBuilder building)
     {
-        var tickets = building.MapGroup("/support/tickets").WithTags("Support");
+        // Tickets stay open while the subscription is unpaid (R-0026 FR-8, AC-2).
+        var tickets = building.MapGroup("/support/tickets").WithTags("Support").WithMetadata(new AllowedWhenUnpaidMetadata());
 
         tickets.MapGet("/", async (string? state, int? page, int? pageSize, Tickets service, CancellationToken cancellationToken) =>
                 Problems.From(await service.ListAsync(state, page, pageSize, cancellationToken)))

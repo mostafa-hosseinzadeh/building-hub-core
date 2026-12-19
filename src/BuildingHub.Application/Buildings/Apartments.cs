@@ -10,7 +10,7 @@ using ApartmentMeasure = BuildingHub.Domain.Buildings.ApartmentMeasure;
 namespace BuildingHub.Application.Buildings;
 
 /// <summary>Apartments and their dated attributes (R-0001 FR-2, FR-3). The endpoints allow writes to the administrator only.</summary>
-public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
+public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus billing, ITenantContext tenant, TimeProvider clock)
 {
     /// <summary>The unique index on apartment numbers.</summary>
     public const string NumberIndex = "IX_Apartment_Number";
@@ -257,6 +257,13 @@ public sealed class Apartments(IAppDb db, AuditLog audit, TimeProvider clock)
     private async Task<Result<ApartmentDetails>> SaveAsync(Apartment apartment, string action, object? changes, CancellationToken cancellationToken)
     {
         await db.SaveAsync(cancellationToken);
+
+        // A building below the free limit starts its trial when it reaches it (R-0026 FR-1b).
+        if (await billing.StartTrialIfDueAsync(tenant.TenantId!.Value, cancellationToken))
+        {
+            audit.Record("billing.trial_started", nameof(Domain.Billing.Subscription), null);
+        }
+
         audit.Record(action, nameof(Apartment), apartment.Id, changes);
         await db.SaveAsync(cancellationToken);
         return Detail(apartment, await TodayAsync(cancellationToken));

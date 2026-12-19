@@ -5,10 +5,12 @@ using BuildingHub.Contracts.Building;
 namespace BuildingHub.Api.Hosting;
 
 /// <summary>
-/// <c>--create-admin --phone 09120000000 --name "Full Name" [--user-name name] [--email address]</c>: creates an
+/// <c>--create-admin --phone 09120000000 --name "Full Name" [--user-name name] [--email address] [--month-basis
+/// jalali|gregorian]</c>: creates an
 /// administrator on the server, for installations whose wizard is off (<c>Setup:WizardEnabled=false</c>, R-0023 FR-1)
 /// and as the way back when the only administrator is locked out. The password is read from standard input, never
-/// from the arguments, so it does not end up in the shell history or the process list. Works on a migrated database.
+/// from the arguments, so it does not end up in the shell history or the process list. Works on a migrated database. The month basis of
+/// subscription periods (R-0026) is chosen with the first administrator only; Jalali unless given.
 /// </summary>
 internal static class CreateAdminCommand
 {
@@ -18,9 +20,23 @@ internal static class CreateAdminCommand
     {
         var phone = Option(args, "--phone");
         var displayName = Option(args, "--name");
+        var basisText = Option(args, "--month-basis");
+        Domain.Billing.MonthBasis? basis = null;
+        if (basisText is not null)
+        {
+            if (!Enum.TryParse<Domain.Billing.MonthBasis>(basisText, ignoreCase: true, out var parsed) || !Enum.IsDefined(parsed) || char.IsAsciiDigit(basisText[0]))
+            {
+                phone = null;
+            }
+            else
+            {
+                basis = parsed;
+            }
+        }
+
         if (phone is null || displayName is null)
         {
-            await Console.Error.WriteLineAsync($"Usage: {Name} --phone <mobile> --name <full name> [--user-name <name>] [--email <address>]; the password is read from standard input.");
+            await Console.Error.WriteLineAsync($"Usage: {Name} --phone <mobile> --name <full name> [--user-name <name>] [--email <address>] [--month-basis jalali|gregorian]; the password is read from standard input.");
             return 2;
         }
 
@@ -31,6 +47,7 @@ internal static class CreateAdminCommand
         var created = await installation.CreateAdministratorAsync(
             new NewAccount(Option(args, "--user-name"), displayName, phone, Option(args, "--email"), password),
             AdministratorSource.Command,
+            basis,
             CancellationToken.None);
         if (!created.IsSuccess)
         {

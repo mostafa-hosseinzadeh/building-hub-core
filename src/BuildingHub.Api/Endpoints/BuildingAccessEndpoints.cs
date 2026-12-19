@@ -21,8 +21,11 @@ internal static class BuildingAccessEndpoints
                     .Order()
                     .Select(r => Enum.Parse<Role>(r.ToString()))
                     .ToList();
+                var notice = place.Subscription is { } subscription
+                    ? Application.Billing.BillingStatus.Notice(subscription, request.Roles.Contains(Domain.Access.Role.Manager))
+                    : null;
                 return TypedResults.Ok(new BuildingSessionResponse(
-                    tenant.Route!, name, roles, Enum.Parse<Contracts.Tenancy.BuildingStatus>(place.Status.ToString()), place.ReadOnly));
+                    tenant.Route!, name, roles, Enum.Parse<Contracts.Tenancy.BuildingStatus>(place.Status.ToString()), place.ReadOnly, notice));
             })
             // Like the platform session, readable before TOTP enrolment: the client needs the roles to lead there.
             .RequireAuthorization(Policies.SignedIn)

@@ -26,4 +26,18 @@
   <data name="KindIdea" xml:space="preserve"><value>idea</value></data>
   <data name="KindProblem" xml:space="preserve"><value>problem</value></data>
   <data name="KindPraise" xml:space="preserve"><value>praise</value></data>
+  <data name="SubscriptionSubject" xml:space="preserve"><value>BuildingHub: subscription</value></data>
+  <data name="ClaimTicketSubject" xml:space="preserve"><value>Subscription payment claim: {0}</value></data>
+  <data name="ClaimTicketBody" xml:space="preserve"><value>Period: {0}
+Fee: {1} IRR
+Amount paid: {2} IRR
+Paid on: {3}
+Reference: {4}</value></data>
+  <data name="ClaimAccepted" xml:space="preserve"><value>Your subscription payment (ticket {0}) was accepted. The building is covered from {1} to {2}.</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>Your subscription payment claim (ticket {0}) was rejected. The reason is in the ticket.</value></data>
+  <data name="ClaimNeedsInformation" xml:space="preserve"><value>The administrator needs more information about your subscription payment (ticket {0}).</value></data>
+  <data name="SubscriptionEnding" xml:space="preserve"><value>The building's subscription ends in {0} days, on {1}. Register a payment on the subscription page to keep the building writable.</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>monthly</value></data>
+  <data name="PeriodQuarterly" xml:space="preserve"><value>quarterly</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>annual</value></data>
 </root>

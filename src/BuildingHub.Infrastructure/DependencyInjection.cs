@@ -35,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<IMessengerChannel, BaleChannel>();
         services.AddHostedService<OutboxWorker>();
         services.AddHostedService<PollingWorker>();
+        services.AddHostedService<Billing.SubscriptionCheckWorker>();
+        services.AddSingleton<Application.Statements.IStatementRenderer, Statements.SkiaStatementRenderer>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");
         services.AddSingleton<DataProtectionKeyStore>();

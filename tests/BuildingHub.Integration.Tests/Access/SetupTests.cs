@@ -86,9 +86,9 @@ public sealed class SetupTests(DatabaseFixture database) : IAsyncLifetime
         await using var scope = _host.Factory.Services.CreateAsyncScope();
         var installation = scope.ServiceProvider.GetRequiredService<Installation>();
 
-        var wizard = await installation.CreateAdministratorAsync(SetupData.Manager, AdministratorSource.Wizard, CancellationToken.None);
+        var wizard = await installation.CreateAdministratorAsync(SetupData.Manager, AdministratorSource.Wizard, null, CancellationToken.None);
         var command = await installation.CreateAdministratorAsync(
-            new NewAccount(null, "Second Admin", "0912 000 0099", null, "second-admin-pass-4410"), AdministratorSource.Command, CancellationToken.None);
+            new NewAccount(null, "Second Admin", "0912 000 0099", null, "second-admin-pass-4410"), AdministratorSource.Command, null, CancellationToken.None);
 
         Assert.Equal("http.not_found", Assert.Single(wizard.Errors).Code);
         Assert.True(command.IsSuccess);
