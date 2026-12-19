@@ -1,5 +1,6 @@
 @page "/setup"
 @layout PublicLayout
+@using BuildingHub.Contracts.Billing
 @using BuildingHub.Contracts.Building
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Resources
@@ -12,7 +13,8 @@
 @* Installation wizard (R-0023 FR-1, AC-1; R-0003 FR-8), from prototypes/m1t/install.html. It creates the first
    administrator only; buildings are created later by users who verified their mobile (R-0023 FR-2). There is no
    setup code, so the page warns the operator to finish it at once. Two-step verification is set up at the first
-   sign-in. The full page of the prototype comes with step T.6. *@
+   sign-in. The installation also chooses, once, whether subscription periods count Jalali or Gregorian months
+   (R-0026). *@
 <PageTitle>@L["SetupTitle"]</PageTitle>
 <UnsavedChangesGuard Dirty="@(_step == Step.Administrator)" />
 
@@ -41,7 +43,29 @@
         <h1>@L["SetupTitle"]</h1>
         <p>@L["SetupWelcomeText"]</p>
         <FluentMessageBar Intent="MessageBarIntent.Warning">@L["SetupWelcomeWarning"]</FluentMessageBar>
-        <div class="actions"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _step = Step.Administrator">@L["Continue"]</FluentButton></div>
+        <div class="actions"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _step = Step.Periods">@L["Continue"]</FluentButton></div>
+        break;
+
+      case Step.Periods:
+        @* The month basis of subscription periods, chosen once for the installation (R-0026; owner's decision at the
+           start of step T.5). *@
+        <h1>@L["SetupStep.Periods"]</h1>
+        <p>@L["SetupPeriodsIntro"]</p>
+        <fieldset class="plain choice-list">
+          <legend class="sr-only">@L["SetupStep.Periods"]</legend>
+          @foreach (var basis in Enum.GetValues<MonthBasis>())
+          {
+            <label>
+              <input type="radio" name="month-basis" checked="@(_monthBasis == basis)" @onchange="() => _monthBasis = basis" />
+              <span><strong>@L["MonthBasis." + basis]</strong><br /><span class="small muted">@L["MonthBasisHint." + basis]</span></span>
+            </label>
+          }
+        </fieldset>
+        <FluentMessageBar Intent="MessageBarIntent.Warning">@L["SetupPeriodsOnce"]</FluentMessageBar>
+        <div class="actions">
+          <FluentButton OnClick="() => _step = Step.Welcome">@L["Back"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _step = Step.Administrator">@L["Continue"]</FluentButton>
+        </div>
         break;
 
       case Step.Administrator:
@@ -53,7 +77,7 @@
         }
         <AccountFields Account="_administrator" Prefix="administrator" Problem="_problem" Tried="_tried" />
         <div class="actions">
-          <FluentButton OnClick="() => _step = Step.Welcome" Disabled="_busy">@L["Back"]</FluentButton>
+          <FluentButton OnClick="() => _step = Step.Periods" Disabled="_busy">@L["Back"]</FluentButton>
           <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SubmitAsync" Loading="_busy" Disabled="_busy">@L["SetUp"]</FluentButton>
         </div>
         break;
@@ -61,6 +85,12 @@
       case Step.Done:
         <h1>@L["SetupDoneTitle"]</h1>
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["SetupDoneText"]</FluentMessageBar></div>
+        <h2 class="dialog-title">@L["SetupNextSteps"]</h2>
+        <ol>
+          <li>@L["SetupNextBot"]</li>
+          <li>@L["SetupNextAdministrator"]</li>
+          <li>@L["SetupNextSubscriptions"]</li>
+        </ol>
         <div class="actions"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToSignIn">@L["SignIn"]</FluentButton></div>
         break;
     }
@@ -71,17 +101,19 @@
     private enum Step
     {
         Welcome,
+        Periods,
         Administrator,
         Done,
     }
 
     private Step _step;
     private readonly AccountDraft _administrator = new();
+    private MonthBasis _monthBasis = MonthBasis.Jalali;
     private ApiProblem? _problem;
     private bool _busy;
     private bool _tried;
 
-    private static IEnumerable<Step> Steps => [Step.Welcome, Step.Administrator];
+    private static IEnumerable<Step> Steps => [Step.Welcome, Step.Periods, Step.Administrator];
 
     private async Task SubmitAsync()
     {
@@ -94,7 +126,7 @@
 
         _busy = true;
         _problem = null;
-        var result = await Api.SetUpAsync(new SetupRequest(_administrator.ToAccount()));
+        var result = await Api.SetUpAsync(new SetupRequest(_administrator.ToAccount(), _monthBasis));
         _busy = false;
         if (result.IsSuccess)
         {

@@ -7,8 +7,9 @@
 @inject SessionState Session
 @inject BuildingHub.Web.Client.Api.ApiClient Api
 
-@* The start address leads into the user's building, or lets them choose when they belong to several (R-0023 FR-8);
-   the administrator without a building goes to the users. The layout sends visitors to setup or sign-in. *@
+@* The start address leads into the user's building, or lets them choose when they belong to several (R-0023 FR-8),
+   from prototypes/m1t/switcher.html; a building without a route offers its manager to set it (FR-3). The
+   administrator without a building goes to the platform's buildings. The layout sends visitors to setup or sign-in. *@
 <PageTitle>@L["AppTitle"]</PageTitle>
 @if (_verify)
 {
@@ -26,9 +27,21 @@ else if (_choose)
   <ul class="building-list">
     @foreach (var building in Session.Buildings)
     {
-      <li><a href="@building.Route">@building.Name</a> <span class="ltr muted small">@building.Route</span></li>
+      <li>
+        <a href="@building.Route">@building.Name</a> <span class="ltr muted small">@building.Route</span>
+        @if (building.Status != BuildingHub.Contracts.Tenancy.BuildingStatus.Active)
+        {
+          @(" ")<BuildingHub.Web.Client.Features.Platform.BuildingStatusBadge Status="building.Status" />
+        }
+      </li>
+    }
+    @foreach (var building in Session.Unrouted)
+    {
+      @* A building without a route is reached only by its manager's setup (R-0023 FR-3). *@
+      <li>@building.Name <span class="muted small">@L["RouteNotSet"]</span> <a href="@($"account/buildings/{building.Id}/route")">@L["SetRouteTitle"]</a></li>
     }
   </ul>
+  <p><a href="account/buildings/new">@L["NewBuildingTitle"]</a></p>
 }
 else if (_none)
 {
@@ -65,10 +78,13 @@ else
 
         switch (Session.Buildings.Count)
         {
-            case 1:
+            case 1 when Session.Unrouted.Count == 0:
                 Navigation.NavigateTo(Session.Buildings[0].Route, replace: true);
                 break;
-            case > 1:
+            case > 0:
+                _choose = true;
+                break;
+            case 0 when Session.Unrouted.Count > 0:
                 _choose = true;
                 break;
             default:

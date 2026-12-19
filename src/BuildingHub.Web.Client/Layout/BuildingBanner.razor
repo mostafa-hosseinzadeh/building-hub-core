@@ -1,0 +1,20 @@
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Why the building entered is read-only, above every page of it (R-0023 FR-5, FR-10), from
+   prototypes/m1t/readonly.html: archived for its members, or read by the administrator without a role in it. The
+   subscription banner joins it with the billing pages (R-0026 FR-6 to FR-8). *@
+@if (Session.BuildingSession is { } building)
+{
+  @if (building.Status == BuildingStatus.Archived)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["BuildingArchivedBanner"]</FluentMessageBar></div>
+  }
+  else if (building.ReadOnly)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Info">@L["AdministratorReadsBanner"]</FluentMessageBar></div>
+  }
+}

@@ -14,7 +14,7 @@
   @if (Session.Building is { } building)
   {
     <span class="building-name">@building.Name</span>
-    @if (Session.Buildings.Count > 1)
+    @if (Session.Buildings.Count + Session.Unrouted.Count > 1)
     {
       <a class="top-link" href="">@L["SwitchBuilding"]</a>
     }

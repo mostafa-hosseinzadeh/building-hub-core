@@ -11,8 +11,14 @@ public sealed class MenuTests
     private static string[] Links(string? route, params Role[] roles) => [.. Menu.For(roles, route).SelectMany(g => g.Links).Select(l => l.Href)];
 
     [Fact]
-    public void The_administrator_manages_the_platform_users() =>
-        Assert.Equal(["users", "users/merges", "account"], Links(null, Role.Administrator));
+    public void The_administrator_manages_the_platform() =>
+        Assert.Equal(["platform/buildings", "users", "users/merges", "platform/settings", "account"], Links(null, Role.Administrator));
+
+    [Fact]
+    public void The_administrator_reads_the_building_entered_without_its_settings() =>
+        Assert.Equal(
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "platform/buildings", "users", "users/merges", "platform/settings", "account"],
+            Links(Route, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>

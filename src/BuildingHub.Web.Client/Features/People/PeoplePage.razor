@@ -14,7 +14,7 @@
 @* People (R-0002 FR-1), from prototypes/m1/people.html. The manager records owners and residents; the auditor and
    past managers read within their data scope (R-0004 FR-4 to FR-6). *@
 <PageTitle>@L["NavPeople"]</PageTitle>
-<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <h1>@L["NavPeople"]</h1>
   <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
     <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["PeopleSearchHint"]" /></div>
@@ -95,7 +95,7 @@
     private bool _tried;
     private ApiProblem? _problem;
 
-    private bool CanEdit => Session.Has(Role.Manager);
+    private bool CanEdit => Session.CanChange(Role.Manager);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
