@@ -1373,6 +1373,256 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Support.Feedback", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset?>("RepliedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("RepliedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reply")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("ReplyUnread")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RepliedByUserId");
+
+                    b.HasIndex("SentAt");
+
+                    b.HasIndex("UserId", "SentAt");
+
+                    b.ToTable("Feedback", "Support", t =>
+                        {
+                            t.HasCheckConstraint("CK_Feedback_Kind", "\"Kind\" IN ('Idea', 'Problem', 'Praise')");
+
+                            t.HasCheckConstraint("CK_Feedback_Reply", "(\"Reply\" IS NULL AND \"RepliedAt\" IS NULL AND \"RepliedByUserId\" IS NULL) OR (\"Reply\" IS NOT NULL AND \"RepliedAt\" IS NOT NULL AND \"RepliedByUserId\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.Ticket", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("DecidedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Decision")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("LastActivityAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Mobile")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("OpenedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PartyId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RequestedRoute")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("UnreadByAdministrator")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("UnreadByManager")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("WaitingSince")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_Ticket_TenantId_Id");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("LastActivityAt");
+
+                    b.HasIndex("OpenedByUserId");
+
+                    b.HasIndex("WaitingSince");
+
+                    b.HasIndex("TenantId", "LastActivityAt");
+
+                    b.ToTable("Ticket", "Support", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ticket_Category", "\"Category\" IN ('RouteChange', 'ManualVerification', 'AccountRecovery', 'BackupRestore', 'Subscription', 'Bug', 'Other')");
+
+                            t.HasCheckConstraint("CK_Ticket_Decision", "(\"Decision\" IS NULL AND \"DecidedAt\" IS NULL AND \"DecidedByUserId\" IS NULL) OR (\"Decision\" IS NOT NULL AND \"DecidedAt\" IS NOT NULL AND \"DecidedByUserId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Ticket_Ended", "(\"State\" IN ('Resolved', 'Closed') AND \"EndedAt\" IS NOT NULL) OR (\"State\" NOT IN ('Resolved', 'Closed') AND \"EndedAt\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_Ticket_State", "\"State\" IN ('Open', 'WaitingForManager', 'WaitingForAdministrator', 'Resolved', 'Closed')");
+
+                            t.HasCheckConstraint("CK_Ticket_TypedData", "(\"Category\" = 'RouteChange' AND \"RequestedRoute\" IS NOT NULL AND \"PartyId\" IS NULL AND \"Mobile\" IS NULL) OR (\"Category\" = 'ManualVerification' AND \"RequestedRoute\" IS NULL AND \"PartyId\" IS NOT NULL AND \"Mobile\" IS NOT NULL) OR (\"Category\" NOT IN ('RouteChange', 'ManualVerification') AND \"RequestedRoute\" IS NULL AND \"PartyId\" IS NULL AND \"Mobile\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_Ticket_Waiting", "\"WaitingSince\" IS NULL OR \"State\" IN ('Open', 'WaitingForAdministrator')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.TicketMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AuthorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("ByAdministrator")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TicketId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_TicketMessage_TenantId_Id");
+
+                    b.HasIndex("AuthorUserId");
+
+                    b.HasIndex("TenantId", "TicketId", "SentAt");
+
+                    b.ToTable("TicketMessage", "Support");
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Tenancy.Membership", b =>
                 {
                     b.Property<long>("Id")
@@ -1987,6 +2237,62 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.HasOne("BuildingHub.Domain.Buildings.Apartment", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "ApartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.Feedback", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("RepliedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.Ticket", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("OpenedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.TicketMessage", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Support.Ticket", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TicketId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

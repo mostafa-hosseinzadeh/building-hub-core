@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TicketSubject" xml:space="preserve"><value>BuildingHub: ticket {0}</value></data>
+  <data name="TicketOpened" xml:space="preserve"><value>A new ticket {0} ({1}) is waiting for your answer.</value></data>
+  <data name="TicketRepliedByManager" xml:space="preserve"><value>The building manager replied on ticket {0} ({1}).</value></data>
+  <data name="TicketRepliedByAdministrator" xml:space="preserve"><value>The administrator replied on ticket {0} ({1}).</value></data>
+  <data name="TicketResolved" xml:space="preserve"><value>Ticket {0} ({1}) was resolved.</value></data>
+  <data name="TicketApproved" xml:space="preserve"><value>The request of ticket {0} ({1}) was approved and done.</value></data>
+  <data name="TicketRefused" xml:space="preserve"><value>The request of ticket {0} ({1}) was refused. The reason is in the ticket.</value></data>
+  <data name="TicketClosed" xml:space="preserve"><value>The building manager closed ticket {0} ({1}).</value></data>
+  <data name="TicketReopened" xml:space="preserve"><value>The building manager reopened ticket {0} ({1}).</value></data>
+  <data name="FeedbackSubject" xml:space="preserve"><value>BuildingHub: feedback</value></data>
+  <data name="FeedbackSent" xml:space="preserve"><value>New feedback ({0}) is waiting for you.</value></data>
+  <data name="FeedbackReplied" xml:space="preserve"><value>The administrator replied to your feedback.</value></data>
+  <data name="CategoryRouteChange" xml:space="preserve"><value>route change</value></data>
+  <data name="CategoryManualVerification" xml:space="preserve"><value>manual verification</value></data>
+  <data name="CategoryAccountRecovery" xml:space="preserve"><value>account recovery</value></data>
+  <data name="CategoryBackupRestore" xml:space="preserve"><value>backup restore</value></data>
+  <data name="CategorySubscription" xml:space="preserve"><value>subscription and payment</value></data>
+  <data name="CategoryBug" xml:space="preserve"><value>bug</value></data>
+  <data name="CategoryOther" xml:space="preserve"><value>other</value></data>
+  <data name="KindIdea" xml:space="preserve"><value>idea</value></data>
+  <data name="KindProblem" xml:space="preserve"><value>problem</value></data>
+  <data name="KindPraise" xml:space="preserve"><value>praise</value></data>
+</root>

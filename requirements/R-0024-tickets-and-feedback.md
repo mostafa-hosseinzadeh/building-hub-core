@@ -14,11 +14,11 @@ Managers raise tickets to the administrator and follow them to an answer; every 
 
 ## Functional requirements
 
-- **FR-1:** A manager (or incoming manager) must be able to open a ticket for their building, with a category, a subject, a message and up to 5 attachments (R-0017 rules). The categories are: route change, number release, account recovery, backup restore, subscription and payment, bug, other.
+- **FR-1:** A manager (or incoming manager) must be able to open a ticket for their building, with a category, a subject, a message and up to 5 attachments (R-0017 rules). The categories are: route change, manual verification, account recovery, backup restore, subscription and payment, bug, other.
 - **FR-2:** A ticket must have the states open, waiting for the manager, waiting for the administrator, resolved and closed, and a thread of messages. Both sides can reply; the manager can close, and can reopen within 14 days.
 - **FR-3:** Typed tickets must carry the data the administrator needs and offer the action in the ticket, so that it is done and audited from there:
   - route change: the new route, checked against R-0023 FR-3;
-  - number release: the account phone and the person in the building;
+  - manual verification: the building record and its mobile, for a person who cannot use the platform bot; the administrator verifies the number by hand after checking it outside the system (ADR 0021 point 2);
   - subscription: the payment claim (R-0026).
 - **FR-4:** The administrator must see all tickets, with filters by state, category and building, and the age of the oldest unanswered ticket.
 - **FR-5:** Every signed-in user must be able to send feedback (kind: idea, problem, praise; a message; optionally the page it concerns and a screenshot). It goes to the administrator; the sender sees their own feedback and any reply. Building data is not attached automatically.
@@ -55,3 +55,4 @@ Managers raise tickets to the administrator and follow them to an answer; every 
 | 2026-12-14 | Created as draft | Owner's decision | — |
 | 2026-12-14 | Owner's answers recorded; status agreed | Owner's review | Project owner, 2026-12-14 |
 | 2026-12-14 | FR-1 "support access" category, FR-6 and AC-2 removed | The administrator reads every building, read-only (owner's decision at the start of step T.2) | Project owner, 2026-12-14 |
+| 2026-12-19 | FR-1 and FR-3: "number release" replaced by "manual verification"; attachments (FR-1) and the feedback screenshot (FR-5) wait for the upload pipeline of M2; the subscription ticket's payment claim and action come with step T.5; FR-7 in the app by unread marks, in the platform bot and by email | The manager releases a number in the building (R-0023 FR-7); the upload pipeline and payment claims come later (owner's decisions at the start of step T.4) | Project owner, 2026-12-19 |

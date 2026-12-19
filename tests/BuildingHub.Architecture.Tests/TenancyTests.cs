@@ -38,6 +38,7 @@ public sealed class TenancyTests
         [typeof(BuildingHub.Domain.Messaging.Conversation)] = "a chat with the platform bot belongs to no building",
         [typeof(BuildingHub.Domain.Messaging.OutboundMessage)] = "notices to chats of the platform bot",
         [typeof(RoleAssignment)] = "platform roles have no building; building roles carry it (CK_RoleAssignment_Tenant)",
+        [typeof(BuildingHub.Domain.Support.Feedback)] = "feedback goes from a user to the administrator, with no building data (R-0024 FR-5)",
         [typeof(AuditEvent)] = "one chain per building and one for the platform, which has no building",
     };
 

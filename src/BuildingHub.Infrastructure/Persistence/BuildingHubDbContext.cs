@@ -7,6 +7,7 @@ using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
+using BuildingHub.Domain.Support;
 using BuildingHub.Domain.Tenancy;
 using BuildingHub.Infrastructure.Access;
 using BuildingHub.Infrastructure.Persistence.Configurations;
@@ -35,7 +36,7 @@ public sealed class BuildingHubDbContext(
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging", "Support",
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -79,6 +80,12 @@ public sealed class BuildingHubDbContext(
     public DbSet<Conversation> Conversations => Set<Conversation>();
 
     public DbSet<OutboundMessage> OutboundMessages => Set<OutboundMessage>();
+
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+
+    public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
+
+    public DbSet<Feedback> Feedback => Set<Feedback>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
