@@ -6,7 +6,7 @@ to the commit before opening the pull request.
 
 ```text
 Usage:
-  Task: R-0023 FR-10, AC-14 / owner's decision after M1T step T.6a · Pull request: (opening) · Type: feature · Size: not planned (owner's request between plan steps) → S
+  Task: R-0023 FR-10, AC-14 / owner's decision after M1T step T.6a · Pull request: #23 · Type: feature · Size: not planned (owner's request between plan steps) → S
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: domain, migrations for both engines, API, client pages,
          strings, tests, headless Chromium check with axe, docs
