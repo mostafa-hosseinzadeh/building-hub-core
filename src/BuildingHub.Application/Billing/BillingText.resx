@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Rials" xml:space="preserve"><value>{0} IRR</value></data>
+  <data name="ReceiptTitle" xml:space="preserve"><value>Subscription receipt no. {0}</value></data>
+  <data name="ReceiptPeriod" xml:space="preserve"><value>Period from {0} to {1}</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColumnValue" xml:space="preserve"><value>Value</value></data>
+  <data name="RowKind" xml:space="preserve"><value>Period</value></data>
+  <data name="RowApartments" xml:space="preserve"><value>Active apartments</value></data>
+  <data name="RowPrice" xml:space="preserve"><value>Price per apartment per month</value></data>
+  <data name="RowFee" xml:space="preserve"><value>Fee</value></data>
+  <data name="RowPaidOn" xml:space="preserve"><value>Paid on</value></data>
+  <data name="RowReference" xml:space="preserve"><value>Reference</value></data>
+  <data name="RowAccepted" xml:space="preserve"><value>Accepted on</value></data>
+  <data name="RowAmount" xml:space="preserve"><value>Amount received</value></data>
+  <data name="ReceiptFooter" xml:space="preserve"><value>The subscription fee covers the platform's hosting and operation. It is the operator's money and is not part of the building's accounts.</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="PeriodQuarterly" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>Annual</value></data>
+</root>

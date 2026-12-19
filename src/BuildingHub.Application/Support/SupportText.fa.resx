@@ -26,4 +26,18 @@
   <data name="KindIdea" xml:space="preserve"><value>ایده</value></data>
   <data name="KindProblem" xml:space="preserve"><value>اشکال</value></data>
   <data name="KindPraise" xml:space="preserve"><value>قدردانی</value></data>
+  <data name="SubscriptionSubject" xml:space="preserve"><value>BuildingHub: اشتراک</value></data>
+  <data name="ClaimTicketSubject" xml:space="preserve"><value>اعلام پرداخت اشتراک: {0}</value></data>
+  <data name="ClaimTicketBody" xml:space="preserve"><value>دوره: {0}
+هزینه: {1} ریال
+مبلغ پرداختی: {2} ریال
+تاریخ پرداخت: {3}
+شمارهٔ پیگیری: {4}</value></data>
+  <data name="ClaimAccepted" xml:space="preserve"><value>پرداخت اشتراک شما (تیکت {0}) پذیرفته شد. ساختمان از {1} تا {2} پوشش دارد.</value></data>
+  <data name="ClaimRejected" xml:space="preserve"><value>اعلام پرداخت اشتراک شما (تیکت {0}) رد شد. دلیل در تیکت آمده است.</value></data>
+  <data name="ClaimNeedsInformation" xml:space="preserve"><value>مدیر سامانه دربارهٔ پرداخت اشتراک شما (تیکت {0}) اطلاعات بیشتری می‌خواهد.</value></data>
+  <data name="SubscriptionEnding" xml:space="preserve"><value>اشتراک ساختمان {0} روز دیگر، در {1}، به پایان می‌رسد. برای آنکه ساختمان فقط‌خواندنی نشود، پرداخت را در صفحهٔ اشتراک ثبت کنید.</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>ماهانه</value></data>
+  <data name="PeriodQuarterly" xml:space="preserve"><value>سه‌ماهه</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>سالانه</value></data>
 </root>

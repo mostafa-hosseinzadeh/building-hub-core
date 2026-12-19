@@ -1,5 +1,6 @@
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
+using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
@@ -76,6 +77,21 @@ public interface IAppDb
 
     /// <summary>Feedback from users to the administrator (R-0024 FR-5); central.</summary>
     DbSet<Feedback> Feedback { get; }
+
+    /// <summary>The installation's subscription settings (R-0026); one row, central.</summary>
+    DbSet<BillingSettings> BillingSettings { get; }
+
+    /// <summary>Subscription prices per period kind, dated; central.</summary>
+    DbSet<SubscriptionPrice> SubscriptionPrices { get; }
+
+    /// <summary>Each building's subscription; building-owned.</summary>
+    DbSet<Subscription> Subscriptions { get; }
+
+    /// <summary>Managers' subscription payment claims; building-owned, read across buildings by the administrator.</summary>
+    DbSet<SubscriptionClaim> SubscriptionClaims { get; }
+
+    /// <summary>Accepted subscription periods; building-owned.</summary>
+    DbSet<SubscriptionPeriod> SubscriptionPeriods { get; }
 
     DbSet<AuditEvent> AuditEvents { get; }
 

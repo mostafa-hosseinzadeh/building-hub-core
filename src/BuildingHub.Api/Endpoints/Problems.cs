@@ -57,6 +57,11 @@ internal static class Problems
         [ErrorCodes.TicketClosed] = StatusCodes.Status409Conflict,
         [ErrorCodes.ActionNotAvailable] = StatusCodes.Status409Conflict,
         [ErrorCodes.FeedbackReplied] = StatusCodes.Status409Conflict,
+        [ErrorCodes.SubscriptionInactive] = StatusCodes.Status402PaymentRequired,
+        [ErrorCodes.PeriodNotOffered] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ClaimAlreadyOpen] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ClaimNotOpen] = StatusCodes.Status409Conflict,
+        [ErrorCodes.MonthBasisFixed] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

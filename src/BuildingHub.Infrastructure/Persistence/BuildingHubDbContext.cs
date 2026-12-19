@@ -1,6 +1,7 @@
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
+using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
@@ -36,7 +37,7 @@ public sealed class BuildingHubDbContext(
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging", "Support",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging", "Support", "Billing",
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -86,6 +87,16 @@ public sealed class BuildingHubDbContext(
     public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
 
     public DbSet<Feedback> Feedback => Set<Feedback>();
+
+    public DbSet<BillingSettings> BillingSettings => Set<BillingSettings>();
+
+    public DbSet<SubscriptionPrice> SubscriptionPrices => Set<SubscriptionPrice>();
+
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
+
+    public DbSet<SubscriptionClaim> SubscriptionClaims => Set<SubscriptionClaim>();
+
+    public DbSet<SubscriptionPeriod> SubscriptionPeriods => Set<SubscriptionPeriod>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 

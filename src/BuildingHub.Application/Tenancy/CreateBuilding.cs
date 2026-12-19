@@ -66,6 +66,16 @@ public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant
         db.Buildings.Add(building);
         db.ManagementTerms.Add(ManagementTerm.StartFirst(managerUserId, clock.GetUtcNow()));
         db.Memberships.Add(Membership.Start(managerUserId, MembershipStatus.Active));
+
+        // The trial starts now, or, below the free limit, when the building reaches it (R-0026 FR-1b, FR-3).
+        var subscription = Domain.Billing.Subscription.Create();
+        var billing = await db.BillingSettings.AsNoTracking().SingleAsync(token);
+        if (billing.FreeBelowApartments is null)
+        {
+            subscription.StartTrial(Access.UserRoles.PlatformDate(clock.GetUtcNow()), billing.TrialDays);
+        }
+
+        db.Subscriptions.Add(subscription);
         await db.SaveAsync(token);
 
         audit.Record("tenancy.building_created", nameof(Building), building.Id, new

@@ -89,7 +89,8 @@ public sealed record TicketDetails(
     DateTimeOffset? DecidedAt,
     RouteChangeData? RouteChange,
     ManualVerificationData? ManualVerification,
-    IReadOnlyList<TicketMessageItem> Messages);
+    IReadOnlyList<TicketMessageItem> Messages,
+    Billing.SubscriptionClaimItem? SubscriptionClaim = null);
 
 public sealed record SendFeedbackRequest(FeedbackKind Kind, string? Message, string? Page);
 

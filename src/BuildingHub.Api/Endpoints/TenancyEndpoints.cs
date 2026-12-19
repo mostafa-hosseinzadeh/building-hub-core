@@ -36,7 +36,7 @@ internal static class TenancyEndpoints
                     return Problems.From([new Domain.Common.DomainError(Domain.Common.TextRules.Required, "administrator")]);
                 }
 
-                var created = await installation.CreateAdministratorAsync(request.Administrator, AdministratorSource.Wizard, cancellationToken);
+                var created = await installation.CreateAdministratorAsync(request.Administrator, AdministratorSource.Wizard, (Domain.Billing.MonthBasis?)(int?)request.MonthBasis, cancellationToken);
                 return created.IsSuccess ? TypedResults.Ok(new SetupResponse(created.Value)) : Problems.From(created.Errors);
             })
             .AllowAnonymous()

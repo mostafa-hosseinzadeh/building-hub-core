@@ -20,8 +20,10 @@ public enum DigitStyle
 }
 
 /// <summary>The installation wizard (R-0023 FR-1): creates the first administrator. Open while
-/// <c>Setup:WizardEnabled</c> is not false and no administrator exists; it needs no setup code.</summary>
-public sealed record SetupRequest(NewAccount Administrator);
+/// <c>Setup:WizardEnabled</c> is not false and no administrator exists; it needs no setup code. <c>MonthBasis</c> is
+/// the month basis of subscription periods, chosen once here (R-0026; owner's decision at the start of step T.5);
+/// Jalali when null.</summary>
+public sealed record SetupRequest(NewAccount Administrator, Billing.MonthBasis? MonthBasis = null);
 
 /// <summary>A new building (R-0023 FR-2). <c>Route</c> is the building's address in the site and the API (R-0023
 /// FR-3), or null to set it later. <c>TimeZone</c> is an IANA name; <c>Asia/Tehran</c> when empty.</summary>

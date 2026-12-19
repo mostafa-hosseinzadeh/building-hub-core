@@ -47,6 +47,10 @@ public static class DependencyInjection
         services.AddScoped<SupportNotices>();
         services.AddScoped<Tickets>();
         services.AddScoped<Feedbacks>();
+        services.AddScoped<Billing.BillingStatus>();
+        services.AddScoped<Billing.Subscriptions>();
+        services.AddScoped<Billing.SubscriptionReceipts>();
+        services.AddScoped<Billing.SubscriptionReminders>();
         return services;
     }
 }

@@ -2,11 +2,13 @@ using System.Globalization;
 using System.Security.Claims;
 using BuildingHub.Api.Endpoints;
 using BuildingHub.Application.Access;
+using BuildingHub.Application.Billing;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Messaging;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Tenancy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,8 +19,13 @@ namespace BuildingHub.Api.Access;
 /// <summary>Marks the endpoints under <c>/buildings/{route}/</c>, which work in one building.</summary>
 internal sealed record BuildingScopeMetadata;
 
-/// <summary>What the request may do in its building, for the building session endpoint.</summary>
-internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly)
+/// <summary>Marks the building endpoints that stay open while the building's subscription is unpaid (R-0026 FR-8): the
+/// manager's subscription claims and tickets, and later the export.</summary>
+internal sealed record AllowedWhenUnpaidMetadata;
+
+/// <summary>What the request may do in its building, for the building session endpoint. <c>Subscription</c> is the
+/// building's subscription today, for members.</summary>
+internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly, SubscriptionStatus? Subscription = null)
 {
     private const string ItemKey = "BuildingHub.BuildingAccess";
 
@@ -36,6 +43,9 @@ internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly)
 /// <item>a suspended building answers its members 403 <c>tenancy.building_suspended</c> (FR-10);</item>
 /// <item>in an archived building, and for the administrator without a role in the building, every POST answers 403
 /// <c>tenancy.building_read_only</c> (FR-5, FR-10);</item>
+/// <item>once a building's subscription is unpaid past the grace days, every POST of its members answers 402
+/// <c>billing.subscription_inactive</c>, but for the endpoints marked <see cref="AllowedWhenUnpaidMetadata"/> (R-0026
+/// FR-8, AC-2);</item>
 /// <item>an account whose mobile is not verified, once the platform bot is set up, answers 409
 /// <c>tenancy.verification_required</c>: it verifies in the bot before it sees any building (ADR 0021 point 2).</item>
 /// </list>
@@ -52,6 +62,7 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         TenantScope scope,
         UserRoles roles,
         MobileVerification verification,
+        BillingStatus billing,
         IOptions<IdentityOptions> identity,
         IProblemDetailsService problems)
     {
@@ -107,13 +118,24 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         }
 
         var readOnly = tenant.Status == TenantStatus.Archived || held.Count == 0;
-        if (readOnly && !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+        if (readOnly && !IsRead(context))
         {
             await RefuseAsync(context, problems, StatusCodes.Status403Forbidden, ErrorCodes.BuildingReadOnly, "The building is read-only.");
             return;
         }
 
-        new BuildingAccess(tenant.Status, readOnly).Store(context);
+        SubscriptionStatus? subscription = null;
+        if (held.Count > 0)
+        {
+            subscription = await billing.EvaluateAsync(tenant.Id, context.RequestAborted);
+            if (subscription.IsReadOnly && !IsRead(context) && context.GetEndpoint()?.Metadata.GetMetadata<AllowedWhenUnpaidMetadata>() is null)
+            {
+                await RefuseAsync(context, problems, StatusCodes.Status402PaymentRequired, ErrorCodes.SubscriptionInactive, "The building's subscription is not paid.");
+                return;
+            }
+        }
+
+        new BuildingAccess(tenant.Status, readOnly, subscription).Store(context);
         if (held.Count > 0)
         {
             var claimType = identity.Value.ClaimsIdentity.RoleClaimType;
@@ -122,6 +144,8 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
 
         await next(context);
     }
+
+    private static bool IsRead(HttpContext context) => HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
 
     /// <summary>308 keeps the method and body, so API clients repeat a POST at the new address (R-0023 FR-4).</summary>
     private static void Redirect(HttpContext context, string oldRoute, string currentRoute)

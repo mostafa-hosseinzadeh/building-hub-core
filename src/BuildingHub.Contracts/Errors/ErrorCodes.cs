@@ -137,6 +137,22 @@ public static class ErrorCodes
 
     /// <summary>The feedback has a reply already.</summary>
     public const string FeedbackReplied = "support.feedback_replied";
+
+    /// <summary>The building's subscription is unpaid past the grace days: it is read-only but for the manager's
+    /// subscription claims, tickets and export (R-0026 FR-8; 402).</summary>
+    public const string SubscriptionInactive = "billing.subscription_inactive";
+
+    /// <summary>The administrator does not offer this period kind now.</summary>
+    public const string PeriodNotOffered = "billing.period_not_offered";
+
+    /// <summary>The building has an open subscription claim already.</summary>
+    public const string ClaimAlreadyOpen = "billing.claim_already_open";
+
+    /// <summary>The subscription claim was accepted or rejected already.</summary>
+    public const string ClaimNotOpen = "billing.claim_not_open";
+
+    /// <summary>The month basis of subscription periods is chosen once, when the installation is set up.</summary>
+    public const string MonthBasisFixed = "billing.month_basis_fixed";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";
     public const string BuildingSuspended = "tenancy.building_suspended";

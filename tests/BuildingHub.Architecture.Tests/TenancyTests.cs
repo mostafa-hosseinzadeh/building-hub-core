@@ -39,6 +39,8 @@ public sealed class TenancyTests
         [typeof(BuildingHub.Domain.Messaging.OutboundMessage)] = "notices to chats of the platform bot",
         [typeof(RoleAssignment)] = "platform roles have no building; building roles carry it (CK_RoleAssignment_Tenant)",
         [typeof(BuildingHub.Domain.Support.Feedback)] = "feedback goes from a user to the administrator, with no building data (R-0024 FR-5)",
+        [typeof(BuildingHub.Domain.Billing.BillingSettings)] = "the installation's own subscription settings (R-0026)",
+        [typeof(BuildingHub.Domain.Billing.SubscriptionPrice)] = "the operator's prices apply to every building (R-0026 FR-1)",
         [typeof(AuditEvent)] = "one chain per building and one for the platform, which has no building",
     };
 
