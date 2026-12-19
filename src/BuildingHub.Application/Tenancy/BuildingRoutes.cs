@@ -73,31 +73,55 @@ public sealed class BuildingRoutes(IAppDb db, AuditLog audit, TenantScope scope,
     public Task<Result<RouteResponse>> ChangeAsync(long tenantId, RouteRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return SaveAsync(
-            tenantId,
-            async (tenant, token) =>
-            {
-                var old = tenant.Route;
-                var changed = tenant.ChangeRoute(input.Route);
-                if (!changed.IsSuccess)
-                {
-                    return changed;
-                }
+        return SaveAsync(tenantId, (tenant, token) => ChangeInScopeAsync(tenant, input.Route, token), cancellationToken);
+    }
 
-                if (await IsTakenAsync(db, changed.Value, tenantId, token))
-                {
-                    return new DomainError(TenantErrors.RouteTaken, "route");
-                }
+    /// <summary>The change of <see cref="ChangeAsync"/> for a use case that runs it in its own transaction, in the
+    /// building's scope (an approved route-change ticket, R-0024 AC-1). The caller saves, and turns a unique violation
+    /// into <see cref="TenantErrors.RouteTaken"/> with <see cref="IsRouteTaken"/>.</summary>
+    public async Task<Result<string>> ChangeInScopeAsync(Tenant tenant, string? route, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tenant);
+        var old = tenant.Route;
+        var changed = tenant.ChangeRoute(route);
+        if (!changed.IsSuccess)
+        {
+            return changed;
+        }
 
-                if (!await db.TenantRoutes.AnyAsync(r => r.TenantId == tenantId && r.Route == changed.Value && r.RedirectRemovedAt == null, token))
-                {
-                    db.TenantRoutes.Add(TenantRoute.Record(tenantId, changed.Value));
-                }
+        if (await IsTakenAsync(db, changed.Value, tenant.Id, cancellationToken))
+        {
+            return new DomainError(TenantErrors.RouteTaken, "route");
+        }
 
-                audit.Record("tenancy.route_changed", nameof(Tenant), tenantId, new { From = old, To = changed.Value });
-                return changed;
-            },
-            cancellationToken);
+        if (!await db.TenantRoutes.AnyAsync(r => r.TenantId == tenant.Id && r.Route == changed.Value && r.RedirectRemovedAt == null, cancellationToken))
+        {
+            db.TenantRoutes.Add(TenantRoute.Record(tenant.Id, changed.Value));
+        }
+
+        audit.Record("tenancy.route_changed", nameof(Tenant), tenant.Id, new { From = old, To = changed.Value });
+        return changed;
+    }
+
+    /// <summary>Checks a route the building could change to, without changing anything: valid, not its current route,
+    /// and not held by another building (R-0023 FR-3); a route-change ticket asks for it (R-0024 FR-3).</summary>
+    public static async Task<Result<string>> CheckChangeAsync(IAppDb db, long tenantId, string? currentRoute, string? route, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var checkedRoute = Tenant.NormalizeRoute(route, "route");
+        if (!checkedRoute.IsSuccess)
+        {
+            return checkedRoute;
+        }
+
+        if (checkedRoute.Value == currentRoute)
+        {
+            return new DomainError(TenantErrors.RouteUnchanged, "route");
+        }
+
+        return await IsTakenAsync(db, checkedRoute.Value, tenantId, cancellationToken)
+            ? new DomainError(TenantErrors.RouteTaken, "route")
+            : checkedRoute;
     }
 
     /// <summary>Removes the redirect of an old route, by the administrator (R-0023 FR-4); the route is free again.</summary>

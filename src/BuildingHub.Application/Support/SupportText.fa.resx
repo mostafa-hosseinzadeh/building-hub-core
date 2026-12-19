@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TicketSubject" xml:space="preserve"><value>BuildingHub: تیکت {0}</value></data>
+  <data name="TicketOpened" xml:space="preserve"><value>تیکت تازهٔ {0} ({1}) در انتظار پاسخ شماست.</value></data>
+  <data name="TicketRepliedByManager" xml:space="preserve"><value>مدیر ساختمان به تیکت {0} ({1}) پاسخ داد.</value></data>
+  <data name="TicketRepliedByAdministrator" xml:space="preserve"><value>مدیر سامانه به تیکت {0} ({1}) پاسخ داد.</value></data>
+  <data name="TicketResolved" xml:space="preserve"><value>تیکت {0} ({1}) حل شد.</value></data>
+  <data name="TicketApproved" xml:space="preserve"><value>درخواست تیکت {0} ({1}) پذیرفته و انجام شد.</value></data>
+  <data name="TicketRefused" xml:space="preserve"><value>درخواست تیکت {0} ({1}) رد شد. دلیل در تیکت آمده است.</value></data>
+  <data name="TicketClosed" xml:space="preserve"><value>مدیر ساختمان تیکت {0} ({1}) را بست.</value></data>
+  <data name="TicketReopened" xml:space="preserve"><value>مدیر ساختمان تیکت {0} ({1}) را دوباره باز کرد.</value></data>
+  <data name="FeedbackSubject" xml:space="preserve"><value>BuildingHub: بازخورد</value></data>
+  <data name="FeedbackSent" xml:space="preserve"><value>بازخورد تازه ({0}) در انتظار شماست.</value></data>
+  <data name="FeedbackReplied" xml:space="preserve"><value>مدیر سامانه به بازخورد شما پاسخ داد.</value></data>
+  <data name="CategoryRouteChange" xml:space="preserve"><value>تغییر نشانی</value></data>
+  <data name="CategoryManualVerification" xml:space="preserve"><value>تأیید دستی شماره</value></data>
+  <data name="CategoryAccountRecovery" xml:space="preserve"><value>بازیابی حساب</value></data>
+  <data name="CategoryBackupRestore" xml:space="preserve"><value>بازگردانی پشتیبان</value></data>
+  <data name="CategorySubscription" xml:space="preserve"><value>اشتراک و پرداخت</value></data>
+  <data name="CategoryBug" xml:space="preserve"><value>اشکال</value></data>
+  <data name="CategoryOther" xml:space="preserve"><value>دیگر</value></data>
+  <data name="KindIdea" xml:space="preserve"><value>ایده</value></data>
+  <data name="KindProblem" xml:space="preserve"><value>اشکال</value></data>
+  <data name="KindPraise" xml:space="preserve"><value>قدردانی</value></data>
+</root>

@@ -51,6 +51,12 @@ internal static class Problems
         [ErrorCodes.NothingToMerge] = StatusCodes.Status409Conflict,
         [ErrorCodes.BuildingLimit] = StatusCodes.Status409Conflict,
         [ErrorCodes.AdministratorCreatesNone] = StatusCodes.Status403Forbidden,
+        [ErrorCodes.Conflict] = StatusCodes.Status409Conflict,
+        [ErrorCodes.TicketNotOpen] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ReopenNotAllowed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.TicketClosed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ActionNotAvailable] = StatusCodes.Status409Conflict,
+        [ErrorCodes.FeedbackReplied] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

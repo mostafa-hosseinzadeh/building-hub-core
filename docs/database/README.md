@@ -77,6 +77,9 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Messaging.Conversation` (central, step T.3b) | Messenger, ChatId (the key), ProviderUserId, Step (Idle, AwaitingFirstName, AwaitingLastName), ProvedMobile, FirstName, ConnectUserId, UpdatedAt; a step starts over after 30 minutes |
 | `Messaging.OutboundMessage` (central, step T.3b) | Messenger, ChatId, Text (cleared once sent or failed; never a link), Status (Pending, Sent, Failed), Attempts, NextAttemptAt, SentAt, LastError |
 | `Messaging.RecordedHandle`, `Messaging.LinkCode`, `Messaging.NotificationPreference` (M4B) | as planned in ADR 0018: handles as hints, link codes, notification choices |
+| `Support.Ticket` (building, step T.4) | Category (RouteChange, ManualVerification, AccountRecovery, BackupRestore, Subscription, Bug, Other), Subject, State (Open, WaitingForManager, WaitingForAdministrator, Resolved, Closed), OpenedByUserId, OpenedAt, LastActivityAt, WaitingSince (while it waits for the administrator, `CK_Ticket_Waiting`), EndedAt (while resolved or closed, `CK_Ticket_Ended`), the typed data RequestedRoute or PartyId and Mobile (only for their category, `CK_Ticket_TypedData`; PartyId has no foreign key, since the record may be merged away), Decision (Approved, Refused) with DecidedAt and DecidedByUserId (`CK_Ticket_Decision`), UnreadByManager, UnreadByAdministrator (R-0024) |
+| `Support.TicketMessage` (building, step T.4) | TicketId (`("TenantId", "TicketId")`), AuthorUserId, ByAdministrator, Body (plain text, up to 4000), SentAt |
+| `Support.Feedback` (central, step T.4) | UserId, Kind (Idea, Problem, Praise), Message, Page (a site path, optional), SentAt, Reply with RepliedAt and RepliedByUserId (`CK_Feedback_Reply`), ReplyUnread; no building data (R-0024 FR-5) |
 | `System.DataProtectionKey` | FriendlyName, Xml (the ASP.NET Core Data Protection key ring for cookies and tokens) |
 
 ## Integrity enforced in the database

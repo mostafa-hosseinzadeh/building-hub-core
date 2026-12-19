@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section);
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<EmailOutbox>();
+        services.AddScoped<IEmailNotices, EmailNotices>();
         services.AddHostedService<EmailOutboxWorker>();
         services.AddSingleton<IBotSecrets, DataProtectionBotSecrets>();
         services.AddSingleton<ISiteLinks, SiteLinks>();

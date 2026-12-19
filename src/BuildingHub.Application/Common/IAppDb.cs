@@ -6,6 +6,7 @@ using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
+using BuildingHub.Domain.Support;
 using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -65,6 +66,16 @@ public interface IAppDb
 
     /// <summary>Notices waiting to be sent to chats; central.</summary>
     DbSet<OutboundMessage> OutboundMessages { get; }
+
+    /// <summary>Managers' tickets to the administrator (R-0024); building-owned, read across buildings by the
+    /// administrator.</summary>
+    DbSet<Ticket> Tickets { get; }
+
+    /// <summary>The messages of tickets; building-owned.</summary>
+    DbSet<TicketMessage> TicketMessages { get; }
+
+    /// <summary>Feedback from users to the administrator (R-0024 FR-5); central.</summary>
+    DbSet<Feedback> Feedback { get; }
 
     DbSet<AuditEvent> AuditEvents { get; }
 

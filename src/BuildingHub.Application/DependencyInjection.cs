@@ -4,6 +4,7 @@ using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Messaging;
 using BuildingHub.Application.People;
+using BuildingHub.Application.Support;
 using BuildingHub.Application.Tenancy;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,6 +44,9 @@ public static class DependencyInjection
         services.AddScoped<Parties>();
         services.AddScoped<Tenures>();
         services.AddScoped<Occupancy>();
+        services.AddScoped<SupportNotices>();
+        services.AddScoped<Tickets>();
+        services.AddScoped<Feedbacks>();
         return services;
     }
 }

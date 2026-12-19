@@ -28,6 +28,23 @@ public sealed class ManualVerification(IAppDb db, IUserAccounts users, AuditLog 
     public async Task<Result<VerifiedPersonResponse>> VerifyAsync(ManualVerificationRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
+        try
+        {
+            return await db.InTransactionAsync<VerifiedPersonResponse>(token => VerifyInTransactionAsync(input, token), cancellationToken);
+        }
+        catch (DbUpdateException e) when (db.IsUniqueViolation(e, MobileIndex))
+        {
+            return new DomainError(IdentityErrors.MobileAlreadyVerified);
+        }
+    }
+
+    /// <summary>The verification of <see cref="VerifyAsync"/> for a use case that runs it in its own transaction (an
+    /// approved manual-verification ticket, R-0024 FR-3), outside any building, so it is audited in the platform's
+    /// chain. The caller turns a unique violation of <see cref="MobileIndex"/> into
+    /// <see cref="IdentityErrors.MobileAlreadyVerified"/>.</summary>
+    public async Task<Result<VerifiedPersonResponse>> VerifyInTransactionAsync(ManualVerificationRequest input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
         var errors = new List<DomainError>();
         var check = VerifiedPerson.Create(input.Mobile, input.FirstName, input.LastName, clock.GetUtcNow(), DomainMethod.Manual);
         if (!check.IsSuccess)
@@ -64,56 +81,44 @@ public sealed class ManualVerification(IAppDb db, IUserAccounts users, AuditLog 
             return new DomainError(IdentityErrors.AccountAlreadyVerified);
         }
 
-        try
+        var person = VerifiedPerson.Create(input.Mobile, input.FirstName, input.LastName, clock.GetUtcNow(), DomainMethod.Manual).Value;
+        long accountId;
+        IReadOnlyList<DomainError> refused;
+        if (account is not null)
         {
-            return await db.InTransactionAsync<VerifiedPersonResponse>(
-                async token =>
-                {
-                    var person = VerifiedPerson.Create(input.Mobile, input.FirstName, input.LastName, clock.GetUtcNow(), DomainMethod.Manual).Value;
-                    long accountId;
-                    IReadOnlyList<DomainError> refused;
-                    if (account is not null)
-                    {
-                        accountId = account.Id;
-                        refused = (await users.MarkVerifiedAsync(account.Id, mobile, person.DisplayName, token)).Errors;
-                    }
-                    else
-                    {
-                        var created = await users.CreateVerifiedAsync(person.DisplayName, mobile, token);
-                        accountId = created.IsSuccess ? created.Value : 0;
-                        refused = created.Errors;
-                    }
-
-                    if (refused.Count > 0)
-                    {
-                        return Result.Failure<VerifiedPersonResponse>([.. refused.Select(e => e.Field == "phone" ? e with { Field = "mobile" } : e)]);
-                    }
-
-                    person.AttachAccount(accountId);
-                    db.VerifiedPersons.Add(person);
-                    await db.SaveAsync(token);
-                    audit.Record("identity.verified_manually", "Person", person.Id, new
-                    {
-                        UserId = accountId,
-                        Mobile = AccountRules.MaskPhone(mobile),
-                        NewAccount = account is null,
-                        Reason = reason,
-                    });
-                    await db.SaveAsync(token);
-                    return new VerifiedPersonResponse(
-                        person.Id,
-                        mobile,
-                        person.FirstName,
-                        person.LastName,
-                        accountId,
-                        Contracts.Tenancy.VerificationMethod.Manual,
-                        person.VerifiedAt);
-                },
-                cancellationToken);
+            accountId = account.Id;
+            refused = (await users.MarkVerifiedAsync(account.Id, mobile, person.DisplayName, cancellationToken)).Errors;
         }
-        catch (DbUpdateException e) when (db.IsUniqueViolation(e, MobileIndex))
+        else
         {
-            return new DomainError(IdentityErrors.MobileAlreadyVerified);
+            var created = await users.CreateVerifiedAsync(person.DisplayName, mobile, cancellationToken);
+            accountId = created.IsSuccess ? created.Value : 0;
+            refused = created.Errors;
         }
+
+        if (refused.Count > 0)
+        {
+            return Result.Failure<VerifiedPersonResponse>([.. refused.Select(e => e.Field == "phone" ? e with { Field = "mobile" } : e)]);
+        }
+
+        person.AttachAccount(accountId);
+        db.VerifiedPersons.Add(person);
+        await db.SaveAsync(cancellationToken);
+        audit.Record("identity.verified_manually", "Person", person.Id, new
+        {
+            UserId = accountId,
+            Mobile = AccountRules.MaskPhone(mobile),
+            NewAccount = account is null,
+            Reason = reason,
+        });
+        await db.SaveAsync(cancellationToken);
+        return new VerifiedPersonResponse(
+            person.Id,
+            mobile,
+            person.FirstName,
+            person.LastName,
+            accountId,
+            Contracts.Tenancy.VerificationMethod.Manual,
+            person.VerifiedAt);
     }
 }
