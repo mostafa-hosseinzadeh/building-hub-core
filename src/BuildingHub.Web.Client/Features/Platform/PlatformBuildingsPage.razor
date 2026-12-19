@@ -1,0 +1,98 @@
+@page "/platform/buildings"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Session.SessionState Session
+
+@* Every building of the installation for the administrator (R-0023 FR-9), from prototypes/m1t/buildings.html, the
+   list. Buildings are created by verified users, not here (owner's decision at the start of step T.2), and buildings
+   without a route are listed too. The subscription column joins with the billing pages (R-0026). *@
+<PageTitle>@L["NavPlatformBuildings"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavPlatformBuildings"]</h1>
+  <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+    <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["BuildingsSearchHint"]" /></div>
+    <div><ChoiceField TValue="string" Label="@L["Status"]" @bind-Value="_status" Items="Statuses" Text="@(s => s.Length == 0 ? L["All"].Value : L["BuildingStatus." + s].Value)" /></div>
+    <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+  </form>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty><div class="card"><p>@(_searched is null && string.IsNullOrEmpty(_status) ? L["NoBuildingsYet"] : L["NoSearchResults"])</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Building"]</th>
+            <th scope="col">@L["Route"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col">@L["BuildingManager"]</th>
+            <th scope="col">@L["NavApartments"]</th>
+            <th scope="col">@L["Members"]</th>
+            <th scope="col">@L["Storage"]</th>
+            <th scope="col">@L["ManagerLastSignIn"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var building in _list!.Items)
+          {
+            <tr>
+              <td data-label="@L["Building"]"><a href="@($"platform/buildings/{building.Id}")">@building.Name</a></td>
+              <td data-label="@L["Route"]">@if (building.Route is { } route) { <span class="ltr">@route</span> } else { <span class="muted">@L["RouteNotSet"]</span> }</td>
+              <td data-label="@L["Status"]"><BuildingStatusBadge Status="building.Status" /></td>
+              <td data-label="@L["BuildingManager"]">@(building.ManagerName ?? DateText.Missing)</td>
+              <td data-label="@L["NavApartments"]">@NumberText.Format(building.Apartments)</td>
+              <td data-label="@L["Members"]">@NumberText.Format(building.Members)</td>
+              <td data-label="@L["Storage"]"><span class="ltr">@SizeText.Format(building.StorageBytes)</span></td>
+              <td data-label="@L["ManagerLastSignIn"]">@(building.ManagerLastSignInAt is { } at ? DateText.Format(at, null) : DateText.Missing)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+
+    // The choice "all" is the empty text: the select needs a value for every option.
+    private static readonly string[] Statuses = ["", .. Enum.GetNames<BuildingStatus>()];
+
+    private PagedList<PlatformBuildingSummary>? _list;
+    private string? _search;
+    private string? _searched;
+    private string? _status = "";
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListPlatformBuildingsAsync(string.IsNullOrWhiteSpace(_searched) ? null : _searched.Trim(), Enum.TryParse<BuildingStatus>(_status, out var status) ? status : null, _page, PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task SearchAsync()
+    {
+        _searched = string.IsNullOrWhiteSpace(_search) ? null : _search;
+        _page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+}

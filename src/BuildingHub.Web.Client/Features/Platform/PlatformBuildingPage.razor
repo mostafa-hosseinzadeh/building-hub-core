@@ -1,0 +1,266 @@
+@page "/platform/buildings/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Session.SessionState Session
+@inject BuildingHub.Web.Client.Session.BrowserPage Browser
+
+@* One building for the administrator (R-0023 FR-4, FR-9, FR-10), from prototypes/m1t/buildings.html, details:
+   its facts, suspension with a reason shown to the manager, reactivation, archiving with a retention of 1, 2 or 5
+   years, and the routes it held, whose redirects the administrator removes. The route itself changes only on the
+   manager's ticket (FR-4), on the ticket's page. The administrator opens the building read-only (FR-5). Each action
+   is audited in the building's own chain. *@
+<PageTitle>@(_details?.Building.Name ?? L["NavPlatformBuildings"])</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <p><a href="platform/buildings">@L["AllBuildings"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Building: var building } details)
+    {
+      <h1>@building.Name</h1>
+      @if (_message is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+      }
+      <div class="row">
+        <section class="card" aria-labelledby="facts-title">
+          <h2 id="facts-title" class="dialog-title">@L["Status"]</h2>
+          <dl class="facts">
+            <dt>@L["Route"]</dt>
+            <dd>
+              @if (building.Route is { } route)
+              {
+                <a class="ltr" href="@route">@route</a>
+              }
+              else
+              {
+                <span class="muted">@L["RouteNotSet"]</span>
+              }
+            </dd>
+            <dt>@L["Status"]</dt>
+            <dd><BuildingStatusBadge Status="building.Status" /></dd>
+            @if (details.StatusReason is { } reason)
+            {
+              <dt>@L["SuspensionReason"]</dt><dd>@reason</dd>
+            }
+            @if (details.ArchivedAt is { } archivedAt)
+            {
+              <dt>@L["ArchivedAt"]</dt><dd>@DateText.Format(archivedAt, null)</dd>
+            }
+            @if (details.DeleteAfter is { } deleteAfter)
+            {
+              <dt>@L["DeleteAfter"]</dt><dd>@DateText.Format(deleteAfter, null)</dd>
+            }
+            <dt>@L["BuildingManager"]</dt><dd>@(building.ManagerName ?? DateText.Missing)</dd>
+            <dt>@L["ApartmentsAndMembers"]</dt><dd>@L["ApartmentsAndMembersCount", building.Apartments, building.Members]</dd>
+            <dt>@L["Storage"]</dt><dd><span class="ltr">@SizeText.Format(building.StorageBytes)</span></dd>
+            <dt>@L["ManagerLastSignIn"]</dt><dd>@(building.ManagerLastSignInAt is { } at ? DateText.Format(at, null) : DateText.Missing)</dd>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="actions-title">
+          <h2 id="actions-title" class="dialog-title">@L["Actions"]</h2>
+          <ProblemBar Problem="_actionProblem" />
+          <div class="actions" style="justify-content: start; flex-wrap: wrap">
+            @if (building.Status == BuildingStatus.Active)
+            {
+              <FluentButton OnClick="OpenSuspend" Disabled="_busy">@L["Suspend"]</FluentButton>
+            }
+            else
+            {
+              <FluentButton OnClick="ReactivateAsync" Loading="_busy" Disabled="_busy">@L["Reactivate"]</FluentButton>
+            }
+            @if (building.Status != BuildingStatus.Archived)
+            {
+              <FluentButton OnClick="OpenArchive" Disabled="_busy">@L["Archive"]</FluentButton>
+            }
+          </div>
+          <p class="small muted">@L["PlatformBuildingActionsNote"]</p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="routes-title">
+        <h2 id="routes-title" class="dialog-title">@L["RouteHistory"]</h2>
+        @if (details.Routes.Count == 0)
+        {
+          <p class="muted">@L["RouteNotSet"]</p>
+        }
+        else
+        {
+          <table class="data responsive">
+            <thead>
+              <tr>
+                <th scope="col">@L["Route"]</th>
+                <th scope="col">@L["Since"]</th>
+                <th scope="col">@L["Redirect"]</th>
+                <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var item in details.Routes)
+              {
+                <tr>
+                  <td data-label="@L["Route"]"><span class="ltr">@item.Route</span></td>
+                  <td data-label="@L["Since"]">@DateText.Format(item.CreatedAt, null)</td>
+                  <td data-label="@L["Redirect"]">
+                    @if (item.Current)
+                    {
+                      <span class="badge brand">@L["CurrentRoute"]</span>
+                    }
+                    else if (item.RedirectRemovedAt is { } removed)
+                    {
+                      @L["RedirectRemovedOn", DateText.Format(removed, null)]
+                    }
+                    else
+                    {
+                      @L["RedirectsTo", building.Route ?? DateText.Missing]
+                    }
+                  </td>
+                  <td class="row-actions">
+                    @if (!item.Current && item.RedirectRemovedAt is null)
+                    {
+                      <button type="button" class="link-button danger" disabled="@_busy" @onclick="() => RemoveRedirectAsync(item.Route)">@L["RemoveRedirect"]</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small muted">@L["RedirectNote"]</p>
+        }
+      </section>
+
+      <ModalDialog Open="_suspendOpen" Title="@L["SuspendTitle", building.Name]" OnClose="() => _suspendOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["SuspendIntro"]</p>
+          <ProblemBar Problem="_dialogProblem" />
+          <TextField Label="@L["SuspensionReasonLabel"]" @bind-Value="_reason" Required="true" Id="suspend-reason"
+                     Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_dialogProblem, "reason", L))" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _suspendOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SuspendAsync" Loading="_busy" Disabled="_busy">@L["Suspend"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+
+      <ModalDialog Open="_archiveOpen" Title="@L["ArchiveTitle", building.Name]" OnClose="() => _archiveOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["ArchiveIntro"]</p>
+          <ProblemBar Problem="_dialogProblem" />
+          <ChoiceField TValue="int" Label="@L["RetentionPeriod"]" @bind-Value="_years" Items="RetentionYears" Id="archive-years"
+                       Text="@(y => L["RetentionYears." + y].Value)" Error="@ProblemText.ForField(_dialogProblem, "retentionYears", L)" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _archiveOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ArchiveAsync" Loading="_busy" Disabled="_busy">@L["Archive"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private static readonly int[] RetentionYears = [1, 2, 5];
+
+    private PlatformBuildingDetails? _details;
+    private string? _reason;
+    private int _years = 1;
+    private string? _message;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _suspendOpen;
+    private bool _archiveOpen;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _actionProblem;
+    private ApiProblem? _dialogProblem;
+
+    [Parameter] public long Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetPlatformBuildingAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _details = result.Value ?? _details;
+    }
+
+    private void OpenSuspend() => (_reason, _tried, _dialogProblem, _message, _suspendOpen) = (null, false, null, null, true);
+
+    private void OpenArchive() => (_years, _dialogProblem, _message, _archiveOpen) = (1, null, null, true);
+
+    private async Task SuspendAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_reason))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.SuspendBuildingAsync(Id, new SuspendBuildingRequest(_reason.Trim())), L["BuildingSuspended"], dialog: true);
+        _suspendOpen &= _dialogProblem is not null;
+    }
+
+    private async Task ArchiveAsync()
+    {
+        if (_busy || !await Browser.ConfirmAsync(L["ConfirmArchive", _details!.Building.Name]))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.ArchiveBuildingAsync(Id, new ArchiveBuildingRequest(_years)), L["BuildingArchived"], dialog: true);
+        _archiveOpen &= _dialogProblem is not null;
+    }
+
+    private async Task ReactivateAsync()
+    {
+        (_message, _actionProblem) = (null, null);
+        await RunAsync(() => Api.ReactivateBuildingAsync(Id), L["BuildingReactivated"], dialog: false);
+    }
+
+    private async Task RemoveRedirectAsync(string route)
+    {
+        if (_busy || !await Browser.ConfirmAsync(L["ConfirmRemoveRedirect", route]))
+        {
+            return;
+        }
+
+        (_message, _actionProblem) = (null, null);
+        _busy = true;
+        var result = await Api.RemoveRedirectAsync(Id, new RouteRequest(route));
+        _busy = false;
+        _actionProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _message = L["RedirectRemoved", route];
+            await LoadAsync();
+        }
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<PlatformBuildingDetails>>> action, string done, bool dialog)
+    {
+        _busy = true;
+        var result = await action();
+        _busy = false;
+        if (dialog)
+        {
+            _dialogProblem = result.Problem;
+        }
+        else
+        {
+            _actionProblem = result.Problem;
+        }
+
+        if (result.Value is { } details)
+        {
+            _details = details;
+            _message = done;
+        }
+    }
+}

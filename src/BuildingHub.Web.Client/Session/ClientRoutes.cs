@@ -8,7 +8,7 @@ public static class ClientRoutes
 {
     private static readonly HashSet<string> Global = new(StringComparer.OrdinalIgnoreCase)
     {
-        "", "login", "setup", "account", "users", "forgot-password", "reset-password", "redeem-code", "link",
+        "", "login", "setup", "account", "users", "forgot-password", "reset-password", "redeem-code", "link", "platform",
     };
 
     /// <summary>The first segment of a base-relative address, without query or fragment.</summary>

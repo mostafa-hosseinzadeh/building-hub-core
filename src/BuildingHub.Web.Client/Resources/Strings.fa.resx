@@ -535,4 +535,127 @@
   <data name="BuildingRouteHint" xml:space="preserve"><value>حروف کوچک لاتین، رقم و خط تیره، برای نمونه sample-tower. پس از این بدون مدیر سامانه تغییر نمی‌کند.</value></data>
   <data name="Error.tenancy.route_invalid" xml:space="preserve"><value>۳ تا ۴۰ حرف کوچک لاتین، رقم و خط تیره به کار ببرید.</value></data>
   <data name="Error.tenancy.route_reserved" xml:space="preserve"><value>این نشانی را خود سایت به کار می‌برد؛ نشانی دیگری برگزینید.</value></data>
+  <data name="NavPlatformBuildings" xml:space="preserve"><value>ساختمان‌ها</value></data>
+  <data name="NavPlatformSettings" xml:space="preserve"><value>تنظیمات سامانه</value></data>
+  <data name="BuildingArchivedBanner" xml:space="preserve"><value>این ساختمان بایگانی شده است: فقط‌خواندنی است و در پایان دورهٔ نگه‌داری پاک می‌شود. تا آن روز داده‌هایش خوانده می‌شود.</value></data>
+  <data name="AdministratorReadsBanner" xml:space="preserve"><value>این ساختمان را در نقش مدیر سامانه می‌خوانید: چیزی در آن تغییر نمی‌کند.</value></data>
+  <data name="BuildingStatus.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="BuildingStatus.Suspended" xml:space="preserve"><value>معلق</value></data>
+  <data name="BuildingStatus.Archived" xml:space="preserve"><value>بایگانی</value></data>
+  <data name="BuildingsSearchHint" xml:space="preserve"><value>نام یا نشانی</value></data>
+  <data name="All" xml:space="preserve"><value>همه</value></data>
+  <data name="NoBuildingsYet" xml:space="preserve"><value>هنوز ساختمانی نیست. کاربران پس از تأیید شمارهٔ همراهشان در ربات سامانه، ساختمان را در سایت می‌سازند.</value></data>
+  <data name="Building" xml:space="preserve"><value>ساختمان</value></data>
+  <data name="Route" xml:space="preserve"><value>نشانی</value></data>
+  <data name="BuildingManager" xml:space="preserve"><value>مدیر ساختمان</value></data>
+  <data name="Members" xml:space="preserve"><value>اعضا</value></data>
+  <data name="Storage" xml:space="preserve"><value>فضای مصرفی</value></data>
+  <data name="ManagerLastSignIn" xml:space="preserve"><value>آخرین ورود مدیر</value></data>
+  <data name="RouteNotSet" xml:space="preserve"><value>هنوز نشانی ندارد</value></data>
+  <data name="AllBuildings" xml:space="preserve"><value>همهٔ ساختمان‌ها</value></data>
+  <data name="SuspensionReason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="ArchivedAt" xml:space="preserve"><value>بایگانی شده در</value></data>
+  <data name="DeleteAfter" xml:space="preserve"><value>پاک شدن پس از</value></data>
+  <data name="ApartmentsAndMembers" xml:space="preserve"><value>واحدها و اعضا</value></data>
+  <data name="ApartmentsAndMembersCount" xml:space="preserve"><value>{0} واحد، {1} عضو</value></data>
+  <data name="Suspend" xml:space="preserve"><value>تعلیق</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>فعال‌سازی دوباره</value></data>
+  <data name="Archive" xml:space="preserve"><value>بایگانی</value></data>
+  <data name="PlatformBuildingActionsNote" xml:space="preserve"><value>نشانی فقط با تیکت «تغییر نشانی» مدیر ساختمان عوض می‌شود. هر کار شما روی این ساختمان در گزارش رویدادهای خود ساختمان هم ثبت می‌شود و مدیرش آن را می‌بیند.</value></data>
+  <data name="RouteHistory" xml:space="preserve"><value>نشانی‌ها و هدایت</value></data>
+  <data name="Since" xml:space="preserve"><value>از</value></data>
+  <data name="Redirect" xml:space="preserve"><value>هدایت</value></data>
+  <data name="CurrentRoute" xml:space="preserve"><value>نشانی کنونی</value></data>
+  <data name="RedirectRemovedOn" xml:space="preserve"><value>هدایت در {0} برداشته شد</value></data>
+  <data name="RedirectsTo" xml:space="preserve"><value>به {0} هدایت می‌شود</value></data>
+  <data name="RemoveRedirect" xml:space="preserve"><value>برداشتن هدایت</value></data>
+  <data name="RedirectNote" xml:space="preserve"><value>تا هدایت برداشته نشود، نشانی پیشین به ساختمان دیگری داده نمی‌شود. با برداشتن هدایت، پیوندهای قدیمی دیگر کار نمی‌کنند.</value></data>
+  <data name="SuspendTitle" xml:space="preserve"><value>تعلیق {0}</value></data>
+  <data name="SuspendIntro" xml:space="preserve"><value>اعضا تا فعال‌سازی دوباره نمی‌توانند وارد این ساختمان شوند و دلیلش را می‌بینند. چیزی پاک نمی‌شود. برای پرداخت‌نشدن اشتراک تعلیق لازم نیست: ساختمان پس از مهلت پرداخت خودبه‌خود فقط‌خواندنی می‌شود.</value></data>
+  <data name="SuspensionReasonLabel" xml:space="preserve"><value>دلیل (به مدیر ساختمان نشان داده می‌شود)</value></data>
+  <data name="ArchiveTitle" xml:space="preserve"><value>بایگانی {0}</value></data>
+  <data name="ArchiveIntro" xml:space="preserve"><value>ساختمان برای اعضا فقط‌خواندنی می‌شود و پس از دورهٔ نگه‌داری پاک می‌شود. تا آن روز داده‌هایش خوانده و برون‌بری می‌شود.</value></data>
+  <data name="RetentionPeriod" xml:space="preserve"><value>دورهٔ نگه‌داری</value></data>
+  <data name="RetentionYears.1" xml:space="preserve"><value>1 سال (پیش‌فرض)</value></data>
+  <data name="RetentionYears.2" xml:space="preserve"><value>2 سال</value></data>
+  <data name="RetentionYears.5" xml:space="preserve"><value>5 سال</value></data>
+  <data name="BuildingSuspended" xml:space="preserve"><value>ساختمان معلق شد.</value></data>
+  <data name="ConfirmArchive" xml:space="preserve"><value>{0} بایگانی شود؟ فقط‌خواندنی می‌شود و در پایان دورهٔ نگه‌داری پاک می‌شود.</value></data>
+  <data name="BuildingArchived" xml:space="preserve"><value>ساختمان بایگانی شد.</value></data>
+  <data name="BuildingReactivated" xml:space="preserve"><value>ساختمان دوباره فعال شد.</value></data>
+  <data name="ConfirmRemoveRedirect" xml:space="preserve"><value>هدایت از {0} برداشته شود؟ پیوندهای قدیمی با این نشانی دیگر کار نمی‌کنند و ساختمان دیگری می‌تواند آن را بگیرد.</value></data>
+  <data name="RedirectRemoved" xml:space="preserve"><value>هدایت از {0} برداشته شد.</value></data>
+  <data name="PlatformBot" xml:space="preserve"><value>ربات سامانه</value></data>
+  <data name="BotConnected" xml:space="preserve"><value>وصل</value></data>
+  <data name="BotConnectedAt" xml:space="preserve"><value>از {0}</value></data>
+  <data name="BotNotConnected" xml:space="preserve"><value>وصل نیست</value></data>
+  <data name="BotNotSetUp" xml:space="preserve"><value>راه‌اندازی نشده</value></data>
+  <data name="BotUserName" xml:space="preserve"><value>ربات</value></data>
+  <data name="BotDelivery" xml:space="preserve"><value>دریافت پیام‌ها</value></data>
+  <data name="BotDelivery.Webhook" xml:space="preserve"><value>وب‌هوک</value></data>
+  <data name="BotDelivery.Polling" xml:space="preserve"><value>پرسش پیاپی (توسعه)</value></data>
+  <data name="BotProxy" xml:space="preserve"><value>پراکسی</value></data>
+  <data name="Set" xml:space="preserve"><value>تنظیم شده</value></data>
+  <data name="BotNotSetUpWarning" xml:space="preserve"><value>تا ربات راه‌اندازی نشده، کسی نمی‌تواند شمارهٔ همراهش را تأیید کند و کاربران تازه ساختمانی نمی‌سازند یا به آن نمی‌پیوندند. پس از وصل شدن، شمارهٔ خودتان را هم در آن تأیید کنید.</value></data>
+  <data name="BotWebhookUnavailable" xml:space="preserve"><value>پیام‌رسان به این سرور نمی‌رسد: نشانی عمومی سایت تنظیم نشده یا https نیست. آن را روی سرور تنظیم کنید یا پرسش پیاپی را به کار ببرید.</value></data>
+  <data name="BotToken" xml:space="preserve"><value>توکن ربات</value></data>
+  <data name="BotTokenHint" xml:space="preserve"><value>توکنی که پیام‌رسان هنگام ساختن ربات داد. رمزنگاری‌شده نگه‌داری می‌شود و دیگر نشان داده نمی‌شود.</value></data>
+  <data name="BotTokenKeepHint" xml:space="preserve"><value>توکن تنظیم شده است. برای نگه داشتن آن خالی بگذارید؛ توکن تازه دوباره باید وصل شود.</value></data>
+  <data name="BotProxyOptional" xml:space="preserve"><value>پراکسی (اختیاری)</value></data>
+  <data name="BotProxyHint" xml:space="preserve"><value>فقط وقتی سرور مستقیم به پیام‌رسان نمی‌رسد. رمزنگاری‌شده نگه‌داری می‌شود.</value></data>
+  <data name="BotProxyKeepHint" xml:space="preserve"><value>پراکسی تنظیم شده است. برای نگه داشتن آن خالی بگذارید.</value></data>
+  <data name="ConnectBot" xml:space="preserve"><value>وصل کردن ربات</value></data>
+  <data name="RemoveProxy" xml:space="preserve"><value>برداشتن پراکسی</value></data>
+  <data name="BotConnectNote" xml:space="preserve"><value>وصل کردن، توکن را نزد پیام‌رسان می‌آزماید، نام کاربری ربات را می‌خواند و به پیام‌رسان می‌گوید پیام‌ها را کجا بفرستد.</value></data>
+  <data name="PlatformLimits" xml:space="preserve"><value>پیام‌رسان و سقف‌ها</value></data>
+  <data name="BotMessenger" xml:space="preserve"><value>پیام‌رسان</value></data>
+  <data name="Messenger.Bale" xml:space="preserve"><value>بله</value></data>
+  <data name="Messenger.Telegram" xml:space="preserve"><value>تلگرام</value></data>
+  <data name="BotUserNameOptional" xml:space="preserve"><value>نام کاربری ربات (اختیاری)</value></data>
+  <data name="BotUserNameHint" xml:space="preserve"><value>هنگام وصل کردن ربات از پیام‌رسان خوانده می‌شود؛ با @ یا بی آن.</value></data>
+  <data name="LookupLimitPerDay" xml:space="preserve"><value>بررسی شمارهٔ همراه برای هر مدیر در روز</value></data>
+  <data name="LookupLimitHint" xml:space="preserve"><value>هر بار که مدیر شماره‌ای را وارد می‌کند و نام شخص تأییدشده را می‌بیند یک بررسی است و ثبت می‌شود. 1 تا 1000.</value></data>
+  <data name="MaxBuildingsPerUser" xml:space="preserve"><value>ساختمان‌هایی که هر کاربر می‌سازد</value></data>
+  <data name="MaxBuildingsPerUserHint" xml:space="preserve"><value>پیش‌فرض همهٔ حساب‌ها؛ سقف ویژهٔ هر کاربر در صفحهٔ خود او گذاشته می‌شود.</value></data>
+  <data name="PlatformSettingsSaved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
+  <data name="BotSettingsSaved" xml:space="preserve"><value>تنظیمات ربات ذخیره شد. برای به کار افتادن توکن تازه، ربات را وصل کنید.</value></data>
+  <data name="BotProxyRemoved" xml:space="preserve"><value>پراکسی برداشته شد.</value></data>
+  <data name="BotConnectedMessage" xml:space="preserve"><value>ربات {0} وصل شد.</value></data>
+  <data name="SetRouteTitle" xml:space="preserve"><value>تعیین نشانی ساختمان</value></data>
+  <data name="SetRouteNotNeeded" xml:space="preserve"><value>این ساختمان پیش‌تر نشانی دارد، یا شما مدیر آن نیستید.</value></data>
+  <data name="SetRouteIntro" xml:space="preserve"><value>اعضا با این نشانی به {0} می‌رسند و آن را برای دیگران می‌فرستند.</value></data>
+  <data name="SetRouteHint" xml:space="preserve"><value>3 تا 40 نویسه: حرف کوچک لاتین، رقم و خط تیره؛ با حرف آغاز شود. پیش‌نمایش: {0}</value></data>
+  <data name="SetRouteOnce" xml:space="preserve"><value>نشانی فقط یک بار تعیین می‌شود. تغییر بعدی با تیکت به مدیر سامانه انجام می‌شود و نشانی پیشین همچنان هدایت می‌شود.</value></data>
+  <data name="SetRouteSave" xml:space="preserve"><value>ذخیرهٔ نشانی</value></data>
+  <data name="SetupStep.Periods" xml:space="preserve"><value>دوره‌های اشتراک</value></data>
+  <data name="SetupPeriodsIntro" xml:space="preserve"><value>ساختمان‌ها برای ماه‌های استفاده پرداخت می‌کنند. برگزینید این ماه‌ها در این نصب با کدام گاه‌شمار شمرده شوند.</value></data>
+  <data name="MonthBasis.Jalali" xml:space="preserve"><value>ماه‌های خورشیدی</value></data>
+  <data name="MonthBasis.Gregorian" xml:space="preserve"><value>ماه‌های میلادی</value></data>
+  <data name="MonthBasisHint.Jalali" xml:space="preserve"><value>دوره‌ای که از 1404/07/15 برای یک ماه آغاز شود در 1404/08/14 پایان می‌یابد.</value></data>
+  <data name="MonthBasisHint.Gregorian" xml:space="preserve"><value>دوره‌ای که از ⁦2025-10-07⁩ برای یک ماه آغاز شود در ⁦2025-11-06⁩ پایان می‌یابد.</value></data>
+  <data name="SetupPeriodsOnce" xml:space="preserve"><value>این یک بار برگزیده می‌شود و پس از نصب عوض نمی‌شود.</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>گام‌های بعدی</value></data>
+  <data name="SetupNextBot" xml:space="preserve"><value>ربات سامانه را در تنظیمات سامانه راه‌اندازی و وصل کنید و شمارهٔ خودتان را در آن تأیید کنید. بی ربات، کسی نمی‌تواند شماره‌اش را تأیید کند و به ساختمانش برسد.</value></data>
+  <data name="SetupNextAdministrator" xml:space="preserve"><value>مدیر سامانهٔ دوم بیفزایید. اگر برنامهٔ احراز هویت تنها مدیر سامانه گم شود، فقط با فرمانی روی سرور می‌توان حساب را بازگرداند.</value></data>
+  <data name="SetupNextSubscriptions" xml:space="preserve"><value>اگر ساختمان‌ها باید پرداخت کنند، قیمت اشتراک، دورهٔ آزمایشی و مهلت پرداخت را بگذارید.</value></data>
+  <data name="Error.billing.claim_already_open" xml:space="preserve"><value>این ساختمان پیش‌تر پرداختی در انتظار بررسی دارد.</value></data>
+  <data name="Error.billing.claim_not_open" xml:space="preserve"><value>دربارهٔ این پرداخت پیش‌تر تصمیم گرفته شده است.</value></data>
+  <data name="Error.billing.month_basis_fixed" xml:space="preserve"><value>گاه‌شمار دوره‌های اشتراک هنگام نصب تعیین شده و عوض نمی‌شود.</value></data>
+  <data name="Error.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
+  <data name="Field.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
+  <data name="Error.billing.subscription_inactive" xml:space="preserve"><value>اشتراک ساختمان پایان یافته و ساختمان فقط‌خواندنی است. مدیر ساختمان همچنان پرداخت را ثبت می‌کند و تیکت می‌فرستد.</value></data>
+  <data name="Error.http.method_not_allowed" xml:space="preserve"><value>این کار اینجا در دسترس نیست.</value></data>
+  <data name="Error.http.payload_too_large" xml:space="preserve"><value>آنچه فرستاده شد بیش از اندازه بزرگ است.</value></data>
+  <data name="Error.http.unsupported_media_type" xml:space="preserve"><value>سرور آنچه فرستاده شد را نمی‌خواند. صفحه را دوباره بارگذاری کنید و باز بکوشید.</value></data>
+  <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>پیام‌رسان ربات را نپذیرفت یا در دسترس نبود. توکن و پراکسی را بررسی کنید و دوباره وصل کنید.</value></data>
+  <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>شمارهٔ خودتان را بفرستید، نه شمارهٔ کس دیگری را.</value></data>
+  <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>این نشانی ربات شناخته نیست.</value></data>
+  <data name="Error.support.action_not_available" xml:space="preserve"><value>این تیکت چنین کاری ندارد.</value></data>
+  <data name="Error.support.feedback_replied" xml:space="preserve"><value>به این بازخورد پیش‌تر پاسخ داده شده است.</value></data>
+  <data name="Error.support.reopen_not_allowed" xml:space="preserve"><value>این تیکت دیگر باز نمی‌شود؛ تیکت تازه‌ای بفرستید.</value></data>
+  <data name="Error.support.ticket_closed" xml:space="preserve"><value>این تیکت بسته شده است.</value></data>
+  <data name="Error.support.ticket_not_open" xml:space="preserve"><value>این تیکت برای این کار باز نیست.</value></data>
+  <data name="BotSave" xml:space="preserve"><value>ذخیرهٔ توکن و پراکسی</value></data>
+  <data name="BuildingSuspendedTitle" xml:space="preserve"><value>این ساختمان معلق است</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>صفحه بارگذاری نشد</value></data>
 </root>

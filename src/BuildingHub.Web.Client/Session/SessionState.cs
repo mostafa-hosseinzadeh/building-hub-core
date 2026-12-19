@@ -25,10 +25,23 @@ public sealed class SessionState(ApiClient api)
 
     public bool IsAuthenticated => Session?.IsAuthenticated == true;
 
-    /// <summary>The buildings the user belongs to that have a route, so their pages can be reached. The page where a
-    /// manager sets the first route comes with step T.6 (R-0023 FR-3).</summary>
+    /// <summary>The buildings the user belongs to that have a route, so their pages can be reached.</summary>
     public IReadOnlyList<RoutedBuilding> Buildings =>
         [.. (Session?.Buildings ?? []).Where(b => b.Route is not null).Select(b => new RoutedBuilding(b.Route!, b.Name, b.Status))];
+
+    /// <summary>The user's buildings without a route yet, whose manager sets it once (R-0023 FR-3).</summary>
+    public IReadOnlyList<SessionBuilding> Unrouted => [.. (Session?.Buildings ?? []).Where(b => b.Route is null)];
+
+    /// <summary>True when the building entered refuses every change: archived, or read by the administrator without a
+    /// role in it (R-0023 FR-5, FR-10).</summary>
+    public bool ReadOnly => BuildingSession?.ReadOnly == true;
+
+    /// <summary>Whether the user may change things with this role: they hold it and the building is not read-only.</summary>
+    public bool CanChange(Role role) => Has(role) && !ReadOnly;
+
+    /// <summary>Whether the user may open this route: one of their buildings, or any building for the administrator,
+    /// who reads every building (R-0023 FR-5). The server answers "not found" for anything else.</summary>
+    public bool CanOpen(string route) => FindBuilding(route) is not null || (Session?.Roles ?? []).Contains(Role.Administrator);
 
     /// <summary>The route of the building entered, or null.</summary>
     public string? Route => BuildingSession?.Route;
@@ -55,7 +68,7 @@ public sealed class SessionState(ApiClient api)
         Session = session.Value;
         var route = Route;
         Leave();
-        if (route is not null && FindBuilding(route) is not null)
+        if (route is not null && CanOpen(route))
         {
             await EnterAsync(route, cancellationToken);
         }

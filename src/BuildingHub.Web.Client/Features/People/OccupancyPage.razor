@@ -14,7 +14,7 @@
 @* One apartment's owners, residents, headcount and vacant periods on one page with a timeline (R-0002 FR-2 to FR-6,
    FR-8; AC-1, AC-2, AC-4, AC-5), from prototypes/m1/apartment.html. The auditor and past managers read it. *@
 <PageTitle>@L["NavOccupancy"]</PageTitle>
-<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <LoadView Loading="_apartmentsLoading" Problem="_apartmentsProblem" OnRetry="LoadApartmentsAsync" IsEmpty="@(_apartments.Count == 0)">
     <Empty>
       <h1>@L["NavOccupancy"]</h1>
@@ -196,7 +196,7 @@
 
     [SupplyParameterFromQuery(Name = "apartment")] public long? ApartmentQuery { get; set; }
 
-    private bool CanEdit => Session.Has(Role.Manager);
+    private bool CanEdit => Session.CanChange(Role.Manager);
 
     private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
 

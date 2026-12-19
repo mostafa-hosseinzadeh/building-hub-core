@@ -13,7 +13,7 @@
    A linked record's name and mobile belong to the verified person and are read-only; a national code that another
    record of the building has is warned about, not refused. Invitations and their acceptance come in step T.3a. *@
 <PageTitle>@(_person?.DisplayName ?? L["NavPeople"])</PageTitle>
-<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager]">
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <p><a href="@Session.Href("people")">@L["AllPeople"]</a></p>
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_person is { } person)
@@ -106,7 +106,7 @@
 
     [Parameter] public long Id { get; set; }
 
-    private bool CanEdit => Session.Has(Role.Manager);
+    private bool CanEdit => Session.CanChange(Role.Manager);
 
     protected override async Task OnParametersSetAsync()
     {

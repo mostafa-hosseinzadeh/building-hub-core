@@ -535,4 +535,127 @@
   <data name="BuildingRouteHint" xml:space="preserve"><value>Lowercase Latin letters, digits and hyphens, for example sample-tower. It cannot be changed later without the administrator.</value></data>
   <data name="Error.tenancy.route_invalid" xml:space="preserve"><value>Use 3 to 40 lowercase Latin letters, digits and hyphens.</value></data>
   <data name="Error.tenancy.route_reserved" xml:space="preserve"><value>This address is reserved by the site; choose another.</value></data>
+  <data name="NavPlatformBuildings" xml:space="preserve"><value>Buildings</value></data>
+  <data name="NavPlatformSettings" xml:space="preserve"><value>Platform settings</value></data>
+  <data name="BuildingArchivedBanner" xml:space="preserve"><value>This building is archived: it is read-only, and is deleted at the end of its retention period. Its data can still be read until then.</value></data>
+  <data name="AdministratorReadsBanner" xml:space="preserve"><value>You read this building as the administrator: nothing can be changed in it.</value></data>
+  <data name="BuildingStatus.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="BuildingStatus.Suspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="BuildingStatus.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="BuildingsSearchHint" xml:space="preserve"><value>Name or address</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="NoBuildingsYet" xml:space="preserve"><value>There are no buildings yet. Users create them on the site after verifying their mobile in the platform bot.</value></data>
+  <data name="Building" xml:space="preserve"><value>Building</value></data>
+  <data name="Route" xml:space="preserve"><value>Address</value></data>
+  <data name="BuildingManager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Storage" xml:space="preserve"><value>Storage used</value></data>
+  <data name="ManagerLastSignIn" xml:space="preserve"><value>Manager's last sign-in</value></data>
+  <data name="RouteNotSet" xml:space="preserve"><value>No address yet</value></data>
+  <data name="AllBuildings" xml:space="preserve"><value>All buildings</value></data>
+  <data name="SuspensionReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="ArchivedAt" xml:space="preserve"><value>Archived</value></data>
+  <data name="DeleteAfter" xml:space="preserve"><value>Deleted after</value></data>
+  <data name="ApartmentsAndMembers" xml:space="preserve"><value>Apartments and members</value></data>
+  <data name="ApartmentsAndMembersCount" xml:space="preserve"><value>{0} apartments, {1} members</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="PlatformBuildingActionsNote" xml:space="preserve"><value>The address changes only on the manager's "address change" ticket. Each of your actions on this building is also recorded in the building's own audit trail, which its manager sees.</value></data>
+  <data name="RouteHistory" xml:space="preserve"><value>Addresses and redirects</value></data>
+  <data name="Since" xml:space="preserve"><value>Since</value></data>
+  <data name="Redirect" xml:space="preserve"><value>Redirect</value></data>
+  <data name="CurrentRoute" xml:space="preserve"><value>Current address</value></data>
+  <data name="RedirectRemovedOn" xml:space="preserve"><value>Redirect removed on {0}</value></data>
+  <data name="RedirectsTo" xml:space="preserve"><value>Redirects to {0}</value></data>
+  <data name="RemoveRedirect" xml:space="preserve"><value>Remove redirect</value></data>
+  <data name="RedirectNote" xml:space="preserve"><value>While an old address redirects, it is not given to another building. Once the redirect is removed, old links stop working.</value></data>
+  <data name="SuspendTitle" xml:space="preserve"><value>Suspend {0}</value></data>
+  <data name="SuspendIntro" xml:space="preserve"><value>Members cannot enter this building until you reactivate it, and they see why. Nothing is deleted. An unpaid subscription needs no suspension: the building becomes read-only by itself after the grace period.</value></data>
+  <data name="SuspensionReasonLabel" xml:space="preserve"><value>Reason (shown to the building's manager)</value></data>
+  <data name="ArchiveTitle" xml:space="preserve"><value>Archive {0}</value></data>
+  <data name="ArchiveIntro" xml:space="preserve"><value>The building becomes read-only for its members and is deleted after the retention period. Until then its data can be read and exported.</value></data>
+  <data name="RetentionPeriod" xml:space="preserve"><value>Retention period</value></data>
+  <data name="RetentionYears.1" xml:space="preserve"><value>1 year (default)</value></data>
+  <data name="RetentionYears.2" xml:space="preserve"><value>2 years</value></data>
+  <data name="RetentionYears.5" xml:space="preserve"><value>5 years</value></data>
+  <data name="BuildingSuspended" xml:space="preserve"><value>The building is suspended.</value></data>
+  <data name="ConfirmArchive" xml:space="preserve"><value>Archive {0}? It becomes read-only, and it is deleted at the end of the retention period.</value></data>
+  <data name="BuildingArchived" xml:space="preserve"><value>The building is archived.</value></data>
+  <data name="BuildingReactivated" xml:space="preserve"><value>The building is active again.</value></data>
+  <data name="ConfirmRemoveRedirect" xml:space="preserve"><value>Remove the redirect from {0}? Old links with this address stop working, and another building may take it.</value></data>
+  <data name="RedirectRemoved" xml:space="preserve"><value>The redirect from {0} is removed.</value></data>
+  <data name="PlatformBot" xml:space="preserve"><value>Platform bot</value></data>
+  <data name="BotConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="BotConnectedAt" xml:space="preserve"><value>since {0}</value></data>
+  <data name="BotNotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="BotNotSetUp" xml:space="preserve"><value>Not set up</value></data>
+  <data name="BotUserName" xml:space="preserve"><value>Bot</value></data>
+  <data name="BotDelivery" xml:space="preserve"><value>Updates</value></data>
+  <data name="BotDelivery.Webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="BotDelivery.Polling" xml:space="preserve"><value>Polling (development)</value></data>
+  <data name="BotProxy" xml:space="preserve"><value>Proxy</value></data>
+  <data name="Set" xml:space="preserve"><value>Set</value></data>
+  <data name="BotNotSetUpWarning" xml:space="preserve"><value>Until the bot is set up, nobody can verify a mobile number, so new users cannot create or join buildings. Once it is connected, verify your own number in it too.</value></data>
+  <data name="BotWebhookUnavailable" xml:space="preserve"><value>The messenger cannot reach this server: the site's public address is not set or is not https. Set it on the server, or use polling.</value></data>
+  <data name="BotToken" xml:space="preserve"><value>Bot token</value></data>
+  <data name="BotTokenHint" xml:space="preserve"><value>The token the messenger gave when the bot was made. It is stored encrypted and never shown again.</value></data>
+  <data name="BotTokenKeepHint" xml:space="preserve"><value>A token is set. Leave this empty to keep it; a new token needs connecting again.</value></data>
+  <data name="BotProxyOptional" xml:space="preserve"><value>Proxy (optional)</value></data>
+  <data name="BotProxyHint" xml:space="preserve"><value>Only where the server cannot reach the messenger directly. Stored encrypted.</value></data>
+  <data name="BotProxyKeepHint" xml:space="preserve"><value>A proxy is set. Leave this empty to keep it.</value></data>
+  <data name="ConnectBot" xml:space="preserve"><value>Connect the bot</value></data>
+  <data name="RemoveProxy" xml:space="preserve"><value>Remove proxy</value></data>
+  <data name="BotConnectNote" xml:space="preserve"><value>Connecting checks the token with the messenger, reads the bot's user name and tells the messenger where to send updates.</value></data>
+  <data name="PlatformLimits" xml:space="preserve"><value>Messenger and limits</value></data>
+  <data name="BotMessenger" xml:space="preserve"><value>Messenger</value></data>
+  <data name="Messenger.Bale" xml:space="preserve"><value>Bale</value></data>
+  <data name="Messenger.Telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="BotUserNameOptional" xml:space="preserve"><value>Bot user name (optional)</value></data>
+  <data name="BotUserNameHint" xml:space="preserve"><value>Read from the messenger when the bot is connected; with or without @.</value></data>
+  <data name="LookupLimitPerDay" xml:space="preserve"><value>Mobile lookups per manager per day</value></data>
+  <data name="LookupLimitHint" xml:space="preserve"><value>Each time a manager enters a mobile number and sees the verified person's name counts once, and is recorded. 1 to 1000.</value></data>
+  <data name="MaxBuildingsPerUser" xml:space="preserve"><value>Buildings a user may create</value></data>
+  <data name="MaxBuildingsPerUserHint" xml:space="preserve"><value>The default for every account; a user's own limit is set on their page.</value></data>
+  <data name="PlatformSettingsSaved" xml:space="preserve"><value>The settings are saved.</value></data>
+  <data name="BotSettingsSaved" xml:space="preserve"><value>The bot's settings are saved. Connect the bot to use a new token.</value></data>
+  <data name="BotProxyRemoved" xml:space="preserve"><value>The proxy is removed.</value></data>
+  <data name="BotConnectedMessage" xml:space="preserve"><value>The bot {0} is connected.</value></data>
+  <data name="SetRouteTitle" xml:space="preserve"><value>Set the building's address</value></data>
+  <data name="SetRouteNotNeeded" xml:space="preserve"><value>This building already has an address, or you are not its manager.</value></data>
+  <data name="SetRouteIntro" xml:space="preserve"><value>Members reach {0} at this address and send it to others.</value></data>
+  <data name="SetRouteHint" xml:space="preserve"><value>3 to 40 lowercase Latin letters, digits and hyphens, starting with a letter. Preview: {0}</value></data>
+  <data name="SetRouteOnce" xml:space="preserve"><value>The address is set once. A later change goes through a ticket to the administrator, and the old address keeps redirecting.</value></data>
+  <data name="SetRouteSave" xml:space="preserve"><value>Save the address</value></data>
+  <data name="SetupStep.Periods" xml:space="preserve"><value>Subscription periods</value></data>
+  <data name="SetupPeriodsIntro" xml:space="preserve"><value>Buildings pay for months of use. Choose which calendar those months follow on this installation.</value></data>
+  <data name="MonthBasis.Jalali" xml:space="preserve"><value>Jalali months</value></data>
+  <data name="MonthBasis.Gregorian" xml:space="preserve"><value>Gregorian months</value></data>
+  <data name="MonthBasisHint.Jalali" xml:space="preserve"><value>A period starting on 1404/07/15 for a month ends on 1404/08/14.</value></data>
+  <data name="MonthBasisHint.Gregorian" xml:space="preserve"><value>A period starting on 2025-10-07 for a month ends on 2025-11-06.</value></data>
+  <data name="SetupPeriodsOnce" xml:space="preserve"><value>This is chosen once and cannot be changed after the installation.</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Next steps</value></data>
+  <data name="SetupNextBot" xml:space="preserve"><value>Set up and connect the platform bot in the platform settings, and verify your own mobile in it. Without the bot, nobody can verify a mobile and reach their building.</value></data>
+  <data name="SetupNextAdministrator" xml:space="preserve"><value>Add a second administrator. If the only administrator loses their authenticator app, only a command on the server can bring the account back.</value></data>
+  <data name="SetupNextSubscriptions" xml:space="preserve"><value>Set the subscription prices, trial and grace period, if buildings are to pay.</value></data>
+  <data name="Error.billing.claim_already_open" xml:space="preserve"><value>This building already has a payment waiting for review.</value></data>
+  <data name="Error.billing.claim_not_open" xml:space="preserve"><value>This payment has already been decided.</value></data>
+  <data name="Error.billing.month_basis_fixed" xml:space="preserve"><value>The month basis of subscription periods is fixed at installation.</value></data>
+  <data name="Error.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
+  <data name="Field.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
+  <data name="Error.billing.subscription_inactive" xml:space="preserve"><value>The building's subscription has ended, so it is read-only. The manager can still register a payment and open tickets.</value></data>
+  <data name="Error.http.method_not_allowed" xml:space="preserve"><value>This action is not available here.</value></data>
+  <data name="Error.http.payload_too_large" xml:space="preserve"><value>What was sent is too large.</value></data>
+  <data name="Error.http.unsupported_media_type" xml:space="preserve"><value>The server cannot read what was sent. Reload the page and try again.</value></data>
+  <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>The messenger refused the bot or could not be reached. Check the token and proxy, then connect again.</value></data>
+  <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>Share your own contact, not someone else's.</value></data>
+  <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>This bot address is not known.</value></data>
+  <data name="Error.support.action_not_available" xml:space="preserve"><value>This ticket does not offer that action.</value></data>
+  <data name="Error.support.feedback_replied" xml:space="preserve"><value>This feedback has already been answered.</value></data>
+  <data name="Error.support.reopen_not_allowed" xml:space="preserve"><value>This ticket can no longer be reopened; open a new one.</value></data>
+  <data name="Error.support.ticket_closed" xml:space="preserve"><value>This ticket is closed.</value></data>
+  <data name="Error.support.ticket_not_open" xml:space="preserve"><value>This ticket is not open for that.</value></data>
+  <data name="BotSave" xml:space="preserve"><value>Save token and proxy</value></data>
+  <data name="BuildingSuspendedTitle" xml:space="preserve"><value>This building is suspended</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>The page could not be loaded</value></data>
 </root>

@@ -1,0 +1,246 @@
+@page "/platform/settings"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Messaging
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Session.SessionState Session
+
+@* The installation's settings (R-0023 FR-2, FR-6, FR-11; R-0021 FR-1), from prototypes/m1t/platform.html: the
+   platform bot's token and proxy, which are stored encrypted and never shown again (owner's decision at the start of
+   step T.3b), its connection, the managers' daily lookup limit and how many buildings a user may create. *@
+<PageTitle>@L["NavPlatformSettings"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavPlatformSettings"]</h1>
+  @if (_message is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_bot is { } bot)
+    {
+      <section class="card" aria-labelledby="bot-title">
+        <h2 id="bot-title" class="dialog-title">@L["PlatformBot"]</h2>
+        <dl class="facts">
+          <dt>@L["Status"]</dt>
+          <dd>
+            @if (bot.ConnectedAt is { } connected)
+            {
+              <span class="badge ok">@L["BotConnected"]</span> @L["BotConnectedAt", DateText.Format(connected, null)]
+            }
+            else if (bot.TokenSet)
+            {
+              <span class="badge">@L["BotNotConnected"]</span>
+            }
+            else
+            {
+              <span class="badge off">@L["BotNotSetUp"]</span>
+            }
+          </dd>
+          <dt>@L["BotUserName"]</dt>
+          <dd>@if (bot.Link is { } link) { <a class="ltr" href="@link" target="_blank" rel="noopener">@("@" + bot.UserName)</a> } else { @DateText.Missing }</dd>
+          <dt>@L["BotDelivery"]</dt><dd>@L["BotDelivery." + bot.Delivery]</dd>
+          <dt>@L["BotProxy"]</dt><dd>@(bot.ProxySet ? L["Set"] : DateText.Missing)</dd>
+        </dl>
+        @if (!bot.TokenSet)
+        {
+          <FluentMessageBar Intent="MessageBarIntent.Warning">@L["BotNotSetUpWarning"]</FluentMessageBar>
+        }
+        else if (bot.Delivery == BotDelivery.Webhook && !bot.WebhookAvailable)
+        {
+          <FluentMessageBar Intent="MessageBarIntent.Warning">@L["BotWebhookUnavailable"]</FluentMessageBar>
+        }
+
+        <form @onsubmit="SaveBotAsync" @onsubmit:preventDefault>
+          <ProblemBar Problem="@(ProblemText.IsFieldsOnly(_botProblem) ? null : _botProblem)" />
+          <div class="row">
+            <TextField Label="@L["BotToken"]" @bind-Value="_token" Type="TextInputType.Password" Ltr="true" AutoComplete="off" Id="bot-token"
+                       Hint="@(bot.TokenSet ? L["BotTokenKeepHint"] : L["BotTokenHint"])" Error="@ProblemText.ForField(_botProblem, "token", L)" />
+            <TextField Label="@L["BotProxyOptional"]" @bind-Value="_proxy" Ltr="true" AutoComplete="off" Id="bot-proxy" Placeholder="socks5://host:1080"
+                       Hint="@(bot.ProxySet ? L["BotProxyKeepHint"] : L["BotProxyHint"])" Error="@ProblemText.ForField(_botProblem, "proxy", L)" />
+          </div>
+          <div class="actions" style="justify-content: start; flex-wrap: wrap">
+            <FluentButton Type="ButtonType.Submit" Disabled="_busy">@L["BotSave"]</FluentButton>
+            @if (bot.TokenSet)
+            {
+              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ConnectAsync" Loading="_busy" Disabled="_busy">@L["ConnectBot"]</FluentButton>
+            }
+            @if (bot.ProxySet)
+            {
+              <FluentButton OnClick="RemoveProxyAsync" Disabled="_busy">@L["RemoveProxy"]</FluentButton>
+            }
+          </div>
+          <p class="small muted">@L["BotConnectNote"]</p>
+        </form>
+      </section>
+    }
+
+    @if (_settings is not null)
+    {
+      <section class="card" aria-labelledby="platform-title">
+        <h2 id="platform-title" class="dialog-title">@L["PlatformLimits"]</h2>
+        <form @onsubmit="SaveSettingsAsync" @onsubmit:preventDefault>
+          <ProblemBar Problem="@(ProblemText.IsFieldsOnly(_settingsProblem) ? null : _settingsProblem)" />
+          <div class="row">
+            <ChoiceField TValue="Messenger" Label="@L["BotMessenger"]" @bind-Value="_messenger" Items="Messengers" Text="@(m => L["Messenger." + m].Value)"
+                         Id="bot-messenger" Error="@ProblemText.ForField(_settingsProblem, "botMessenger", L)" />
+            <TextField Label="@L["BotUserNameOptional"]" @bind-Value="_userName" Ltr="true" Id="bot-user-name" Hint="@L["BotUserNameHint"]"
+                       Error="@ProblemText.ForField(_settingsProblem, "botUserName", L)" />
+          </div>
+          <div class="row">
+            <TextField Label="@L["LookupLimitPerDay"]" @bind-Value="_lookupLimit" Ltr="true" InputMode="TextInputMode.Numeric" Id="lookup-limit" Required="true"
+                       Hint="@L["LookupLimitHint"]" Error="@(ProblemText.Required(_settingsTried, _lookupLimit, L) ?? ProblemText.ForField(_settingsProblem, "lookupLimitPerDay", L))" />
+            <TextField Label="@L["MaxBuildingsPerUser"]" @bind-Value="_maxBuildings" Ltr="true" InputMode="TextInputMode.Numeric" Id="max-buildings" Required="true"
+                       Hint="@L["MaxBuildingsPerUserHint"]" Error="@(ProblemText.Required(_settingsTried, _maxBuildings, L) ?? ProblemText.ForField(_settingsProblem, "maxBuildingsPerUser", L))" />
+          </div>
+          <div class="actions" style="justify-content: start">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+          </div>
+        </form>
+      </section>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private static readonly Messenger[] Messengers = Enum.GetValues<Messenger>();
+
+    private PlatformSettingsResponse? _settings;
+    private BotSettingsResponse? _bot;
+    private Messenger _messenger;
+    private string? _userName;
+    private string? _lookupLimit;
+    private string? _maxBuildings;
+    private string? _token;
+    private string? _proxy;
+    private string? _message;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _settingsTried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _settingsProblem;
+    private ApiProblem? _botProblem;
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var settings = await Api.GetPlatformSettingsAsync();
+        var bot = settings.IsSuccess ? await Api.GetBotSettingsAsync() : null;
+        _loading = false;
+        _loadProblem = settings.Problem ?? bot?.Problem;
+        if (settings.Value is { } value)
+        {
+            Show(value);
+        }
+
+        _bot = bot?.Value;
+    }
+
+    private void Show(PlatformSettingsResponse settings)
+    {
+        _settings = settings;
+        _messenger = settings.BotMessenger;
+        _userName = settings.BotUserName;
+        _lookupLimit = NumberText.Format(settings.LookupLimitPerDay);
+        _maxBuildings = NumberText.Format(settings.MaxBuildingsPerUser);
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        _settingsTried = true;
+        _message = null;
+        if (_busy || string.IsNullOrWhiteSpace(_lookupLimit) || string.IsNullOrWhiteSpace(_maxBuildings))
+        {
+            return;
+        }
+
+        var errors = new List<FieldError>();
+        if (!NumberText.TryParseInt(_lookupLimit, out var lookupLimit))
+        {
+            errors.Add(new FieldError("lookupLimitPerDay", ErrorCodes.InvalidFormat));
+        }
+
+        if (!NumberText.TryParseInt(_maxBuildings, out var maxBuildings))
+        {
+            errors.Add(new FieldError("maxBuildingsPerUser", ErrorCodes.InvalidFormat));
+        }
+
+        if (errors.Count > 0)
+        {
+            _settingsProblem = new ApiProblem(0, ErrorCodes.InvalidRequest, errors, null);
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.UpdatePlatformSettingsAsync(new UpdatePlatformSettingsRequest(
+            lookupLimit, _messenger, string.IsNullOrWhiteSpace(_userName) ? null : _userName.Trim(), maxBuildings));
+        _busy = false;
+        _settingsProblem = result.Problem;
+        if (result.Value is { } saved)
+        {
+            Show(saved);
+            _message = L["PlatformSettingsSaved"];
+            // The bot's link follows the user name.
+            _bot = (await Api.GetBotSettingsAsync()).Value ?? _bot;
+        }
+    }
+
+    private Task SaveBotAsync()
+    {
+        // An empty field keeps what is stored; the token and proxy are never shown, so there is nothing to compare with.
+        var token = string.IsNullOrWhiteSpace(_token) ? null : _token.Trim();
+        var proxy = string.IsNullOrWhiteSpace(_proxy) ? null : _proxy.Trim();
+        return token is null && proxy is null ? Task.CompletedTask : UpdateBotAsync(new UpdateBotSettingsRequest(token, proxy), L["BotSettingsSaved"]);
+    }
+
+    private async Task RemoveProxyAsync()
+    {
+        await UpdateBotAsync(new UpdateBotSettingsRequest(null, string.Empty), L["BotProxyRemoved"]);
+    }
+
+    private async Task UpdateBotAsync(UpdateBotSettingsRequest request, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _message) = (true, null);
+        var result = await Api.UpdateBotSettingsAsync(request);
+        _busy = false;
+        _botProblem = result.Problem;
+        if (result.Value is { } bot)
+        {
+            (_bot, _token, _proxy, _message) = (bot, null, null, done);
+        }
+    }
+
+    private async Task ConnectAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _message, _botProblem) = (true, null, null);
+        var result = await Api.ConnectBotAsync();
+        _busy = false;
+        _botProblem = result.Problem;
+        if (result.Value is { } bot)
+        {
+            _bot = bot;
+            _message = L["BotConnectedMessage", "@" + bot.UserName];
+            // Connecting reads the bot's user name from the messenger, which the platform settings show too.
+            if ((await Api.GetPlatformSettingsAsync()).Value is { } settings)
+            {
+                Show(settings);
+            }
+        }
+    }
+}

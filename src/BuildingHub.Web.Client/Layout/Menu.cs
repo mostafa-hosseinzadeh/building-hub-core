@@ -10,9 +10,10 @@ public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
 
 /// <summary>
 /// The main menu by role, as reviewed in the prototypes (owner's review, 2026-12-13; ADR 0020): the administrator runs
-/// the platform's accounts; in the building entered, the manager configures it and works with people and occupancy,
-/// the auditor reads, owners and residents see their own apartments. Pages of a building are under its route. The
-/// server checks every call; the menu only leaves out what would be refused.
+/// the platform (its buildings, accounts and settings) and reads any building it enters, as the auditor does (R-0023
+/// FR-5); in the building entered, the manager configures it and works with people and occupancy, the auditor reads,
+/// owners and residents see their own apartments. Pages of a building are under its route. The server checks every
+/// call; the menu only leaves out what would be refused.
 /// </summary>
 public static class Menu
 {
@@ -21,7 +22,7 @@ public static class Menu
         ArgumentNullException.ThrowIfNull(roles);
         string In(string path) => $"{route}/{path}";
         var groups = new List<MenuGroup>();
-        if (route is not null && (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.PastManager)))
+        if (route is not null && (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.PastManager) || roles.Contains(Role.Administrator)))
         {
             groups.Add(new("MenuDailyWork", [new(In("people"), "NavPeople"), new(In("occupancy"), "NavOccupancy")]));
             groups.Add(new("MenuBuilding", roles.Contains(Role.Manager)
@@ -36,7 +37,11 @@ public static class Menu
 
         if (roles.Contains(Role.Administrator))
         {
-            groups.Add(new("MenuSystem", [new("users", "NavUsers"), new("users/merges", "PersonMergesTitle")]));
+            groups.Add(new("MenuSystem",
+            [
+                new("platform/buildings", "NavPlatformBuildings"), new("users", "NavUsers"), new("users/merges", "PersonMergesTitle"),
+                new("platform/settings", "NavPlatformSettings"),
+            ]));
         }
 
         groups.Add(new("MenuMyAccount", [new("account", "NavAccount")]));

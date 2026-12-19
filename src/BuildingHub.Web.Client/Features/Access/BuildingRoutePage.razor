@@ -1,0 +1,72 @@
+@page "/account/buildings/{Id:long}/route"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* The manager sets the route of a building that has none, once (R-0023 FR-3, AC-2), from
+   prototypes/m1t/building-setup.html, the route step. A later change goes through a ticket to the administrator
+   (FR-4). The terms of use step of the prototype waits for the terms' text. *@
+<PageTitle>@L["SetRouteTitle"]</PageTitle>
+<h1>@L["SetRouteTitle"]</h1>
+
+<section class="card">
+  @if (_building is null)
+  {
+    <p>@L["SetRouteNotNeeded"]</p>
+    <p><a href="">@L["BackToStart"]</a></p>
+  }
+  else
+  {
+    <p>@L["SetRouteIntro", _building.Name]</p>
+    <ProblemBar Problem="@(ProblemText.IsFieldsOnly(_problem) ? null : _problem)" />
+    <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+      <TextField Label="@L["BuildingRoute"]" @bind-Value="_route" Ltr="true" Required="true" Id="building-route" AutoComplete="off"
+                 Hint="@L["SetRouteHint", Preview]" Error="@(ProblemText.Required(_tried, _route, L) ?? ProblemText.ForField(_problem, "route", L))" />
+      <FluentMessageBar Intent="MessageBarIntent.Warning">@L["SetRouteOnce"]</FluentMessageBar>
+      <div class="actions">
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["SetRouteSave"]</FluentButton>
+      </div>
+    </form>
+  }
+</section>
+
+@code {
+    private SessionBuilding? _building;
+    private string? _route;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public long Id { get; set; }
+
+    private string Preview => Navigation.BaseUri + (string.IsNullOrWhiteSpace(_route) ? "…" : _route.Trim().ToLowerInvariant());
+
+    protected override void OnParametersSet() => _building = Session.Unrouted.FirstOrDefault(b => b.Id == Id);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_route))
+        {
+            return;
+        }
+
+        _busy = true;
+        _problem = null;
+        var result = await Api.SetFirstRouteAsync(Id, new RouteRequest(_route.Trim()));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } saved)
+        {
+            // A reload reads the session afresh, in which the building now has its route.
+            Navigation.NavigateTo(saved.Route, forceLoad: true);
+        }
+    }
+}

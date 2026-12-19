@@ -1,0 +1,10 @@
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A building's status (R-0023 FR-9, FR-10): active, suspended or archived. *@
+<span class="badge @(Status switch { BuildingStatus.Active => "ok", BuildingStatus.Suspended => "off", _ => null })">@L["BuildingStatus." + Status]</span>
+
+@code {
+    [Parameter, EditorRequired] public BuildingStatus Status { get; set; }
+}
