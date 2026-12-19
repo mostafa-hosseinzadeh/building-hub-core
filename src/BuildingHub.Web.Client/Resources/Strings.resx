@@ -571,8 +571,8 @@
   <data name="RemoveRedirect" xml:space="preserve"><value>Remove redirect</value></data>
   <data name="RedirectNote" xml:space="preserve"><value>While an old address redirects, it is not given to another building. Once the redirect is removed, old links stop working.</value></data>
   <data name="SuspendTitle" xml:space="preserve"><value>Suspend {0}</value></data>
-  <data name="SuspendIntro" xml:space="preserve"><value>Members cannot enter this building until you reactivate it, and they see why. Nothing is deleted. An unpaid subscription needs no suspension: the building becomes read-only by itself after the grace period.</value></data>
-  <data name="SuspensionReasonLabel" xml:space="preserve"><value>Reason (shown to the building's manager)</value></data>
+  <data name="SuspendIntro" xml:space="preserve"><value>Members can still read this building for the read-only period but change nothing; after it they cannot enter it until you reactivate it. They see the reason. Nothing is deleted. An unpaid subscription needs no suspension: the building becomes read-only by itself after the grace period.</value></data>
+  <data name="SuspensionReasonLabel" xml:space="preserve"><value>Reason (shown to the building's members)</value></data>
   <data name="ArchiveTitle" xml:space="preserve"><value>Archive {0}</value></data>
   <data name="ArchiveIntro" xml:space="preserve"><value>The building becomes read-only for its members and is deleted after the retention period. Until then its data can be read and exported.</value></data>
   <data name="RetentionPeriod" xml:space="preserve"><value>Retention period</value></data>
@@ -658,4 +658,15 @@
   <data name="BotSave" xml:space="preserve"><value>Save token and proxy</value></data>
   <data name="BuildingSuspendedTitle" xml:space="preserve"><value>This building is suspended</value></data>
   <data name="LoadFailedTitle" xml:space="preserve"><value>The page could not be loaded</value></data>
+  <data name="ReadOnlyDays" xml:space="preserve"><value>Read-only period (days)</value></data>
+  <data name="ReadOnlyDaysHint" xml:space="preserve"><value>0 to 365 days, counted from the day of suspension; 0 closes the building at once.</value></data>
+  <data name="SuspendedAt" xml:space="preserve"><value>Suspended on</value></data>
+  <data name="ReadOnlyUntil" xml:space="preserve"><value>Read-only for members until</value></data>
+  <data name="ClosedSince" xml:space="preserve"><value>Closed to members since</value></data>
+  <data name="ChangeReadOnlyPeriod" xml:space="preserve"><value>Change read-only period</value></data>
+  <data name="ChangeReadOnlyPeriodTitle" xml:space="preserve"><value>Read-only period of {0}</value></data>
+  <data name="ChangeReadOnlyPeriodIntro" xml:space="preserve"><value>Members can read the building until the period ends, then they cannot enter it. A period that has already passed closes it at once.</value></data>
+  <data name="ReadOnlyPeriodChanged" xml:space="preserve"><value>The read-only period is changed.</value></data>
+  <data name="BuildingSuspendedBanner" xml:space="preserve"><value>This building is suspended: it is read-only until {0}, and after that its members cannot enter it until the administrator reactivates it.</value></data>
+  <data name="SuspensionReasonText" xml:space="preserve"><value>Reason: {0}</value></data>
 </root>

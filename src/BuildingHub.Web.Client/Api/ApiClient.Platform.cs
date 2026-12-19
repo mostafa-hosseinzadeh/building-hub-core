@@ -20,6 +20,9 @@ public sealed partial class ApiClient
     public Task<ApiResult<RouteResponse>> RemoveRedirectAsync(long id, RouteRequest request) =>
         PostAsync<RouteResponse>($"platform/buildings/{id}/redirects/remove", request);
 
+    public Task<ApiResult<PlatformBuildingDetails>> ChangeSuspensionPeriodAsync(long id, SuspensionPeriodRequest request) =>
+        PostAsync<PlatformBuildingDetails>($"platform/buildings/{id}/suspension", request);
+
     public Task<ApiResult<PlatformBuildingDetails>> SuspendBuildingAsync(long id, SuspendBuildingRequest request) =>
         PostAsync<PlatformBuildingDetails>($"platform/buildings/{id}/suspend", request);
 

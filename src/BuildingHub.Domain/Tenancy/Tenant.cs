@@ -9,7 +9,8 @@ public enum TenantStatus
     /// <summary>Members work in it as their roles allow.</summary>
     Active,
 
-    /// <summary>Closed to its members until the administrator reactivates it; nothing is deleted.</summary>
+    /// <summary>Read-only for its members until <see cref="Tenant.ReadOnlyUntil"/>, then closed to them until the
+    /// administrator reactivates it; nothing is deleted.</summary>
     Suspended,
 
     /// <summary>Read-only for its members until <see cref="Tenant.DeleteAfter"/>, when it is deleted.</summary>
@@ -25,6 +26,12 @@ public sealed partial class Tenant : TrackedEntity
     public const int RouteMinLength = 3;
     public const int RouteMaxLength = 40;
     public const int ReasonMaxLength = 500;
+
+    /// <summary>How long a suspended building stays readable for its members, unless the administrator sets another
+    /// period for it (R-0023 FR-10).</summary>
+    public const int DefaultReadOnlyDays = 30;
+
+    public const int MaxReadOnlyDays = 365;
 
     /// <summary>The retention periods the administrator chooses from when archiving (R-0023 FR-10); 1 year by default.</summary>
     public static readonly IReadOnlyList<int> RetentionYears = [1, 2, 5];
@@ -48,16 +55,35 @@ public sealed partial class Tenant : TrackedEntity
 
     public TenantStatus Status { get; private set; }
 
-    /// <summary>Why the administrator suspended the building, shown to its manager; null unless suspended.</summary>
+    /// <summary>Why the administrator suspended the building, shown to its members; null unless suspended.</summary>
     public string? StatusReason { get; private set; }
+
+    /// <summary>When the building was suspended; null unless suspended.</summary>
+    public DateTimeOffset? SuspendedAt { get; private set; }
+
+    /// <summary>Until when a suspended building stays read-only for its members; from then on it is closed to them
+    /// (R-0023 FR-10). Null unless suspended.</summary>
+    public DateTimeOffset? ReadOnlyUntil { get; private set; }
 
     public DateTimeOffset? ArchivedAt { get; private set; }
 
     /// <summary>When an archived building is deleted (R-0023 FR-10); null unless archived.</summary>
     public DateTimeOffset? DeleteAfter { get; private set; }
 
-    /// <summary>Members may read but not change anything (R-0023 FR-10).</summary>
-    public bool IsReadOnly => Status == TenantStatus.Archived;
+    /// <summary>Members may read but not change anything (R-0023 FR-10): archived, or suspended and still in its
+    /// read-only period.</summary>
+    public bool IsReadOnlyAt(DateTimeOffset now) => IsReadOnlyAt(Status, ReadOnlyUntil, now);
+
+    /// <summary>Members may not even read: suspended and past its read-only period (R-0023 FR-10).</summary>
+    public bool IsClosedAt(DateTimeOffset now) => IsClosedAt(Status, ReadOnlyUntil, now);
+
+    /// <summary><see cref="IsReadOnlyAt(DateTimeOffset)"/> for a building read without tracking.</summary>
+    public static bool IsReadOnlyAt(TenantStatus status, DateTimeOffset? readOnlyUntil, DateTimeOffset now) =>
+        status == TenantStatus.Archived || (status == TenantStatus.Suspended && !IsClosedAt(status, readOnlyUntil, now));
+
+    /// <summary><see cref="IsClosedAt(DateTimeOffset)"/> for a building read without tracking.</summary>
+    public static bool IsClosedAt(TenantStatus status, DateTimeOffset? readOnlyUntil, DateTimeOffset now) =>
+        status == TenantStatus.Suspended && (readOnlyUntil is not { } until || now >= until);
 
     /// <summary>A new, active building without a route; its manager sets the route once (R-0023 FR-3).</summary>
     public static Tenant Create() => new() { Status = TenantStatus.Active };
@@ -99,11 +125,19 @@ public sealed partial class Tenant : TrackedEntity
         return checkedRoute;
     }
 
-    /// <summary>Closes the building to its members (R-0023 FR-10); <paramref name="reason"/> is shown to its manager.</summary>
-    public Result<TenantStatus> Suspend(string? reason)
+    /// <summary>Suspends the building (R-0023 FR-10): read-only for its members for <paramref name="readOnlyDays"/> days
+    /// (<see cref="DefaultReadOnlyDays"/> when null; 0 closes it at once), then closed to them. The
+    /// <paramref name="reason"/> is shown to its members.</summary>
+    public Result<TenantStatus> Suspend(string? reason, int? readOnlyDays, DateTimeOffset now)
     {
         var errors = new List<DomainError>();
         var text = TextRules.RequiredText(reason, ReasonMaxLength, "reason", errors);
+        var days = readOnlyDays ?? DefaultReadOnlyDays;
+        if (days is < 0 or > MaxReadOnlyDays)
+        {
+            errors.Add(new DomainError(TextRules.InvalidFormat, "readOnlyDays"));
+        }
+
         if (errors.Count > 0)
         {
             return Result.Failure<TenantStatus>(errors);
@@ -116,6 +150,26 @@ public sealed partial class Tenant : TrackedEntity
 
         Status = TenantStatus.Suspended;
         StatusReason = text;
+        SuspendedAt = now;
+        ReadOnlyUntil = now.AddDays(days);
+        return Status;
+    }
+
+    /// <summary>Changes how long a suspended building stays read-only, counted from the day it was suspended (R-0023
+    /// FR-10); a period that has already passed closes it at once.</summary>
+    public Result<TenantStatus> ChangeReadOnlyPeriod(int readOnlyDays)
+    {
+        if (readOnlyDays is < 0 or > MaxReadOnlyDays)
+        {
+            return new DomainError(TextRules.InvalidFormat, "readOnlyDays");
+        }
+
+        if (Status != TenantStatus.Suspended || SuspendedAt is not { } since)
+        {
+            return new DomainError(TenantErrors.StatusChangeNotAllowed);
+        }
+
+        ReadOnlyUntil = since.AddDays(readOnlyDays);
         return Status;
     }
 
@@ -129,6 +183,8 @@ public sealed partial class Tenant : TrackedEntity
 
         Status = TenantStatus.Active;
         StatusReason = null;
+        SuspendedAt = null;
+        ReadOnlyUntil = null;
         ArchivedAt = null;
         DeleteAfter = null;
         return Status;
@@ -150,6 +206,8 @@ public sealed partial class Tenant : TrackedEntity
 
         Status = TenantStatus.Archived;
         StatusReason = null;
+        SuspendedAt = null;
+        ReadOnlyUntil = null;
         ArchivedAt = now;
         DeleteAfter = now.AddYears(years);
         return Status;

@@ -25,7 +25,12 @@ internal sealed record AllowedWhenUnpaidMetadata;
 
 /// <summary>What the request may do in its building, for the building session endpoint. <c>Subscription</c> is the
 /// building's subscription today, for members.</summary>
-internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly, SubscriptionStatus? Subscription = null)
+internal sealed record BuildingAccess(
+    TenantStatus Status,
+    bool ReadOnly,
+    SubscriptionStatus? Subscription = null,
+    string? StatusReason = null,
+    DateTimeOffset? ReadOnlyUntil = null)
 {
     private const string ItemKey = "BuildingHub.BuildingAccess";
 
@@ -40,9 +45,10 @@ internal sealed record BuildingAccess(TenantStatus Status, bool ReadOnly, Subscr
 /// <item>an old route that still redirects answers 308 to the same path under the building's current route (FR-4);</item>
 /// <item>a building that does not exist, or that the user holds no role in, answers 404, so nobody learns which routes
 /// exist (AC-4); the administrator enters every building, read-only (FR-5, AC-12);</item>
-/// <item>a suspended building answers its members 403 <c>tenancy.building_suspended</c> (FR-10);</item>
-/// <item>in an archived building, and for the administrator without a role in the building, every POST answers 403
-/// <c>tenancy.building_read_only</c> (FR-5, FR-10);</item>
+/// <item>a suspended building past its read-only period answers its members 403 <c>tenancy.building_suspended</c>,
+/// with the suspension's <c>reason</c> (FR-10);</item>
+/// <item>in an archived building, in a suspended one during its read-only period, and for the administrator without a
+/// role in the building, every POST answers 403 <c>tenancy.building_read_only</c> (FR-5, FR-10);</item>
 /// <item>once a building's subscription is unpaid past the grace days, every POST of its members answers 402
 /// <c>billing.subscription_inactive</c>, but for the endpoints marked <see cref="AllowedWhenUnpaidMetadata"/> (R-0026
 /// FR-8, AC-2);</item>
@@ -64,7 +70,8 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         MobileVerification verification,
         BillingStatus billing,
         IOptions<IdentityOptions> identity,
-        IProblemDetailsService problems)
+        IProblemDetailsService problems,
+        TimeProvider clock)
     {
         if (context.GetEndpoint()?.Metadata.GetMetadata<BuildingScopeMetadata>() is null)
         {
@@ -75,7 +82,7 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         var route = (context.GetRouteValue(RouteParameter) as string ?? "").ToLowerInvariant();
         var tenant = await db.Tenants.AsNoTracking()
             .Where(t => t.Route == route)
-            .Select(t => new { t.Id, t.Route, t.Status })
+            .Select(t => new { t.Id, t.Route, t.Status, t.StatusReason, t.ReadOnlyUntil })
             .SingleOrDefaultAsync(context.RequestAborted);
         if (tenant is null && await BuildingRoutes.FindRedirectAsync(db, route, context.RequestAborted) is { } current)
         {
@@ -111,13 +118,20 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
             return;
         }
 
-        if (tenant.Status == TenantStatus.Suspended && !administrator)
+        var now = clock.GetUtcNow();
+        if (Tenant.IsClosedAt(tenant.Status, tenant.ReadOnlyUntil, now) && !administrator)
         {
-            await RefuseAsync(context, problems, StatusCodes.Status403Forbidden, ErrorCodes.BuildingSuspended, "The building is suspended.");
+            await RefuseAsync(
+                context,
+                problems,
+                StatusCodes.Status403Forbidden,
+                ErrorCodes.BuildingSuspended,
+                "The building is suspended.",
+                new Dictionary<string, object?> { ["reason"] = tenant.StatusReason });
             return;
         }
 
-        var readOnly = tenant.Status == TenantStatus.Archived || held.Count == 0;
+        var readOnly = Tenant.IsReadOnlyAt(tenant.Status, tenant.ReadOnlyUntil, now) || held.Count == 0;
         if (readOnly && !IsRead(context))
         {
             await RefuseAsync(context, problems, StatusCodes.Status403Forbidden, ErrorCodes.BuildingReadOnly, "The building is read-only.");
@@ -135,7 +149,8 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
             }
         }
 
-        new BuildingAccess(tenant.Status, readOnly, subscription).Store(context);
+        var suspended = tenant.Status == TenantStatus.Suspended;
+        new BuildingAccess(tenant.Status, readOnly, subscription, suspended ? tenant.StatusReason : null, suspended ? tenant.ReadOnlyUntil : null).Store(context);
         if (held.Count > 0)
         {
             var claimType = identity.Value.ClaimsIdentity.RoleClaimType;
@@ -157,10 +172,16 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
         context.Response.Headers.Location = $"{context.Request.PathBase}{prefix}{currentRoute}{rest}{context.Request.QueryString}";
     }
 
-    private static Task RefuseAsync(HttpContext context, IProblemDetailsService problems, int status, string code, string title)
+    private static Task RefuseAsync(
+        HttpContext context,
+        IProblemDetailsService problems,
+        int status,
+        string code,
+        string title,
+        IReadOnlyDictionary<string, object?>? extensions = null)
     {
         context.Response.StatusCode = status;
-        return problems.WriteAsync(new ProblemDetailsContext
+        var problem = new ProblemDetailsContext
         {
             HttpContext = context,
             ProblemDetails =
@@ -169,6 +190,12 @@ internal sealed class BuildingScopeMiddleware(RequestDelegate next)
                 Title = title,
                 Extensions = { ["code"] = code },
             },
-        }).AsTask();
+        };
+        foreach (var (key, value) in extensions ?? new Dictionary<string, object?>())
+        {
+            problem.ProblemDetails.Extensions[key] = value;
+        }
+
+        return problems.WriteAsync(problem).AsTask();
     }
 }

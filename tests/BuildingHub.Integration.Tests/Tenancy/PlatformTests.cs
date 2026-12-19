@@ -52,12 +52,26 @@ public sealed class PlatformTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_suspended_building_is_closed_to_its_members_until_reactivated()
+    public async Task A_suspended_building_is_read_only_for_its_period_then_closed_to_its_members_until_reactivated()
     {
         var suspended = await _admin.PostOkAsync<PlatformBuildingDetails>($"platform/buildings/{_setup.BuildingId}/suspend", new SuspendBuildingRequest("Requested by the manager"));
 
         Assert.Equal((BuildingStatus.Suspended, "Requested by the manager"), (suspended.Building.Status, suspended.StatusReason));
-        await ApiClient.AssertProblemAsync(await _manager.GetAsync($"buildings/{SetupData.Route}/apartments"), HttpStatusCode.Forbidden, "tenancy.building_suspended");
+        Assert.Equal(suspended.SuspendedAt!.Value.AddDays(30), suspended.ReadOnlyUntil);
+        Assert.Equal(HttpStatusCode.OK, (await _manager.GetAsync($"buildings/{SetupData.Route}/apartments")).StatusCode);
+        using var write = await _manager.PostAsync($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("9", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
+        await ApiClient.AssertProblemAsync(write, HttpStatusCode.Forbidden, "tenancy.building_read_only");
+        var session = await _manager.GetOkAsync<BuildingSessionResponse>($"buildings/{SetupData.Route}/access/session");
+        Assert.Equal((true, "Requested by the manager", suspended.ReadOnlyUntil), (session.ReadOnly, session.StatusReason, session.ReadOnlyUntil));
+
+        var shorter = await _admin.PostOkAsync<PlatformBuildingDetails>($"platform/buildings/{_setup.BuildingId}/suspension", new SuspensionPeriodRequest(5));
+        Assert.Equal(suspended.SuspendedAt.Value.AddDays(5), shorter.ReadOnlyUntil);
+        using var tooLong = await _admin.PostAsync($"platform/buildings/{_setup.BuildingId}/suspension", new SuspensionPeriodRequest(366));
+        await ApiClient.AssertProblemAsync(tooLong, HttpStatusCode.BadRequest, "validation.invalid_request");
+        await _admin.PostOkAsync<PlatformBuildingDetails>($"platform/buildings/{_setup.BuildingId}/suspension", new SuspensionPeriodRequest(0));
+
+        var closed = await ApiClient.AssertProblemAsync(await _manager.GetAsync($"buildings/{SetupData.Route}/apartments"), HttpStatusCode.Forbidden, "tenancy.building_suspended");
+        Assert.Equal("Requested by the manager", closed.GetProperty("reason").GetString());
         Assert.Equal(BuildingStatus.Suspended, (await _manager.GetSessionAsync()).Buildings.Single().Status);
         Assert.Equal(HttpStatusCode.OK, (await _admin.GetAsync($"buildings/{SetupData.Route}/apartments")).StatusCode);
         using var twice = await _admin.PostAsync($"platform/buildings/{_setup.BuildingId}/suspend", new SuspendBuildingRequest("Again"));
@@ -70,6 +84,8 @@ public sealed class PlatformTests(DatabaseFixture database) : IAsyncLifetime
             .Where(e => e.Action.StartsWith("tenancy.building_")).OrderBy(e => e.Id).Select(e => new { e.Action, e.TenantId, e.ActingRole }).ToListAsync());
         Assert.Equal(
             [new { Action = "tenancy.building_suspended", TenantId = (long?)_setup.BuildingId, ActingRole = (string?)"Administrator" },
+             new { Action = "tenancy.building_suspension_changed", TenantId = (long?)_setup.BuildingId, ActingRole = (string?)"Administrator" },
+             new { Action = "tenancy.building_suspension_changed", TenantId = (long?)_setup.BuildingId, ActingRole = (string?)"Administrator" },
              new { Action = "tenancy.building_reactivated", TenantId = (long?)_setup.BuildingId, ActingRole = (string?)"Administrator" }],
             audit.Where(a => a.Action != "tenancy.building_created"));
     }
