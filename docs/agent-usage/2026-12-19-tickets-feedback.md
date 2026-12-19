@@ -6,7 +6,7 @@ opening the pull request.
 
 ```text
 Usage:
-  Task: R-0024 FR-1 to FR-5, FR-7, AC-1, AC-3 / M1T step T.4 · Pull request: not yet opened · Type: feature · Size: not planned (the plan predates AGT-13) → L
+  Task: R-0024 FR-1 to FR-5, FR-7, AC-1, AC-3 / M1T step T.4 · Pull request: #20 · Type: feature · Size: not planned (the plan predates AGT-13) → L
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: four questions to the owner (number release or manual
          verification, deferrals, notices, schema and pages), implementation, migrations on both engines, tests, docs
