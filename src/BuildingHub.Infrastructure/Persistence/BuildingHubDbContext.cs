@@ -36,7 +36,7 @@ public sealed class BuildingHubDbContext(
     public static IReadOnlyList<string> Schemas { get; } =
     [
         "Building", "People", "Access", "Rules", "Ledger", "Charges", "Payments",
-        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging",
+        "Treasury", "BankImport", "Handover", "Files", "Audit", "Importing", "System", "Tenancy", "Identity", "Messaging", "Support",
     ];
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
