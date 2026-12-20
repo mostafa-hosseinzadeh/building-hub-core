@@ -6,7 +6,7 @@ the full gate before committing.
 
 ```text
 Usage:
-  Task: R-0022 FR-9, AC-6, AC-7 / M1 step 1.8 · Pull request: (pending) · Type: feature · Size: not planned (the plan predates AGT-13) → M
+  Task: R-0022 FR-9, AC-6, AC-7 / M1 step 1.8 · Pull request: #30 · Type: feature · Size: not planned (the plan predates AGT-13) → M
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: deploy tool, tests with an FTPS server, binaries in the release, real-package run over FTPS, guide
   Size changes: none
