@@ -19,6 +19,8 @@ dotnet publish src/BuildingHub.Api/BuildingHub.Api.csproj -c Release -r win-x64 
   -p:Version="$version" -p:InformationalVersion="$version" -p:IsTransformWebConfigDisabled=true
 cp deploy/windows/web.config deploy/windows/appsettings.Production.json.example "$site/"
 cp LICENSE NOTICE THIRD-PARTY-NOTICES.md "$site/"
+# The deploy tool (tools/BuildingHub.Deploy) reads the version it must see the site report from this file.
+printf '{"version":"%s"}\n' "$version" > "$site/BuildingHub.package.json"
 # Development settings, the WebAssembly debugging proxy and the native libraries' debug symbols (over 120 MB) never
 # ship; the application's own symbols stay, for readable stack traces in the logs.
 rm -rf "$site/appsettings.Development.json" "$site/BlazorDebugProxy"
@@ -36,7 +38,7 @@ for engine in SqlServer PostgreSql; do
 done
 
 echo "== Check the package"
-for file in BuildingHub.Api.exe BuildingHub.Api.dll web.config appsettings.json appsettings.Production.json.example \
+for file in BuildingHub.Api.exe BuildingHub.Api.dll BuildingHub.package.json web.config appsettings.json appsettings.Production.json.example \
   libSkiaSharp.dll libHarfBuzzSharp.dll Microsoft.Data.SqlClient.SNI.dll migrations-sqlserver.sql migrations-postgresql.sql \
   wwwroot/index.html LICENSE NOTICE; do
   [[ -e "$site/$file" ]] || { echo "Missing from the package: $file"; exit 1; }

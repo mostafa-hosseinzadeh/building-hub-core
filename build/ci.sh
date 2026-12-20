@@ -34,6 +34,7 @@ if $fast; then
   for project in tests/BuildingHub.Domain.Tests tests/BuildingHub.Infrastructure.Tests tests/BuildingHub.Web.Client.Tests tests/BuildingHub.Architecture.Tests; do
     dotnet test --project "$project" -c Release --no-build
   done
+  dotnet test --project tests/BuildingHub.Deploy.Tests -c Release --no-build --filter-not-trait "Needs=Docker"
   echo; echo "Fast gate passed."
   exit 0
 fi
@@ -59,7 +60,7 @@ fi
 
 step "Dependency licences"
 packages="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
-mapfile -t assets < <(find src tests -path '*/obj/project.assets.json' | sort)
+mapfile -t assets < <(find src tools tests -path '*/obj/project.assets.json' | sort)
 dotnet run build/tools/CheckLicenses.cs -- "$packages" THIRD-PARTY-NOTICES.md "${assets[@]}"
 git diff --quiet -- THIRD-PARTY-NOTICES.md || { git --no-pager diff -- THIRD-PARTY-NOTICES.md; echo "THIRD-PARTY-NOTICES.md changed: review and commit it."; exit 1; }
 

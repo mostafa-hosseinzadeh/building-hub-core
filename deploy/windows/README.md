@@ -8,11 +8,13 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and W
 - SQL Server 2019 or later (Express is enough): one empty database and one login that owns it.
 - HTTPS for the site, and at least 512 MB of memory for its application pool.
 - The package of a release, `buildinghub-<version>-win-x64.zip`, made by `./build/release.sh <version>` (or `./build/package-windows.sh <version>` from a checkout).
+- The FTPS account of the site (explicit TLS; almost every Windows host offers it), and the deploy tool for your computer: `buildinghub-deploy-<version>-linux-x64` or `buildinghub-deploy-<version>-win-x64.exe`, built by `release.sh` next to the package (or `./build/package-deploy-tool.sh <version>`).
 
 ## What the package holds
 
 | Path | What it is |
 | --- | --- |
+| `BuildingHub.package.json` | The package's version, which the deploy tool waits for the site to report |
 | `BuildingHub.Api.exe` and the `.dll` files | The application, self-contained for 64-bit Windows, with the Windows SkiaSharp and HarfBuzzSharp libraries for statement images |
 | `wwwroot/` | The WebAssembly client |
 | `web.config` | IIS settings: in-process hosting, request bodies up to 6 MB, the shared-hosting profile (`Hosting__Profile=SharedHosting`) |
@@ -25,7 +27,7 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and W
 ## Install
 
 1. In the host panel, create the site (HTTPS on) and the SQL Server database with its login.
-2. Upload the contents of the zip to the site's root folder, keeping the folders.
+2. Put the files on the site with the deploy tool (see [Deploy and upgrade](#deploy-and-upgrade)); it uploads every file the first time. Without the tool, upload the contents of the zip to the site's root folder by hand, keeping the folders.
 3. Copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill it in:
    - `ConnectionStrings:BuildingHub`: the database's connection string from the panel.
    - `App:PublicBaseUrl`: the site's address with `https://`.
@@ -43,16 +45,39 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and W
 
 6. Add an external uptime monitor on `https://<your-site>/health/ready`: shared hosting has no host cron for the "app is down" alert.
 
-## Upgrade
+## Deploy and upgrade
 
-The deploy tool of plan step 1.8 will do this for you. Until then, by hand:
+The deploy tool (R-0022 FR-9) runs on your computer, Linux or Windows, and talks to the host over FTPS only; plain FTP is refused before any user name or password is sent.
+
+1. Copy [site.json.example](site.json.example) to a folder of your own (not the repository) as `site.json` and fill it in: the FTPS host, user and folder, and the site's address. If the host's certificate is self-signed, add its SHA-256 fingerprint; otherwise the certificate must be valid.
+2. Give the password through the environment, or let the tool ask for it; it is never a command-line argument and never printed:
+
+   ```sh
+   export BUILDINGHUB_DEPLOY_PASSWORD='...'   # or leave it unset to be asked
+   ./buildinghub-deploy-1.3.0-linux-x64 deploy --package buildinghub-1.3.0-win-x64.zip --site ~/sites/building/site.json --dry-run
+   ./buildinghub-deploy-1.3.0-linux-x64 deploy --package buildinghub-1.3.0-win-x64.zip --site ~/sites/building/site.json
+   ```
+
+   `--dry-run` connects and lists the files to add (`+`), replace (`~`) and delete (`-`) without changing anything.
+3. The tool compares the package with the manifest of the last deployment, `App_Data/deploy/manifest.json` (SHA-256 per file), and sends only what changed:
+   1. changed files go up under temporary names (`*.deploying`) while the site still runs;
+   2. `app_offline.htm` goes up, IIS stops the application and shows an "Updating" page;
+   3. the temporary files replace the old ones, files the new package no longer has are deleted, and the manifest is written;
+   4. `app_offline.htm` is removed, and the tool waits until `/health/ready` passes and `GET /api/buildinghub/v1/system/info` reports the new version (with `Database:MigrateOnStartup` the migrations run now, behind the "Updating" page; otherwise run the new `migrations-sqlserver.sql` before step 4).
+
+   It never writes or deletes `App_Data` or `appsettings.Production.json`. Exit code 0 means the new version runs; 1 means it failed, with the reason; 2 means wrong arguments or site file.
+4. If the tool stops halfway (lost connection, wrong permissions, a site that does not come up), the site stays behind the "Updating" page. Fix the cause and run the same command again: it continues where it stopped. `--all` uploads every file, for example after files were changed by hand on the host.
+
+A first deployment over a site whose files were copied by hand has no manifest: the tool uploads every file and deletes none, so delete leftovers of older versions by hand once.
+
+Rollback: deploy the previous package with the same command. Migrations only add to the schema until a later release removes what is no longer used (expand, then contract), so the previous version runs on the newer database.
+
+### By hand, without the tool
 
 1. Upload `app_offline.htm` (any small HTML page with that name) to the site root; IIS stops the application and shows that page.
-2. Upload the new package's files over the old ones. Never overwrite `appsettings.Production.json` or `App_Data`, and delete files the new package no longer has.
+2. Upload the new package's files over the old ones. Never overwrite `appsettings.Production.json` or `App_Data`, and delete files the new package no longer has. Afterwards delete `App_Data/deploy/manifest.json`, if it exists, so the tool's next run uploads every file.
 3. Delete `app_offline.htm`. With `Database:MigrateOnStartup` the first request applies the new migrations behind the "Updating" page; otherwise run the new `migrations-sqlserver.sql` first.
 4. Check `/health/ready` and the version in `/api/buildinghub/v1/system/info`.
-
-Rollback: upload the previous package the same way. Migrations only add to the schema until a later release removes what is no longer used (expand, then contract), so the previous version runs on the newer database.
 
 ## Backups
 

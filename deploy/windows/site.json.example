@@ -1,0 +1,16 @@
+{
+  // The deploy tool's site file (deploy/windows/README.md). Keep it outside the repository; it holds no password,
+  // which comes from BUILDINGHUB_DEPLOY_PASSWORD or a prompt.
+  "host": "ftp.example-host.com",
+  "port": 21,
+  "user": "site-ftp-user",
+  // The site's folder as the FTP account sees it: often "/" or "/httpdocs".
+  "remoteRoot": "/",
+  // The site's public address, for the health and version check.
+  "url": "https://buildinghub.example.com/",
+  // Only for a host whose FTPS certificate is self-signed: its SHA-256 fingerprint, as the host shows it or as
+  // `openssl s_client -starttls ftp -connect host:21 | openssl x509 -noout -fingerprint -sha256` prints it.
+  // "certificateSha256": "AB:CD:...",
+  "offlineWaitSeconds": 5,
+  "readyTimeoutSeconds": 300
+}
