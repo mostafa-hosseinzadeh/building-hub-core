@@ -6,7 +6,7 @@ the full gate before committing.
 
 ```text
 Usage:
-  Task: R-0024 FR-1 to FR-5, FR-7, AC-1, AC-3 / M1T step T.6c · Pull request: (number added when opened) · Type: feature · Size: not planned (the plan predates AGT-13) → M
+  Task: R-0024 FR-1 to FR-5, FR-7, AC-1, AC-3 / M1T step T.6c · Pull request: #25 · Type: feature · Size: not planned (the plan predates AGT-13) → M
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: pages, strings, bUnit tests, headless Chromium check with axe, docs
   Size changes: none
