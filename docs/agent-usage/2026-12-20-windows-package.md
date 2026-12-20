@@ -6,7 +6,7 @@ the full gate before committing.
 
 ```text
 Usage:
-  Task: R-0022 FR-1, FR-7, FR-8 / M1 step 1.7b · Pull request: (pending) · Type: feature · Size: not planned (the plan predates AGT-13) → M
+  Task: R-0022 FR-1, FR-7, FR-8 / M1 step 1.7b · Pull request: #29 · Type: feature · Size: not planned (the plan predates AGT-13) → M
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: package script, release step, IIS config, migration batches, tests, scripts applied to SQL Server and PostgreSQL by hand, guide
   Size changes: none (step 1.7 was split in PR #28)
