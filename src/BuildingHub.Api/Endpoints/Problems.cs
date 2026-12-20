@@ -62,6 +62,7 @@ internal static class Problems
         [ErrorCodes.ClaimAlreadyOpen] = StatusCodes.Status409Conflict,
         [ErrorCodes.ClaimNotOpen] = StatusCodes.Status409Conflict,
         [ErrorCodes.MonthBasisFixed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.JobBusy] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>A 400 with field errors when any error names a field; otherwise the first error with its status.</summary>

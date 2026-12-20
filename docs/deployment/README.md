@@ -30,7 +30,12 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Database__MigrateOnStartup` | `false` | Shared hosting only: apply migrations at start-up behind a maintenance page |
 | `Hosting__Profile` | `Container` | `Container` or `SharedHosting`; sets the defaults below |
 | `Jobs__Mode` | `InProcess` (`Manual` on shared hosting) | `InProcess`, `Triggered` or `Manual` |
-| `Jobs__TriggerToken` | — | Secret; required for `Triggered` |
+| `Jobs__TriggerToken` | — | Secret; required for `Triggered`. Without it the trigger URL refuses every call |
+| `Jobs__TickSeconds` | `15` | How often the in-process timer looks for due jobs |
+| `Jobs__CatchUpSeconds` | `60` | Least time between two catch-up checks after requests; `0` turns the check off |
+| `Jobs__ChunkSeconds`, `Jobs__LeaseSeconds` | `25`, `120` | Longest chunk of a job, and how long a lease outlives an instance that stopped |
+| `Jobs__RunsRetentionDays` | `30` | Job run history kept for the job list |
+| `Jobs__<Name>__Enabled`, `Jobs__<Name>__PeriodMinutes` | `true`, per job | Pause or retune one job; names in the jobs runbook below |
 | `FileStorage__Provider` | `Local` | `Local` or `S3` |
 | `FileStorage__LocalPath` | `/data/files` | Mounted volume |
 | `FileStorage__S3__*` | — | Endpoint, bucket, keys (secret) |
@@ -53,7 +58,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
 | `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
-| `Logging__File__Path` | empty (compose sets `/data/logs`) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
+| `Logging__File__Path` | empty (compose sets `/data/logs`; `App_Data/logs` on shared hosting) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
 | `RateLimiting__ApiPermitsPerMinute` | `300` | Per client address, API routes only |
 | `RateLimiting__SensitivePermitsPerMinute` | `10` | Per client address, for login, TOTP and setup |
 | `Setup__WizardEnabled` | `true` | The installation wizard at `/setup`, which creates the first administrator without any code (R-0023 FR-1). Finish it right after deploying; set `false` on an installation others could reach before it was installed, and create the administrator with `--create-admin` instead (risk K29). |
@@ -78,6 +83,18 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 Rollback: start the previous image tag; migrations are backward compatible by the expand-then-contract rule, so the old version runs on the new schema.
 
 The image can also be exported with `docker save` for servers that cannot reach a registry.
+
+## Jobs runbook (operator)
+
+Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, the trigger URL, or by hand; in every mode a check after requests starts jobs that are due, at most once a minute. Each run is listed in `GET /api/buildinghub/v1/system/jobs` and its history (30 days) in `system/jobs/runs`, both for the administrator, and logged with its outcome and counts. `POST system/jobs/{name}/run` runs one now ("Run now"; the System page shows these from milestone M7). A job that stops halfway continues from its checkpoint on the next run; a job late by more than its period shows as overdue.
+
+| Job | Every | What it does | If it does not run | Recovery |
+| --- | --- | --- | --- | --- |
+| `SubscriptionCheck` | hour | Starts the trial of buildings that reached the free limit; sends the 14-, 7- and 1-day subscription reminders, each once (R-0026) | Reminders come late; a building past its end still turns read-only on time, because the state is computed on each request | Run it; it is safe to repeat |
+| `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
+| `JobRunsCleanup` | day | Deletes job runs older than `Jobs__RunsRetentionDays`, 1,000 at a time | The run history grows | Run it; a large backlog continues on the next run |
+
+The bot's outbox (`Messaging__OutboxIntervalSeconds`) and email are queues, not scheduled jobs: they are sent while the application runs, in every mode.
 
 ## Backup and restore runbook (operator)
 
@@ -122,7 +139,7 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebA
 2. Deploy `buildinghub-<version>-win-x64.zip` with the deploy tool (`buildinghub-deploy --package <zip> --site <site.json>`, step 1.8 of the plan; FTPS), or upload its contents to the site root by hand.
 3. Set the settings as environment variables in the panel, or copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill in the connection string and secrets; restrict its permissions. Set `Hosting__Profile=SharedHosting`, `Database__Provider=SqlServer` and either `Database__MigrateOnStartup=true` or run `migrations-sqlserver.sql` from the package.
 4. Open the site at once and complete the installation wizard, which creates the administrator (or, with `Setup__WizardEnabled=false`, run `BuildingHub.Api.exe --create-admin --phone <mobile> --name "<full name>"` and type the password).
-5. Optional: a scheduled task in the panel that calls `POST /api/buildinghub/v1/system/jobs/run-due` every 15 minutes with the trigger token (`Jobs__Mode=Triggered`); an external uptime monitor on `/health/ready`.
+5. Optional: a scheduled task in the panel, or an external scheduler, that calls `POST /api/buildinghub/v1/system/jobs/run-due` every 15 minutes with the header `Authorization: Bearer <Jobs__TriggerToken>` (`Jobs__Mode=Triggered`); an external uptime monitor on `/health/ready`. Without it, jobs run when someone visits the site (the catch-up check) or from "Run now".
 
 ### Upgrade and rollback
 

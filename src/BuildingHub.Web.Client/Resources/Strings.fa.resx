@@ -987,4 +987,5 @@
   <data name="DepositAccountHolder" xml:space="preserve"><value>به نام</value></data>
   <data name="DepositIbanHint" xml:space="preserve"><value>در صفحهٔ اشتراک به مدیران ساختمان نشان داده می‌شود. برای نشان ندادن حساب، هر دو را خالی بگذارید.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>مدیر سامانه هنوز حسابی تعیین نکرده است؛ از او بپرسید به کجا واریز کنید.</value></data>
+  <data name="Error.jobs.busy" xml:space="preserve"><value>این کار اکنون در حال اجراست؛ پس از پایانش دوباره امتحان کنید.</value></data>
 </root>

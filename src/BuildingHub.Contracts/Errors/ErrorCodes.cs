@@ -153,6 +153,9 @@ public static class ErrorCodes
 
     /// <summary>The month basis of subscription periods is chosen once, when the installation is set up.</summary>
     public const string MonthBasisFixed = "billing.month_basis_fixed";
+
+    /// <summary>The job is running; "Run now" waits until it ends.</summary>
+    public const string JobBusy = "jobs.busy";
     public const string RedirectNotFound = "tenancy.redirect_not_found";
     public const string TenantBuildingNotFound = "tenancy.building_not_found";
     public const string BuildingSuspended = "tenancy.building_suspended";

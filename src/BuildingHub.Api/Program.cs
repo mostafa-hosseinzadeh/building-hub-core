@@ -37,13 +37,27 @@ if (args.Contains(CreateAdminCommand.Name))
     return;
 }
 
+if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+{
+    DatabaseMigrator.MigrateAtStart(app);
+}
+
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<MaintenanceMiddleware>();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRateLimiter();
+
+// The catch-up check of every job mode (ADR 0017): after each request, at most once a minute, overdue jobs start in
+// the background.
+app.Use(async (context, next) =>
+{
+    await next(context);
+    context.RequestServices.GetRequiredService<BuildingHub.Infrastructure.Jobs.JobCatchUp>().Poke();
+});
 app.UseMiddleware<PageRoutesMiddleware>();
 app.UseBlazorFrameworkFiles();
 app.UseRouting();

@@ -95,6 +95,12 @@ public interface IAppDb
 
     DbSet<AuditEvent> AuditEvents { get; }
 
+    /// <summary>Scheduled jobs' due times, leases and checkpoints (R-0022 FR-4, FR-5); central.</summary>
+    DbSet<Domain.Jobs.JobLease> JobLeases { get; }
+
+    /// <summary>Job run history, 30 days (JOB-09); central.</summary>
+    DbSet<Domain.Jobs.JobRun> JobRuns { get; }
+
     /// <summary>Saves tracked changes and fills in change metadata; the database chains new audit events.</summary>
     Task SaveAsync(CancellationToken cancellationToken);
 
