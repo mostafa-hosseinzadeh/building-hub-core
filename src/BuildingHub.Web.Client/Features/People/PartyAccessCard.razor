@@ -40,6 +40,12 @@
           {
             <p class="small muted">@L["BotNotSetUp"]</p>
           }
+          @if (CanEdit)
+          {
+            @* For a person who cannot use the platform bot, the administrator verifies the number by hand from a ticket
+               (R-0024 FR-3; ADR 0021 point 2). *@
+            <p class="small"><a href="@Session.Href($"support/new?category=ManualVerification&party={Person.Id}")">@L["AskManualVerification"]</a></p>
+          }
           break;
         case PartyInvitationStatus.AwaitingConfirmation:
           <div class="message-block" role="alert">

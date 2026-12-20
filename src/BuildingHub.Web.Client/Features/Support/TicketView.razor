@@ -1,0 +1,144 @@
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* One ticket as both sides read it (R-0024 FR-2, FR-3), from prototypes/m1t/tickets.html and admin-tickets.html: its
+   facts, the data of a typed ticket, the decision once taken, and the thread of messages. Messages are user input,
+   shown as plain text (NFR-1). The actions differ by side and are on the pages. *@
+<section class="card" aria-labelledby="ticket-facts">
+  <h2 id="ticket-facts" class="sr-only">@L["TicketFacts"]</h2>
+  <dl class="facts">
+    <dt>@L["Status"]</dt>
+    <dd><TicketStateBadge State="Ticket.State" Administrator="Administrator" /></dd>
+    <dt>@L["TicketCategoryLabel"]</dt>
+    <dd>@L["TicketCategory." + Ticket.Category]</dd>
+    @if (Administrator)
+    {
+      <dt>@L["Building"]</dt>
+      <dd><a href="@($"platform/buildings/{Ticket.BuildingId}")">@Ticket.BuildingName</a>@if (Ticket.BuildingRoute is { } route) { @(" ")<span class="ltr muted small">@route</span> }</dd>
+    }
+    <dt>@L["TicketOpenedBy"]</dt>
+    <dd>@L["NameAndTime", Details.OpenedBy, DateText.Format(Ticket.OpenedAt, TimeZone)]</dd>
+    @if (Ticket.WaitingSince is { } waiting && Administrator)
+    {
+      <dt>@L["WaitingSince"]</dt>
+      <dd>@DateText.Format(waiting, TimeZone)</dd>
+    }
+    @if (Details.EndedAt is { } ended)
+    {
+      <dt>@L["TicketState." + Ticket.State]</dt>
+      <dd>@DateText.Format(ended, TimeZone)</dd>
+    }
+  </dl>
+</section>
+
+@if (Details.RouteChange is { } change)
+{
+  <section class="card" aria-labelledby="ticket-route">
+    <h2 id="ticket-route" class="dialog-title">@L["TicketCategory.RouteChange"]</h2>
+    <dl class="facts">
+      <dt>@L["CurrentRoute"]</dt>
+      <dd>@if (change.CurrentRoute is { } current) { <span class="ltr">@current</span> } else { <span class="muted">@L["RouteNotSet"]</span> }</dd>
+      <dt>@L["RequestedRoute"]</dt>
+      <dd><span class="ltr">@change.RequestedRoute</span></dd>
+      @if (Details.Decision is null)
+      {
+        <dt>@L["RouteCheck"]</dt>
+        <dd>
+          @if (change.Available)
+          {
+            <span class="badge ok">@L["RouteAvailable"]</span>
+          }
+          else
+          {
+            <span class="badge off">@ProblemText.For(new BuildingHub.Web.Client.Api.ApiProblem(0, change.Problem ?? string.Empty, [], null), L)</span>
+          }
+        </dd>
+      }
+    </dl>
+  </section>
+}
+
+@if (Details.ManualVerification is { } verification)
+{
+  <section class="card" aria-labelledby="ticket-verification">
+    <h2 id="ticket-verification" class="dialog-title">@L["TicketCategory.ManualVerification"]</h2>
+    <dl class="facts">
+      <dt>@L["BuildingRecord"]</dt>
+      <dd>@verification.PartyName</dd>
+      <dt>@L["Mobile"]</dt>
+      <dd><span class="ltr">@verification.Mobile</span></dd>
+      <dt>@L["Status"]</dt>
+      <dd>
+        @if (verification.VerifiedPersonId is not null)
+        {
+          <span class="badge ok">@L["NumberVerified"]</span>
+        }
+        else
+        {
+          <span class="badge">@L["NumberNotVerified"]</span>
+        }
+      </dd>
+    </dl>
+  </section>
+}
+
+@if (Details.SubscriptionClaim is { } claim)
+{
+  @* The claim's actions come with the billing pages (step T.6d); the ticket shows what was claimed. *@
+  <section class="card" aria-labelledby="ticket-claim">
+    <h2 id="ticket-claim" class="dialog-title">@L["PaymentClaim"]</h2>
+    <dl class="facts">
+      <dt>@L["Status"]</dt>
+      <dd><span class="badge @(claim.State switch { Contracts.Billing.ClaimState.Accepted => "ok", Contracts.Billing.ClaimState.Rejected => "off", _ => "brand" })">@L["ClaimState." + claim.State]</span></dd>
+      <dt>@L["SubscriptionPeriod"]</dt>
+      <dd>@L["PeriodKind." + claim.Kind]</dd>
+      <dt>@L["ClaimAmount"]</dt>
+      <dd>@L["AmountInRials", MoneyText.Format(claim.Amount)]</dd>
+      <dt>@L["PaidOn"]</dt>
+      <dd>@DateText.Format(claim.PaidOn)</dd>
+      <dt>@L["PaymentReference"]</dt>
+      <dd><span class="ltr">@claim.Reference</span></dd>
+      @if (claim.Reason is { } reason)
+      {
+        <dt>@L["Reason"]</dt>
+        <dd>@reason</dd>
+      }
+    </dl>
+  </section>
+}
+
+@if (Details.Decision is { } decision)
+{
+  <div class="message-block" role="status">
+    <FluentMessageBar Intent="@(decision == TicketDecision.Approved ? MessageBarIntent.Success : MessageBarIntent.Warning)">
+      @L["TicketDecision." + decision + "." + Ticket.Category, Details.DecidedAt is { } at ? DateText.Format(at, TimeZone) : DateText.Missing]
+    </FluentMessageBar>
+  </div>
+}
+
+<section aria-labelledby="ticket-thread">
+  <h2 id="ticket-thread" class="dialog-title">@L["TicketMessages"]</h2>
+  <ol class="thread">
+    @foreach (var message in Details.Messages)
+    {
+      <li class="@(message.ByAdministrator ? "from-admin" : "from-manager")">
+        <p class="small muted">@L["NameAndTime", message.ByAdministrator ? L["AuthorAdministrator", message.Author].Value : message.Author, DateText.Format(message.SentAt, TimeZone)]</p>
+        <p class="body" dir="auto">@message.Body</p>
+      </li>
+    }
+  </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TicketDetails Details { get; set; } = default!;
+
+    /// <summary>True on the administrator's desk: the building is shown and linked.</summary>
+    [Parameter] public bool Administrator { get; set; }
+
+    /// <summary>The time zone moments are shown in: the building's on the manager's pages.</summary>
+    [Parameter] public string? TimeZone { get; set; }
+
+    private TicketSummary Ticket => Details.Ticket;
+}

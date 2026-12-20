@@ -1,0 +1,27 @@
+@* A labelled multi-line text field, such as a ticket message or feedback, with its server error or hint underneath
+   (FE-15, FE-17). *@
+<FluentTextArea Id="@Id" Width="100%" Label="@Label" Value="@Value" ValueChanged="ValueChanged" Required="Required"
+                Disabled="Disabled" MaxLength="MaxLength" Placeholder="@Placeholder" Resize="TextAreaResize.Vertical"
+                Message="@(Error ?? Hint)" MessageState="@(Error is not null ? MessageState.Error : (MessageState?)null)" />
+
+@code {
+    [Parameter] public string? Value { get; set; }
+
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public int? MaxLength { get; set; }
+
+    [Parameter] public string? Placeholder { get; set; }
+
+    [Parameter] public string Id { get; set; } = "area-" + Guid.NewGuid().ToString("N")[..8];
+}

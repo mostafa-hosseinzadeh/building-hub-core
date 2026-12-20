@@ -738,4 +738,147 @@
   <data name="MergeTarget" xml:space="preserve"><value>Record to keep</value></data>
   <data name="Merge" xml:space="preserve"><value>Merge</value></data>
   <data name="ConfirmMerge" xml:space="preserve"><value>Merge {0} into {1}? This cannot be undone.</value></data>
+  <data name="NavSupport" xml:space="preserve"><value>Support</value></data>
+  <data name="NavTicketDesk" xml:space="preserve"><value>Tickets</value></data>
+  <data name="NavFeedbackDesk" xml:space="preserve"><value>Feedback</value></data>
+  <data name="NavFeedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="NewCount" xml:space="preserve"><value>{0} new</value></data>
+  <data name="SupportIntro" xml:space="preserve"><value>Send a ticket for what only the administrator can do: changing the building's address, verifying by hand the number of someone who cannot use the bot, account recovery, restoring a backup, or a question about the subscription.</value></data>
+  <data name="NewTicket" xml:space="preserve"><value>New ticket</value></data>
+  <data name="AllTickets" xml:space="preserve"><value>All tickets</value></data>
+  <data name="NoOpenTickets" xml:space="preserve"><value>You have no open tickets.</value></data>
+  <data name="NoTickets" xml:space="preserve"><value>No tickets.</value></data>
+  <data name="NoTicketsYet" xml:space="preserve"><value>You have not sent any tickets yet.</value></data>
+  <data name="NoTicketsHere" xml:space="preserve"><value>No tickets match these filters.</value></data>
+  <data name="TicketNumber" xml:space="preserve"><value>No.</value></data>
+  <data name="TicketSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="TicketCategoryLabel" xml:space="preserve"><value>Kind</value></data>
+  <data name="TicketMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="TicketMessageOptional" xml:space="preserve"><value>Message (optional)</value></data>
+  <data name="TicketMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="TicketFacts" xml:space="preserve"><value>Ticket details</value></data>
+  <data name="TicketTitle" xml:space="preserve"><value>Ticket {0}: {1}</value></data>
+  <data name="TicketHeading" xml:space="preserve"><value>Ticket {0}:</value></data>
+  <data name="TicketOpenedBy" xml:space="preserve"><value>Opened by</value></data>
+  <data name="NameAndTime" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="AuthorAdministrator" xml:space="preserve"><value>{0} (administrator)</value></data>
+  <data name="LastActivity" xml:space="preserve"><value>Last change</value></data>
+  <data name="WaitingSince" xml:space="preserve"><value>Waiting since</value></data>
+  <data name="Unread" xml:space="preserve"><value>New</value></data>
+  <data name="TicketWaitingForYou" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="TicketState.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="TicketState.WaitingForManager" xml:space="preserve"><value>Waiting for the manager</value></data>
+  <data name="TicketState.WaitingForAdministrator" xml:space="preserve"><value>Waiting for the administrator</value></data>
+  <data name="TicketState.Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="TicketState.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="TicketFilter.active" xml:space="preserve"><value>Open</value></data>
+  <data name="TicketFilter.unanswered" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="TicketFilter.WaitingForManager" xml:space="preserve"><value>Waiting for the manager</value></data>
+  <data name="TicketFilter.Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="TicketFilter.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="TicketFilter.all" xml:space="preserve"><value>All</value></data>
+  <data name="TicketCategory.RouteChange" xml:space="preserve"><value>Address change</value></data>
+  <data name="TicketCategory.ManualVerification" xml:space="preserve"><value>Manual verification of a number</value></data>
+  <data name="TicketCategory.AccountRecovery" xml:space="preserve"><value>Account recovery</value></data>
+  <data name="TicketCategory.BackupRestore" xml:space="preserve"><value>Backup restore</value></data>
+  <data name="TicketCategory.Subscription" xml:space="preserve"><value>Subscription and payment</value></data>
+  <data name="TicketCategory.Bug" xml:space="preserve"><value>Problem</value></data>
+  <data name="TicketCategory.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="TicketCategoryHint.RouteChange" xml:space="preserve"><value>The current address keeps leading to the new one until the administrator removes it.</value></data>
+  <data name="TicketCategoryHint.ManualVerification" xml:space="preserve"><value>For a person who cannot use the platform bot. Open it from the person's page.</value></data>
+  <data name="TicketCategoryHint.AccountRecovery" xml:space="preserve"><value>For an account whose owner cannot sign in or reset the password through the bot.</value></data>
+  <data name="TicketCategoryHint.BackupRestore" xml:space="preserve"><value>Say which backup and why it should be restored.</value></data>
+  <data name="TicketCategoryHint.Subscription" xml:space="preserve"><value>A question about the subscription. A payment is claimed on the subscription page.</value></data>
+  <data name="TicketCategoryHint.Bug" xml:space="preserve"><value>Something in the app does not work as it should.</value></data>
+  <data name="TicketCategoryHint.Other" xml:space="preserve"><value>Anything else for the administrator.</value></data>
+  <data name="RequestedRoute" xml:space="preserve"><value>New address</value></data>
+  <data name="RequestedRouteHint" xml:space="preserve"><value>Lower-case English letters, digits and hyphens, as when the address was set. The current address ({0}) will lead to the new one.</value></data>
+  <data name="RouteCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="RouteAvailable" xml:space="preserve"><value>Free and valid</value></data>
+  <data name="BuildingRecord" xml:space="preserve"><value>Building record</value></data>
+  <data name="NumberVerified" xml:space="preserve"><value>Verified</value></data>
+  <data name="NumberNotVerified" xml:space="preserve"><value>Not verified yet</value></data>
+  <data name="ManualVerificationFromPerson" xml:space="preserve"><value>Open this ticket from the person's page, under Access, so that it names their record.</value></data>
+  <data name="ManualVerificationSubject" xml:space="preserve"><value>Manual verification for {0}</value></data>
+  <data name="AskManualVerification" xml:space="preserve"><value>Cannot use the bot? Ask the administrator to verify the number by hand</value></data>
+  <data name="TicketAttachmentsLater" xml:space="preserve"><value>Attachments will be possible in a later version.</value></data>
+  <data name="SendTicket" xml:space="preserve"><value>Send</value></data>
+  <data name="TicketReply" xml:space="preserve"><value>Reply</value></data>
+  <data name="TicketReopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="TicketReopenMessage" xml:space="preserve"><value>Why reopen it? (optional)</value></data>
+  <data name="TicketCannotReopen" xml:space="preserve"><value>More than 14 days have passed since this ticket ended. Open a new ticket if you need to.</value></data>
+  <data name="CloseTicket" xml:space="preserve"><value>Close ticket</value></data>
+  <data name="ConfirmCloseTicket" xml:space="preserve"><value>Close this ticket? You can reopen it within 14 days.</value></data>
+  <data name="SendReply" xml:space="preserve"><value>Send reply</value></data>
+  <data name="ReopenTicket" xml:space="preserve"><value>Reopen</value></data>
+  <data name="TicketReplySent" xml:space="preserve"><value>Your reply was sent.</value></data>
+  <data name="TicketReopened" xml:space="preserve"><value>The ticket is open again.</value></data>
+  <data name="TicketClosed" xml:space="preserve"><value>The ticket is closed.</value></data>
+  <data name="OldestUnanswered" xml:space="preserve"><value>The oldest unanswered ticket has waited since {0}.</value></data>
+  <data name="TicketsOfOneBuilding" xml:space="preserve"><value>Tickets of one building.</value></data>
+  <data name="BuildingTickets" xml:space="preserve"><value>This building's tickets</value></data>
+  <data name="TicketAnswer" xml:space="preserve"><value>Answer</value></data>
+  <data name="TicketResolveHint" xml:space="preserve"><value>Resolving takes this message, if any, as the last answer.</value></data>
+  <data name="ResolveTicket" xml:space="preserve"><value>Resolve</value></data>
+  <data name="SendAnswer" xml:space="preserve"><value>Send answer</value></data>
+  <data name="TicketAnswerSent" xml:space="preserve"><value>Your answer was sent to the building's managers.</value></data>
+  <data name="TicketResolved" xml:space="preserve"><value>The ticket is resolved.</value></data>
+  <data name="TicketDecisionTitle" xml:space="preserve"><value>Decision</value></data>
+  <data name="TicketDecisionIntro.RouteChange" xml:space="preserve"><value>Approving changes the building's address now, keeps the old address leading to the new one (pages 301, API 308) and resolves the ticket.</value></data>
+  <data name="TicketDecisionIntro.ManualVerification" xml:space="preserve"><value>Verify by hand only when the person cannot use the bot. Check the number outside the system first, for example by calling it.</value></data>
+  <data name="TicketApprove.RouteChange" xml:space="preserve"><value>Approve and change the address</value></data>
+  <data name="TicketApprove.ManualVerification" xml:space="preserve"><value>Verify the number</value></data>
+  <data name="TicketApproveIntro.RouteChange" xml:space="preserve"><value>The address changes at once, and the change is recorded in the building's audit trail.</value></data>
+  <data name="TicketApproveIntro.ManualVerification" xml:space="preserve"><value>A verified person and an account are created for this number. Your name and the text below are recorded as the reason. The person signs in with a reset code from you.</value></data>
+  <data name="ManualVerificationHow" xml:space="preserve"><value>How did you check the number?</value></data>
+  <data name="TicketRefuse" xml:space="preserve"><value>Refuse</value></data>
+  <data name="TicketRefuseIntro" xml:space="preserve"><value>The ticket is resolved and the manager sees your reason. They can reopen it within 14 days.</value></data>
+  <data name="TicketRefuseReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="TicketDecided.Approved" xml:space="preserve"><value>Approved.</value></data>
+  <data name="TicketDecided.Refused" xml:space="preserve"><value>Refused.</value></data>
+  <data name="TicketDecision.Approved.RouteChange" xml:space="preserve"><value>The address change was approved on {0}.</value></data>
+  <data name="TicketDecision.Refused.RouteChange" xml:space="preserve"><value>The address change was refused on {0}.</value></data>
+  <data name="TicketDecision.Approved.ManualVerification" xml:space="preserve"><value>The number was verified by hand on {0}.</value></data>
+  <data name="TicketDecision.Refused.ManualVerification" xml:space="preserve"><value>The manual verification was refused on {0}.</value></data>
+  <data name="PaymentClaim" xml:space="preserve"><value>Payment claim</value></data>
+  <data name="ClaimState.Submitted" xml:space="preserve"><value>Submitted</value></data>
+  <data name="ClaimState.NeedsInformation" xml:space="preserve"><value>More information needed</value></data>
+  <data name="ClaimState.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="ClaimState.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="SubscriptionPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="PeriodKind.Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="PeriodKind.Quarterly" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="PeriodKind.Annual" xml:space="preserve"><value>Annual</value></data>
+  <data name="ClaimAmount" xml:space="preserve"><value>Amount paid</value></data>
+  <data name="AmountInRials" xml:space="preserve"><value>{0} rials</value></data>
+  <data name="PaidOn" xml:space="preserve"><value>Paid on</value></data>
+  <data name="PaymentReference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="FeedbackTitle" xml:space="preserve"><value>Feedback to the BuildingHub operator</value></data>
+  <data name="FeedbackIntro" xml:space="preserve"><value>An idea, a problem or praise about the app itself. For your building's matters (payments, bills, occupancy), contact your building's manager.</value></data>
+  <data name="FeedbackNew" xml:space="preserve"><value>New feedback</value></data>
+  <data name="FeedbackKind.Idea" xml:space="preserve"><value>Idea</value></data>
+  <data name="FeedbackKind.Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="FeedbackKind.Praise" xml:space="preserve"><value>Praise</value></data>
+  <data name="FeedbackMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="FeedbackIncludePage" xml:space="preserve"><value>Include the address of the page I came from</value></data>
+  <data name="FeedbackNoBuildingData" xml:space="preserve"><value>Nothing from your building is attached. Only the administrator reads it.</value></data>
+  <data name="SendFeedback" xml:space="preserve"><value>Send</value></data>
+  <data name="FeedbackSent" xml:space="preserve"><value>Your feedback was sent. The reply will appear under My feedback.</value></data>
+  <data name="FeedbackMine" xml:space="preserve"><value>My feedback</value></data>
+  <data name="FeedbackNone" xml:space="preserve"><value>You have not sent any feedback yet.</value></data>
+  <data name="FeedbackNewReply" xml:space="preserve"><value>New reply</value></data>
+  <data name="FeedbackReplyFrom" xml:space="preserve"><value>The administrator's reply, {0}</value></data>
+  <data name="FeedbackFilter.unanswered" xml:space="preserve"><value>Unanswered</value></data>
+  <data name="FeedbackFilter.answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="FeedbackFilter.all" xml:space="preserve"><value>All</value></data>
+  <data name="FeedbackNoneHere" xml:space="preserve"><value>No feedback matches these filters.</value></data>
+  <data name="FeedbackSender" xml:space="preserve"><value>From</value></data>
+  <data name="FeedbackPage" xml:space="preserve"><value>Page</value></data>
+  <data name="FeedbackSentAt" xml:space="preserve"><value>Sent</value></data>
+  <data name="FeedbackYourReply" xml:space="preserve"><value>Your reply:</value></data>
+  <data name="FeedbackReply" xml:space="preserve"><value>Reply</value></data>
+  <data name="FeedbackReplyTitle" xml:space="preserve"><value>Reply to {0}</value></data>
+  <data name="FeedbackReplyNote" xml:space="preserve"><value>One reply per feedback. The sender sees it on their feedback page.</value></data>
+  <data name="FeedbackReplied" xml:space="preserve"><value>Your reply to {0} was sent.</value></data>
 </root>

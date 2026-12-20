@@ -1,0 +1,125 @@
+@page "/platform/tickets"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject BuildingHub.Web.Client.Session.SessionState Session
+
+@* The administrator's ticket desk (R-0024 FR-4, FR-7), from prototypes/m1t/admin-tickets.html, the list: every
+   building's tickets, filtered by state (unanswered first), category and building, with how long the oldest
+   unanswered ticket of any building has waited. A building's page links here with its tickets only. *@
+<PageTitle>@L["NavTicketDesk"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavTicketDesk"]</h1>
+  @if (_list?.OldestUnansweredSince is { } oldest)
+  {
+    <div class="message-block" role="status">
+      <FluentMessageBar Intent="MessageBarIntent.Warning">@L["OldestUnanswered", DateText.Format(oldest, null)]</FluentMessageBar>
+    </div>
+  }
+  <div class="toolbar">
+    <div><ChoiceField TValue="string" Label="@L["Status"]" Value="_state" ValueChanged="StateChangedAsync" Items="States" Text="@(s => L["TicketFilter." + s].Value)" /></div>
+    <div><ChoiceField TValue="string" Label="@L["TicketCategoryLabel"]" Value="_category" ValueChanged="CategoryChangedAsync" Items="Categories"
+                      Text="@(c => c.Length == 0 ? L["All"].Value : L["TicketCategory." + c].Value)" /></div>
+    @if (BuildingId is not null)
+    {
+      <p class="grow">@L["TicketsOfOneBuilding"] <a href="platform/tickets">@L["AllBuildings"]</a></p>
+    }
+  </div>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty><div class="card"><p>@L["NoTicketsHere"]</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["TicketNumber"]</th>
+            <th scope="col">@L["Building"]</th>
+            <th scope="col">@L["TicketSubject"]</th>
+            <th scope="col">@L["TicketCategoryLabel"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col">@L["WaitingSince"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var ticket in _list!.Items)
+          {
+            <tr class="@(ticket.Unread ? "unread" : null)">
+              <td data-label="@L["TicketNumber"]">@ticket.Id</td>
+              <td data-label="@L["Building"]">@ticket.BuildingName</td>
+              <td data-label="@L["TicketSubject"]">
+                <a href="@($"platform/tickets/{ticket.Id}")"><bdi>@ticket.Subject</bdi></a>
+                @if (ticket.Unread)
+                {
+                  @(" ")<span class="badge brand">@L["Unread"]</span>
+                }
+              </td>
+              <td data-label="@L["TicketCategoryLabel"]">@L["TicketCategory." + ticket.Category]</td>
+              <td data-label="@L["Status"]"><TicketStateBadge State="ticket.State" Administrator="true" /></td>
+              <td data-label="@L["WaitingSince"]">@(ticket.WaitingSince is { } since ? DateText.Format(since, null) : DateText.Missing)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string Unanswered = "unanswered";
+    private const string All = "all";
+
+    private static readonly string[] States =
+        [Unanswered, "active", nameof(TicketState.WaitingForManager), nameof(TicketState.Resolved), nameof(TicketState.Closed), All];
+
+    // The choice "all" is the empty text: the select needs a value for every option.
+    private static readonly string[] Categories = ["", .. Enum.GetNames<TicketCategory>()];
+
+    private TicketList? _list;
+    private string _state = Unanswered;
+    private string _category = "";
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [SupplyParameterFromQuery(Name = "building")] public long? BuildingId { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListAllTicketsAsync(
+            _state == All ? null : _state,
+            Enum.TryParse<TicketCategory>(_category, out var category) ? category : null,
+            BuildingId,
+            _page,
+            PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task StateChangedAsync(string? state)
+    {
+        (_state, _page) = (state ?? Unanswered, 1);
+        await LoadAsync();
+    }
+
+    private async Task CategoryChangedAsync(string? category)
+    {
+        (_category, _page) = (category ?? "", 1);
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+}

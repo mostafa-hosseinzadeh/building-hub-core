@@ -2,8 +2,18 @@ using BuildingHub.Contracts.Access;
 
 namespace BuildingHub.Web.Client.Layout;
 
-/// <summary>A link of the main menu: its address and the resource key of its text.</summary>
-public sealed record MenuLink(string Href, string TextKey);
+/// <summary>A link of the main menu: its address, the resource key of its text, and the count it shows, if any.</summary>
+public sealed record MenuLink(string Href, string TextKey, MenuBadge Badge = MenuBadge.None);
+
+/// <summary>Which support count a menu link shows (R-0024 FR-7).</summary>
+public enum MenuBadge
+{
+    None,
+    Tickets,
+    Feedback,
+    TicketDesk,
+    FeedbackDesk,
+}
 
 /// <summary>A titled group of the main menu.</summary>
 public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
@@ -17,6 +27,9 @@ public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
 /// </summary>
 public static class Menu
 {
+    /// <summary>The feedback page; the menu adds the page the user came from (R-0024 FR-5).</summary>
+    public const string FeedbackHref = "account/feedback";
+
     public static IReadOnlyList<MenuGroup> For(IReadOnlyCollection<Role> roles, string? route)
     {
         ArgumentNullException.ThrowIfNull(roles);
@@ -25,8 +38,9 @@ public static class Menu
         if (route is not null && (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.PastManager) || roles.Contains(Role.Administrator)))
         {
             groups.Add(new("MenuDailyWork", [new(In("people"), "NavPeople"), new(In("occupancy"), "NavOccupancy")]));
+            // Tickets are the active manager's (R-0024 FR-1); the administrator answers them on the platform's desk.
             groups.Add(new("MenuBuilding", roles.Contains(Role.Manager)
-                ? [new(In("apartments"), "NavApartments"), new(In("settings"), "NavSettings")]
+                ? [new(In("apartments"), "NavApartments"), new(In("settings"), "NavSettings"), new(In("support"), "NavSupport", MenuBadge.Tickets)]
                 : [new(In("apartments"), "NavApartments")]));
         }
 
@@ -39,15 +53,17 @@ public static class Menu
         {
             groups.Add(new("MenuSystem",
             [
-                new("platform/buildings", "NavPlatformBuildings"), new("users", "NavUsers"), new("users/merges", "PersonMergesTitle"),
+                new("platform/buildings", "NavPlatformBuildings"), new("platform/tickets", "NavTicketDesk", MenuBadge.TicketDesk),
+                new("platform/feedback", "NavFeedbackDesk", MenuBadge.FeedbackDesk), new("users", "NavUsers"), new("users/merges", "PersonMergesTitle"),
                 new("platform/settings", "NavPlatformSettings"),
             ]));
         }
 
-        // Invitations go to verified persons; the administrator is invited to no building (R-0023 FR-2, FR-7).
+        // Invitations go to verified persons; the administrator is invited to no building (R-0023 FR-2, FR-7). Feedback
+        // goes to the administrator from every other user (R-0024 FR-5).
         groups.Add(new("MenuMyAccount", roles.Contains(Role.Administrator)
             ? [new("account", "NavAccount")]
-            : [new("account", "NavAccount"), new("account/invitations", "InvitationsTitle")]));
+            : [new("account", "NavAccount"), new("account/invitations", "InvitationsTitle"), new(FeedbackHref, "NavFeedback", MenuBadge.Feedback)]));
         return groups;
     }
 

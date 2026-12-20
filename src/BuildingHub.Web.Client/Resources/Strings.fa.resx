@@ -738,4 +738,147 @@
   <data name="MergeTarget" xml:space="preserve"><value>پرونده‌ای که می‌ماند</value></data>
   <data name="Merge" xml:space="preserve"><value>یکی کردن</value></data>
   <data name="ConfirmMerge" xml:space="preserve"><value>{0} با {1} یکی شود؟ این کار برگشت‌پذیر نیست.</value></data>
+  <data name="NavSupport" xml:space="preserve"><value>پشتیبانی</value></data>
+  <data name="NavTicketDesk" xml:space="preserve"><value>تیکت‌ها</value></data>
+  <data name="NavFeedbackDesk" xml:space="preserve"><value>بازخوردها</value></data>
+  <data name="NavFeedback" xml:space="preserve"><value>بازخورد</value></data>
+  <data name="NewCount" xml:space="preserve"><value>{0} تازه</value></data>
+  <data name="SupportIntro" xml:space="preserve"><value>برای کارهایی که فقط مدیر سامانه می‌تواند، تیکت بفرستید: تغییر نشانی ساختمان، تأیید دستی شمارهٔ کسی که نمی‌تواند از ربات استفاده کند، بازیابی حساب، بازگردانی پشتیبان یا پرسش دربارهٔ اشتراک.</value></data>
+  <data name="NewTicket" xml:space="preserve"><value>تیکت تازه</value></data>
+  <data name="AllTickets" xml:space="preserve"><value>همهٔ تیکت‌ها</value></data>
+  <data name="NoOpenTickets" xml:space="preserve"><value>تیکت بازی ندارید.</value></data>
+  <data name="NoTickets" xml:space="preserve"><value>تیکتی نیست.</value></data>
+  <data name="NoTicketsYet" xml:space="preserve"><value>هنوز تیکتی نفرستاده‌اید.</value></data>
+  <data name="NoTicketsHere" xml:space="preserve"><value>تیکتی با این صافی‌ها نیست.</value></data>
+  <data name="TicketNumber" xml:space="preserve"><value>شماره</value></data>
+  <data name="TicketSubject" xml:space="preserve"><value>موضوع</value></data>
+  <data name="TicketCategoryLabel" xml:space="preserve"><value>نوع</value></data>
+  <data name="TicketMessage" xml:space="preserve"><value>پیام</value></data>
+  <data name="TicketMessageOptional" xml:space="preserve"><value>پیام (اختیاری)</value></data>
+  <data name="TicketMessages" xml:space="preserve"><value>پیام‌ها</value></data>
+  <data name="TicketFacts" xml:space="preserve"><value>جزئیات تیکت</value></data>
+  <data name="TicketTitle" xml:space="preserve"><value>تیکت {0}: {1}</value></data>
+  <data name="TicketHeading" xml:space="preserve"><value>تیکت {0}:</value></data>
+  <data name="TicketOpenedBy" xml:space="preserve"><value>باز شده به دست</value></data>
+  <data name="NameAndTime" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="AuthorAdministrator" xml:space="preserve"><value>{0} (مدیر سامانه)</value></data>
+  <data name="LastActivity" xml:space="preserve"><value>آخرین تغییر</value></data>
+  <data name="WaitingSince" xml:space="preserve"><value>در انتظار از</value></data>
+  <data name="Unread" xml:space="preserve"><value>تازه</value></data>
+  <data name="TicketWaitingForYou" xml:space="preserve"><value>در انتظار شما</value></data>
+  <data name="TicketState.Open" xml:space="preserve"><value>باز</value></data>
+  <data name="TicketState.WaitingForManager" xml:space="preserve"><value>در انتظار مدیر ساختمان</value></data>
+  <data name="TicketState.WaitingForAdministrator" xml:space="preserve"><value>در انتظار مدیر سامانه</value></data>
+  <data name="TicketState.Resolved" xml:space="preserve"><value>حل‌شده</value></data>
+  <data name="TicketState.Closed" xml:space="preserve"><value>بسته</value></data>
+  <data name="TicketFilter.active" xml:space="preserve"><value>باز</value></data>
+  <data name="TicketFilter.unanswered" xml:space="preserve"><value>در انتظار شما</value></data>
+  <data name="TicketFilter.WaitingForManager" xml:space="preserve"><value>در انتظار مدیر ساختمان</value></data>
+  <data name="TicketFilter.Resolved" xml:space="preserve"><value>حل‌شده</value></data>
+  <data name="TicketFilter.Closed" xml:space="preserve"><value>بسته</value></data>
+  <data name="TicketFilter.all" xml:space="preserve"><value>همه</value></data>
+  <data name="TicketCategory.RouteChange" xml:space="preserve"><value>تغییر نشانی</value></data>
+  <data name="TicketCategory.ManualVerification" xml:space="preserve"><value>تأیید دستی شماره</value></data>
+  <data name="TicketCategory.AccountRecovery" xml:space="preserve"><value>بازیابی حساب</value></data>
+  <data name="TicketCategory.BackupRestore" xml:space="preserve"><value>بازگردانی پشتیبان</value></data>
+  <data name="TicketCategory.Subscription" xml:space="preserve"><value>اشتراک و پرداخت</value></data>
+  <data name="TicketCategory.Bug" xml:space="preserve"><value>اشکال</value></data>
+  <data name="TicketCategory.Other" xml:space="preserve"><value>دیگر</value></data>
+  <data name="TicketCategoryHint.RouteChange" xml:space="preserve"><value>نشانی کنونی تا وقتی مدیر سامانه برش ندارد به نشانی تازه می‌رسد.</value></data>
+  <data name="TicketCategoryHint.ManualVerification" xml:space="preserve"><value>برای کسی که نمی‌تواند از ربات سامانه استفاده کند. از صفحهٔ همان شخص باز کنید.</value></data>
+  <data name="TicketCategoryHint.AccountRecovery" xml:space="preserve"><value>برای حسابی که دارنده‌اش نه می‌تواند وارد شود و نه رمز را با ربات تازه کند.</value></data>
+  <data name="TicketCategoryHint.BackupRestore" xml:space="preserve"><value>بنویسید کدام پشتیبان و چرا باید بازگردانده شود.</value></data>
+  <data name="TicketCategoryHint.Subscription" xml:space="preserve"><value>پرسشی دربارهٔ اشتراک. پرداخت در صفحهٔ اشتراک اعلام می‌شود.</value></data>
+  <data name="TicketCategoryHint.Bug" xml:space="preserve"><value>چیزی در برنامه درست کار نمی‌کند.</value></data>
+  <data name="TicketCategoryHint.Other" xml:space="preserve"><value>هر چیز دیگری برای مدیر سامانه.</value></data>
+  <data name="RequestedRoute" xml:space="preserve"><value>نشانی تازه</value></data>
+  <data name="RequestedRouteHint" xml:space="preserve"><value>حروف کوچک انگلیسی، رقم و خط تیره، مانند وقتی که نشانی گذاشته شد. نشانی کنونی ({0}) به نشانی تازه می‌رسد.</value></data>
+  <data name="RouteCheck" xml:space="preserve"><value>بررسی</value></data>
+  <data name="RouteAvailable" xml:space="preserve"><value>آزاد و درست</value></data>
+  <data name="BuildingRecord" xml:space="preserve"><value>پروندهٔ ساختمان</value></data>
+  <data name="NumberVerified" xml:space="preserve"><value>تأییدشده</value></data>
+  <data name="NumberNotVerified" xml:space="preserve"><value>هنوز تأیید نشده</value></data>
+  <data name="ManualVerificationFromPerson" xml:space="preserve"><value>این تیکت را از صفحهٔ همان شخص، در بخش دسترسی، باز کنید تا پرونده‌اش همراه شود.</value></data>
+  <data name="ManualVerificationSubject" xml:space="preserve"><value>تأیید دستی شمارهٔ {0}</value></data>
+  <data name="AskManualVerification" xml:space="preserve"><value>ربات ندارد؟ از مدیر سامانه بخواهید شماره را دستی تأیید کند</value></data>
+  <data name="TicketAttachmentsLater" xml:space="preserve"><value>پیوست در نسخه‌ای دیگر ممکن می‌شود.</value></data>
+  <data name="SendTicket" xml:space="preserve"><value>فرستادن</value></data>
+  <data name="TicketReply" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="TicketReopen" xml:space="preserve"><value>باز کردن دوباره</value></data>
+  <data name="TicketReopenMessage" xml:space="preserve"><value>چرا دوباره باز می‌کنید؟ (اختیاری)</value></data>
+  <data name="TicketCannotReopen" xml:space="preserve"><value>بیش از 14 روز از پایان این تیکت گذشته است. اگر لازم است تیکت تازه‌ای بفرستید.</value></data>
+  <data name="CloseTicket" xml:space="preserve"><value>بستن تیکت</value></data>
+  <data name="ConfirmCloseTicket" xml:space="preserve"><value>این تیکت بسته شود؟ تا 14 روز می‌توانید دوباره بازش کنید.</value></data>
+  <data name="SendReply" xml:space="preserve"><value>فرستادن پاسخ</value></data>
+  <data name="ReopenTicket" xml:space="preserve"><value>باز کردن دوباره</value></data>
+  <data name="TicketReplySent" xml:space="preserve"><value>پاسختان فرستاده شد.</value></data>
+  <data name="TicketReopened" xml:space="preserve"><value>تیکت دوباره باز شد.</value></data>
+  <data name="TicketClosed" xml:space="preserve"><value>تیکت بسته شد.</value></data>
+  <data name="OldestUnanswered" xml:space="preserve"><value>قدیمی‌ترین تیکت بی‌پاسخ از {0} در انتظار است.</value></data>
+  <data name="TicketsOfOneBuilding" xml:space="preserve"><value>تیکت‌های یک ساختمان.</value></data>
+  <data name="BuildingTickets" xml:space="preserve"><value>تیکت‌های این ساختمان</value></data>
+  <data name="TicketAnswer" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="TicketResolveHint" xml:space="preserve"><value>با حل کردن، این پیام اگر نوشته شده باشد پاسخ پایانی است.</value></data>
+  <data name="ResolveTicket" xml:space="preserve"><value>حل کردن</value></data>
+  <data name="SendAnswer" xml:space="preserve"><value>فرستادن پاسخ</value></data>
+  <data name="TicketAnswerSent" xml:space="preserve"><value>پاسختان به مدیران ساختمان فرستاده شد.</value></data>
+  <data name="TicketResolved" xml:space="preserve"><value>تیکت حل شد.</value></data>
+  <data name="TicketDecisionTitle" xml:space="preserve"><value>تصمیم</value></data>
+  <data name="TicketDecisionIntro.RouteChange" xml:space="preserve"><value>با پذیرفتن، نشانی ساختمان همین حالا عوض می‌شود، نشانی پیشین به نشانی تازه می‌رسد (صفحه‌ها 301، API 308) و تیکت حل‌شده می‌شود.</value></data>
+  <data name="TicketDecisionIntro.ManualVerification" xml:space="preserve"><value>تأیید دستی فقط وقتی است که شخص نمی‌تواند از ربات استفاده کند. پیش از آن شماره را بیرون از سامانه بررسی کنید، مثلاً با تماس با همین شماره.</value></data>
+  <data name="TicketApprove.RouteChange" xml:space="preserve"><value>پذیرفتن و تغییر نشانی</value></data>
+  <data name="TicketApprove.ManualVerification" xml:space="preserve"><value>تأیید شماره</value></data>
+  <data name="TicketApproveIntro.RouteChange" xml:space="preserve"><value>نشانی همین حالا عوض می‌شود و تغییر در گزارش رویدادهای ساختمان ثبت می‌شود.</value></data>
+  <data name="TicketApproveIntro.ManualVerification" xml:space="preserve"><value>برای این شماره شخص تأییدشده و حساب ساخته می‌شود. نام شما و متن زیر به‌عنوان دلیل ثبت می‌شود. شخص با کد بازنشانی که شما می‌دهید وارد می‌شود.</value></data>
+  <data name="ManualVerificationHow" xml:space="preserve"><value>شماره را چگونه بررسی کردید؟</value></data>
+  <data name="TicketRefuse" xml:space="preserve"><value>رد</value></data>
+  <data name="TicketRefuseIntro" xml:space="preserve"><value>تیکت حل‌شده می‌شود و مدیر ساختمان دلیل شما را می‌بیند. تا 14 روز می‌تواند دوباره بازش کند.</value></data>
+  <data name="TicketRefuseReason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="TicketDecided.Approved" xml:space="preserve"><value>پذیرفته شد.</value></data>
+  <data name="TicketDecided.Refused" xml:space="preserve"><value>رد شد.</value></data>
+  <data name="TicketDecision.Approved.RouteChange" xml:space="preserve"><value>تغییر نشانی در {0} پذیرفته شد.</value></data>
+  <data name="TicketDecision.Refused.RouteChange" xml:space="preserve"><value>تغییر نشانی در {0} رد شد.</value></data>
+  <data name="TicketDecision.Approved.ManualVerification" xml:space="preserve"><value>شماره در {0} دستی تأیید شد.</value></data>
+  <data name="TicketDecision.Refused.ManualVerification" xml:space="preserve"><value>تأیید دستی در {0} رد شد.</value></data>
+  <data name="PaymentClaim" xml:space="preserve"><value>اعلام پرداخت</value></data>
+  <data name="ClaimState.Submitted" xml:space="preserve"><value>فرستاده‌شده</value></data>
+  <data name="ClaimState.NeedsInformation" xml:space="preserve"><value>نیاز به اطلاعات بیشتر</value></data>
+  <data name="ClaimState.Accepted" xml:space="preserve"><value>پذیرفته</value></data>
+  <data name="ClaimState.Rejected" xml:space="preserve"><value>ردشده</value></data>
+  <data name="SubscriptionPeriod" xml:space="preserve"><value>دوره</value></data>
+  <data name="PeriodKind.Monthly" xml:space="preserve"><value>ماهانه</value></data>
+  <data name="PeriodKind.Quarterly" xml:space="preserve"><value>سه‌ماهه</value></data>
+  <data name="PeriodKind.Annual" xml:space="preserve"><value>سالانه</value></data>
+  <data name="ClaimAmount" xml:space="preserve"><value>مبلغ پرداختی</value></data>
+  <data name="AmountInRials" xml:space="preserve"><value>{0} ریال</value></data>
+  <data name="PaidOn" xml:space="preserve"><value>تاریخ پرداخت</value></data>
+  <data name="PaymentReference" xml:space="preserve"><value>شمارهٔ پیگیری</value></data>
+  <data name="Reason" xml:space="preserve"><value>دلیل</value></data>
+  <data name="FeedbackTitle" xml:space="preserve"><value>بازخورد به گردانندهٔ BuildingHub</value></data>
+  <data name="FeedbackIntro" xml:space="preserve"><value>ایده، اشکال یا قدردانی دربارهٔ خود برنامه. برای کارهای ساختمان (پرداخت، صورت‌حساب، سکونت) با مدیر ساختمانتان تماس بگیرید.</value></data>
+  <data name="FeedbackNew" xml:space="preserve"><value>بازخورد تازه</value></data>
+  <data name="FeedbackKind.Idea" xml:space="preserve"><value>ایده</value></data>
+  <data name="FeedbackKind.Problem" xml:space="preserve"><value>اشکال</value></data>
+  <data name="FeedbackKind.Praise" xml:space="preserve"><value>قدردانی</value></data>
+  <data name="FeedbackMessage" xml:space="preserve"><value>پیام</value></data>
+  <data name="FeedbackIncludePage" xml:space="preserve"><value>نشانی صفحه‌ای که از آن آمدم همراه شود</value></data>
+  <data name="FeedbackNoBuildingData" xml:space="preserve"><value>هیچ داده‌ای از ساختمانتان پیوست نمی‌شود. فقط مدیر سامانه آن را می‌خواند.</value></data>
+  <data name="SendFeedback" xml:space="preserve"><value>فرستادن</value></data>
+  <data name="FeedbackSent" xml:space="preserve"><value>بازخوردتان فرستاده شد. پاسخ را در «بازخوردهای من» می‌بینید.</value></data>
+  <data name="FeedbackMine" xml:space="preserve"><value>بازخوردهای من</value></data>
+  <data name="FeedbackNone" xml:space="preserve"><value>هنوز بازخوردی نفرستاده‌اید.</value></data>
+  <data name="FeedbackNewReply" xml:space="preserve"><value>پاسخ تازه</value></data>
+  <data name="FeedbackReplyFrom" xml:space="preserve"><value>پاسخ مدیر سامانه، {0}</value></data>
+  <data name="FeedbackFilter.unanswered" xml:space="preserve"><value>بی‌پاسخ</value></data>
+  <data name="FeedbackFilter.answered" xml:space="preserve"><value>پاسخ‌داده</value></data>
+  <data name="FeedbackFilter.all" xml:space="preserve"><value>همه</value></data>
+  <data name="FeedbackNoneHere" xml:space="preserve"><value>بازخوردی با این صافی‌ها نیست.</value></data>
+  <data name="FeedbackSender" xml:space="preserve"><value>از</value></data>
+  <data name="FeedbackPage" xml:space="preserve"><value>صفحه</value></data>
+  <data name="FeedbackSentAt" xml:space="preserve"><value>زمان</value></data>
+  <data name="FeedbackYourReply" xml:space="preserve"><value>پاسخ شما:</value></data>
+  <data name="FeedbackReply" xml:space="preserve"><value>پاسخ</value></data>
+  <data name="FeedbackReplyTitle" xml:space="preserve"><value>پاسخ به {0}</value></data>
+  <data name="FeedbackReplyNote" xml:space="preserve"><value>هر بازخورد یک پاسخ دارد. فرستنده آن را در صفحهٔ بازخوردش می‌بیند.</value></data>
+  <data name="FeedbackReplied" xml:space="preserve"><value>پاسختان به {0} فرستاده شد.</value></data>
 </root>

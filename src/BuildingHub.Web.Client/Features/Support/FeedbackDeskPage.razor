@@ -1,0 +1,171 @@
+@page "/platform/feedback"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject SupportCounts Counts
+
+@* Feedback from every user for the administrator (R-0024 FR-5, FR-7), from prototypes/m1t/feedback.html, the
+   administrator's list: by kind, unanswered first by default, with the sender's name and no building data; one reply
+   each, which the sender sees on their feedback page. *@
+<PageTitle>@L["NavFeedbackDesk"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavFeedbackDesk"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  <div class="toolbar">
+    <div><ChoiceField TValue="string" Label="@L["Kind"]" Value="_kind" ValueChanged="KindChangedAsync" Items="Kinds"
+                      Text="@(k => k.Length == 0 ? L["All"].Value : L["FeedbackKind." + k].Value)" /></div>
+    <div><ChoiceField TValue="string" Label="@L["Status"]" Value="_answered" ValueChanged="AnsweredChangedAsync" Items="AnsweredChoices"
+                      Text="@(a => L["FeedbackFilter." + a].Value)" /></div>
+  </div>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty><div class="card"><p>@L["FeedbackNoneHere"]</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Kind"]</th>
+            <th scope="col">@L["FeedbackMessage"]</th>
+            <th scope="col">@L["FeedbackSender"]</th>
+            <th scope="col">@L["FeedbackPage"]</th>
+            <th scope="col">@L["FeedbackSentAt"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var item in _list!.Items)
+          {
+            <tr>
+              <td data-label="@L["Kind"]">@L["FeedbackKind." + item.Kind]</td>
+              <td data-label="@L["FeedbackMessage"]">
+                <span class="body" dir="auto">@item.Message</span>
+                @if (item.Reply is { } reply)
+                {
+                  <span class="reply small"><span class="muted">@L["FeedbackYourReply"]</span> <span dir="auto">@reply</span></span>
+                }
+              </td>
+              <td data-label="@L["FeedbackSender"]">@item.Sender</td>
+              <td data-label="@L["FeedbackPage"]">@if (item.Page is { } where) { <span class="ltr">@where</span> } else { @DateText.Missing }</td>
+              <td data-label="@L["FeedbackSentAt"]">@DateText.Format(item.SentAt, null)</td>
+              <td class="row-actions">
+                @if (item.Reply is null)
+                {
+                  <button type="button" class="link-button" @onclick="() => OpenReply(item)">@L["FeedbackReply"]</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_replyTo is not null" Title="@L["FeedbackReplyTitle", _replyTo?.Sender ?? string.Empty]" OnClose="() => _replyTo = null" Busy="_busy">
+    <ChildContent>
+      @if (_replyTo is { } item)
+      {
+        <div class="message-box"><p class="body" dir="auto">@item.Message</p></div>
+      }
+      <p class="small muted">@L["FeedbackReplyNote"]</p>
+      @if (!ProblemText.IsFieldsOnly(_dialogProblem))
+      {
+        <ProblemBar Problem="_dialogProblem" />
+      }
+      <TextAreaField Label="@L["FeedbackReply"]" @bind-Value="_reply" Required="true" MaxLength="4000" Id="feedback-reply"
+                     Error="@(ProblemText.Required(_tried, _reply, L) ?? ProblemText.ForField(_dialogProblem, "reply", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _replyTo = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReplyAsync" Loading="_busy" Disabled="_busy">@L["SendReply"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string Unanswered = "unanswered";
+    private const string Answered = "answered";
+    private const string All = "all";
+
+    private static readonly string[] Kinds = ["", .. Enum.GetNames<FeedbackKind>()];
+    private static readonly string[] AnsweredChoices = [Unanswered, Answered, All];
+
+    private PagedList<FeedbackAdminItem>? _list;
+    private string _kind = "";
+    private string _answered = Unanswered;
+    private int _page = 1;
+    private FeedbackAdminItem? _replyTo;
+    private string? _reply;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _dialogProblem;
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListAllFeedbackAsync(
+            Enum.TryParse<FeedbackKind>(_kind, out var kind) ? kind : null,
+            _answered switch { Unanswered => false, Answered => true, _ => null },
+            _page,
+            PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task KindChangedAsync(string? kind)
+    {
+        (_kind, _page) = (kind ?? "", 1);
+        await LoadAsync();
+    }
+
+    private async Task AnsweredChangedAsync(string? answered)
+    {
+        (_answered, _page) = (answered ?? Unanswered, 1);
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+
+    private void OpenReply(FeedbackAdminItem item) => (_replyTo, _reply, _tried, _dialogProblem, _done) = (item, null, false, null, null);
+
+    private async Task ReplyAsync()
+    {
+        _tried = true;
+        if (_busy || _replyTo is not { } item || string.IsNullOrWhiteSpace(_reply))
+        {
+            return;
+        }
+
+        (_busy, _dialogProblem) = (true, null);
+        var result = await Api.ReplyToFeedbackAsync(item.Id, new FeedbackReplyRequest(_reply.Trim()));
+        _busy = false;
+        _dialogProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            (_replyTo, _done) = (null, L["FeedbackReplied", item.Sender]);
+            await LoadAsync();
+            await Counts.RefreshAsync(force: true);
+        }
+    }
+}

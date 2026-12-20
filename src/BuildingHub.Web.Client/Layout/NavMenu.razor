@@ -1,9 +1,11 @@
+@using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
 @using BuildingHub.Web.Client.Session
 @implements IDisposable
 @inject IStringLocalizer<Strings> L
 @inject NavigationManager Navigation
 @inject SessionState Session
+@inject SupportCounts Counts
 
 <nav class="side" aria-label="@L["MainMenu"]">
   @foreach (var group in Menu.For(Session.Roles, Session.Route))
@@ -11,23 +13,55 @@
     <div class="group" aria-hidden="true">@L[group.TitleKey]</div>
     @foreach (var link in group.Links)
     {
-      <a href="@link.Href" aria-current="@(IsCurrent(link.Href) ? "page" : null)">@L[link.TextKey]</a>
+      var count = Counts.For(link.Badge);
+      <a href="@Href(link)" aria-current="@(IsCurrent(link.Href) ? "page" : null)">
+        @L[link.TextKey]
+        @if (count > 0)
+        {
+          @* The count is read with the link's name: "Support, 2 new". *@
+          <span class="nav-count" aria-hidden="true">@NumberText.Format(count)</span>
+          <span class="sr-only">@L["NewCount", count]</span>
+        }
+      </a>
     }
   }
 </nav>
 
 @code {
-    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        Counts.Changed += OnCountsChanged;
+        await Counts.RefreshAsync();
+    }
 
     // "apartments" is current on "apartments/5" too, but "people" is not current on "people-x".
     private bool IsCurrent(string href)
     {
-        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+        var path = CurrentPath;
         return path == href || path.StartsWith(href + "/", StringComparison.Ordinal);
     }
 
-    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
-        InvokeAsync(StateHasChanged);
+    private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    // Feedback may name the page it is about (R-0024 FR-5): the link carries the page the user is on.
+    private string Href(MenuLink link) =>
+        link.Href == Menu.FeedbackHref && !IsCurrent(link.Href) && CurrentPath.Length > 0
+            ? link.Href + "?from=" + Uri.EscapeDataString("/" + CurrentPath)
+            : link.Href;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        InvokeAsync(async () =>
+        {
+            StateHasChanged();
+            await Counts.RefreshAsync();
+        });
+
+    private void OnCountsChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Counts.Changed -= OnCountsChanged;
+    }
 }
