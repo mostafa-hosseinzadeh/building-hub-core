@@ -7,8 +7,8 @@
    value grouped, in Western digits (R-0018, ADR 0019). *@
 <FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
                  InputMode="TextInputMode.Numeric" AutoComplete="off"
-                 Message="@(_invalid ? L["InvalidAmount"].Value : null)"
-                 MessageState="@(_invalid ? MessageState.Error : (MessageState?)null)" />
+                 Required="Required" Message="@(_invalid ? L["InvalidAmount"].Value : Error ?? Hint)"
+                 MessageState="@(_invalid || Error is not null ? MessageState.Error : (MessageState?)null)" />
 
 @code {
     private string _text = string.Empty;
@@ -21,6 +21,13 @@
     [Parameter] public EventCallback<long?> ValueChanged { get; set; }
 
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>A server or "required" error shown under the field, unless the text itself is not an amount.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public bool Required { get; set; }
 
     [Parameter] public string InputId { get; set; } = "amount-" + Guid.NewGuid().ToString("N")[..8];
 

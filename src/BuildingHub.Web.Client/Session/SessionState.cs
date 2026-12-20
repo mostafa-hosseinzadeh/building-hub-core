@@ -36,8 +36,17 @@ public sealed class SessionState(ApiClient api)
     /// role in it (R-0023 FR-5, FR-10).</summary>
     public bool ReadOnly => BuildingSession?.ReadOnly == true;
 
-    /// <summary>Whether the user may change things with this role: they hold it and the building is not read-only.</summary>
-    public bool CanChange(Role role) => Has(role) && !ReadOnly;
+    /// <summary>True when the building's subscription is unpaid after its grace period: every change is refused with
+    /// <c>billing.subscription_inactive</c>, except the manager's subscription claims and tickets (R-0026 FR-8).</summary>
+    public bool Unpaid => BuildingSession?.Subscription?.State == BuildingHub.Contracts.Billing.SubscriptionState.Unpaid;
+
+    /// <summary>Whether the user may change things with this role: they hold it, and the building is neither read-only
+    /// nor unpaid.</summary>
+    public bool CanChange(Role role) => Has(role) && !ReadOnly && !Unpaid;
+
+    /// <summary>Whether the user may take the actions an unpaid building still allows with this role: subscription
+    /// claims and tickets (R-0026 FR-8, AC-2).</summary>
+    public bool CanChangeWhenUnpaid(Role role) => Has(role) && !ReadOnly;
 
     /// <summary>Whether the user may open this route: one of their buildings, or any building for the administrator,
     /// who reads every building (R-0023 FR-5). The server answers "not found" for anything else.</summary>

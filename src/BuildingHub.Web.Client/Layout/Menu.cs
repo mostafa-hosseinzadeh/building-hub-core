@@ -40,7 +40,8 @@ public static class Menu
             groups.Add(new("MenuDailyWork", [new(In("people"), "NavPeople"), new(In("occupancy"), "NavOccupancy")]));
             // Tickets are the active manager's (R-0024 FR-1); the administrator answers them on the platform's desk.
             groups.Add(new("MenuBuilding", roles.Contains(Role.Manager)
-                ? [new(In("apartments"), "NavApartments"), new(In("settings"), "NavSettings"), new(In("support"), "NavSupport", MenuBadge.Tickets)]
+                ? [new(In("apartments"), "NavApartments"), new(In("settings"), "NavSettings"), new(In("subscription"), "NavSubscription"),
+                    new(In("support"), "NavSupport", MenuBadge.Tickets)]
                 : [new(In("apartments"), "NavApartments")]));
         }
 
@@ -54,7 +55,7 @@ public static class Menu
             groups.Add(new("MenuSystem",
             [
                 new("platform/buildings", "NavPlatformBuildings"), new("platform/tickets", "NavTicketDesk", MenuBadge.TicketDesk),
-                new("platform/feedback", "NavFeedbackDesk", MenuBadge.FeedbackDesk), new("users", "NavUsers"), new("users/merges", "PersonMergesTitle"),
+                new("platform/feedback", "NavFeedbackDesk", MenuBadge.FeedbackDesk), new("platform/billing", "NavBilling"), new("users", "NavUsers"), new("users/merges", "PersonMergesTitle"),
                 new("platform/settings", "NavPlatformSettings"),
             ]));
         }

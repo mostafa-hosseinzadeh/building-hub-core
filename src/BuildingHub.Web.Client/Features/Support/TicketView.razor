@@ -86,7 +86,7 @@
 
 @if (Details.SubscriptionClaim is { } claim)
 {
-  @* The claim's actions come with the billing pages (step T.6d); the ticket shows what was claimed. *@
+  @* What was claimed; the administrator's page adds the decision, the manager's links to the subscription. *@
   <section class="card" aria-labelledby="ticket-claim">
     <h2 id="ticket-claim" class="dialog-title">@L["PaymentClaim"]</h2>
     <dl class="facts">
@@ -94,6 +94,8 @@
       <dd><span class="badge @(claim.State switch { Contracts.Billing.ClaimState.Accepted => "ok", Contracts.Billing.ClaimState.Rejected => "off", _ => "brand" })">@L["ClaimState." + claim.State]</span></dd>
       <dt>@L["SubscriptionPeriod"]</dt>
       <dd>@L["PeriodKind." + claim.Kind]</dd>
+      <dt>@L["ClaimFee"]</dt>
+      <dd>@L["AmountInRials", MoneyText.Format(claim.Fee)]</dd>
       <dt>@L["ClaimAmount"]</dt>
       <dd>@L["AmountInRials", MoneyText.Format(claim.Amount)]</dd>
       <dt>@L["PaidOn"]</dt>

@@ -1,0 +1,10 @@
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A subscription claim's state (R-0026 FR-5). *@
+<span class="badge @(State switch { ClaimState.Accepted => "ok", ClaimState.Rejected => "off", ClaimState.NeedsInformation => "off", _ => "brand" })">@L["ClaimState." + State]</span>
+
+@code {
+    [Parameter, EditorRequired] public ClaimState State { get; set; }
+}

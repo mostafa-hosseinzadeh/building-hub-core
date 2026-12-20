@@ -881,4 +881,105 @@
   <data name="FeedbackReplyTitle" xml:space="preserve"><value>Reply to {0}</value></data>
   <data name="FeedbackReplyNote" xml:space="preserve"><value>One reply per feedback. The sender sees it on their feedback page.</value></data>
   <data name="FeedbackReplied" xml:space="preserve"><value>Your reply to {0} was sent.</value></data>
+  <data name="NavSubscription" xml:space="preserve"><value>Subscription</value></data>
+  <data name="NavBilling" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="SubscriptionIntro" xml:space="preserve"><value>The subscription fee is the BuildingHub operator's, not the building's, and is never recorded in the building's accounts. Pay it outside the app, then register the payment here; the administrator accepts it.</value></data>
+  <data name="SubscriptionState.NotRequired" xml:space="preserve"><value>Not required</value></data>
+  <data name="SubscriptionState.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="SubscriptionState.Trial" xml:space="preserve"><value>Trial</value></data>
+  <data name="SubscriptionState.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="SubscriptionState.Grace" xml:space="preserve"><value>Payment due</value></data>
+  <data name="SubscriptionState.Unpaid" xml:space="preserve"><value>Unpaid, read-only</value></data>
+  <data name="SubscriptionStateHint.NotRequired" xml:space="preserve"><value>This building needs no subscription for now.</value></data>
+  <data name="SubscriptionStateHint.Free" xml:space="preserve"><value>The administrator has made smaller buildings free. When the active apartments reach the limit, the trial starts.</value></data>
+  <data name="SubscriptionStateHint.Trial" xml:space="preserve"><value>Register a payment before the trial ends to keep the building writable.</value></data>
+  <data name="SubscriptionStateHint.Active" xml:space="preserve"><value>A payment registered now starts after the current period; no day is lost.</value></data>
+  <data name="SubscriptionStateHint.Grace" xml:space="preserve"><value>The subscription has ended. After the payment deadline the building becomes read-only.</value></data>
+  <data name="SubscriptionStateHint.Unpaid" xml:space="preserve"><value>Members still read everything, but nothing can be saved. You can still register the payment and open tickets. Writing returns as soon as a payment is accepted.</value></data>
+  <data name="SubscriptionReminders" xml:space="preserve"><value>You are reminded 14, 7 and 1 days before the end, in the app and by email or the bot.</value></data>
+  <data name="TrialEndsOn" xml:space="preserve"><value>Trial ends</value></data>
+  <data name="PaidThrough" xml:space="preserve"><value>Paid through</value></data>
+  <data name="GraceEndsOn" xml:space="preserve"><value>Payment deadline</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>Days left</value></data>
+  <data name="ActiveApartments" xml:space="preserve"><value>Active apartments</value></data>
+  <data name="SubscriptionPrices" xml:space="preserve"><value>Prices</value></data>
+  <data name="NoSubscriptionOffers" xml:space="preserve"><value>No period is offered now.</value></data>
+  <data name="PricePerApartmentMonth" xml:space="preserve"><value>Per apartment per month (rials)</value></data>
+  <data name="PricePerApartmentMonthRials" xml:space="preserve"><value>Price per apartment per month (rials)</value></data>
+  <data name="FeeForApartments" xml:space="preserve"><value>Fee for {0} apartments (rials)</value></data>
+  <data name="Covers" xml:space="preserve"><value>Covers</value></data>
+  <data name="DateRange" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="SubscriptionFeeRule" xml:space="preserve"><value>Fee = price per apartment per month × months in the period × active apartments on the day the payment is registered.</value></data>
+  <data name="ClaimWaiting" xml:space="preserve"><value>Your payment is waiting for the administrator.</value></data>
+  <data name="TicketNumberLink" xml:space="preserve"><value>Ticket {0}</value></data>
+  <data name="RegisterPayment" xml:space="preserve"><value>Register a payment</value></data>
+  <data name="SubscriptionPayments" xml:space="preserve"><value>Payments</value></data>
+  <data name="NoSubscriptionClaims" xml:space="preserve"><value>No payments registered yet.</value></data>
+  <data name="RegisteredOn" xml:space="preserve"><value>Registered</value></data>
+  <data name="DownloadReceipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="ClaimNotInLedger" xml:space="preserve"><value>Subscription payments are kept apart from the building's accounts.</value></data>
+  <data name="PeriodWithFee" xml:space="preserve"><value>{0}, {1} rials</value></data>
+  <data name="ClaimCovers" xml:space="preserve"><value>If accepted, the period runs from {0} to {1}.</value></data>
+  <data name="AmountPaidRials" xml:space="preserve"><value>Amount paid (rials)</value></data>
+  <data name="PaymentReferenceHint" xml:space="preserve"><value>The bank's tracking number, or how you paid.</value></data>
+  <data name="ClaimReceiptLater" xml:space="preserve"><value>Attaching the receipt image will be possible in a later version.</value></data>
+  <data name="PaymentRegistered" xml:space="preserve"><value>Your payment was registered, with ticket {0} for the administrator.</value></data>
+  <data name="ClaimFee" xml:space="preserve"><value>Fee</value></data>
+  <data name="AcceptClaim" xml:space="preserve"><value>Accept payment</value></data>
+  <data name="AskClaimInformation" xml:space="preserve"><value>Ask for more information</value></data>
+  <data name="RejectClaim" xml:space="preserve"><value>Reject</value></data>
+  <data name="ClaimBelowFee" xml:space="preserve"><value>The amount paid is {0} rials less than the fee.</value></data>
+  <data name="ClaimStepIntro.Accept" xml:space="preserve"><value>The period becomes active from the later of the payment's registration and the end of the current period. A receipt is made for the manager, who is told.</value></data>
+  <data name="ClaimStepIntro.Ask" xml:space="preserve"><value>The manager sees your question in the payment's ticket and can answer there.</value></data>
+  <data name="ClaimStepIntro.Reject" xml:space="preserve"><value>The manager sees your reason and can register a new payment.</value></data>
+  <data name="ClaimQuestion" xml:space="preserve"><value>Your question</value></data>
+  <data name="ClaimDecided.Accepted" xml:space="preserve"><value>The payment of {0} was accepted.</value></data>
+  <data name="ClaimDecided.NeedsInformation" xml:space="preserve"><value>{0} was asked for more information.</value></data>
+  <data name="ClaimDecided.Rejected" xml:space="preserve"><value>The payment of {0} was rejected.</value></data>
+  <data name="ClaimDecided.Submitted" xml:space="preserve"><value>Done.</value></data>
+  <data name="ClaimFilter.open" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="ClaimFilter.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="ClaimFilter.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="ClaimFilter.all" xml:space="preserve"><value>All</value></data>
+  <data name="NoOpenClaims" xml:space="preserve"><value>No payments are waiting.</value></data>
+  <data name="NoClaimsHere" xml:space="preserve"><value>No payments match this filter.</value></data>
+  <data name="PaidOnAndReference" xml:space="preserve"><value>Paid on and reference</value></data>
+  <data name="ApartmentsCount" xml:space="preserve"><value>({0} apartments)</value></data>
+  <data name="BillingSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SubscriptionRequiredLabel" xml:space="preserve"><value>Buildings need a subscription</value></data>
+  <data name="SubscriptionRequiredHint" xml:space="preserve"><value>Single buildings can follow this, need a subscription or be free, on their own page.</value></data>
+  <data name="TrialDays" xml:space="preserve"><value>Trial (days)</value></data>
+  <data name="GraceDays" xml:space="preserve"><value>Payment deadline after the end (days)</value></data>
+  <data name="GraceDaysHint" xml:space="preserve"><value>After it, unpaid buildings become read-only.</value></data>
+  <data name="FreeBelowApartments" xml:space="preserve"><value>Free below (active apartments)</value></data>
+  <data name="FreeBelowApartmentsHint" xml:space="preserve"><value>Empty means no building is free for its size.</value></data>
+  <data name="MonthBasis" xml:space="preserve"><value>Months counted in</value></data>
+  <data name="MonthBasisFixed" xml:space="preserve"><value>The month basis was chosen at installation and does not change.</value></data>
+  <data name="BillingSettingsSaved" xml:space="preserve"><value>The settings were saved.</value></data>
+  <data name="Offered" xml:space="preserve"><value>Offered</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="NotOffered" xml:space="preserve"><value>not offered</value></data>
+  <data name="UpcomingPrice" xml:space="preserve"><value>From tomorrow</value></data>
+  <data name="UpcomingPriceText" xml:space="preserve"><value>{0} from {1}</value></data>
+  <data name="ChangePrice" xml:space="preserve"><value>Change</value></data>
+  <data name="PriceRule" xml:space="preserve"><value>A new price applies to periods that start from tomorrow on.</value></data>
+  <data name="ChangePriceTitle" xml:space="preserve"><value>{0} price</value></data>
+  <data name="ChangePriceIntro" xml:space="preserve"><value>The new price applies to periods that start from tomorrow on. Payments already registered keep their fee.</value></data>
+  <data name="OfferedLabel" xml:space="preserve"><value>Offered to managers</value></data>
+  <data name="PriceSaved" xml:space="preserve"><value>The {0} price was saved.</value></data>
+  <data name="SubscriptionRequirement" xml:space="preserve"><value>Subscription</value></data>
+  <data name="SubscriptionRequirement.follow" xml:space="preserve"><value>As the installation</value></data>
+  <data name="SubscriptionRequirement.required" xml:space="preserve"><value>Required</value></data>
+  <data name="SubscriptionRequirement.free" xml:space="preserve"><value>Free</value></data>
+  <data name="SubscriptionRequirementSaved" xml:space="preserve"><value>The building's subscription requirement was saved.</value></data>
+  <data name="TrialEndHint" xml:space="preserve"><value>Set a later day to extend the trial.</value></data>
+  <data name="SetTrialEnd" xml:space="preserve"><value>Set trial end</value></data>
+  <data name="TrialEndSaved" xml:space="preserve"><value>The trial now ends on {0}.</value></data>
+  <data name="OpenSubscription" xml:space="preserve"><value>Subscription page</value></data>
+  <data name="SubscriptionEndingBanner" xml:space="preserve"><value>The building's subscription ends on {0} ({1} days left).</value></data>
+  <data name="SubscriptionTrialEndingBanner" xml:space="preserve"><value>The building's trial ends on {0} ({1} days left).</value></data>
+  <data name="SubscriptionGraceBanner" xml:space="preserve"><value>The building's subscription has ended. Register the payment by {0} ({1} days left); after that the building becomes read-only.</value></data>
+  <data name="SubscriptionUnpaidManagerBanner" xml:space="preserve"><value>The building's subscription is unpaid, so it is read-only: members see everything, but nothing is saved. You can still register the payment and open tickets.</value></data>
+  <data name="SubscriptionUnpaidBanner" xml:space="preserve"><value>This building's subscription is not paid, so it is read-only for now. The fee covers hosting and running the system. Contact your building's manager.</value></data>
 </root>

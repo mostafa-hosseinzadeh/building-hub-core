@@ -28,6 +28,11 @@
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
       }
       <TicketView Details="details" Administrator="true" />
+      @if (details.SubscriptionClaim is { } claim)
+      {
+        @* The claim is decided in its ticket as on the billing page (R-0024 FR-3, R-0026 FR-5). *@
+        <BuildingHub.Web.Client.Features.Billing.ClaimDecision Claim="claim" OnDecided="ClaimDecidedAsync" />
+      }
 
       @if (Active)
       {
@@ -124,6 +129,12 @@
         {
             await Counts.RefreshAsync(force: true);
         }
+    }
+
+    private async Task ClaimDecidedAsync(Contracts.Billing.SubscriptionClaimItem claim)
+    {
+        await LoadAsync();
+        _done = L["ClaimDecided." + claim.State, claim.BuildingName];
     }
 
     private void OpenDecision(TicketDecision decision) =>

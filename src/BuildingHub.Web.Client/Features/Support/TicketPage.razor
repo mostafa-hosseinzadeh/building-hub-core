@@ -26,8 +26,12 @@
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
       }
       <TicketView Details="details" TimeZone="@Session.Building?.TimeZone" />
+      @if (details.SubscriptionClaim is not null)
+      {
+        <p><a href="@Session.Href("subscription")">@L["OpenSubscription"]</a></p>
+      }
 
-      @if (Session.CanChange(Role.Manager))
+      @if (Session.CanChangeWhenUnpaid(Role.Manager))
       {
         <section class="card" aria-labelledby="ticket-answer">
           <h2 id="ticket-answer" class="dialog-title">@(Active ? L["TicketReply"] : L["TicketReopen"])</h2>

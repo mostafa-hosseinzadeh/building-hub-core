@@ -148,6 +148,8 @@
         }
       </section>
 
+      <BuildingHub.Web.Client.Features.Billing.BuildingSubscriptionCard BuildingId="building.Id" />
+
       <ModalDialog Open="_suspendOpen" Title="@L["SuspendTitle", building.Name]" OnClose="() => _suspendOpen = false" Busy="_busy">
         <ChildContent>
           <p>@L["SuspendIntro"]</p>

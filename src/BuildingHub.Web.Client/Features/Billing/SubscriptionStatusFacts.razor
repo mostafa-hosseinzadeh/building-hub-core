@@ -1,0 +1,44 @@
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Where a building's subscription stands (R-0026 FR-6 to FR-8): its state, the last day of the trial and of the paid
+   periods, the end of grace, and the days left. *@
+<dl class="facts">
+  <dt>@L["Status"]</dt>
+  <dd><span class="badge @Css">@L["SubscriptionState." + Status.State]</span></dd>
+  @if (Status.TrialEndsOn is { } trial)
+  {
+    <dt>@L["TrialEndsOn"]</dt><dd>@DateText.Format(trial)</dd>
+  }
+  @if (Status.PaidThrough is { } paid)
+  {
+    <dt>@L["PaidThrough"]</dt><dd>@DateText.Format(paid)</dd>
+  }
+  @if (Status.GraceEndsOn is { } grace && Status.State is SubscriptionState.Grace or SubscriptionState.Unpaid)
+  {
+    <dt>@L["GraceEndsOn"]</dt><dd>@DateText.Format(grace)</dd>
+  }
+  @if (Status.DaysLeft is { } days && Status.State is SubscriptionState.Trial or SubscriptionState.Active or SubscriptionState.Grace)
+  {
+    <dt>@L["DaysLeft"]</dt><dd>@NumberText.Format(days)</dd>
+  }
+  @if (ActiveApartments is { } apartments)
+  {
+    <dt>@L["ActiveApartments"]</dt><dd>@NumberText.Format(apartments)</dd>
+  }
+</dl>
+
+@code {
+    [Parameter, EditorRequired] public SubscriptionStatusItem Status { get; set; } = default!;
+
+    [Parameter] public int? ActiveApartments { get; set; }
+
+    private string? Css => Status.State switch
+    {
+        SubscriptionState.Active or SubscriptionState.Free or SubscriptionState.NotRequired => "ok",
+        SubscriptionState.Grace or SubscriptionState.Unpaid => "off",
+        _ => "brand",
+    };
+}

@@ -1,3 +1,5 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Billing
 @using BuildingHub.Contracts.Tenancy
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
@@ -7,8 +9,9 @@
 
 @* Why the building entered is read-only, above every page of it (R-0023 FR-5, FR-10), from
    prototypes/m1t/readonly.html: archived, suspended and in its read-only period, with the reason, or read by the
-   administrator without a role in it. The
-   subscription banner joins it with the billing pages (R-0026 FR-6 to FR-8). *@
+   administrator without a role in it. The subscription's banner comes from the building session (R-0026 FR-6 to
+   FR-8): the manager's from 14 days before the end of the trial or period and in grace, with a link to pay; every
+   member's once unpaid, saying why the building is read-only and whom to ask. *@
 @if (Session.BuildingSession is { } building)
 {
   @if (building is { Status: BuildingStatus.Suspended, ReadOnlyUntil: { } until })
@@ -31,4 +34,27 @@
   {
     <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Info">@L["AdministratorReadsBanner"]</FluentMessageBar></div>
   }
+  @if (building.Subscription is { } notice)
+  {
+    var manager = Session.Has(Role.Manager);
+    <div class="message-block" role="status">
+      <FluentMessageBar Intent="@(notice.State == SubscriptionState.Unpaid ? MessageBarIntent.Error : MessageBarIntent.Warning)">
+        @(notice.State switch
+        {
+            SubscriptionState.Unpaid => manager ? L["SubscriptionUnpaidManagerBanner"] : L["SubscriptionUnpaidBanner"],
+            SubscriptionState.Grace => L["SubscriptionGraceBanner", Date(notice.EndsOn), notice.DaysLeft ?? 0],
+            SubscriptionState.Trial => L["SubscriptionTrialEndingBanner", Date(notice.EndsOn), notice.DaysLeft ?? 0],
+            _ => L["SubscriptionEndingBanner", Date(notice.EndsOn), notice.DaysLeft ?? 0],
+        })
+        @if (manager)
+        {
+          @(" ")<a href="@Session.Href("subscription")">@L["OpenSubscription"]</a>
+        }
+      </FluentMessageBar>
+    </div>
+  }
+}
+
+@code {
+    private static string Date(DateOnly? date) => DateText.Format(date);
 }
