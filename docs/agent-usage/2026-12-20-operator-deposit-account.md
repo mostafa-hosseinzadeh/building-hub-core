@@ -6,7 +6,7 @@ the full gate before committing.
 
 ```text
 Usage:
-  Task: R-0026 FR-1c / after M1T step T.6d · Pull request: (pending) · Type: feature · Size: not planned (follow-up approved by the owner) → S
+  Task: R-0026 FR-1c / after M1T step T.6d · Pull request: #27 · Type: feature · Size: not planned (follow-up approved by the owner) → S
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: domain, contracts, migrations on both engines, client fields, tests, headless Chromium check with axe, docs
   Size changes: none
