@@ -20,6 +20,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `nginx/buildinghub.conf.example` | Server block: proxy, security headers, `client_max_body_size 6m`, long cache for `/_framework/` |
 | `migrate.sh` | Runs the app image once with `--migrate` |
 | `healthcheck-cron.sh` | Host cron script: calls `/health/ready` every minute; emails and posts to Telegram on failure and recovery |
+| `windows/` | The Windows package's `web.config`, settings example and install guide (R-0022) |
 
 ## Configuration
 
@@ -75,7 +76,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 
 ## Release
 
-1. `./build/release.sh 1.3.0`: clean checkout of tag `v1.3.0`, full ci.sh in a container, image `buildinghub:1.3.0` built; for minor releases the test report is written to `docs/test-reports/`.
+1. `./build/release.sh 1.3.0`: clean checkout of tag `v1.3.0`, full ci.sh in a container, then the Windows package `artifacts/buildinghub-1.3.0-win-x64.zip` and the image `buildinghub:1.3.0`; for minor releases the test report is written to `docs/test-reports/`.
 2. `./deploy/migrate.sh 1.3.0` applies migrations (expand-only changes are compatible with the running version, DBC-03).
 3. `docker compose up -d` with the new tag (strategy `recreate`; target downtime under 2 minutes).
 4. Check `/health/ready` and the About page version.
@@ -133,14 +134,7 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebA
 | "App is down" alert | Host cron script | External uptime monitor |
 | Backups | Host (ADR 0011) | Host panel's database and file backups |
 
-### Install
+### Install, upgrade and smoke test
 
-1. Create the site and the SQL Server database in the host panel.
-2. Deploy `buildinghub-<version>-win-x64.zip` with the deploy tool (`buildinghub-deploy --package <zip> --site <site.json>`, step 1.8 of the plan; FTPS), or upload its contents to the site root by hand.
-3. Set the settings as environment variables in the panel, or copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill in the connection string and secrets; restrict its permissions. Set `Hosting__Profile=SharedHosting`, `Database__Provider=SqlServer` and either `Database__MigrateOnStartup=true` or run `migrations-sqlserver.sql` from the package.
-4. Open the site at once and complete the installation wizard, which creates the administrator (or, with `Setup__WizardEnabled=false`, run `BuildingHub.Api.exe --create-admin --phone <mobile> --name "<full name>"` and type the password).
-5. Optional: a scheduled task in the panel, or an external scheduler, that calls `POST /api/buildinghub/v1/system/jobs/run-due` every 15 minutes with the header `Authorization: Bearer <Jobs__TriggerToken>` (`Jobs__Mode=Triggered`); an external uptime monitor on `/health/ready`. Without it, jobs run when someone visits the site (the catch-up check) or from "Run now".
+The step-by-step guide is [deploy/windows/README.md](../../deploy/windows/README.md): what the package holds, the settings file, migrate-at-start or the idempotent script, scheduling jobs with the trigger URL, upgrade with `app_offline.htm` and rollback, backups and troubleshooting. Each minor release's package is tried on a real IIS site and recorded in [windows-smoke-test.md](windows-smoke-test.md).
 
-### Upgrade and rollback
-
-Run the deploy tool with the new package; it does the steps below and checks the health and version afterwards. By hand: upload `app_offline.htm` (stops the site), replace the files except `App_Data` and `appsettings.Production.json`, remove `app_offline.htm`; with migrate-at-start the first request applies the migrations. Rollback: upload the previous package; migrations are backward compatible (expand, then contract).

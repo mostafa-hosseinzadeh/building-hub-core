@@ -636,13 +636,13 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 table: "VacancyPeriod",
                 column: "ApartmentId");
 
-            migrationBuilder.Sql(SafetyNetsSql.Up);
+            migrationBuilder.SqlInBatches(SafetyNetsSql.Up);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql(SafetyNetsSql.Down);
+            migrationBuilder.SqlInBatches(SafetyNetsSql.Down);
 
             migrationBuilder.DropTable(
                 name: "AccessCode",

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The release gate (ADR 0006): builds image buildinghub:<version> only if the full ci.sh passes on a clean
+# The release gate (ADR 0006): builds image buildinghub:<version> and the Windows package
+# artifacts/buildinghub-<version>-win-x64.zip (R-0022 FR-1, ADR 0017) only if the full ci.sh passes on a clean
 # checkout of tag v<version>. ci.sh runs inside the .NET SDK container; integration tests start their
 # PostgreSQL containers through the host Docker socket.
 # Usage: ./build/release.sh 1.3.0
@@ -36,6 +37,19 @@ docker run --rm \
   "$registry/dotnet/sdk:10.0-noble" \
   bash -c 'mkdir -p "$HOME" && git config --global --add safe.directory /src && ./build/ci.sh'
 
+echo "== Windows package"
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp/home \
+  -e NUGET_PACKAGES=/nuget \
+  -e VERSION="$version" \
+  -v "$nuget_cache:/nuget" \
+  -v "$work/src:/src" -w /src \
+  "$registry/dotnet/sdk:10.0-noble" \
+  bash -c 'mkdir -p "$HOME" && git config --global --add safe.directory /src && ./build/package-windows.sh "$VERSION" /src/artifacts/windows'
+mkdir -p artifacts
+cp "$work/src/artifacts/windows/buildinghub-$version-win-x64.zip" artifacts/
+
 echo "== Image buildinghub:$version"
 docker build "$work/src" -t "buildinghub:$version" \
   --build-arg REGISTRY="$registry" \
@@ -45,4 +59,6 @@ docker build "$work/src" -t "buildinghub:$version" \
 if [[ "$version" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
   echo "Minor release: write docs/test-reports/v$version.md (docs/test-reports/README.md)."
 fi
-echo "Built buildinghub:$version. Next: ./deploy/migrate.sh $version, then set BUILDINGHUB_VERSION and docker compose up -d."
+echo "Built buildinghub:$version and artifacts/buildinghub-$version-win-x64.zip."
+echo "Container: ./deploy/migrate.sh $version, then set BUILDINGHUB_VERSION and docker compose up -d."
+echo "Windows shared hosting: deploy/windows/README.md."

@@ -1,0 +1,69 @@
+# BuildingHub on Windows shared hosting
+
+Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and WebAssembly client) against a SQL Server database, with no Docker, no shell and no installed .NET runtime. What the profile turns off or makes manual is listed in [docs/deployment](../../docs/deployment/README.md#capabilities-by-profile).
+
+## What you need
+
+- An IIS 10 site with the ASP.NET Core Module (the .NET hosting bundle) installed by the host; the package carries its own .NET runtime.
+- SQL Server 2019 or later (Express is enough): one empty database and one login that owns it.
+- HTTPS for the site, and at least 512 MB of memory for its application pool.
+- The package of a release, `buildinghub-<version>-win-x64.zip`, made by `./build/release.sh <version>` (or `./build/package-windows.sh <version>` from a checkout).
+
+## What the package holds
+
+| Path | What it is |
+| --- | --- |
+| `BuildingHub.Api.exe` and the `.dll` files | The application, self-contained for 64-bit Windows, with the Windows SkiaSharp and HarfBuzzSharp libraries for statement images |
+| `wwwroot/` | The WebAssembly client |
+| `web.config` | IIS settings: in-process hosting, request bodies up to 6 MB, the shared-hosting profile (`Hosting__Profile=SharedHosting`) |
+| `appsettings.json` | Defaults; do not edit, it is replaced on every upgrade |
+| `appsettings.Production.json.example` | The settings you fill in, as `appsettings.Production.json` |
+| `migrations-sqlserver.sql`, `migrations-postgresql.sql` | Idempotent scripts that bring a database up to this version; safe to run again |
+| `App_Data/logs/` | Log files (14 days); IIS never serves `App_Data` |
+| `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` | Licences (AGPL-3.0 and the libraries') |
+
+## Install
+
+1. In the host panel, create the site (HTTPS on) and the SQL Server database with its login.
+2. Upload the contents of the zip to the site's root folder, keeping the folders.
+3. Copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill it in:
+   - `ConnectionStrings:BuildingHub`: the database's connection string from the panel.
+   - `App:PublicBaseUrl`: the site's address with `https://`.
+   - `Database:MigrateOnStartup`: `true` lets the application create and upgrade its tables itself; set `false` and run `migrations-sqlserver.sql` in the panel's database tool instead, if you prefer.
+   - Email (`Email:From`, `Email:Smtp:*`): optional, for password reset links and notices.
+
+   If the panel can set environment variables, use them instead for the connection string and passwords (`ConnectionStrings__BuildingHub`, `Email__Smtp__Password`). Make the file readable only by the site's own account if the panel allows it.
+4. Open the site. While the tables are created you see a short "Updating" page; then the installation wizard opens. Finish it at once: whoever completes it becomes the administrator (risk K29). To create the administrator without the wizard, set `Setup:WizardEnabled` to `false` and run `BuildingHub.Api.exe --create-admin --phone <mobile> --name "<full name>"` if the host gives you a console.
+5. Jobs (reminders, clean-ups) run when someone visits the site, at most once a minute, and from "Run now". For regular runs, set `Jobs:Mode` to `Triggered`, choose a long random `Jobs:TriggerToken`, and add a scheduled task in the panel, or an external scheduler, that calls every 15 minutes:
+
+   ```text
+   POST https://<your-site>/api/buildinghub/v1/system/jobs/run-due
+   Authorization: Bearer <Jobs:TriggerToken>
+   ```
+
+6. Add an external uptime monitor on `https://<your-site>/health/ready`: shared hosting has no host cron for the "app is down" alert.
+
+## Upgrade
+
+The deploy tool of plan step 1.8 will do this for you. Until then, by hand:
+
+1. Upload `app_offline.htm` (any small HTML page with that name) to the site root; IIS stops the application and shows that page.
+2. Upload the new package's files over the old ones. Never overwrite `appsettings.Production.json` or `App_Data`, and delete files the new package no longer has.
+3. Delete `app_offline.htm`. With `Database:MigrateOnStartup` the first request applies the new migrations behind the "Updating" page; otherwise run the new `migrations-sqlserver.sql` first.
+4. Check `/health/ready` and the version in `/api/buildinghub/v1/system/info`.
+
+Rollback: upload the previous package the same way. Migrations only add to the schema until a later release removes what is no longer used (expand, then contract), so the previous version runs on the newer database.
+
+## Backups
+
+Use the host panel's database backups and file backups (ADR 0011); `App_Data` holds only logs for now. Restore into a scratch database now and then, and check that the site opens on it.
+
+## Troubleshooting
+
+- **HTTP 500.30 or 500.31 at start-up:** the application did not start. Read the newest file in `App_Data/logs`; for errors before logging starts, set `stdoutLogEnabled="true"` in `web.config` for one start, then back to `false`.
+- **"Updating" page that does not go away:** the migration failed; the log says why. Fix the cause (often the login's permissions) and recycle the application pool.
+- **Jobs overdue:** call the trigger URL by hand, or press "Run now"; check that the scheduled task sends the token.
+
+## Smoke test of a package
+
+Before a minor release, install its package on an IIS site with an empty SQL Server database and record the result in [docs/deployment/windows-smoke-test.md](../../docs/deployment/windows-smoke-test.md) (R-0022 AC-1; up to sign-in until the claim and statement features exist).

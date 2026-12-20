@@ -12,7 +12,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             // Verified persons made before this step read as verified in the messenger, the only way step T.3 foresaw.
-            migrationBuilder.Sql(MembershipsSql.RemoveObsoleteRows);
+            migrationBuilder.SqlInBatches(MembershipsSql.RemoveObsoleteRows);
 
             migrationBuilder.DropIndex(
                 name: "IX_RoleAssignment_TenantId_UserId_Role_FromDate",
@@ -191,13 +191,13 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 principalColumns: new[] { "TenantId", "Id" },
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.Sql(MembershipsSql.Up);
+            migrationBuilder.SqlInBatches(MembershipsSql.Up);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql(MembershipsSql.Down);
+            migrationBuilder.SqlInBatches(MembershipsSql.Down);
 
             migrationBuilder.DropForeignKey(
                 name: "FK_BuildingParty_Person_PendingPersonId",

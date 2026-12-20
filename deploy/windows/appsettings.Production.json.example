@@ -1,0 +1,29 @@
+{
+  "ConnectionStrings": {
+    "BuildingHub": "Server=<sql-server-host>;Database=<database>;User Id=<login>;Password=<password>;Encrypt=True;TrustServerCertificate=False"
+  },
+  "Database": {
+    "Provider": "SqlServer",
+    "MigrateOnStartup": true
+  },
+  "App": {
+    "PublicBaseUrl": "https://<your-site>"
+  },
+  "Jobs": {
+    "Mode": "Manual",
+    "TriggerToken": ""
+  },
+  "Email": {
+    "From": "",
+    "Smtp": {
+      "Host": "",
+      "Port": 587,
+      "Security": "StartTls",
+      "UserName": "",
+      "Password": ""
+    }
+  },
+  "Setup": {
+    "WizardEnabled": true
+  }
+}

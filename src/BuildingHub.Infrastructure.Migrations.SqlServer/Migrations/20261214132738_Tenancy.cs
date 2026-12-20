@@ -11,7 +11,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql(TenancySql.DropSingleIndexes);
+            migrationBuilder.SqlInBatches(TenancySql.DropSingleIndexes);
 
             migrationBuilder.DropForeignKey(
                 name: "FK_ApartmentAttributeValue_Apartment_ApartmentId",
@@ -263,7 +263,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     table.CheckConstraint("CK_Tenant_Status", "\"Status\" IN ('Active', 'Suspended', 'Archived')");
                 });
 
-            migrationBuilder.Sql(TenancySql.FirstTenant);
+            migrationBuilder.SqlInBatches(TenancySql.FirstTenant);
 
             migrationBuilder.CreateIndex(
                 name: "IX_VacancyPeriod_TenantId_ApartmentId",
@@ -545,13 +545,13 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.Sql(TenancySql.Up);
+            migrationBuilder.SqlInBatches(TenancySql.Up);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql(TenancySql.Down);
+            migrationBuilder.SqlInBatches(TenancySql.Down);
 
             migrationBuilder.DropForeignKey(
                 name: "FK_Apartment_Tenant_TenantId",
@@ -956,7 +956,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.Sql(TenancySql.RestoreSingleIndexes);
+            migrationBuilder.SqlInBatches(TenancySql.RestoreSingleIndexes);
         }
     }
 }
