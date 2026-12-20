@@ -30,7 +30,8 @@ public sealed class ApiFactory(
         builder.UseSetting("ConnectionStrings:BuildingHub", connectionString);
         // Tests send the bot's outbox themselves (Outbox.SendDueAsync).
         builder.UseSetting("Messaging:OutboxIntervalSeconds", "0");
-        builder.UseSetting("Billing:CheckIntervalMinutes", "0");
+        builder.UseSetting("Jobs:Mode", "Manual");
+        builder.UseSetting("Jobs:CatchUpSeconds", "0");
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);

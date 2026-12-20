@@ -16,6 +16,9 @@
     <ProjectReference Include="../BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Hosting/maintenance.html" LogicalName="BuildingHub.Api.Hosting.maintenance.html" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="BuildingHub.Integration.Tests" />
     <InternalsVisibleTo Include="BuildingHub.Architecture.Tests" />
   </ItemGroup>

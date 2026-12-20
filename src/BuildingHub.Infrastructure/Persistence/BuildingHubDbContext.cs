@@ -100,6 +100,10 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
+    public DbSet<Domain.Jobs.JobLease> JobLeases => Set<Domain.Jobs.JobLease>();
+
+    public DbSet<Domain.Jobs.JobRun> JobRuns => Set<Domain.Jobs.JobRun>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     /// <summary>The building of the current request, read by the query filters at query time.</summary>

@@ -32,6 +32,8 @@ public sealed class TenancyTests
         [typeof(IdentityUserToken<long>)] = "part of the central account",
         [typeof(AccessCode)] = "codes of central accounts; replaced in step T.3",
         [typeof(DataProtectionKey)] = "the app's own keys",
+        [typeof(BuildingHub.Domain.Jobs.JobLease)] = "scheduled jobs run for the whole installation (R-0022 FR-4)",
+        [typeof(BuildingHub.Domain.Jobs.JobRun)] = "the history of installation-wide jobs (JOB-09)",
         [typeof(OneTimeLink)] = "links of central accounts",
         [typeof(BuildingHub.Domain.Messaging.MessengerAccount)] = "the platform bot's links to verified persons, who are central (ADR 0021)",
         [typeof(BuildingHub.Domain.Messaging.ReceivedUpdate)] = "updates reach the platform bot before any building is known",

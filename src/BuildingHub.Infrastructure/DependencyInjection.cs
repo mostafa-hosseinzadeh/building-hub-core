@@ -35,7 +35,16 @@ public static class DependencyInjection
         services.AddScoped<IMessengerChannel, BaleChannel>();
         services.AddHostedService<OutboxWorker>();
         services.AddHostedService<PollingWorker>();
-        services.AddHostedService<Billing.SubscriptionCheckWorker>();
+        services.AddSingleton<Jobs.JobsOptions>();
+        services.AddSingleton<Jobs.StartupState>();
+        services.AddSingleton<Jobs.JobRunner>();
+        services.AddSingleton<Jobs.JobCatchUp>();
+        services.AddScoped<Jobs.JobsQueries>();
+        services.AddHostedService<Jobs.InProcessJobTimer>();
+        services.AddHostedService<Jobs.JobCatchUpAtStart>();
+        services.AddScoped<Application.Jobs.IJob, Application.Jobs.SubscriptionCheckJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Jobs.ReceivedUpdatesCleanupJob>();
+        services.AddScoped<Application.Jobs.IJob, Jobs.JobRunsCleanupJob>();
         services.AddSingleton<Application.Statements.IStatementRenderer, Statements.SkiaStatementRenderer>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");
