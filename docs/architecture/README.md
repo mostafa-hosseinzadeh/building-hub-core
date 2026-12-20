@@ -54,6 +54,7 @@ On Windows shared hosting the same `BuildingHub.Api` host runs in-process under 
 | `BuildingHub.Infrastructure.Migrations.SqlServer` | The same for SQL Server, with T-SQL triggers (ADR 0017). | Infrastructure |
 | `BuildingHub.Api` | Composition root, minimal API endpoint groups per area, Identity, RFC 9457 error handling, idempotency filter, hosted job runner, health checks, static files for the client and user docs. | all above |
 | `BuildingHub.Web.Client` | Features per area, shared components wrapping Fluent UI, localization resources, typed API client, Jalali date picker. Compiles the calendar source files from Domain (linked, not referenced) so both sides use one implementation. | Contracts |
+| `tools/BuildingHub.Deploy` | The shared-hosting deploy tool (R-0022 FR-9): a console app on the operator's computer that deploys the Windows package over FTPS (FluentFTP) behind `app_offline.htm`; references no BuildingHub project. | — |
 
 Rules (MONO-01, MONO-02): dependencies point down the table only; feature folders call each other only through their public use cases; enforced by `BuildingHub.Architecture.Tests`.
 

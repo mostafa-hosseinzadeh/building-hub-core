@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shared-hosting deploy tool (R-0022 FR-9, plan step 1.8); release.sh publishes it as single-file binaries. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>buildinghub-deploy</AssemblyName>
+    <RootNamespace>BuildingHub.Deploy</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentFTP" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="app_offline.htm" LogicalName="app_offline.htm" />
+    <InternalsVisibleTo Include="BuildingHub.Deploy.Tests" />
+  </ItemGroup>
+</Project>

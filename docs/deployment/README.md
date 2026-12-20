@@ -20,7 +20,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `nginx/buildinghub.conf.example` | Server block: proxy, security headers, `client_max_body_size 6m`, long cache for `/_framework/` |
 | `migrate.sh` | Runs the app image once with `--migrate` |
 | `healthcheck-cron.sh` | Host cron script: calls `/health/ready` every minute; emails and posts to Telegram on failure and recovery |
-| `windows/` | The Windows package's `web.config`, settings example and install guide (R-0022) |
+| `windows/` | The Windows package's `web.config`, settings example, deploy tool site file example and install guide (R-0022) |
 
 ## Configuration
 
@@ -76,7 +76,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 
 ## Release
 
-1. `./build/release.sh 1.3.0`: clean checkout of tag `v1.3.0`, full ci.sh in a container, then the Windows package `artifacts/buildinghub-1.3.0-win-x64.zip` and the image `buildinghub:1.3.0`; for minor releases the test report is written to `docs/test-reports/`.
+1. `./build/release.sh 1.3.0`: clean checkout of tag `v1.3.0`, full ci.sh in a container, then the Windows package `artifacts/buildinghub-1.3.0-win-x64.zip`, the deploy tool `artifacts/buildinghub-deploy-1.3.0-{linux-x64,win-x64.exe}` and the image `buildinghub:1.3.0`; for minor releases the test report is written to `docs/test-reports/`.
 2. `./deploy/migrate.sh 1.3.0` applies migrations (expand-only changes are compatible with the running version, DBC-03).
 3. `docker compose up -d` with the new tag (strategy `recreate`; target downtime under 2 minutes).
 4. Check `/health/ready` and the About page version.
@@ -136,5 +136,5 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebA
 
 ### Install, upgrade and smoke test
 
-The step-by-step guide is [deploy/windows/README.md](../../deploy/windows/README.md): what the package holds, the settings file, migrate-at-start or the idempotent script, scheduling jobs with the trigger URL, upgrade with `app_offline.htm` and rollback, backups and troubleshooting. Each minor release's package is tried on a real IIS site and recorded in [windows-smoke-test.md](windows-smoke-test.md).
+The step-by-step guide is [deploy/windows/README.md](../../deploy/windows/README.md): what the package holds, the settings file, migrate-at-start or the idempotent script, scheduling jobs with the trigger URL, deploying and upgrading with the deploy tool (`tools/BuildingHub.Deploy`, FTPS) or by hand, rollback, backups and troubleshooting. Each minor release's package is tried on a real IIS site and recorded in [windows-smoke-test.md](windows-smoke-test.md).
 
