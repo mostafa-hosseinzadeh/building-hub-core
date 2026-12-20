@@ -12,18 +12,18 @@ public sealed class MenuTests
 
     [Fact]
     public void The_administrator_manages_the_platform() =>
-        Assert.Equal(["platform/buildings", "platform/tickets", "platform/feedback", "users", "users/merges", "platform/settings", "account"], Links(null, Role.Administrator));
+        Assert.Equal(["platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"], Links(null, Role.Administrator));
 
     [Fact]
     public void The_administrator_reads_the_building_entered_without_its_settings() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "platform/buildings", "platform/tickets", "platform/feedback", "users", "users/merges", "platform/settings", "account"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"],
             Links(Route, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "sample-tower/settings", "sample-tower/support", "account", "account/invitations", "account/feedback"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "sample-tower/settings", "sample-tower/subscription", "sample-tower/support", "account", "account/invitations", "account/feedback"],
             Links(Route, Role.Manager));
 
     [Fact]

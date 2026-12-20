@@ -1,0 +1,231 @@
+@page "/{Building}/subscription"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The building's subscription for its manager (R-0026 FR-1, FR-4, FR-6 to FR-9), from prototypes/m1t/subscription.html:
+   where it stands, the periods on offer with the fee for today's active apartments and the days they would cover,
+   the payment claims with their tickets, and the accepted periods with their receipts. The fee is the operator's and
+   is never posted to the building's ledger. The manager pays outside the app and registers the payment here, also
+   while the building is unpaid (AC-2). The receipt image waits for the upload pipeline of M2. *@
+<PageTitle>@L["NavSubscription"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <h1>@L["NavSubscription"]</h1>
+  <p>@L["SubscriptionIntro"]</p>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_subscription is { } subscription)
+    {
+      <div class="row">
+        <section class="card" aria-labelledby="subscription-status">
+          <h2 id="subscription-status" class="dialog-title">@L["Status"]</h2>
+          <SubscriptionStatusFacts Status="subscription.Status" ActiveApartments="subscription.ActiveApartments" />
+          <p class="small muted">@L["SubscriptionStateHint." + subscription.Status.State]</p>
+          @if (subscription.Status.State is SubscriptionState.Trial or SubscriptionState.Active or SubscriptionState.Grace)
+          {
+            <p class="small muted">@L["SubscriptionReminders"]</p>
+          }
+        </section>
+
+        <section class="card" aria-labelledby="subscription-offers">
+          <h2 id="subscription-offers" class="dialog-title">@L["SubscriptionPrices"]</h2>
+          @if (subscription.Offers.Count == 0)
+          {
+            <p class="muted">@L["NoSubscriptionOffers"]</p>
+          }
+          else
+          {
+            <table class="data responsive">
+              <thead>
+                <tr>
+                  <th scope="col">@L["SubscriptionPeriod"]</th>
+                  <th scope="col" class="num">@L["PricePerApartmentMonth"]</th>
+                  <th scope="col" class="num">@L["FeeForApartments", subscription.ActiveApartments]</th>
+                  <th scope="col">@L["Covers"]</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach (var offer in subscription.Offers)
+                {
+                  <tr>
+                    <td data-label="@L["SubscriptionPeriod"]">@L["PeriodKind." + offer.Kind]</td>
+                    <td data-label="@L["PricePerApartmentMonth"]" class="num">@MoneyText.Format(offer.PricePerApartmentMonth)</td>
+                    <td data-label="@L["FeeForApartments", subscription.ActiveApartments]" class="num">@MoneyText.Format(offer.Fee)</td>
+                    <td data-label="@L["Covers"]">@L["DateRange", DateText.Format(offer.StartsOn), DateText.Format(offer.EndsOn)]</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="small muted">@L["SubscriptionFeeRule"]</p>
+            @if (OpenClaim is { } open)
+            {
+              <p>@L["ClaimWaiting"] <a href="@Session.Href($"support/{open.TicketId}")">@L["TicketNumberLink", open.TicketId]</a></p>
+            }
+            else if (Session.CanChangeWhenUnpaid(Role.Manager))
+            {
+              <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenClaimDialog">@L["RegisterPayment"]</FluentButton>
+            }
+          }
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="subscription-claims">
+        <h2 id="subscription-claims" class="dialog-title">@L["SubscriptionPayments"]</h2>
+        @if (subscription.Claims.Count == 0)
+        {
+          <p class="muted">@L["NoSubscriptionClaims"]</p>
+        }
+        else
+        {
+          <table class="data responsive">
+            <thead>
+              <tr>
+                <th scope="col">@L["SubscriptionPeriod"]</th>
+                <th scope="col">@L["RegisteredOn"]</th>
+                <th scope="col" class="num">@L["ClaimAmount"]</th>
+                <th scope="col">@L["Status"]</th>
+                <th scope="col">@L["Covers"]</th>
+                <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var claim in subscription.Claims)
+              {
+                var period = subscription.Periods.FirstOrDefault(p => p.Id == claim.PeriodId);
+                <tr>
+                  <td data-label="@L["SubscriptionPeriod"]">@L["PeriodKind." + claim.Kind]</td>
+                  <td data-label="@L["RegisteredOn"]">@DateText.Format(claim.RegisteredOn)</td>
+                  <td data-label="@L["ClaimAmount"]" class="num">@MoneyText.Format(claim.Amount)</td>
+                  <td data-label="@L["Status"]">
+                    <ClaimStateBadge State="claim.State" />
+                    @if (claim.Reason is { } reason)
+                    {
+                      <span class="small" dir="auto">@reason</span>
+                    }
+                  </td>
+                  <td data-label="@L["Covers"]">@(period is null ? DateText.Missing : L["DateRange", DateText.Format(period.StartsOn), DateText.Format(period.EndsOn)])</td>
+                  <td class="row-actions">
+                    <a href="@Session.Href($"support/{claim.TicketId}")">@L["TicketNumberLink", claim.TicketId]</a>
+                    @if (period is not null)
+                    {
+                      @(" · ")<a href="@Api.SubscriptionReceiptAddress(period.Id, UiLanguage.Code)" download>@L["DownloadReceipt"]</a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small muted">@L["ClaimNotInLedger"]</p>
+        }
+      </section>
+
+      <ModalDialog Open="_claimOpen" Title="@L["RegisterPayment"]" OnClose="() => _claimOpen = false" Busy="_busy">
+        <ChildContent>
+          @if (!ProblemText.IsFieldsOnly(_problem))
+          {
+            <ProblemBar Problem="_problem" />
+          }
+          <ChoiceField TValue="PeriodKind" Label="@L["SubscriptionPeriod"]" Value="_kind" ValueChanged="KindChanged" Items="@(subscription.Offers.Select(o => o.Kind))" Id="claim-kind"
+                       Text="@(k => L["PeriodWithFee", L["PeriodKind." + k].Value, MoneyText.Format(subscription.Offers.First(o => o.Kind == k).Fee)].Value)"
+                       Error="@ProblemText.ForField(_problem, "kind", L)" />
+          @if (Offer is { } chosen)
+          {
+            <p class="small muted">@L["ClaimCovers", DateText.Format(chosen.StartsOn), DateText.Format(chosen.EndsOn)]</p>
+          }
+          <MoneyInput Label="@L["AmountPaidRials"]" @bind-Value="_amount" InputId="claim-amount" Required="true"
+                      Error="@(ProblemText.Required(_tried, _amount, L) ?? ProblemText.ForField(_problem, "amount", L))" />
+          <DateField Label="@L["PaidOn"]" @bind-Value="_paidOn" Required="true" Today="Today" InputId="claim-paid-on"
+                     Error="@(ProblemText.Required(_tried, _paidOn, L) ?? ProblemText.ForField(_problem, "paidOn", L))" />
+          <TextField Label="@L["PaymentReference"]" @bind-Value="_reference" Required="true" MaxLength="100" Id="claim-reference" Hint="@L["PaymentReferenceHint"]"
+                     Error="@(ProblemText.Required(_tried, _reference, L) ?? ProblemText.ForField(_problem, "reference", L))" />
+          <TextAreaField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="1000" Id="claim-note" Error="@ProblemText.ForField(_problem, "note", L)" />
+          <p class="small muted">@L["ClaimReceiptLater"]</p>
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _claimOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RegisterAsync" Loading="_busy" Disabled="_busy">@L["RegisterPayment"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private SubscriptionResponse? _subscription;
+    private PeriodKind _kind;
+    private long? _amount;
+    private DateOnly? _paidOn;
+    private string? _reference;
+    private string? _note;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _claimOpen;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private SubscriptionClaimItem? OpenClaim => _subscription?.Claims.FirstOrDefault(c => c.State is ClaimState.Submitted or ClaimState.NeedsInformation);
+
+    private SubscriptionOffer? Offer => _subscription?.Offers.FirstOrDefault(o => o.Kind == _kind);
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetSubscriptionAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _subscription = result.Value ?? _subscription;
+    }
+
+    private void OpenClaimDialog()
+    {
+        var first = _subscription!.Offers[0];
+        (_kind, _amount, _paidOn, _reference, _note, _tried, _problem, _done, _claimOpen) = (first.Kind, first.Fee, Today, null, null, false, null, null, true);
+    }
+
+    // The amount follows the fee of the period chosen until the manager types another.
+    private void KindChanged(PeriodKind kind)
+    {
+        var previous = Offer;
+        _kind = kind;
+        if (previous is null || _amount == previous.Fee)
+        {
+            _amount = Offer?.Fee;
+        }
+    }
+
+    private async Task RegisterAsync()
+    {
+        _tried = true;
+        if (_busy || _amount is not { } amount || _paidOn is not { } paidOn || string.IsNullOrWhiteSpace(_reference))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.RegisterSubscriptionClaimAsync(new RegisterSubscriptionClaimRequest(_kind, amount, paidOn, _reference.Trim(), string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } claim)
+        {
+            (_claimOpen, _done) = (false, L["PaymentRegistered", claim.TicketId]);
+            await LoadAsync();
+        }
+    }
+}

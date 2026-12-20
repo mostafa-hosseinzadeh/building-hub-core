@@ -86,7 +86,7 @@
 
     [SupplyParameterFromQuery(Name = "party")] public long? PartyQuery { get; set; }
 
-    private bool CanSend => Session.CanChange(Role.Manager) && (_category != TicketCategory.ManualVerification || _party is not null);
+    private bool CanSend => Session.CanChangeWhenUnpaid(Role.Manager) && (_category != TicketCategory.ManualVerification || _party is not null);
 
     protected override async Task OnParametersSetAsync()
     {

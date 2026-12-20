@@ -881,4 +881,105 @@
   <data name="FeedbackReplyTitle" xml:space="preserve"><value>پاسخ به {0}</value></data>
   <data name="FeedbackReplyNote" xml:space="preserve"><value>هر بازخورد یک پاسخ دارد. فرستنده آن را در صفحهٔ بازخوردش می‌بیند.</value></data>
   <data name="FeedbackReplied" xml:space="preserve"><value>پاسختان به {0} فرستاده شد.</value></data>
+  <data name="NavSubscription" xml:space="preserve"><value>اشتراک</value></data>
+  <data name="NavBilling" xml:space="preserve"><value>اشتراک‌ها</value></data>
+  <data name="SubscriptionIntro" xml:space="preserve"><value>هزینهٔ اشتراک مال گردانندهٔ BuildingHub است، نه ساختمان، و در حساب‌های ساختمان ثبت نمی‌شود. آن را بیرون از برنامه بپردازید و پرداخت را اینجا ثبت کنید؛ مدیر سامانه آن را می‌پذیرد.</value></data>
+  <data name="SubscriptionState.NotRequired" xml:space="preserve"><value>لازم نیست</value></data>
+  <data name="SubscriptionState.Free" xml:space="preserve"><value>رایگان</value></data>
+  <data name="SubscriptionState.Trial" xml:space="preserve"><value>آزمایشی</value></data>
+  <data name="SubscriptionState.Active" xml:space="preserve"><value>فعال</value></data>
+  <data name="SubscriptionState.Grace" xml:space="preserve"><value>مهلت پرداخت</value></data>
+  <data name="SubscriptionState.Unpaid" xml:space="preserve"><value>پرداخت‌نشده، فقط‌خواندنی</value></data>
+  <data name="SubscriptionStateHint.NotRequired" xml:space="preserve"><value>این ساختمان فعلاً اشتراک لازم ندارد.</value></data>
+  <data name="SubscriptionStateHint.Free" xml:space="preserve"><value>مدیر سامانه ساختمان‌های کوچک‌تر را رایگان کرده است. وقتی واحدهای فعال به حد برسد، دورهٔ آزمایشی آغاز می‌شود.</value></data>
+  <data name="SubscriptionStateHint.Trial" xml:space="preserve"><value>پیش از پایان دورهٔ آزمایشی پرداخت را ثبت کنید تا ساختمان قابل ثبت بماند.</value></data>
+  <data name="SubscriptionStateHint.Active" xml:space="preserve"><value>پرداختی که اکنون ثبت شود پس از دورهٔ کنونی آغاز می‌شود؛ روزی هدر نمی‌رود.</value></data>
+  <data name="SubscriptionStateHint.Grace" xml:space="preserve"><value>اشتراک پایان یافته است. پس از مهلت پرداخت، ساختمان فقط‌خواندنی می‌شود.</value></data>
+  <data name="SubscriptionStateHint.Unpaid" xml:space="preserve"><value>اعضا همچنان همه چیز را می‌بینند ولی چیزی ثبت نمی‌شود. شما همچنان می‌توانید پرداخت را ثبت کنید و تیکت بفرستید. با پذیرفته شدن پرداخت، ثبت دوباره ممکن می‌شود.</value></data>
+  <data name="SubscriptionReminders" xml:space="preserve"><value>14، 7 و 1 روز پیش از پایان، در برنامه و با ایمیل یا ربات یادآوری می‌شود.</value></data>
+  <data name="TrialEndsOn" xml:space="preserve"><value>پایان دورهٔ آزمایشی</value></data>
+  <data name="PaidThrough" xml:space="preserve"><value>پرداخت‌شده تا</value></data>
+  <data name="GraceEndsOn" xml:space="preserve"><value>پایان مهلت پرداخت</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>روزهای مانده</value></data>
+  <data name="ActiveApartments" xml:space="preserve"><value>واحدهای فعال</value></data>
+  <data name="SubscriptionPrices" xml:space="preserve"><value>قیمت‌ها</value></data>
+  <data name="NoSubscriptionOffers" xml:space="preserve"><value>اکنون دوره‌ای عرضه نمی‌شود.</value></data>
+  <data name="PricePerApartmentMonth" xml:space="preserve"><value>هر واحد در ماه (ریال)</value></data>
+  <data name="PricePerApartmentMonthRials" xml:space="preserve"><value>قیمت هر واحد در ماه (ریال)</value></data>
+  <data name="FeeForApartments" xml:space="preserve"><value>هزینه برای {0} واحد (ریال)</value></data>
+  <data name="Covers" xml:space="preserve"><value>دوره</value></data>
+  <data name="DateRange" xml:space="preserve"><value>{0} تا {1}</value></data>
+  <data name="SubscriptionFeeRule" xml:space="preserve"><value>هزینه = قیمت هر واحد در ماه × ماه‌های دوره × واحدهای فعال در روز ثبت پرداخت.</value></data>
+  <data name="ClaimWaiting" xml:space="preserve"><value>پرداخت شما در انتظار مدیر سامانه است.</value></data>
+  <data name="TicketNumberLink" xml:space="preserve"><value>تیکت {0}</value></data>
+  <data name="RegisterPayment" xml:space="preserve"><value>ثبت پرداخت</value></data>
+  <data name="SubscriptionPayments" xml:space="preserve"><value>پرداخت‌ها</value></data>
+  <data name="NoSubscriptionClaims" xml:space="preserve"><value>هنوز پرداختی ثبت نشده است.</value></data>
+  <data name="RegisteredOn" xml:space="preserve"><value>ثبت</value></data>
+  <data name="DownloadReceipt" xml:space="preserve"><value>رسید</value></data>
+  <data name="ClaimNotInLedger" xml:space="preserve"><value>پرداخت‌های اشتراک جدا از حساب‌های ساختمان نگه داشته می‌شوند.</value></data>
+  <data name="PeriodWithFee" xml:space="preserve"><value>{0}، {1} ریال</value></data>
+  <data name="ClaimCovers" xml:space="preserve"><value>اگر پذیرفته شود، دوره از {0} تا {1} است.</value></data>
+  <data name="AmountPaidRials" xml:space="preserve"><value>مبلغ پرداخت‌شده (ریال)</value></data>
+  <data name="PaymentReferenceHint" xml:space="preserve"><value>شمارهٔ پیگیری بانک، یا اینکه چگونه پرداختید.</value></data>
+  <data name="ClaimReceiptLater" xml:space="preserve"><value>پیوست تصویر رسید در نسخه‌ای دیگر ممکن می‌شود.</value></data>
+  <data name="PaymentRegistered" xml:space="preserve"><value>پرداختتان ثبت شد، با تیکت {0} برای مدیر سامانه.</value></data>
+  <data name="ClaimFee" xml:space="preserve"><value>هزینهٔ دوره</value></data>
+  <data name="AcceptClaim" xml:space="preserve"><value>پذیرفتن پرداخت</value></data>
+  <data name="AskClaimInformation" xml:space="preserve"><value>درخواست اطلاعات بیشتر</value></data>
+  <data name="RejectClaim" xml:space="preserve"><value>رد</value></data>
+  <data name="ClaimBelowFee" xml:space="preserve"><value>مبلغ پرداختی {0} ریال کمتر از هزینهٔ دوره است.</value></data>
+  <data name="ClaimStepIntro.Accept" xml:space="preserve"><value>دوره از دیرترِ روز ثبت پرداخت و پایان دورهٔ کنونی فعال می‌شود. رسید برای مدیر ساختمان ساخته می‌شود و او آگاه می‌شود.</value></data>
+  <data name="ClaimStepIntro.Ask" xml:space="preserve"><value>مدیر ساختمان پرسش شما را در تیکت پرداخت می‌بیند و همان‌جا پاسخ می‌دهد.</value></data>
+  <data name="ClaimStepIntro.Reject" xml:space="preserve"><value>مدیر ساختمان دلیل شما را می‌بیند و می‌تواند پرداخت تازه‌ای ثبت کند.</value></data>
+  <data name="ClaimQuestion" xml:space="preserve"><value>پرسش شما</value></data>
+  <data name="ClaimDecided.Accepted" xml:space="preserve"><value>پرداخت {0} پذیرفته شد.</value></data>
+  <data name="ClaimDecided.NeedsInformation" xml:space="preserve"><value>از {0} اطلاعات بیشتر خواسته شد.</value></data>
+  <data name="ClaimDecided.Rejected" xml:space="preserve"><value>پرداخت {0} رد شد.</value></data>
+  <data name="ClaimDecided.Submitted" xml:space="preserve"><value>انجام شد.</value></data>
+  <data name="ClaimFilter.open" xml:space="preserve"><value>در انتظار شما</value></data>
+  <data name="ClaimFilter.Accepted" xml:space="preserve"><value>پذیرفته</value></data>
+  <data name="ClaimFilter.Rejected" xml:space="preserve"><value>ردشده</value></data>
+  <data name="ClaimFilter.all" xml:space="preserve"><value>همه</value></data>
+  <data name="NoOpenClaims" xml:space="preserve"><value>پرداختی در انتظار نیست.</value></data>
+  <data name="NoClaimsHere" xml:space="preserve"><value>پرداختی با این صافی نیست.</value></data>
+  <data name="PaidOnAndReference" xml:space="preserve"><value>تاریخ و شمارهٔ پیگیری</value></data>
+  <data name="ApartmentsCount" xml:space="preserve"><value>({0} واحد)</value></data>
+  <data name="BillingSettings" xml:space="preserve"><value>تنظیمات</value></data>
+  <data name="SubscriptionRequiredLabel" xml:space="preserve"><value>ساختمان‌ها اشتراک لازم دارند</value></data>
+  <data name="SubscriptionRequiredHint" xml:space="preserve"><value>هر ساختمان در صفحهٔ خودش می‌تواند از این پیروی کند، اشتراک لازم داشته باشد یا رایگان باشد.</value></data>
+  <data name="TrialDays" xml:space="preserve"><value>دورهٔ آزمایشی (روز)</value></data>
+  <data name="GraceDays" xml:space="preserve"><value>مهلت پرداخت پس از پایان (روز)</value></data>
+  <data name="GraceDaysHint" xml:space="preserve"><value>پس از آن، ساختمان‌های پرداخت‌نشده فقط‌خواندنی می‌شوند.</value></data>
+  <data name="FreeBelowApartments" xml:space="preserve"><value>رایگان برای کمتر از (واحد فعال)</value></data>
+  <data name="FreeBelowApartmentsHint" xml:space="preserve"><value>خالی یعنی هیچ ساختمانی به خاطر اندازه‌اش رایگان نیست.</value></data>
+  <data name="MonthBasis" xml:space="preserve"><value>ماه‌ها بر پایهٔ</value></data>
+  <data name="MonthBasisFixed" xml:space="preserve"><value>پایهٔ ماه‌ها هنگام نصب انتخاب شده و تغییر نمی‌کند.</value></data>
+  <data name="BillingSettingsSaved" xml:space="preserve"><value>تنظیمات ذخیره شد.</value></data>
+  <data name="Offered" xml:space="preserve"><value>عرضه</value></data>
+  <data name="Yes" xml:space="preserve"><value>بله</value></data>
+  <data name="No" xml:space="preserve"><value>نه</value></data>
+  <data name="NotOffered" xml:space="preserve"><value>بدون عرضه</value></data>
+  <data name="UpcomingPrice" xml:space="preserve"><value>از فردا</value></data>
+  <data name="UpcomingPriceText" xml:space="preserve"><value>{0} از {1}</value></data>
+  <data name="ChangePrice" xml:space="preserve"><value>تغییر</value></data>
+  <data name="PriceRule" xml:space="preserve"><value>قیمت تازه برای دوره‌هایی است که از فردا آغاز می‌شوند.</value></data>
+  <data name="ChangePriceTitle" xml:space="preserve"><value>قیمت {0}</value></data>
+  <data name="ChangePriceIntro" xml:space="preserve"><value>قیمت تازه برای دوره‌هایی است که از فردا آغاز می‌شوند. پرداخت‌های ثبت‌شده هزینهٔ خود را نگه می‌دارند.</value></data>
+  <data name="OfferedLabel" xml:space="preserve"><value>به مدیران ساختمان عرضه شود</value></data>
+  <data name="PriceSaved" xml:space="preserve"><value>قیمت {0} ذخیره شد.</value></data>
+  <data name="SubscriptionRequirement" xml:space="preserve"><value>اشتراک</value></data>
+  <data name="SubscriptionRequirement.follow" xml:space="preserve"><value>مانند کل سامانه</value></data>
+  <data name="SubscriptionRequirement.required" xml:space="preserve"><value>لازم</value></data>
+  <data name="SubscriptionRequirement.free" xml:space="preserve"><value>رایگان</value></data>
+  <data name="SubscriptionRequirementSaved" xml:space="preserve"><value>نیاز به اشتراک این ساختمان ذخیره شد.</value></data>
+  <data name="TrialEndHint" xml:space="preserve"><value>برای تمدید، روز دیرتری بگذارید.</value></data>
+  <data name="SetTrialEnd" xml:space="preserve"><value>تعیین پایان آزمایشی</value></data>
+  <data name="TrialEndSaved" xml:space="preserve"><value>دورهٔ آزمایشی اکنون در {0} پایان می‌یابد.</value></data>
+  <data name="OpenSubscription" xml:space="preserve"><value>صفحهٔ اشتراک</value></data>
+  <data name="SubscriptionEndingBanner" xml:space="preserve"><value>اشتراک ساختمان در {0} پایان می‌یابد ({1} روز دیگر).</value></data>
+  <data name="SubscriptionTrialEndingBanner" xml:space="preserve"><value>دورهٔ آزمایشی ساختمان در {0} پایان می‌یابد ({1} روز دیگر).</value></data>
+  <data name="SubscriptionGraceBanner" xml:space="preserve"><value>اشتراک ساختمان پایان یافته است. تا {0} ({1} روز دیگر) پرداخت را ثبت کنید؛ پس از آن ساختمان فقط‌خواندنی می‌شود.</value></data>
+  <data name="SubscriptionUnpaidManagerBanner" xml:space="preserve"><value>اشتراک ساختمان پرداخت نشده و ساختمان فقط‌خواندنی است: اعضا همه چیز را می‌بینند ولی چیزی ثبت نمی‌شود. شما همچنان می‌توانید پرداخت را ثبت کنید و تیکت بفرستید.</value></data>
+  <data name="SubscriptionUnpaidBanner" xml:space="preserve"><value>اشتراک این ساختمان پرداخت نشده و ساختمان فعلاً فقط‌خواندنی است. هزینهٔ اشتراک خرج میزبانی و نگه‌داری سامانه می‌شود. با مدیر ساختمانتان تماس بگیرید.</value></data>
 </root>

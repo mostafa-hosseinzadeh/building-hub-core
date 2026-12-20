@@ -1,0 +1,306 @@
+@page "/platform/billing"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The administrator's subscriptions (R-0026 FR-1 to FR-3, FR-5, FR-7, FR-9), from prototypes/m1t/billing.html: the
+   payment claims waiting for a decision, the installation's settings (requirement, trial, grace, free limit; the
+   month basis is fixed at setup), and the price of each period kind per active apartment per month, a change taking
+   effect from tomorrow. Payments are recorded in the platform's Billing tables, never in a building's ledger. One
+   building's subscription is on its page. *@
+<PageTitle>@L["NavBilling"]</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <h1>@L["NavBilling"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+
+  <section aria-labelledby="billing-claims">
+    <h2 id="billing-claims" class="dialog-title">@L["SubscriptionPayments"]</h2>
+    <div class="toolbar">
+      <div><ChoiceField TValue="string" Label="@L["Status"]" Value="_state" ValueChanged="StateChangedAsync" Items="ClaimStates" Text="@(s => L["ClaimFilter." + s].Value)" /></div>
+    </div>
+    <LoadView Loading="_claimsLoading" Problem="_claimsProblem" OnRetry="LoadClaimsAsync" IsEmpty="@(_claims?.Total == 0)">
+      <Empty><div class="card"><p>@(_state == Open ? L["NoOpenClaims"] : L["NoClaimsHere"])</p></div></Empty>
+      <ChildContent>
+        <table class="data responsive">
+          <thead>
+            <tr>
+              <th scope="col">@L["Building"]</th>
+              <th scope="col">@L["SubscriptionPeriod"]</th>
+              <th scope="col" class="num">@L["ClaimFee"]</th>
+              <th scope="col" class="num">@L["ClaimAmount"]</th>
+              <th scope="col">@L["PaidOnAndReference"]</th>
+              <th scope="col">@L["Status"]</th>
+              <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var claim in _claims!.Items)
+            {
+              <tr>
+                <td data-label="@L["Building"]"><a href="@($"platform/buildings/{claim.BuildingId}")">@claim.BuildingName</a></td>
+                <td data-label="@L["SubscriptionPeriod"]">@L["PeriodKind." + claim.Kind] <span class="small muted">@L["ApartmentsCount", claim.ApartmentCount]</span></td>
+                <td data-label="@L["ClaimFee"]" class="num">@MoneyText.Format(claim.Fee)</td>
+                <td data-label="@L["ClaimAmount"]" class="num">@MoneyText.Format(claim.Amount)</td>
+                <td data-label="@L["PaidOnAndReference"]">@DateText.Format(claim.PaidOn) · <span class="ltr">@claim.Reference</span></td>
+                <td data-label="@L["Status"]"><ClaimStateBadge State="claim.State" /></td>
+                <td class="row-actions">
+                  <a href="@($"platform/tickets/{claim.TicketId}")">@L["TicketNumberLink", claim.TicketId]</a>
+                  <ClaimDecision Claim="claim" OnDecided="ClaimDecidedAsync" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <Pager Page="_page" PageSize="PageSize" Total="_claims.Total" PageChanged="PageChangedAsync" />
+      </ChildContent>
+    </LoadView>
+  </section>
+
+  <LoadView Loading="_settingsLoading" Problem="_settingsProblem" OnRetry="LoadSettingsAsync">
+    @if (_settings is { } settings)
+    {
+      <div class="row">
+        <form class="card stack" @onsubmit="SaveSettingsAsync" @onsubmit:preventDefault novalidate aria-labelledby="billing-settings">
+          <h2 id="billing-settings" class="dialog-title">@L["BillingSettings"]</h2>
+          @if (!ProblemText.IsFieldsOnly(_formProblem))
+          {
+            <ProblemBar Problem="_formProblem" />
+          }
+          <FluentCheckbox @bind-Value="_required" Label="@L["SubscriptionRequiredLabel"]" />
+          <p class="small muted">@L["SubscriptionRequiredHint"]</p>
+          <TextField Label="@L["TrialDays"]" @bind-Value="_trialDays" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" Id="billing-trial"
+                     Error="@(ProblemText.Required(_tried, _trialDays, L) ?? ProblemText.ForField(_formProblem, "trialDays", L))" />
+          <TextField Label="@L["GraceDays"]" @bind-Value="_graceDays" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" Id="billing-grace"
+                     Hint="@L["GraceDaysHint"]" Error="@(ProblemText.Required(_tried, _graceDays, L) ?? ProblemText.ForField(_formProblem, "graceDays", L))" />
+          <TextField Label="@L["FreeBelowApartments"]" @bind-Value="_freeBelow" Ltr="true" InputMode="TextInputMode.Numeric" Id="billing-free"
+                     Hint="@L["FreeBelowApartmentsHint"]" Error="@ProblemText.ForField(_formProblem, "freeBelowApartments", L)" />
+          <dl class="facts">
+            <dt>@L["MonthBasis"]</dt><dd>@L["MonthBasis." + settings.MonthBasis]</dd>
+          </dl>
+          <p class="small muted">@L["MonthBasisFixed"]</p>
+          <div class="actions">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+          </div>
+        </form>
+
+        <section class="card" aria-labelledby="billing-prices">
+          <h2 id="billing-prices" class="dialog-title">@L["SubscriptionPrices"]</h2>
+          <table class="data responsive">
+            <thead>
+              <tr>
+                <th scope="col">@L["SubscriptionPeriod"]</th>
+                <th scope="col" class="num">@L["PricePerApartmentMonth"]</th>
+                <th scope="col">@L["Offered"]</th>
+                <th scope="col">@L["UpcomingPrice"]</th>
+                <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var kind in Enum.GetValues<PeriodKind>())
+              {
+                var price = settings.Prices.FirstOrDefault(p => p.Kind == kind);
+                var upcoming = settings.UpcomingPrices.FirstOrDefault(p => p.Kind == kind);
+                <tr>
+                  <td data-label="@L["SubscriptionPeriod"]">@L["PeriodKind." + kind]</td>
+                  <td data-label="@L["PricePerApartmentMonth"]" class="num">@(price is null ? DateText.Missing : MoneyText.Format(price.PricePerApartmentMonth))</td>
+                  <td data-label="@L["Offered"]">@(price?.Offered == true ? L["Yes"] : L["No"])</td>
+                  <td data-label="@L["UpcomingPrice"]">
+                    @if (upcoming is not null)
+                    {
+                      @L["UpcomingPriceText", upcoming.Offered ? MoneyText.Format(upcoming.PricePerApartmentMonth) : L["NotOffered"].Value, DateText.Format(upcoming.EffectiveFrom)]
+                    }
+                    else
+                    {
+                      @DateText.Missing
+                    }
+                  </td>
+                  <td class="row-actions"><button type="button" class="link-button" @onclick="() => OpenPrice(kind, upcoming ?? price)">@L["ChangePrice"]</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small muted">@L["PriceRule"]</p>
+        </section>
+      </div>
+    }
+  </LoadView>
+
+  <ModalDialog Open="_priceKind is not null" Title="@L["ChangePriceTitle", _priceKind is { } k ? L["PeriodKind." + k].Value : string.Empty]" OnClose="() => _priceKind = null" Busy="_busy">
+    <ChildContent>
+      <p>@L["ChangePriceIntro"]</p>
+      @if (!ProblemText.IsFieldsOnly(_priceProblem))
+      {
+        <ProblemBar Problem="_priceProblem" />
+      }
+      <MoneyInput Label="@L["PricePerApartmentMonthRials"]" @bind-Value="_price" InputId="price-amount" Required="true"
+                  Error="@(ProblemText.Required(_priceTried, _price, L) ?? ProblemText.ForField(_priceProblem, "pricePerApartmentMonth", L))" />
+      <FluentCheckbox @bind-Value="_offered" Label="@L["OfferedLabel"]" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _priceKind = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SavePriceAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string Open = "open";
+    private const string All = "all";
+
+    private static readonly string[] ClaimStates = [Open, nameof(ClaimState.Accepted), nameof(ClaimState.Rejected), All];
+
+    private PagedList<SubscriptionClaimItem>? _claims;
+    private BillingSettingsResponse? _settings;
+    private string _state = Open;
+    private int _page = 1;
+    private bool _required;
+    private string? _trialDays;
+    private string? _graceDays;
+    private string? _freeBelow;
+    private PeriodKind? _priceKind;
+    private long? _price;
+    private bool _offered = true;
+    private string? _done;
+    private bool _claimsLoading = true;
+    private bool _settingsLoading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _priceTried;
+    private ApiProblem? _claimsProblem;
+    private ApiProblem? _settingsProblem;
+    private ApiProblem? _formProblem;
+    private ApiProblem? _priceProblem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.Has(Role.Administrator))
+        {
+            await Task.WhenAll(LoadClaimsAsync(), LoadSettingsAsync());
+        }
+    }
+
+    private async Task LoadClaimsAsync()
+    {
+        _claimsLoading = true;
+        var result = await Api.ListSubscriptionClaimsAsync(_state == All ? null : _state, null, _page, PageSize);
+        _claimsLoading = false;
+        _claims = result.Value;
+        _claimsProblem = result.Problem;
+    }
+
+    private async Task LoadSettingsAsync()
+    {
+        _settingsLoading = true;
+        var result = await Api.GetBillingSettingsAsync();
+        _settingsLoading = false;
+        _settingsProblem = result.Problem;
+        if (result.Value is { } settings)
+        {
+            Show(settings);
+        }
+    }
+
+    private void Show(BillingSettingsResponse settings)
+    {
+        _settings = settings;
+        (_required, _trialDays, _graceDays) = (settings.SubscriptionRequired, NumberText.Format(settings.TrialDays), NumberText.Format(settings.GraceDays));
+        _freeBelow = settings.FreeBelowApartments is { } free ? NumberText.Format(free) : null;
+    }
+
+    private async Task StateChangedAsync(string? state)
+    {
+        (_state, _page) = (state ?? Open, 1);
+        await LoadClaimsAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadClaimsAsync();
+    }
+
+    private async Task ClaimDecidedAsync(SubscriptionClaimItem claim)
+    {
+        _done = L["ClaimDecided." + claim.State, claim.BuildingName];
+        await LoadClaimsAsync();
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_trialDays) || string.IsNullOrWhiteSpace(_graceDays))
+        {
+            return;
+        }
+
+        var errors = new List<FieldError>();
+        int? Parse(string? text, string field, bool optional = false)
+        {
+            if (optional && string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            if (NumberText.TryParseInt(text, out var value))
+            {
+                return value;
+            }
+
+            errors.Add(new FieldError(field, ErrorCodes.InvalidFormat));
+            return null;
+        }
+
+        var trial = Parse(_trialDays, "trialDays");
+        var grace = Parse(_graceDays, "graceDays");
+        var free = Parse(_freeBelow, "freeBelowApartments", optional: true);
+        if (errors.Count > 0)
+        {
+            _formProblem = new ApiProblem(0, ErrorCodes.InvalidRequest, errors, null);
+            return;
+        }
+
+        (_busy, _formProblem, _done) = (true, null, null);
+        var result = await Api.UpdateBillingSettingsAsync(new UpdateBillingSettingsRequest(_required, trial!.Value, grace!.Value, free));
+        _busy = false;
+        _formProblem = result.Problem;
+        if (result.Value is { } settings)
+        {
+            Show(settings);
+            _done = L["BillingSettingsSaved"];
+        }
+    }
+
+    private void OpenPrice(PeriodKind kind, SubscriptionPriceItem? current) =>
+        (_priceKind, _price, _offered, _priceTried, _priceProblem, _done) = (kind, current?.PricePerApartmentMonth, current?.Offered ?? true, false, null, null);
+
+    private async Task SavePriceAsync()
+    {
+        _priceTried = true;
+        if (_busy || _priceKind is not { } kind || _price is not { } price)
+        {
+            return;
+        }
+
+        (_busy, _priceProblem) = (true, null);
+        var result = await Api.SetSubscriptionPriceAsync(new SetSubscriptionPriceRequest(kind, price, _offered));
+        _busy = false;
+        _priceProblem = result.Problem;
+        if (result.Value is { } settings)
+        {
+            Show(settings);
+            (_priceKind, _done) = (null, L["PriceSaved", L["PeriodKind." + kind].Value]);
+        }
+    }
+}

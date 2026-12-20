@@ -1,0 +1,97 @@
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* The administrator's decision on an open subscription claim (R-0026 FR-5), from prototypes/m1t/billing.html: accept,
+   which makes the period active from the later of the claim's day and the end of the current period, with an
+   optional message; ask for more information; or reject with a reason. The message goes into the claim's ticket and
+   to the building's managers; each decision is audited in the building's chain. *@
+@if (Claim.State is ClaimState.Submitted or ClaimState.NeedsInformation)
+{
+  <div class="actions" style="justify-content: start; flex-wrap: wrap">
+    <FluentButton Appearance="ButtonAppearance.Primary" Disabled="_busy" OnClick="() => Open(Step.Accept)">@L["AcceptClaim"]</FluentButton>
+    <FluentButton Disabled="_busy" OnClick="() => Open(Step.Ask)">@L["AskClaimInformation"]</FluentButton>
+    <FluentButton Disabled="_busy" OnClick="() => Open(Step.Reject)">@L["RejectClaim"]</FluentButton>
+  </div>
+
+  <ModalDialog Open="_step is not null" Title="@Title" OnClose="() => _step = null" Busy="_busy">
+    <ChildContent>
+      <dl class="facts">
+        <dt>@L["Building"]</dt><dd>@Claim.BuildingName</dd>
+        <dt>@L["SubscriptionPeriod"]</dt><dd>@L["PeriodKind." + Claim.Kind]</dd>
+        <dt>@L["ClaimFee"]</dt><dd>@L["AmountInRials", MoneyText.Format(Claim.Fee)]</dd>
+        <dt>@L["ClaimAmount"]</dt><dd>@L["AmountInRials", MoneyText.Format(Claim.Amount)]</dd>
+        <dt>@L["PaidOn"]</dt><dd>@DateText.Format(Claim.PaidOn)</dd>
+        <dt>@L["PaymentReference"]</dt><dd><span class="ltr">@Claim.Reference</span></dd>
+      </dl>
+      @if (Claim.Amount < Claim.Fee)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["ClaimBelowFee", MoneyText.Format(Claim.Fee - Claim.Amount)]</FluentMessageBar></div>
+      }
+      <p>@L["ClaimStepIntro." + _step]</p>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <TextAreaField Label="@(_step == Step.Accept ? L["TicketMessageOptional"] : _step == Step.Ask ? L["ClaimQuestion"] : L["TicketRefuseReason"])"
+                     @bind-Value="_message" MaxLength="4000" Required="@(_step != Step.Accept)" Id="claim-message"
+                     Error="@((_step != Step.Accept ? ProblemText.Required(_tried, _message, L) : null) ?? ProblemText.ForField(_problem, "message", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _step = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DecideAsync" Loading="_busy" Disabled="_busy">@Title</FluentButton>
+    </Actions>
+  </ModalDialog>
+}
+
+@code {
+    private enum Step
+    {
+        Accept,
+        Ask,
+        Reject,
+    }
+
+    private Step? _step;
+    private string? _message;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public SubscriptionClaimItem Claim { get; set; } = default!;
+
+    /// <summary>Called with the claim as decided.</summary>
+    [Parameter] public EventCallback<SubscriptionClaimItem> OnDecided { get; set; }
+
+    private string Title => _step switch { Step.Accept => L["AcceptClaim"], Step.Ask => L["AskClaimInformation"], _ => L["RejectClaim"] };
+
+    private void Open(Step step) => (_step, _message, _tried, _problem) = (step, null, false, null);
+
+    private async Task DecideAsync()
+    {
+        _tried = true;
+        if (_busy || _step is not { } step || (step != Step.Accept && string.IsNullOrWhiteSpace(_message)))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var request = new SubscriptionClaimDecisionRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim());
+        var result = step switch
+        {
+            Step.Accept => await Api.AcceptClaimAsync(Claim.Id, request),
+            Step.Ask => await Api.RequestClaimInformationAsync(Claim.Id, request),
+            _ => await Api.RejectClaimAsync(Claim.Id, request),
+        };
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } decided)
+        {
+            _step = null;
+            await OnDecided.InvokeAsync(decided);
+        }
+    }
+}

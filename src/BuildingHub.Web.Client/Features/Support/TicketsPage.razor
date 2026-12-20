@@ -20,7 +20,7 @@
   <p>@L["SupportIntro"]</p>
   <div class="toolbar">
     <div class="grow"><ChoiceField TValue="string" Label="@L["Status"]" Value="_state" ValueChanged="StateChangedAsync" Items="States" Text="@(s => L["TicketFilter." + s].Value)" /></div>
-    @if (Session.CanChange(Role.Manager))
+    @if (Session.CanChangeWhenUnpaid(Role.Manager))
     {
       <FluentAnchorButton Href="@Session.Href("support/new")" Appearance="ButtonAppearance.Primary">@L["NewTicket"]</FluentAnchorButton>
     }

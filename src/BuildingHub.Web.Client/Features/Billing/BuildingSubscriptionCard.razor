@@ -1,0 +1,153 @@
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* One building's subscription for the administrator (R-0026 FR-2, FR-3, FR-5, FR-6), from prototypes/m1t/billing.html
+   and buildings.html: where it stands; whether it follows the installation, must subscribe or is free; the trial's
+   last day, which may be extended; and its claims and periods, an open claim decided here as on the billing page.
+   Each change is audited in the building's chain. *@
+<section class="card" aria-labelledby="building-subscription">
+  <h2 id="building-subscription" class="dialog-title">@L["NavSubscription"]</h2>
+  @if (_message is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_subscription is { } subscription)
+    {
+      <SubscriptionStatusFacts Status="subscription.Status" ActiveApartments="subscription.ActiveApartments" />
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="row">
+        <div>
+          <ChoiceField TValue="string" Label="@L["SubscriptionRequirement"]" @bind-Value="_requirement" Items="Requirements" Id="building-requirement"
+                       Text="@(r => L["SubscriptionRequirement." + r].Value)" />
+          <FluentButton Disabled="_busy" OnClick="SaveRequirementAsync">@L["Save"]</FluentButton>
+        </div>
+        <div>
+          <DateField Label="@L["TrialEndsOn"]" @bind-Value="_trialEndsOn" InputId="building-trial" Hint="@L["TrialEndHint"]"
+                     Error="@(ProblemText.Required(_trialTried, _trialEndsOn, L) ?? ProblemText.ForField(_problem, "trialEndsOn", L))" />
+          <FluentButton Disabled="_busy" OnClick="SaveTrialAsync">@L["SetTrialEnd"]</FluentButton>
+        </div>
+      </div>
+
+      @if (subscription.Claims.Count > 0)
+      {
+        <h3 class="dialog-title">@L["SubscriptionPayments"]</h3>
+        <table class="data responsive">
+          <thead>
+            <tr>
+              <th scope="col">@L["SubscriptionPeriod"]</th>
+              <th scope="col">@L["RegisteredOn"]</th>
+              <th scope="col" class="num">@L["ClaimAmount"]</th>
+              <th scope="col">@L["Status"]</th>
+              <th scope="col">@L["Covers"]</th>
+              <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var claim in subscription.Claims)
+            {
+              var period = subscription.Periods.FirstOrDefault(p => p.Id == claim.PeriodId);
+              <tr>
+                <td data-label="@L["SubscriptionPeriod"]">@L["PeriodKind." + claim.Kind]</td>
+                <td data-label="@L["RegisteredOn"]">@DateText.Format(claim.RegisteredOn)</td>
+                <td data-label="@L["ClaimAmount"]" class="num">@MoneyText.Format(claim.Amount)</td>
+                <td data-label="@L["Status"]"><ClaimStateBadge State="claim.State" /></td>
+                <td data-label="@L["Covers"]">@(period is null ? DateText.Missing : L["DateRange", DateText.Format(period.StartsOn), DateText.Format(period.EndsOn)])</td>
+                <td class="row-actions">
+                  <a href="@($"platform/tickets/{claim.TicketId}")">@L["TicketNumberLink", claim.TicketId]</a>
+                  <ClaimDecision Claim="claim" OnDecided="ClaimDecidedAsync" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  </LoadView>
+</section>
+
+@code {
+    private const string Follow = "follow";
+    private const string Required = "required";
+    private const string Free = "free";
+
+    private static readonly string[] Requirements = [Follow, Required, Free];
+
+    private BuildingSubscriptionResponse? _subscription;
+    private string? _requirement = Follow;
+    private DateOnly? _trialEndsOn;
+    private string? _message;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _trialTried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public long BuildingId { get; set; }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetBuildingSubscriptionAsync(BuildingId);
+        _loading = false;
+        _loadProblem = result.Problem;
+        if (result.Value is { } subscription)
+        {
+            Show(subscription);
+        }
+    }
+
+    private void Show(BuildingSubscriptionResponse subscription)
+    {
+        _subscription = subscription;
+        _requirement = subscription.Required switch { true => Required, false => Free, null => Follow };
+        _trialEndsOn = subscription.Status.TrialEndsOn;
+    }
+
+    private Task SaveRequirementAsync() =>
+        RunAsync(() => Api.SetSubscriptionRequirementAsync(BuildingId, new SetSubscriptionRequirementRequest(_requirement switch { Required => true, Free => false, _ => null })), L["SubscriptionRequirementSaved"]);
+
+    private async Task SaveTrialAsync()
+    {
+        _trialTried = true;
+        if (_trialEndsOn is not { } trial)
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.SetTrialEndAsync(BuildingId, new SetTrialEndRequest(trial)), L["TrialEndSaved", DateText.Format(trial)]);
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<BuildingSubscriptionResponse>>> action, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem, _message) = (true, null, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } subscription)
+        {
+            Show(subscription);
+            (_message, _trialTried) = (done, false);
+        }
+    }
+
+    private async Task ClaimDecidedAsync(SubscriptionClaimItem claim)
+    {
+        _message = L["ClaimDecided." + claim.State, claim.BuildingName];
+        await LoadAsync();
+    }
+}
