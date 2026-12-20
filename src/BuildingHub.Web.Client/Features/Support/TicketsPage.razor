@@ -1,0 +1,103 @@
+@page "/{Building}/support"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The building's tickets for its active manager (R-0024 FR-1, FR-2, FR-7), from prototypes/m1t/tickets.html, the
+   list: the newest activity first, unread ones marked. All tickets are listed by default, so that a decision that
+   resolved a ticket is seen where the menu's count points. Tickets stay open while the subscription is unpaid
+   (R-0026 AC-2). *@
+<PageTitle>@L["NavSupport"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <h1>@L["NavSupport"]</h1>
+  <p>@L["SupportIntro"]</p>
+  <div class="toolbar">
+    <div class="grow"><ChoiceField TValue="string" Label="@L["Status"]" Value="_state" ValueChanged="StateChangedAsync" Items="States" Text="@(s => L["TicketFilter." + s].Value)" /></div>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentAnchorButton Href="@Session.Href("support/new")" Appearance="ButtonAppearance.Primary">@L["NewTicket"]</FluentAnchorButton>
+    }
+  </div>
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Total == 0)">
+    <Empty><div class="card"><p>@(_state switch { All => L["NoTicketsYet"], Active => L["NoOpenTickets"], _ => L["NoTickets"] })</p></div></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["TicketNumber"]</th>
+            <th scope="col">@L["TicketSubject"]</th>
+            <th scope="col">@L["TicketCategoryLabel"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col">@L["LastActivity"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var ticket in _list!.Items)
+          {
+            <tr class="@(ticket.Unread ? "unread" : null)">
+              <td data-label="@L["TicketNumber"]">@ticket.Id</td>
+              <td data-label="@L["TicketSubject"]">
+                <a href="@Session.Href($"support/{ticket.Id}")"><bdi>@ticket.Subject</bdi></a>
+                @if (ticket.Unread)
+                {
+                  @(" ")<span class="badge brand">@L["Unread"]</span>
+                }
+              </td>
+              <td data-label="@L["TicketCategoryLabel"]">@L["TicketCategory." + ticket.Category]</td>
+              <td data-label="@L["Status"]"><TicketStateBadge State="ticket.State" /></td>
+              <td data-label="@L["LastActivity"]">@DateText.Format(ticket.LastActivityAt, Session.Building?.TimeZone)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const string Active = "active";
+    private const string All = "all";
+
+    private static readonly string[] States = [All, Active, nameof(TicketState.Resolved), nameof(TicketState.Closed)];
+
+    private PagedList<TicketSummary>? _list;
+    private string _state = All;
+    private int _page = 1;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListTicketsAsync(_state == All ? null : _state, _page, PageSize);
+        _loading = false;
+        _list = result.Value;
+        _loadProblem = result.Problem;
+    }
+
+    private async Task StateChangedAsync(string? state)
+    {
+        (_state, _page) = (state ?? All, 1);
+        await LoadAsync();
+    }
+
+    private async Task PageChangedAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+}

@@ -12,23 +12,23 @@ public sealed class MenuTests
 
     [Fact]
     public void The_administrator_manages_the_platform() =>
-        Assert.Equal(["platform/buildings", "users", "users/merges", "platform/settings", "account"], Links(null, Role.Administrator));
+        Assert.Equal(["platform/buildings", "platform/tickets", "platform/feedback", "users", "users/merges", "platform/settings", "account"], Links(null, Role.Administrator));
 
     [Fact]
     public void The_administrator_reads_the_building_entered_without_its_settings() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "platform/buildings", "users", "users/merges", "platform/settings", "account"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "platform/buildings", "platform/tickets", "platform/feedback", "users", "users/merges", "platform/settings", "account"],
             Links(Route, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "sample-tower/settings", "account", "account/invitations"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "sample-tower/settings", "sample-tower/support", "account", "account/invitations", "account/feedback"],
             Links(Route, Role.Manager));
 
     [Fact]
     public void The_auditor_reads_but_has_no_settings() =>
-        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "account", "account/invitations"], Links(Route, Role.Auditor));
+        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/apartments", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
 
     [Fact]
     public void An_administrator_who_is_also_manager_sees_both()
@@ -43,13 +43,13 @@ public sealed class MenuTests
     [Fact]
     public void Owners_and_residents_see_their_home_first()
     {
-        Assert.Equal(["sample-tower/my-home", "account", "account/invitations"], Links(Route, Role.Resident));
+        Assert.Equal(["sample-tower/my-home", "account", "account/invitations", "account/feedback"], Links(Route, Role.Resident));
         Assert.Equal("sample-tower/my-home", Menu.Home([Role.Owner], Route));
     }
 
     [Fact]
-    public void Building_links_need_a_building() => Assert.Equal(["account", "account/invitations"], Links(null, Role.Manager));
+    public void Building_links_need_a_building() => Assert.Equal(["account", "account/invitations", "account/feedback"], Links(null, Role.Manager));
 
     [Fact]
-    public void A_user_without_roles_has_only_their_account_and_invitations() => Assert.Equal(["account", "account/invitations"], Links(Route));
+    public void A_user_without_roles_has_only_their_account_invitations_and_feedback() => Assert.Equal(["account", "account/invitations", "account/feedback"], Links(Route));
 }

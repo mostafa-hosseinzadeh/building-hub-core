@@ -1,0 +1,180 @@
+@page "/platform/tickets/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject SupportCounts Counts
+
+@* One ticket on the administrator's desk (R-0024 FR-2 to FR-4, AC-1), from prototypes/m1t/admin-tickets.html: the
+   thread, an answer, resolving it, and on a typed ticket the decision taken in the ticket. Approving a route change
+   changes the route, keeps the old one redirecting and resolves the ticket (AC-1); approving a manual verification
+   creates the verified person and account, with the message saying how the number was checked as the audited reason
+   (ADR 0021 point 2). A refusal needs a message. Each step is audited in the building's chain and told to its
+   managers. Opening the page marks it read. *@
+<PageTitle>@(_details is { } d ? L["TicketTitle", d.Ticket.Id, d.Ticket.Subject] : L["NavTicketDesk"])</PageTitle>
+<RequireRole Roles="[Role.Administrator]">
+  <p><a href="platform/tickets">@L["AllTickets"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Ticket: var ticket } details)
+    {
+      <h1>@L["TicketHeading", ticket.Id] <bdi>@ticket.Subject</bdi></h1>
+      @if (_done is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+      }
+      <TicketView Details="details" Administrator="true" />
+
+      @if (Active)
+      {
+        @if (Decidable)
+        {
+          <section class="card" aria-labelledby="ticket-decision">
+            <h2 id="ticket-decision" class="dialog-title">@L["TicketDecisionTitle"]</h2>
+            <p>@L["TicketDecisionIntro." + ticket.Category]</p>
+            <div class="actions" style="justify-content: start">
+              <FluentButton Appearance="ButtonAppearance.Primary" Disabled="@(_busy || !CanApprove)" OnClick="() => OpenDecision(TicketDecision.Approved)">@L["TicketApprove." + ticket.Category]</FluentButton>
+              <FluentButton Disabled="_busy" OnClick="() => OpenDecision(TicketDecision.Refused)">@L["TicketRefuse"]</FluentButton>
+            </div>
+          </section>
+        }
+
+        <section class="card" aria-labelledby="ticket-answer">
+          <h2 id="ticket-answer" class="dialog-title">@L["TicketAnswer"]</h2>
+          @if (!ProblemText.IsFieldsOnly(_problem))
+          {
+            <ProblemBar Problem="_problem" />
+          }
+          <TextAreaField Label="@L["TicketMessage"]" @bind-Value="_message" MaxLength="4000" Id="ticket-answer-text"
+                         Hint="@L["TicketResolveHint"]" Error="@(ProblemText.Required(_tried, _message, L) ?? ProblemText.ForField(_problem, "message", L))" />
+          <div class="actions">
+            <FluentButton Disabled="_busy" OnClick="ResolveAsync">@L["ResolveTicket"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="AnswerAsync">@L["SendAnswer"]</FluentButton>
+          </div>
+        </section>
+      }
+
+      <ModalDialog Open="_decision is not null" Title="@DecisionTitle" OnClose="() => _decision = null" Busy="_busy">
+        <ChildContent>
+          <p>@DecisionIntro</p>
+          @if (!ProblemText.IsFieldsOnly(_dialogProblem))
+          {
+            <ProblemBar Problem="_dialogProblem" />
+          }
+          <TextAreaField Label="@DecisionLabel" @bind-Value="_decisionMessage" MaxLength="4000" Id="decision-message" Required="DecisionNeedsMessage"
+                         Error="@((DecisionNeedsMessage ? ProblemText.Required(_decisionTried, _decisionMessage, L) : null) ?? ProblemText.ForField(_dialogProblem, "message", L) ?? ProblemText.ForField(_dialogProblem, "route", L))" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _decision = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DecideAsync" Loading="_busy" Disabled="_busy">@DecisionTitle</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private TicketDetails? _details;
+    private string? _message;
+    private string? _decisionMessage;
+    private string? _done;
+    private TicketDecision? _decision;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _decisionTried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+    private ApiProblem? _dialogProblem;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool Active => _details?.Ticket.State is TicketState.Open or TicketState.WaitingForManager or TicketState.WaitingForAdministrator;
+
+    // A refused typed ticket may still be approved later, while it is open; an approved one is done (FR-3).
+    private bool Decidable => _details is { Decision: not TicketDecision.Approved, Ticket.Category: TicketCategory.RouteChange or TicketCategory.ManualVerification };
+
+    private bool CanApprove => _details is not { RouteChange.Available: false } && _details is not { ManualVerification.VerifiedPersonId: not null };
+
+    private TicketCategory Category => _details?.Ticket.Category ?? TicketCategory.Other;
+
+    private bool DecisionNeedsMessage => _decision == TicketDecision.Refused || Category == TicketCategory.ManualVerification;
+
+    private string DecisionTitle => _decision == TicketDecision.Refused ? L["TicketRefuse"] : L["TicketApprove." + Category];
+
+    private string DecisionIntro => _decision == TicketDecision.Refused ? L["TicketRefuseIntro"] : L["TicketApproveIntro." + Category];
+
+    private string DecisionLabel => _decision == TicketDecision.Refused ? L["TicketRefuseReason"]
+        : Category == TicketCategory.ManualVerification ? L["ManualVerificationHow"] : L["TicketMessageOptional"];
+
+    protected override Task OnParametersSetAsync() => Session.Has(Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetAnyTicketAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _details = result.Value ?? _details;
+        if (result.IsSuccess)
+        {
+            await Counts.RefreshAsync(force: true);
+        }
+    }
+
+    private void OpenDecision(TicketDecision decision) =>
+        (_decision, _decisionMessage, _decisionTried, _dialogProblem, _done) = (decision, null, false, null, null);
+
+    private async Task DecideAsync()
+    {
+        _decisionTried = true;
+        if (_busy || _decision is not { } decision || (DecisionNeedsMessage && string.IsNullOrWhiteSpace(_decisionMessage)))
+        {
+            return;
+        }
+
+        (_busy, _dialogProblem) = (true, null);
+        var result = await Api.DecideTicketAsync(Id, new TicketDecisionRequest(decision, string.IsNullOrWhiteSpace(_decisionMessage) ? null : _decisionMessage.Trim()));
+        _busy = false;
+        _dialogProblem = result.Problem;
+        if (result.Value is { } details)
+        {
+            (_details, _decision, _done) = (details, null, L["TicketDecided." + decision]);
+        }
+    }
+
+    private async Task AnswerAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_message))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.AnswerTicketAsync(Id, new TicketMessageRequest(_message.Trim())), L["TicketAnswerSent"]);
+    }
+
+    private Task ResolveAsync() =>
+        RunAsync(() => Api.ResolveTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim())), L["TicketResolved"]);
+
+    private async Task RunAsync(Func<Task<ApiResult<TicketDetails>>> action, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem, _done) = (true, null, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } details)
+        {
+            (_details, _message, _tried, _done) = (details, null, false, done);
+        }
+    }
+}

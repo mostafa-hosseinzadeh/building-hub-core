@@ -1,0 +1,135 @@
+@page "/{Building}/support/new"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@* A new ticket from the active manager (R-0024 FR-1, FR-3), from prototypes/m1t/tickets.html, the new ticket: a
+   category, a subject and a message. A route change asks for the new route, checked by the server against R-0023
+   FR-3; a manual verification is opened from the person's page, which names the record. Attachments wait for the
+   upload pipeline of M2; a payment claim opens its own ticket from the subscription page (R-0026). *@
+<PageTitle>@L["NewTicket"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("support")">@L["AllTickets"]</a></p>
+  <h1>@L["NewTicket"]</h1>
+  <form class="card stack" @onsubmit="OpenAsync" @onsubmit:preventDefault novalidate>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <ChoiceField TValue="TicketCategory" Label="@L["TicketCategoryLabel"]" Value="_category" ValueChanged="CategoryChanged" Items="Categories" Id="ticket-category"
+                 Text="@(c => L["TicketCategory." + c].Value)" Hint="@L["TicketCategoryHint." + _category]" Error="@ProblemText.ForField(_problem, "category", L)" />
+
+    @if (_category == TicketCategory.RouteChange)
+    {
+      <TextField Label="@L["RequestedRoute"]" @bind-Value="_route" Required="true" Ltr="true" Id="ticket-route"
+                 Hint="@L["RequestedRouteHint", Session.Route ?? string.Empty]"
+                 Error="@(ProblemText.Required(_tried, _route, L) ?? ProblemText.ForField(_problem, "route", L))" />
+    }
+
+    @if (_category == TicketCategory.ManualVerification)
+    {
+      @if (_party is { } party)
+      {
+        <dl class="facts">
+          <dt>@L["BuildingRecord"]</dt><dd>@party.DisplayName</dd>
+          <dt>@L["Mobile"]</dt><dd><span class="ltr">@(party.Mobile ?? DateText.Missing)</span></dd>
+        </dl>
+        @if (ProblemText.ForField(_problem, "partyId", L) is { } partyError)
+        {
+          <p class="error-text">@partyError</p>
+        }
+      }
+      else
+      {
+        <div class="message-block" role="status">
+          <FluentMessageBar Intent="MessageBarIntent.Info">@L["ManualVerificationFromPerson"] <a href="@Session.Href("people")">@L["NavPeople"]</a></FluentMessageBar>
+        </div>
+      }
+    }
+
+    <TextField Label="@L["TicketSubject"]" @bind-Value="_subject" Required="true" MaxLength="200" Id="ticket-subject"
+               Error="@(ProblemText.Required(_tried, _subject, L) ?? ProblemText.ForField(_problem, "subject", L))" />
+    <TextAreaField Label="@L["TicketMessage"]" @bind-Value="_message" Required="true" MaxLength="4000" Id="ticket-message"
+                   Error="@(ProblemText.Required(_tried, _message, L) ?? ProblemText.ForField(_problem, "message", L))" />
+    <p class="small muted">@L["TicketAttachmentsLater"]</p>
+    <div class="actions">
+      <FluentAnchorButton Href="@Session.Href("support")">@L["Cancel"]</FluentAnchorButton>
+      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || !CanSend)">@L["SendTicket"]</FluentButton>
+    </div>
+  </form>
+</RequireRole>
+
+@code {
+    // Subscription tickets with a payment claim open from the subscription page; a question about it opens here.
+    private static readonly TicketCategory[] Categories = Enum.GetValues<TicketCategory>();
+
+    private TicketCategory _category = TicketCategory.Bug;
+    private PartySummary? _party;
+    private string? _route;
+    private string? _subject;
+    private string? _message;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "category")] public string? CategoryQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "party")] public long? PartyQuery { get; set; }
+
+    private bool CanSend => Session.CanChange(Role.Manager) && (_category != TicketCategory.ManualVerification || _party is not null);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Enum.TryParse<TicketCategory>(CategoryQuery, ignoreCase: false, out var category) && Enum.IsDefined(category))
+        {
+            _category = category;
+        }
+
+        if (PartyQuery is { } partyId && Session.Has(Role.Manager))
+        {
+            var result = await Api.GetPersonAsync(partyId);
+            _party = result.Value;
+            _problem = result.Problem;
+            if (_party is not null && _category == TicketCategory.ManualVerification && string.IsNullOrEmpty(_subject))
+            {
+                _subject = L["ManualVerificationSubject", _party.DisplayName];
+            }
+        }
+    }
+
+    private void CategoryChanged(TicketCategory category) => (_category, _problem) = (category, null);
+
+    private async Task OpenAsync()
+    {
+        _tried = true;
+        var routeMissing = _category == TicketCategory.RouteChange && string.IsNullOrWhiteSpace(_route);
+        if (_busy || !CanSend || string.IsNullOrWhiteSpace(_subject) || string.IsNullOrWhiteSpace(_message) || routeMissing)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.OpenTicketAsync(new OpenTicketRequest(
+            _category,
+            _subject.Trim(),
+            _message.Trim(),
+            _category == TicketCategory.RouteChange ? _route!.Trim().ToLowerInvariant() : null,
+            _category == TicketCategory.ManualVerification ? _party?.Id : null));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } ticket)
+        {
+            Navigation.NavigateTo(Session.Href($"support/{ticket.Ticket.Id}"));
+        }
+    }
+}

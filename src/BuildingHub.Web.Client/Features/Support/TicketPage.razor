@@ -1,0 +1,138 @@
+@page "/{Building}/support/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject SupportCounts Counts
+@inject BrowserPage Browser
+
+@* One ticket for the active manager (R-0024 FR-2, FR-7), from prototypes/m1t/tickets.html, the ticket: the thread,
+   a reply while it is open, closing it, and reopening it within 14 days of its end with an optional message. Opening
+   the page marks it read. *@
+<PageTitle>@(_details is { } d ? L["TicketTitle", d.Ticket.Id, d.Ticket.Subject] : L["NavSupport"])</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("support")">@L["AllTickets"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Ticket: var ticket } details)
+    {
+      <h1>@L["TicketHeading", ticket.Id] <bdi>@ticket.Subject</bdi></h1>
+      @if (_done is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+      }
+      <TicketView Details="details" TimeZone="@Session.Building?.TimeZone" />
+
+      @if (Session.CanChange(Role.Manager))
+      {
+        <section class="card" aria-labelledby="ticket-answer">
+          <h2 id="ticket-answer" class="dialog-title">@(Active ? L["TicketReply"] : L["TicketReopen"])</h2>
+          @if (!ProblemText.IsFieldsOnly(_problem))
+          {
+            <ProblemBar Problem="_problem" />
+          }
+          @if (Active || details.CanReopen)
+          {
+            <TextAreaField Label="@(Active ? L["TicketMessage"] : L["TicketReopenMessage"])" @bind-Value="_message" MaxLength="4000" Id="ticket-reply"
+                           Error="@((Active ? ProblemText.Required(_tried, _message, L) : null) ?? ProblemText.ForField(_problem, "message", L))" />
+          }
+          else
+          {
+            <p class="muted">@L["TicketCannotReopen"]</p>
+          }
+          <div class="actions">
+            @if (ticket.State != TicketState.Closed)
+            {
+              <FluentButton Disabled="_busy" OnClick="CloseAsync">@L["CloseTicket"]</FluentButton>
+            }
+            @if (Active)
+            {
+              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="ReplyAsync">@L["SendReply"]</FluentButton>
+            }
+            else if (details.CanReopen)
+            {
+              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="ReopenAsync">@L["ReopenTicket"]</FluentButton>
+            }
+          </div>
+        </section>
+      }
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private TicketDetails? _details;
+    private string? _message;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool Active => _details?.Ticket.State is TicketState.Open or TicketState.WaitingForManager or TicketState.WaitingForAdministrator;
+
+    protected override Task OnParametersSetAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetTicketAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _details = result.Value ?? _details;
+        if (result.IsSuccess)
+        {
+            await Counts.RefreshAsync(force: true);
+        }
+    }
+
+    private async Task ReplyAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_message))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.ReplyToTicketAsync(Id, new TicketMessageRequest(_message.Trim())), L["TicketReplySent"]);
+    }
+
+    private Task ReopenAsync() =>
+        RunAsync(() => Api.ReopenTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim())), L["TicketReopened"]);
+
+    private async Task CloseAsync()
+    {
+        if (_busy || !await Browser.ConfirmAsync(L["ConfirmCloseTicket"]))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.CloseTicketAsync(Id), L["TicketClosed"]);
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<TicketDetails>>> action, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem, _done) = (true, null, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } details)
+        {
+            (_details, _message, _tried, _done) = (details, null, false, done);
+        }
+    }
+}

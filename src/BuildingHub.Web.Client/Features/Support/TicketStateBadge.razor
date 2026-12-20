@@ -1,0 +1,25 @@
+@using BuildingHub.Contracts.Support
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A ticket's state (R-0024 FR-2). The side the ticket waits for sees it marked: "waiting for you". *@
+<span class="badge @Css">@Text</span>
+
+@code {
+    [Parameter, EditorRequired] public TicketState State { get; set; }
+
+    /// <summary>True on the administrator's pages, where "waiting for the administrator" is "waiting for you".</summary>
+    [Parameter] public bool Administrator { get; set; }
+
+    private bool WaitsForReader => State == (Administrator ? TicketState.WaitingForAdministrator : TicketState.WaitingForManager)
+        || (Administrator && State == TicketState.Open);
+
+    private string Text => WaitsForReader ? L["TicketWaitingForYou"] : L["TicketState." + State];
+
+    private string? Css => WaitsForReader ? "off" : State switch
+    {
+        TicketState.Resolved => "ok",
+        TicketState.Open or TicketState.WaitingForAdministrator or TicketState.WaitingForManager => "brand",
+        _ => null,
+    };
+}

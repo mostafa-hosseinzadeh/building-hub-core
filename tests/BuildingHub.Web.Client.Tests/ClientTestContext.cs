@@ -33,6 +33,8 @@ public abstract class ClientTestContext : BunitContext
         Services.AddSingleton<ApiClient>();
         Services.AddSingleton<SessionState>();
         Services.AddSingleton<BrowserPage>();
+        Services.AddSingleton(TimeProvider.System);
+        Services.AddSingleton<SupportCounts>();
     }
 
     protected FakeApi Api { get; } = new();

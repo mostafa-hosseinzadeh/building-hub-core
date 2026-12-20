@@ -20,6 +20,8 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.H
 builder.Services.AddScoped<ApiClient>();
 builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<BrowserPage>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<SupportCounts>();
 
 var host = builder.Build();
 
