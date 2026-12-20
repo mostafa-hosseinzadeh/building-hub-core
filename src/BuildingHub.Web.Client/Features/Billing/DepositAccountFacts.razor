@@ -1,0 +1,25 @@
+@using BuildingHub.Contracts.Billing
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The operator's account that the manager pays the subscription into (R-0026 FR-4; owner's decision, 2026-12-20), from
+   prototypes/m1t/subscription.html. The IBAN is shown in groups of four, as banks print it, and kept left to right. *@
+@if (Account is { } account)
+{
+  <dl class="facts">
+    <dt>@L["DepositIban"]</dt><dd><span class="ltr">@Group(account.Iban)</span></dd>
+    <dt>@L["DepositAccountHolder"]</dt><dd><bdi>@account.Holder</bdi></dd>
+  </dl>
+}
+else
+{
+  <p class="small muted">@L["NoDepositAccount"]</p>
+}
+
+@code {
+    [Parameter] public DepositAccountItem? Account { get; set; }
+
+    /// <summary>The IBAN in groups of four characters.</summary>
+    public static string Group(string iban) =>
+        string.Join(' ', Enumerable.Range(0, (iban.Length + 3) / 4).Select(i => iban.Substring(i * 4, Math.Min(4, iban.Length - (i * 4)))));
+}

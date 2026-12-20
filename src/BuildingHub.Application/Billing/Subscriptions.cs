@@ -63,7 +63,8 @@ public sealed class Subscriptions(
             apartments,
             offers,
             claims,
-            periods);
+            periods,
+            Deposit(settings));
     }
 
     /// <summary>Registers the manager's claim with its ticket (FR-4). The fee comes from the price in effect on the
@@ -106,7 +107,8 @@ public sealed class Subscriptions(
             async token =>
             {
                 var settings = await db.BillingSettings.SingleAsync(token);
-                var updated = settings.Update(input.SubscriptionRequired, input.TrialDays, input.GraceDays, input.FreeBelowApartments);
+                var updated = settings.Update(
+                    input.SubscriptionRequired, input.TrialDays, input.GraceDays, input.FreeBelowApartments, input.DepositIban, input.DepositAccountHolder);
                 if (!updated.IsSuccess)
                 {
                     return Result.Failure<BillingSettingsResponse>(updated.Errors);
@@ -118,6 +120,8 @@ public sealed class Subscriptions(
                     settings.TrialDays,
                     settings.GraceDays,
                     settings.FreeBelowApartments,
+                    settings.DepositIban,
+                    settings.DepositAccountHolder,
                 });
                 await db.SaveAsync(token);
                 return await DescribeAsync(settings, token);
@@ -613,8 +617,12 @@ public sealed class Subscriptions(
             settings.FreeBelowApartments,
             (Contracts.Billing.MonthBasis)(int)settings.MonthBasis,
             [.. current.Values.OrderBy(p => p.Kind).Select(PriceItem)],
-            [.. upcoming.Select(PriceItem)]);
+            [.. upcoming.Select(PriceItem)],
+            Deposit(settings));
     }
+
+    private static DepositAccountItem? Deposit(BillingSettings settings) =>
+        settings is { DepositIban: { } iban, DepositAccountHolder: { } holder } ? new DepositAccountItem(iban, holder) : null;
 
     private static SubscriptionPriceItem PriceItem(SubscriptionPrice price) =>
         new((Contracts.Billing.PeriodKind)(int)price.Kind, price.PricePerApartmentMonth.Rials, price.Offered, price.EffectiveFrom);

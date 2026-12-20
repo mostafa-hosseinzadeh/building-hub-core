@@ -355,6 +355,15 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long?>("CreatedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("DepositAccountHolder")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DepositIban")
+                        .HasMaxLength(26)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(26)");
+
                     b.Property<int?>("FreeBelowApartments")
                         .HasColumnType("integer");
 
@@ -395,6 +404,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("BillingSettings", "Billing", t =>
                         {
+                            t.HasCheckConstraint("CK_BillingSettings_DepositAccount", "(\"DepositIban\" IS NULL AND \"DepositAccountHolder\" IS NULL) OR (\"DepositIban\" IS NOT NULL AND \"DepositAccountHolder\" IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_BillingSettings_FreeBelowApartments", "\"FreeBelowApartments\" IS NULL OR \"FreeBelowApartments\" BETWEEN 1 AND 100000");
 
                             t.HasCheckConstraint("CK_BillingSettings_GraceDays", "\"GraceDays\" BETWEEN 0 AND 90");

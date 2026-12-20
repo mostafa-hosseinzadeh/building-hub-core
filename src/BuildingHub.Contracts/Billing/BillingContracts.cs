@@ -87,7 +87,11 @@ public sealed record SubscriptionResponse(
     int ActiveApartments,
     IReadOnlyList<SubscriptionOffer> Offers,
     IReadOnlyList<SubscriptionClaimItem> Claims,
-    IReadOnlyList<SubscriptionPeriodItem> Periods);
+    IReadOnlyList<SubscriptionPeriodItem> Periods,
+    DepositAccountItem? DepositAccount);
+
+/// <summary>The operator's account that managers pay the subscription into: <c>Iban</c> as <c>IR</c> and 24 digits.</summary>
+public sealed record DepositAccountItem(string Iban, string Holder);
 
 /// <summary>The manager's claim (R-0026 FR-4): <c>Amount</c> in whole rials as paid, <c>Reference</c> the bank's
 /// tracking number or a description of the payment. The receipt image comes with milestone M2.</summary>
@@ -109,10 +113,13 @@ public sealed record BillingSettingsResponse(
     int? FreeBelowApartments,
     MonthBasis MonthBasis,
     IReadOnlyList<SubscriptionPriceItem> Prices,
-    IReadOnlyList<SubscriptionPriceItem> UpcomingPrices);
+    IReadOnlyList<SubscriptionPriceItem> UpcomingPrices,
+    DepositAccountItem? DepositAccount);
 
-/// <summary><c>FreeBelowApartments</c> null turns the free limit off.</summary>
-public sealed record UpdateBillingSettingsRequest(bool SubscriptionRequired, int TrialDays, int GraceDays, int? FreeBelowApartments);
+/// <summary><c>FreeBelowApartments</c> null turns the free limit off. <c>DepositIban</c> and
+/// <c>DepositAccountHolder</c> are set together, or both left empty to show managers no account.</summary>
+public sealed record UpdateBillingSettingsRequest(
+    bool SubscriptionRequired, int TrialDays, int GraceDays, int? FreeBelowApartments, string? DepositIban, string? DepositAccountHolder);
 
 /// <summary>A new price for one period kind; it applies to periods that start from tomorrow on (R-0026 FR-1).</summary>
 public sealed record SetSubscriptionPriceRequest(PeriodKind Kind, long PricePerApartmentMonth, bool Offered);

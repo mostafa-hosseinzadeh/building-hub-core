@@ -66,6 +66,8 @@
               </tbody>
             </table>
             <p class="small muted">@L["SubscriptionFeeRule"]</p>
+            <h3 class="dialog-title">@L["DepositAccount"]</h3>
+            <DepositAccountFacts Account="subscription.DepositAccount" />
             @if (OpenClaim is { } open)
             {
               <p>@L["ClaimWaiting"] <a href="@Session.Href($"support/{open.TicketId}")">@L["TicketNumberLink", open.TicketId]</a></p>
@@ -141,6 +143,7 @@
           {
             <p class="small muted">@L["ClaimCovers", DateText.Format(chosen.StartsOn), DateText.Format(chosen.EndsOn)]</p>
           }
+          <DepositAccountFacts Account="_subscription?.DepositAccount" />
           <MoneyInput Label="@L["AmountPaidRials"]" @bind-Value="_amount" InputId="claim-amount" Required="true"
                       Error="@(ProblemText.Required(_tried, _amount, L) ?? ProblemText.ForField(_problem, "amount", L))" />
           <DateField Label="@L["PaidOn"]" @bind-Value="_paidOn" Required="true" Today="Today" InputId="claim-paid-on"

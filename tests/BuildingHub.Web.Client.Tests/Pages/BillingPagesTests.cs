@@ -33,7 +33,7 @@ public sealed class BillingPagesTests() : ClientTestContext("en")
         new(5, 1, "sample-tower", "Sample Tower", PeriodKind.Quarterly, 24, 100_000, 7_200_000, 7_000_000, Today, "123456789012", null, Today, DateTimeOffset.UnixEpoch, 27, state, null, null, periodId);
 
     private static SubscriptionResponse Response(params SubscriptionClaimItem[] claims) =>
-        new(Trial, MonthBasis.Jalali, 24, [Monthly, Quarterly], claims, []);
+        new(Trial, MonthBasis.Jalali, 24, [Monthly, Quarterly], claims, [], new DepositAccountItem("IR220000000000000000000001", "Sample Operator"));
 
     private static Task TypeAreaAsync(IRenderedComponent<IComponent> cut, string label, string value)
     {
@@ -72,6 +72,8 @@ public sealed class BillingPagesTests() : ClientTestContext("en")
 
         page.WaitForAssertion(() => Assert.Contains("7,200,000", page.Markup, StringComparison.Ordinal));
         Assert.Contains("Fee for 24 apartments", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("IR22 0000 0000 0000 0000 0000 01", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Sample Operator", page.Markup, StringComparison.Ordinal);
         Assert.Contains("Trial", page.Markup, StringComparison.Ordinal);
         Assert.Contains("Register a payment", page.Markup, StringComparison.Ordinal);
     }
@@ -170,7 +172,7 @@ public sealed class BillingPagesTests() : ClientTestContext("en")
     {
         await SignInAsync(1, Role.Administrator);
         Api.Json("GET platform/billing/claims", new PagedList<SubscriptionClaimItem>([Claim()], 1, 50, 1))
-           .Json("GET platform/billing/settings", new BillingSettingsResponse(true, 30, 7, null, MonthBasis.Jalali, [], []))
+           .Json("GET platform/billing/settings", new BillingSettingsResponse(true, 30, 7, null, MonthBasis.Jalali, [], [], null))
            .Json("POST platform/billing/claims/5/accept", Claim(ClaimState.Accepted, 9))
            .Json("POST platform/billing/claims/5/reject", Claim(ClaimState.Rejected));
         var page = Render<BillingPage>();
@@ -196,7 +198,7 @@ public sealed class BillingPagesTests() : ClientTestContext("en")
     {
         await SignInAsync(1, Role.Administrator);
         var settings = new BillingSettingsResponse(false, 30, 7, 6, MonthBasis.Jalali,
-            [new SubscriptionPriceItem(PeriodKind.Monthly, 100_000, true, new DateOnly(2026, 1, 1))], []);
+            [new SubscriptionPriceItem(PeriodKind.Monthly, 100_000, true, new DateOnly(2026, 1, 1))], [], null);
         Api.Json("GET platform/billing/claims", new PagedList<SubscriptionClaimItem>([], 1, 50, 0))
            .Json("GET platform/billing/settings", settings)
            .Json("POST platform/billing/settings", settings with { FreeBelowApartments = null, TrialDays = 45 })
@@ -206,10 +208,14 @@ public sealed class BillingPagesTests() : ClientTestContext("en")
 
         await TypeAsync(page, "Trial (days)", "۴۵");
         await TypeAsync(page, "Free below (active apartments)", "");
+        await TypeAsync(page, "IBAN", "IR22 0000 0000 0000 0000 0000 01");
+        await TypeAsync(page, "Account holder", "Sample Operator");
         await ClickAsync(page, "Save");
         var body = Api.Posts("platform/billing/settings").Single().Body;
         Assert.Contains("\"trialDays\":45", body, StringComparison.Ordinal);
         Assert.Contains("\"freeBelowApartments\":null", body, StringComparison.Ordinal);
+        Assert.Contains("\"depositIban\":\"IR22 0000 0000 0000 0000 0000 01\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"depositAccountHolder\":\"Sample Operator\"", body, StringComparison.Ordinal);
 
         await page.InvokeAsync(() => page.FindAll("button.link-button")[1].Click());
         await AmountAsync(page, "Price per apartment per month (rials)", "95,000");
