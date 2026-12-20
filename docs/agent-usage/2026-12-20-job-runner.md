@@ -6,7 +6,7 @@ the full gate before committing.
 
 ```text
 Usage:
-  Task: R-0022 FR-3 to FR-5, FR-7, AC-2, AC-3 / M1 step 1.7a · Pull request: (pending) · Type: feature · Size: not planned (the plan predates AGT-13) → M
+  Task: R-0022 FR-3 to FR-5, FR-7, AC-2, AC-3 / M1 step 1.7a · Pull request: #28 · Type: feature · Size: not planned (the plan predates AGT-13) → M
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5, for all of it: job runner, hosting profile, migrate-at-start, migrations on both engines, tests, live runs against a throwaway database, docs
   Size changes: step 1.7 split into 1.7a (this) and 1.7b (Windows package, guide, IIS smoke test)
