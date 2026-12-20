@@ -166,6 +166,20 @@ nav.side .group { padding: 0.75rem 1rem 0.25rem; color: var(--colorNeutralForegr
   word-break: break-all;
 }
 
+/* A message to copy and send, such as the platform bot's link (R-0023 FR-7). */
+.message-box {
+  padding: 0.75rem;
+  background: var(--colorNeutralBackground2);
+  border: 1px dashed var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
+  overflow-wrap: anywhere;
+}
+
+.message-box p { margin: 0; }
+.message-box .link-line { display: block; margin-block-start: 0.5rem; text-align: start; }
+
+.invitation-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+
 /* Tables become cards on phones: label and value on each line (prototype finding). */
 table.data { inline-size: 100%; border-collapse: collapse; background: var(--colorNeutralBackground1); }
 table.data caption { caption-side: bottom; text-align: start; padding-block-start: 0.5rem; color: var(--colorNeutralForeground3); font-size: 12px; }

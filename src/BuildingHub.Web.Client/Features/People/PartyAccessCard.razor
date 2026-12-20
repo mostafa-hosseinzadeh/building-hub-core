@@ -1,0 +1,207 @@
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Tenancy
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject BrowserPage Browser
+
+@* A person record's access to the building (R-0023 FR-7, AC-6, AC-8, AC-9; ADR 0021 point 4), from
+   prototypes/m1t/parties.html: the invitation's status; the platform bot's link for the manager to send, the same
+   for everyone and naming no one; confirming an acceptance under another name; inviting again after a decline or a
+   released number; and recording that the mobile no longer belongs to the person, which ends a link at once and keeps
+   the record and its tenures. *@
+<section class="card" aria-labelledby="access-title">
+  <h2 id="access-title" class="dialog-title">@L["Access"]</h2>
+  @if (_message is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+  }
+  <ProblemBar Problem="_problem" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_invitation is { } invitation)
+    {
+      <p><span class="badge @Css(invitation.Status)">@L["InvitationStatus." + invitation.Status]</span></p>
+      @switch (invitation.Status)
+      {
+        case PartyInvitationStatus.NotInvitable:
+          <p class="muted">@(Person.Mobile is null ? L["AccessNoMobile"] : L["AccessNoRole"])</p>
+          break;
+        case PartyInvitationStatus.Open:
+          <p>@L["AccessOpen"]</p>
+          @if (CanEdit && invitation.BotLink is not null)
+          {
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _botOpen = true">@L["BotLinkButton"]</FluentButton>
+          }
+          else if (CanEdit)
+          {
+            <p class="small muted">@L["BotNotSetUp"]</p>
+          }
+          break;
+        case PartyInvitationStatus.AwaitingConfirmation:
+          <div class="message-block" role="alert">
+            <FluentMessageBar Intent="MessageBarIntent.Warning">
+              @L["AccessAwaiting", $"{invitation.VerifiedFirstName} {invitation.VerifiedLastName}", Person.DisplayName]
+            </FluentMessageBar>
+          </div>
+          @if (CanEdit)
+          {
+            <div class="actions" style="justify-content: start">
+              <FluentButton Appearance="ButtonAppearance.Primary" Disabled="_busy" OnClick="ConfirmAsync">@L["ConfirmLink"]</FluentButton>
+              <FluentButton Disabled="_busy" OnClick="OpenRelease">@L["AnotherPerson"]</FluentButton>
+            </div>
+          }
+          break;
+        case PartyInvitationStatus.Declined:
+        case PartyInvitationStatus.Removed:
+          <p>@L["Access" + invitation.Status]</p>
+          @if (CanEdit)
+          {
+            <FluentButton Disabled="_busy" OnClick="InviteAgainAsync">@L["InviteAgain"]</FluentButton>
+          }
+          break;
+        case PartyInvitationStatus.Linked:
+          <p>@L["AccessLinked"]</p>
+          break;
+      }
+      @if (CanEdit && invitation.Status is PartyInvitationStatus.Open or PartyInvitationStatus.Linked)
+      {
+        <div class="actions" style="justify-content: start">
+          <FluentButton Disabled="_busy" OnClick="OpenRelease">@L["ReleaseNumber"]</FluentButton>
+        </div>
+      }
+
+      <ModalDialog Open="_botOpen" Title="@L["BotLinkTitle", Person.DisplayName]" OnClose="() => _botOpen = false">
+        <ChildContent>
+          <p>@L["BotLinkIntro"]</p>
+          <div class="message-box" id="bot-message">
+            <p>@L["BotLinkMessage", Session.BuildingSession?.Name ?? ""]</p>
+            <p class="ltr link-line">@invitation.BotLink</p>
+          </div>
+          <p class="small muted">@L["BotLinkNote"]</p>
+          @if (_copied)
+          {
+            <p class="small" role="status">@L["Copied"]</p>
+          }
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => CopyAsync(invitation)">@L["Copy"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _botOpen = false">@L["Close"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+
+      <ModalDialog Open="_releaseOpen" Title="@L["ReleaseNumberTitle"]" OnClose="() => _releaseOpen = false" Busy="_busy">
+        <ChildContent>
+          <ul>
+            <li>@L["ReleaseNumberPoint1"]</li>
+            <li>@L["ReleaseNumberPoint2"]</li>
+            <li>@L["ReleaseNumberPoint3"]</li>
+          </ul>
+          <ProblemBar Problem="_dialogProblem" />
+          <TextField Label="@L["NewMobileOptional"]" @bind-Value="_newMobile" Ltr="true" Type="TextInputType.Telephone" Id="release-mobile"
+                     Hint="@L["NewMobileHint"]" Error="@ProblemText.ForField(_dialogProblem, "newMobile", L)" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _releaseOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReleaseAsync" Loading="_busy" Disabled="_busy">@L["Record"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+    }
+  </LoadView>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PartySummary Person { get; set; } = default!;
+
+    /// <summary>The record changed (a released number takes the new mobile): the page reads it again.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private PartyInvitationResponse? _invitation;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _botOpen;
+    private bool _releaseOpen;
+    private bool _copied;
+    private string? _newMobile;
+    private string? _message;
+    private long _loadedFor;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+    private ApiProblem? _dialogProblem;
+
+    private bool CanEdit => Session.CanChange(BuildingHub.Contracts.Access.Role.Manager);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedFor != Person.Id)
+        {
+            _loadedFor = Person.Id;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetPartyInvitationAsync(Person.Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _invitation = result.Value ?? _invitation;
+    }
+
+    private static string? Css(PartyInvitationStatus status) => status switch
+    {
+        PartyInvitationStatus.Linked => "ok",
+        PartyInvitationStatus.AwaitingConfirmation => "off",
+        PartyInvitationStatus.Open => "brand",
+        _ => null,
+    };
+
+    /// <summary>The message as the manager sends it: the text, then the link.</summary>
+    private string BotMessage(PartyInvitationResponse invitation) =>
+        $"{L["BotLinkMessage", Session.BuildingSession?.Name ?? ""]} {invitation.BotLink}";
+
+    private async Task CopyAsync(PartyInvitationResponse invitation) => _copied = await Browser.CopyAsync(BotMessage(invitation));
+
+    private void OpenRelease() => (_newMobile, _dialogProblem, _message, _releaseOpen) = (null, null, null, true);
+
+    private Task ConfirmAsync() => RunAsync(() => Api.ConfirmLinkAsync(Person.Id), L["LinkConfirmed"]);
+
+    private Task InviteAgainAsync() => RunAsync(() => Api.InviteAgainAsync(Person.Id), L["InvitedAgain"]);
+
+    private async Task ReleaseAsync()
+    {
+        var mobile = string.IsNullOrWhiteSpace(_newMobile) ? null : _newMobile.Trim();
+        await RunAsync(() => Api.ReleaseNumberAsync(Person.Id, new ReleaseNumberRequest(mobile)), L["NumberReleased"], dialog: true);
+        _releaseOpen &= _dialogProblem is not null;
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<PartyInvitationResponse>>> action, string done, bool dialog = false)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _message, _problem, _dialogProblem) = (true, null, null, null);
+        var result = await action();
+        _busy = false;
+        if (dialog)
+        {
+            _dialogProblem = result.Problem;
+        }
+        else
+        {
+            _problem = result.Problem;
+        }
+
+        if (result.Value is { } invitation)
+        {
+            (_invitation, _message) = (invitation, done);
+            await Changed.InvokeAsync();
+        }
+    }
+}

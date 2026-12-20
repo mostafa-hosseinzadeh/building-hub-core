@@ -334,7 +334,7 @@
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="UserName" xml:space="preserve"><value>User name</value></data>
   <data name="UserAccount" xml:space="preserve"><value>User account</value></data>
-  <data name="MobilePhoneOptional" xml:space="preserve"><value>Mobile phone (optional; needed for an account)</value></data>
+  <data name="MobilePhoneOptional" xml:space="preserve"><value>Mobile (optional; needed for an invitation)</value></data>
   <data name="PersonPhoneHint" xml:space="preserve"><value>The mobile is not verified. When the person verifies it in the platform bot, they can accept the building's invitation.</value></data>
   <data name="AllPeople" xml:space="preserve"><value>All people</value></data>
   <data name="Details" xml:space="preserve"><value>Details</value></data>
@@ -477,8 +477,8 @@
   <data name="LegalIdOptional" xml:space="preserve"><value>National ID (optional)</value></data>
   <data name="Mobile" xml:space="preserve"><value>Mobile</value></data>
   <data name="Invitation" xml:space="preserve"><value>Invitation</value></data>
-  <data name="PartyLinked" xml:space="preserve"><value>Accepted</value></data>
-  <data name="PartyNotLinked" xml:space="preserve"><value>Not accepted</value></data>
+  <data name="PartyLinked" xml:space="preserve"><value>Linked</value></data>
+  <data name="PartyNotLinked" xml:space="preserve"><value>Invitation open</value></data>
   <data name="SameNationalCode" xml:space="preserve"><value>Other records of this building have the same national code: {0}. Check whether they are the same person.</value></data>
   <data name="MobileVerified" xml:space="preserve"><value>(verified)</value></data>
   <data name="MobileNotVerified" xml:space="preserve"><value>(not verified)</value></data>
@@ -589,7 +589,7 @@
   <data name="BotConnected" xml:space="preserve"><value>Connected</value></data>
   <data name="BotConnectedAt" xml:space="preserve"><value>since {0}</value></data>
   <data name="BotNotConnected" xml:space="preserve"><value>Not connected</value></data>
-  <data name="BotNotSetUp" xml:space="preserve"><value>Not set up</value></data>
+  <data name="BotNotSetUp" xml:space="preserve"><value>The platform bot is not set up yet, so there is no link to send.</value></data>
   <data name="BotUserName" xml:space="preserve"><value>Bot</value></data>
   <data name="BotDelivery" xml:space="preserve"><value>Updates</value></data>
   <data name="BotDelivery.Webhook" xml:space="preserve"><value>Webhook</value></data>
@@ -669,4 +669,73 @@
   <data name="ReadOnlyPeriodChanged" xml:space="preserve"><value>The read-only period is changed.</value></data>
   <data name="BuildingSuspendedBanner" xml:space="preserve"><value>This building is suspended: it is read-only until {0}, and after that its members cannot enter it until the administrator reactivates it.</value></data>
   <data name="SuspensionReasonText" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="InvitationsTitle" xml:space="preserve"><value>Invitations</value></data>
+  <data name="InvitationsIntro" xml:space="preserve"><value>Buildings that recorded your verified mobile invite you here. Accept only the ones that are yours.</value></data>
+  <data name="InvitationsEmpty" xml:space="preserve"><value>You have no open invitations.</value></data>
+  <data name="InvitationRoles" xml:space="preserve"><value>Roles: {0}</value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="InvitationRecordedName" xml:space="preserve"><value>Recorded as: {0}</value></data>
+  <data name="InvitationAwaiting" xml:space="preserve"><value>Accepted; waiting for the building's manager</value></data>
+  <data name="AcceptInvitation" xml:space="preserve"><value>Accept</value></data>
+  <data name="DeclineInvitation" xml:space="preserve"><value>Decline</value></data>
+  <data name="InvitationsNotYou" xml:space="preserve"><value>If an invitation is not meant for you, decline it: the building's manager then knows the number is not right.</value></data>
+  <data name="InvitationAcceptedAwaiting" xml:space="preserve"><value>You accepted the invitation of {0} under a name the building did not record, so its manager confirms first. You will see the building once they do.</value></data>
+  <data name="ConfirmDeclineInvitation" xml:space="preserve"><value>Decline the invitation of {0}?</value></data>
+  <data name="InvitationDeclined" xml:space="preserve"><value>You declined the invitation of {0}.</value></data>
+  <data name="InvitationsWaiting" xml:space="preserve"><value>You have {0} open invitations.</value></data>
+  <data name="InvitationsOpen" xml:space="preserve"><value>See the invitations</value></data>
+  <data name="AddCompany" xml:space="preserve"><value>Add company</value></data>
+  <data name="PartyAwaitingConfirmation" xml:space="preserve"><value>Needs your confirmation</value></data>
+  <data name="PartyNoMobile" xml:space="preserve"><value>No mobile</value></data>
+  <data name="LookupCheck" xml:space="preserve"><value>Check the number</value></data>
+  <data name="LookupHint" xml:space="preserve"><value>If someone verified this number, you see their name and nothing else about them. Each check is recorded and counted against your daily limit.</value></data>
+  <data name="LookupFound" xml:space="preserve"><value>{0} verified this number. If this is the person, their name fills in, and the record links to them once they accept the invitation.</value></data>
+  <data name="LookupSamePerson" xml:space="preserve"><value>This is the person</value></data>
+  <data name="LookupOtherPerson" xml:space="preserve"><value>No, someone else</value></data>
+  <data name="LookupUsed" xml:space="preserve"><value>The verified name is filled in.</value></data>
+  <data name="LookupOtherPersonText" xml:space="preserve"><value>The number you have is verified under someone else's name; perhaps it changed hands. The record is saved without a mobile: ask the person for their right number.</value></data>
+  <data name="LookupNotFound" xml:space="preserve"><value>No one has verified this number yet. The invitation waits until its holder verifies it in the platform bot.</value></data>
+  <data name="LookupRemaining" xml:space="preserve"><value>Checks left today: {0}</value></data>
+  <data name="Access" xml:space="preserve"><value>Access</value></data>
+  <data name="InvitationStatus.NotInvitable" xml:space="preserve"><value>Not invited</value></data>
+  <data name="InvitationStatus.Open" xml:space="preserve"><value>Invitation open</value></data>
+  <data name="InvitationStatus.AwaitingConfirmation" xml:space="preserve"><value>Needs your confirmation</value></data>
+  <data name="InvitationStatus.Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="InvitationStatus.Removed" xml:space="preserve"><value>Number released</value></data>
+  <data name="InvitationStatus.Linked" xml:space="preserve"><value>Linked</value></data>
+  <data name="AccessNoMobile" xml:space="preserve"><value>A record without a mobile is not invited; add a mobile to invite the person.</value></data>
+  <data name="AccessNoRole" xml:space="preserve"><value>The person is invited once they hold a role here: an owner's or resident's tenure, or the auditor role.</value></data>
+  <data name="AccessOpen" xml:space="preserve"><value>Whoever verifies this mobile in the platform bot sees the invitation, and accepts or declines it.</value></data>
+  <data name="BotLinkButton" xml:space="preserve"><value>Bot link to send</value></data>
+  <data name="AccessAwaiting" xml:space="preserve"><value>The holder of this mobile accepted the invitation as {0}, but you recorded {1}. They have no access until you confirm.</value></data>
+  <data name="ConfirmLink" xml:space="preserve"><value>This is the person: link</value></data>
+  <data name="AnotherPerson" xml:space="preserve"><value>Someone else</value></data>
+  <data name="AccessDeclined" xml:space="preserve"><value>The person declined the invitation. The record stays yours to edit; inviting again shows the invitation to them again.</value></data>
+  <data name="AccessRemoved" xml:space="preserve"><value>You recorded that the number no longer belonged to the person. Invite again once the record has their right number.</value></data>
+  <data name="InviteAgain" xml:space="preserve"><value>Invite again</value></data>
+  <data name="AccessLinked" xml:space="preserve"><value>The person accepted: their name and mobile are theirs, and they see this building.</value></data>
+  <data name="ReleaseNumber" xml:space="preserve"><value>The number no longer belongs to this person</value></data>
+  <data name="ReleaseNumberTitle" xml:space="preserve"><value>The mobile no longer belongs to this person</value></data>
+  <data name="ReleaseNumberPoint1" xml:space="preserve"><value>If the record is linked, the link and the person's access to this building end now.</value></data>
+  <data name="ReleaseNumberPoint2" xml:space="preserve"><value>The record's tenures and accounts in this building stay.</value></data>
+  <data name="ReleaseNumberPoint3" xml:space="preserve"><value>The person's access to other buildings does not change.</value></data>
+  <data name="NewMobileOptional" xml:space="preserve"><value>New mobile (if you know it)</value></data>
+  <data name="NewMobileHint" xml:space="preserve"><value>The invitation goes to the new number; then send them the bot link.</value></data>
+  <data name="LinkConfirmed" xml:space="preserve"><value>The record is linked.</value></data>
+  <data name="InvitedAgain" xml:space="preserve"><value>The invitation is open again.</value></data>
+  <data name="NumberReleased" xml:space="preserve"><value>The number is released.</value></data>
+  <data name="BotLinkTitle" xml:space="preserve"><value>Bot link for {0}</value></data>
+  <data name="BotLinkIntro" xml:space="preserve"><value>Send this message with your own messenger or by text message:</value></data>
+  <data name="BotLinkMessage" xml:space="preserve"><value>Hello. To see your apartment's account in {0}, open the BuildingHub bot and send your mobile with its "share contact" button:</value></data>
+  <data name="BotLinkNote" xml:space="preserve"><value>The link is the same for everyone and identifies no one; only the holder of the recorded mobile sees the invitation.</value></data>
+  <data name="AuditorRole" xml:space="preserve"><value>Auditor role</value></data>
+  <data name="NoAuditorRole" xml:space="preserve"><value>This person has no auditor role here.</value></data>
+  <data name="AuditorRoleHint" xml:space="preserve"><value>The auditor reads the building's records and accounts. The role applies once the person accepts the invitation.</value></data>
+  <data name="GiveAuditorRole" xml:space="preserve"><value>Give auditor role</value></data>
+  <data name="MergeInto" xml:space="preserve"><value>Merge into another record</value></data>
+  <data name="MergeIntoTitle" xml:space="preserve"><value>Merge {0} into another record</value></data>
+  <data name="MergeIntoIntro" xml:space="preserve"><value>The other record keeps everything: this record's tenures, its shares (summed) and its link move to it, and this record is removed. Only records of the same kind can be merged.</value></data>
+  <data name="MergeTarget" xml:space="preserve"><value>Record to keep</value></data>
+  <data name="Merge" xml:space="preserve"><value>Merge</value></data>
+  <data name="ConfirmMerge" xml:space="preserve"><value>Merge {0} into {1}? This cannot be undone.</value></data>
 </root>

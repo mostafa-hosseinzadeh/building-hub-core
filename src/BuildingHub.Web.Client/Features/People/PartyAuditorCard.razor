@@ -1,0 +1,162 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The auditor role on a person record of the building, given by its manager (R-0004 FR-2; owner's decision at the
+   start of step T.3a). It applies once the person holding the record's mobile accepts the invitation. *@
+<section class="card" aria-labelledby="auditor-title">
+  <h2 id="auditor-title" class="dialog-title">@L["AuditorRole"]</h2>
+  @if (_message is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
+  }
+  <ProblemBar Problem="_problem" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_assignments.Count == 0)">
+    <Empty><p class="muted">@L["NoAuditorRole"]</p></Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["From"]</th>
+            <th scope="col">@L["To"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var assignment in _assignments)
+          {
+            var past = assignment.ToDate is { } to && to < Today;
+            <tr class="@(past ? "muted" : null)">
+              <td data-label="@L["From"]">@DateText.Format(assignment.FromDate)</td>
+              <td data-label="@L["To"]">@DateText.Format(assignment.ToDate)</td>
+              <td class="row-actions">
+                @if (!past)
+                {
+                  <button type="button" class="link-button danger" disabled="@_busy" @onclick="() => OpenEnd(assignment)">@L["End"]</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ChildContent>
+  </LoadView>
+  <p class="small muted">@L["AuditorRoleHint"]</p>
+  @if (_assignOpen)
+  {
+    <div class="row">
+      <DateField Label="@L["From"]" @bind-Value="_from" Required="true" Today="Today"
+                 Error="@(ProblemText.Required(_tried, _from, L) ?? ProblemText.ForField(_problem, "fromDate", L))" />
+      <DateField Label="@L["ToOptional"]" @bind-Value="_to" Today="Today" Hint="@L["EmptyMeansOpen"]" Error="@ProblemText.ForField(_problem, "toDate", L)" />
+    </div>
+    <div class="actions">
+      <FluentButton OnClick="() => _assignOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AssignAsync" Loading="_busy" Disabled="_busy">@L["GiveAuditorRole"]</FluentButton>
+    </div>
+  }
+  else
+  {
+    <FluentButton OnClick="OpenAssign" Disabled="_busy">@L["GiveAuditorRole"]</FluentButton>
+  }
+
+  <ModalDialog Open="@(_ending is not null)" Title="@L["EndRole"]" OnClose="() => _ending = null" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_endProblem" />
+      <p>@L["EndRoleIntro", L["Role.Auditor"].Value, Person.DisplayName]</p>
+      <DateField Label="@L["LastDay"]" @bind-Value="_endDate" Required="true" Today="Today"
+                 Error="@(ProblemText.Required(_endTried, _endDate, L) ?? ProblemText.ForField(_endProblem, "toDate", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _ending = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="EndAsync" Loading="_busy" Disabled="_busy">@L["End"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PartySummary Person { get; set; } = default!;
+
+    private IReadOnlyList<RoleAssignmentItem> _assignments = [];
+    private RoleAssignmentItem? _ending;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private DateOnly? _endDate;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _endTried;
+    private bool _assignOpen;
+    private long _loadedFor;
+    private string? _message;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+    private ApiProblem? _endProblem;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedFor != Person.Id)
+        {
+            _loadedFor = Person.Id;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListPartyRolesAsync(Person.Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _assignments = result.Value ?? [];
+    }
+
+    private void OpenAssign() => (_from, _to, _problem, _tried, _message, _assignOpen) = (Today, null, null, false, null, true);
+
+    private async Task AssignAsync()
+    {
+        _tried = true;
+        if (_busy || _from is null)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.AssignPartyRoleAsync(new AssignBuildingRoleRequest(Person.Id, Role.Auditor, _from.Value, _to));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.IsSuccess)
+        {
+            (_assignOpen, _message) = (false, L["RoleAssigned"]);
+            await LoadAsync();
+        }
+    }
+
+    private void OpenEnd(RoleAssignmentItem assignment) => (_ending, _endDate, _endProblem, _endTried, _message) = (assignment, Today, null, false, null);
+
+    private async Task EndAsync()
+    {
+        _endTried = true;
+        if (_busy || _endDate is null || _ending is null)
+        {
+            return;
+        }
+
+        (_busy, _endProblem) = (true, null);
+        var result = await Api.EndPartyRoleAsync(_ending.Id, new EndRoleAssignmentRequest(_endDate.Value));
+        _busy = false;
+        _endProblem = result.Problem;
+        if (result.IsSuccess)
+        {
+            (_ending, _message) = (null, L["RoleEnded"]);
+            await LoadAsync();
+        }
+    }
+}
