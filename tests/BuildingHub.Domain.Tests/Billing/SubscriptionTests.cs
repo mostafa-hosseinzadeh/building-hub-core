@@ -153,14 +153,33 @@ public sealed class SubscriptionTests
 
         Assert.Equal(
             ["freeBelowApartments", "graceDays", "trialDays"],
-            settings.Update(true, -1, 91, 0).Errors.Select(e => e.Field).Order());
+            settings.Update(true, -1, 91, 0, null, null).Errors.Select(e => e.Field).Order());
         Assert.False(settings.SubscriptionRequired);
+    }
+
+    [Fact]
+    public void The_deposit_account_needs_a_valid_iban_and_its_holder()
+    {
+        var settings = BillingSettings.Create();
+        Assert.True(settings.Update(true, 30, 7, null, "ir22 0000-0000 0000 0000 0000 ۰۱", " Sample Operator ").IsSuccess);
+        Assert.Equal("IR220000000000000000000001", settings.DepositIban);
+        Assert.Equal("Sample Operator", settings.DepositAccountHolder);
+
+        Assert.Equal("depositIban", Assert.Single(settings.Update(true, 30, 7, null, "IR230000000000000000000001", "Sample Operator").Errors).Field);
+        Assert.Equal("depositIban", Assert.Single(settings.Update(true, 30, 7, null, "IR2200000000000000000001", "Sample Operator").Errors).Field);
+        Assert.Equal("depositAccountHolder", Assert.Single(settings.Update(true, 30, 7, null, "IR030120000000000000000042", " ").Errors).Field);
+        Assert.Equal("depositIban", Assert.Single(settings.Update(true, 30, 7, null, null, "Sample Operator").Errors).Field);
+        Assert.Equal("IR220000000000000000000001", settings.DepositIban);
+
+        Assert.True(settings.Update(true, 30, 7, null, "", "").IsSuccess);
+        Assert.Null(settings.DepositIban);
+        Assert.Null(settings.DepositAccountHolder);
     }
 
     private static BillingSettings Settings(int? freeBelow = null)
     {
         var settings = BillingSettings.Create();
-        settings.Update(true, BillingSettings.DefaultTrialDays, BillingSettings.DefaultGraceDays, freeBelow);
+        settings.Update(true, BillingSettings.DefaultTrialDays, BillingSettings.DefaultGraceDays, freeBelow, null, null);
         return settings;
     }
 

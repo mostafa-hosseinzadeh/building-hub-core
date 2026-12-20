@@ -85,6 +85,10 @@
                      Hint="@L["GraceDaysHint"]" Error="@(ProblemText.Required(_tried, _graceDays, L) ?? ProblemText.ForField(_formProblem, "graceDays", L))" />
           <TextField Label="@L["FreeBelowApartments"]" @bind-Value="_freeBelow" Ltr="true" InputMode="TextInputMode.Numeric" Id="billing-free"
                      Hint="@L["FreeBelowApartmentsHint"]" Error="@ProblemText.ForField(_formProblem, "freeBelowApartments", L)" />
+          <TextField Label="@L["DepositIban"]" @bind-Value="_depositIban" Ltr="true" MaxLength="40" Id="billing-iban" Placeholder="IR00 0000 0000 0000 0000 0000 00"
+                     Hint="@L["DepositIbanHint"]" Error="@ProblemText.ForField(_formProblem, "depositIban", L)" />
+          <TextField Label="@L["DepositAccountHolder"]" @bind-Value="_depositHolder" MaxLength="100" Id="billing-holder"
+                     Error="@ProblemText.ForField(_formProblem, "depositAccountHolder", L)" />
           <dl class="facts">
             <dt>@L["MonthBasis"]</dt><dd>@L["MonthBasis." + settings.MonthBasis]</dd>
           </dl>
@@ -169,6 +173,8 @@
     private string? _trialDays;
     private string? _graceDays;
     private string? _freeBelow;
+    private string? _depositIban;
+    private string? _depositHolder;
     private PeriodKind? _priceKind;
     private long? _price;
     private bool _offered = true;
@@ -217,6 +223,8 @@
         _settings = settings;
         (_required, _trialDays, _graceDays) = (settings.SubscriptionRequired, NumberText.Format(settings.TrialDays), NumberText.Format(settings.GraceDays));
         _freeBelow = settings.FreeBelowApartments is { } free ? NumberText.Format(free) : null;
+        _depositIban = settings.DepositAccount is { } account ? DepositAccountFacts.Group(account.Iban) : null;
+        _depositHolder = settings.DepositAccount?.Holder;
     }
 
     private async Task StateChangedAsync(string? state)
@@ -272,7 +280,7 @@
         }
 
         (_busy, _formProblem, _done) = (true, null, null);
-        var result = await Api.UpdateBillingSettingsAsync(new UpdateBillingSettingsRequest(_required, trial!.Value, grace!.Value, free));
+        var result = await Api.UpdateBillingSettingsAsync(new UpdateBillingSettingsRequest(_required, trial!.Value, grace!.Value, free, _depositIban, _depositHolder));
         _busy = false;
         _formProblem = result.Problem;
         if (result.Value is { } settings)

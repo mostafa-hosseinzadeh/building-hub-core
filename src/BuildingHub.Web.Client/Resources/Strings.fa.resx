@@ -982,4 +982,9 @@
   <data name="SubscriptionGraceBanner" xml:space="preserve"><value>اشتراک ساختمان پایان یافته است. تا {0} ({1} روز دیگر) پرداخت را ثبت کنید؛ پس از آن ساختمان فقط‌خواندنی می‌شود.</value></data>
   <data name="SubscriptionUnpaidManagerBanner" xml:space="preserve"><value>اشتراک ساختمان پرداخت نشده و ساختمان فقط‌خواندنی است: اعضا همه چیز را می‌بینند ولی چیزی ثبت نمی‌شود. شما همچنان می‌توانید پرداخت را ثبت کنید و تیکت بفرستید.</value></data>
   <data name="SubscriptionUnpaidBanner" xml:space="preserve"><value>اشتراک این ساختمان پرداخت نشده و ساختمان فعلاً فقط‌خواندنی است. هزینهٔ اشتراک خرج میزبانی و نگه‌داری سامانه می‌شود. با مدیر ساختمانتان تماس بگیرید.</value></data>
+  <data name="DepositAccount" xml:space="preserve"><value>حساب واریز</value></data>
+  <data name="DepositIban" xml:space="preserve"><value>شمارهٔ شبا</value></data>
+  <data name="DepositAccountHolder" xml:space="preserve"><value>به نام</value></data>
+  <data name="DepositIbanHint" xml:space="preserve"><value>در صفحهٔ اشتراک به مدیران ساختمان نشان داده می‌شود. برای نشان ندادن حساب، هر دو را خالی بگذارید.</value></data>
+  <data name="NoDepositAccount" xml:space="preserve"><value>مدیر سامانه هنوز حسابی تعیین نکرده است؛ از او بپرسید به کجا واریز کنید.</value></data>
 </root>

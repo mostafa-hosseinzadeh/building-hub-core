@@ -58,7 +58,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("AC", "R-0026.AC-4")]
     public async Task A_claim_is_priced_per_apartment_and_its_accepted_period_starts_after_the_current_one()
     {
-        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, 10));
+        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, 10, null, null));
         var settings = await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/prices", new SetSubscriptionPriceRequest(PeriodKind.Quarterly, 100_000, true));
         Assert.Empty(settings.Prices);
         Assert.Equal(new SubscriptionPriceItem(PeriodKind.Quarterly, 100_000, true, Today.AddDays(1)), Assert.Single(settings.UpcomingPrices));
@@ -134,9 +134,27 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_operators_deposit_account_is_shown_to_managers()
+    {
+        using (var invalid = await _admin.PostAsync("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, "IR230000000000000000000001", "Sample Operator")))
+        {
+            Assert.Contains("depositIban", (await ApiClient.AssertProblemAsync(invalid, HttpStatusCode.BadRequest, "validation.invalid_request")).GetRawText(), StringComparison.Ordinal);
+        }
+
+        var settings = await _admin.PostOkAsync<BillingSettingsResponse>(
+            "platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, "IR22 0000 0000 0000 0000 0000 01", "Sample Operator"));
+        var expected = new DepositAccountItem("IR220000000000000000000001", "Sample Operator");
+        Assert.Equal(expected, settings.DepositAccount);
+        Assert.Equal(expected, (await _manager.GetOkAsync<SubscriptionResponse>($"{Building}/billing/subscription")).DepositAccount);
+
+        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, null, null));
+        Assert.Null((await _manager.GetOkAsync<SubscriptionResponse>($"{Building}/billing/subscription")).DepositAccount);
+    }
+
+    [Fact]
     public async Task A_rejected_claim_needs_a_reason_and_a_new_claim_may_follow()
     {
-        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null));
+        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, null, null));
         using (var notOffered = await _manager.PostAsync($"{Building}/billing/claims", new RegisterSubscriptionClaimRequest(PeriodKind.Monthly, 100_000, Today, "Ref-0003", null)))
         {
             await ApiClient.AssertProblemAsync(notOffered, HttpStatusCode.Conflict, "billing.period_not_offered");
@@ -174,7 +192,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("AC", "R-0026.AC-2")]
     public async Task An_unpaid_building_is_read_only_but_for_claims_and_tickets_and_its_members_see_why()
     {
-        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null));
+        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, null, null));
         await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/prices", new SetSubscriptionPriceRequest(PeriodKind.Monthly, 100_000, true));
         await NextDayAsync();
         var apartment = await PeopleData.ApartmentAsync(_host, "5");
@@ -211,7 +229,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("AC", "R-0026.FR-6")]
     public async Task Managers_are_reminded_14_7_and_1_days_before_the_end_once_each()
     {
-        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null));
+        await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, null, null, null));
         await _admin.PostOkAsync<BuildingSubscriptionResponse>($"platform/billing/buildings/{_setup.BuildingId}/trial", new SetTrialEndRequest(Today.AddDays(14)));
 
         Assert.Equal(1, await RemindAsync());

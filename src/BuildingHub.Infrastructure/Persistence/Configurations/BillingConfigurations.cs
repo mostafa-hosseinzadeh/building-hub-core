@@ -16,11 +16,15 @@ internal sealed class BillingSettingsConfiguration : IEntityTypeConfiguration<Bi
         entity.MapEnumAsText(s => s.MonthBasis, nameof(BillingSettings.MonthBasis));
         entity.Property(s => s.TrialDays).HasDefaultValue(BillingSettings.DefaultTrialDays);
         entity.Property(s => s.GraceDays).HasDefaultValue(BillingSettings.DefaultGraceDays);
+        entity.Property(s => s.DepositIban).HasMaxLength(26).IsUnicode(false);
+        entity.Property(s => s.DepositAccountHolder).HasMaxLength(BillingSettings.MaxAccountHolderLength);
 
         // One row, created by the migration.
         entity.ToTable(t => t.HasCheckConstraint("CK_BillingSettings_Single", "\"Id\" = 1"));
         entity.ToTable(t => t.HasCheckConstraint("CK_BillingSettings_TrialDays", $"\"TrialDays\" BETWEEN 0 AND {BillingSettings.MaxTrialDays}"));
         entity.ToTable(t => t.HasCheckConstraint("CK_BillingSettings_GraceDays", $"\"GraceDays\" BETWEEN 0 AND {BillingSettings.MaxGraceDays}"));
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_BillingSettings_DepositAccount", "(\"DepositIban\" IS NULL AND \"DepositAccountHolder\" IS NULL) OR (\"DepositIban\" IS NOT NULL AND \"DepositAccountHolder\" IS NOT NULL)"));
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_BillingSettings_FreeBelowApartments", $"\"FreeBelowApartments\" IS NULL OR \"FreeBelowApartments\" BETWEEN 1 AND {BillingSettings.MaxFreeBelow}"));
     }

@@ -15,6 +15,7 @@ public sealed class BillingSettings : TrackedEntity
     public const int DefaultGraceDays = 7;
     public const int MaxGraceDays = 90;
     public const int MaxFreeBelow = 100_000;
+    public const int MaxAccountHolderLength = 100;
 
     private BillingSettings()
     {
@@ -33,6 +34,13 @@ public sealed class BillingSettings : TrackedEntity
 
     /// <summary>Buildings with fewer active apartments than this need no subscription (FR-1b); null for off.</summary>
     public int? FreeBelowApartments { get; private set; }
+
+    /// <summary>The operator's IBAN that managers pay the subscription into, shown on their subscription page (owner's
+    /// decision, 2026-12-20); null until the administrator sets it.</summary>
+    public string? DepositIban { get; private set; }
+
+    /// <summary>The name the deposit account is held in; set together with <see cref="DepositIban"/>.</summary>
+    public string? DepositAccountHolder { get; private set; }
 
     public MonthBasis MonthBasis { get; private set; }
 
@@ -60,9 +68,29 @@ public sealed class BillingSettings : TrackedEntity
         return true;
     }
 
-    public Result<BillingSettings> Update(bool subscriptionRequired, int trialDays, int graceDays, int? freeBelowApartments)
+    public Result<BillingSettings> Update(
+        bool subscriptionRequired, int trialDays, int graceDays, int? freeBelowApartments, string? depositIban, string? depositAccountHolder)
     {
         var errors = new List<DomainError>();
+        var holder = TextRules.OptionalText(depositAccountHolder, MaxAccountHolderLength, "depositAccountHolder", errors);
+        string? iban = null;
+        if (!string.IsNullOrWhiteSpace(depositIban))
+        {
+            iban = Iban.Normalize(depositIban);
+            if (iban is null)
+            {
+                errors.Add(new DomainError(TextRules.InvalidFormat, "depositIban"));
+            }
+            else if (holder is null)
+            {
+                errors.Add(new DomainError(TextRules.Required, "depositAccountHolder"));
+            }
+        }
+        else if (holder is not null)
+        {
+            errors.Add(new DomainError(TextRules.Required, "depositIban"));
+        }
+
         if (trialDays is < 0 or > MaxTrialDays)
         {
             errors.Add(new DomainError(TextRules.InvalidFormat, "trialDays"));
@@ -87,6 +115,8 @@ public sealed class BillingSettings : TrackedEntity
         TrialDays = trialDays;
         GraceDays = graceDays;
         FreeBelowApartments = freeBelowApartments;
+        DepositIban = iban;
+        DepositAccountHolder = iban is null ? null : holder;
         return this;
     }
 }

@@ -982,4 +982,9 @@
   <data name="SubscriptionGraceBanner" xml:space="preserve"><value>The building's subscription has ended. Register the payment by {0} ({1} days left); after that the building becomes read-only.</value></data>
   <data name="SubscriptionUnpaidManagerBanner" xml:space="preserve"><value>The building's subscription is unpaid, so it is read-only: members see everything, but nothing is saved. You can still register the payment and open tickets.</value></data>
   <data name="SubscriptionUnpaidBanner" xml:space="preserve"><value>This building's subscription is not paid, so it is read-only for now. The fee covers hosting and running the system. Contact your building's manager.</value></data>
+  <data name="DepositAccount" xml:space="preserve"><value>Where to pay</value></data>
+  <data name="DepositIban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="DepositAccountHolder" xml:space="preserve"><value>Account holder</value></data>
+  <data name="DepositIbanHint" xml:space="preserve"><value>Shown to managers on their subscription page. Leave both fields empty to show no account.</value></data>
+  <data name="NoDepositAccount" xml:space="preserve"><value>The administrator has not set an account yet; ask them where to pay.</value></data>
 </root>
