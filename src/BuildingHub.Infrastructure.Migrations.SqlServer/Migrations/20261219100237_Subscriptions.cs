@@ -305,13 +305,13 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
             // The installation's one billing settings row: subscriptions not required until the administrator turns
             // them on, and the month basis Jalali, fixed for an installation that is installed already (R-0026).
-            migrationBuilder.Sql("""
+            migrationBuilder.SqlInBatches("""
                 INSERT INTO "Billing"."BillingSettings" ("SubscriptionRequired", "TrialDays", "GraceDays", "MonthBasis", "MonthBasisSetAt", "CreatedAt")
                 SELECT 0, 30, 7, 'Jalali', "InstalledAt", SYSDATETIMEOFFSET() FROM "System"."PlatformSettings";
                 """);
 
             // Every building has a subscription row; trials of existing buildings start at their next check.
-            migrationBuilder.Sql("""
+            migrationBuilder.SqlInBatches("""
                 INSERT INTO "Billing"."Subscription" ("TenantId", "CreatedAt")
                 SELECT "Id", SYSDATETIMEOFFSET() FROM "Tenancy"."Tenant";
                 """);

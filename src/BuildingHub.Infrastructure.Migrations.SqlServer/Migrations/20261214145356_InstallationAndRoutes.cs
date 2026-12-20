@@ -133,14 +133,14 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                 column: "TenantId");
 
             // Every current route joins the route history, which keeps routes unique from now on (R-0023 FR-4).
-            migrationBuilder.Sql("""
+            migrationBuilder.SqlInBatches("""
                 INSERT INTO "Tenancy"."TenantRoute" ("TenantId", "Route", "CreatedAt")
                 SELECT "Id", "Route", "CreatedAt" FROM "Tenancy"."Tenant" WHERE "Route" IS NOT NULL;
                 """);
 
             // The installation's one settings row; an installation that already has an administrator is installed, so
             // its wizard stays closed (R-0023 FR-1).
-            migrationBuilder.Sql("""
+            migrationBuilder.SqlInBatches("""
                 INSERT INTO "System"."PlatformSettings" ("InstalledAt", "LookupLimitPerDay", "BotMessenger", "CreatedAt")
                 SELECT CASE WHEN EXISTS (
                            SELECT 1 FROM "Access"."RoleAssignment" WHERE "TenantId" IS NULL AND "Role" = 'Administrator')
@@ -154,7 +154,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
         {
             // Forward fix for buildings created without a route: they get a placeholder route, since the column was
             // required before this migration.
-            migrationBuilder.Sql("""UPDATE "Tenancy"."Tenant" SET "Route" = CONCAT('building-', "Id") WHERE "Route" IS NULL;""");
+            migrationBuilder.SqlInBatches("""UPDATE "Tenancy"."Tenant" SET "Route" = CONCAT('building-', "Id") WHERE "Route" IS NULL;""");
 
             migrationBuilder.DropTable(
                 name: "PlatformSettings",

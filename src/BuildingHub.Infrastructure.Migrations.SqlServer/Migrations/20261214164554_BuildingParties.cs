@@ -14,7 +14,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
             // M1 people are not converted to building records (no data migration before release 1.0, owner's decision
             // 2026-12-14; ADR 0021): their tenures and co-owners go with them, and the emptied table becomes
             // "Identity"."Person".
-            migrationBuilder.Sql("""DELETE FROM "People"."CoOwner"; DELETE FROM "People"."Tenure"; DELETE FROM "People"."Person";""");
+            migrationBuilder.SqlInBatches("""DELETE FROM "People"."CoOwner"; DELETE FROM "People"."Tenure"; DELETE FROM "People"."Person";""");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_CoOwner_Person_TenantId_PersonId",

@@ -10,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddBuildingHubLogging();
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 6 * 1024 * 1024);
+// The same limit under IIS in-process hosting (the Windows package, ADR 0017); web.config sets it for IIS too.
+builder.Services.Configure<Microsoft.AspNetCore.Builder.IISServerOptions>(iis => iis.MaxRequestBodySize = 6 * 1024 * 1024);
 builder.Services.AddBuildingHubApplication();
 builder.Services.AddBuildingHubInfrastructure();
 builder.Services.AddBuildingHubAccess(builder.Environment.IsDevelopment());

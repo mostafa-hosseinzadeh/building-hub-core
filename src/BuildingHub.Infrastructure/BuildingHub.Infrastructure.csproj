@@ -12,6 +12,9 @@
     <PackageReference Include="HarfBuzzSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+    <!-- The Windows package (ADR 0017, approved 2026-12-12); SkiaSharp brings them too, named here so they stay. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Statements/Fonts/*.ttf" LogicalName="BuildingHub.Infrastructure.Statements.Fonts.%(Filename)%(Extension)" />
