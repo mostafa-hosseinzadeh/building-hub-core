@@ -119,14 +119,17 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
     }
 
     /// <summary>A file of a record of the request's building, for those who read that record: tickets and subscription
-    /// claims are the manager's and the administrator's.</summary>
+    /// claims are the manager's and the administrator's; decisions also the auditor's (R-0006 FR-1).</summary>
     public async Task<Result<FileContent>> OpenInBuildingAsync(long id, CancellationToken cancellationToken)
     {
         var file = await db.StoredFiles.AsNoTracking().SingleOrDefaultAsync(f => f.Id == id && f.LinkedAt != null, cancellationToken);
+        var manages = request.Roles.Contains(Role.Manager) || request.Roles.Contains(Role.Administrator);
         var allowed = file is not null
-            && (request.Roles.Contains(Role.Manager) || request.Roles.Contains(Role.Administrator))
-            && (await db.TicketAttachments.AnyAsync(a => a.FileId == id, cancellationToken)
-                || await db.SubscriptionClaims.AnyAsync(c => c.ReceiptFileId == id, cancellationToken));
+            && ((manages
+                    && (await db.TicketAttachments.AnyAsync(a => a.FileId == id, cancellationToken)
+                        || await db.SubscriptionClaims.AnyAsync(c => c.ReceiptFileId == id, cancellationToken)))
+                || ((manages || request.Roles.Contains(Role.Auditor))
+                    && await db.DecisionFiles.AnyAsync(d => d.FileId == id, cancellationToken)));
         return await OpenAsync(file, allowed, cancellationToken);
     }
 

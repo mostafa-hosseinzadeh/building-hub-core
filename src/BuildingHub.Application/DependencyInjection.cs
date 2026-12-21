@@ -59,6 +59,8 @@ public static class DependencyInjection
         services.AddScoped<Ledger.FiscalYearOperations>();
         services.AddScoped<Ledger.Journal>();
         services.AddScoped<Ledger.LedgerConsistency>();
+        services.AddScoped<Rules.Decisions>();
+        services.AddScoped<Rules.BuildingRules>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();
         return services;

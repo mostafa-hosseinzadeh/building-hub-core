@@ -73,6 +73,8 @@ internal static class Problems
         [ErrorCodes.YearNotClosed] = StatusCodes.Status409Conflict,
         [ErrorCodes.StartUnchanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.NoPlannedChange] = StatusCodes.Status409Conflict,
+        [ErrorCodes.RuleVersionInUse] = StatusCodes.Status409Conflict,
+        [ErrorCodes.DecisionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.IdempotencyKeyReused] = StatusCodes.Status422UnprocessableEntity,
         [ErrorCodes.UnsupportedMediaType] = StatusCodes.Status415UnsupportedMediaType,
         [ErrorCodes.FileTooLarge] = StatusCodes.Status413PayloadTooLarge,
