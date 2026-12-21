@@ -1,0 +1,32 @@
+@using BuildingHub.Contracts.Files
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@inject ApiClient Api
+
+@* The files of a record (R-0017 FR-4): an image opens in a new tab, a PDF is downloaded, as the server sends them. *@
+@if (Files.Count > 0)
+{
+  <ul class="files">
+    @foreach (var file in Files)
+    {
+      <li>
+        @if (file.ContentType.StartsWith("image/", StringComparison.Ordinal))
+        {
+          <a href="@Api.FileAddress(file.Id, InBuilding)" target="_blank" rel="noopener"><bdi>@file.Name</bdi></a>
+        }
+        else
+        {
+          <a href="@Api.FileAddress(file.Id, InBuilding)" download><bdi>@file.Name</bdi></a>
+        }
+        <span class="small muted ltr">@SizeText.Format(file.Size)</span>
+      </li>
+    }
+  </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<FileItem> Files { get; set; } = [];
+
+    /// <summary>True for a record read under the building entered; false on the administrator's desk and for feedback.</summary>
+    [Parameter] public bool InBuilding { get; set; }
+}

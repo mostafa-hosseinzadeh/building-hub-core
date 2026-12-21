@@ -1,0 +1,121 @@
+@page "/{Building}/decisions"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The decisions of the building meeting and the manager (R-0006 FR-1), from prototypes/m2/decisions.html, the list and
+   the new decision with its files (R-0017). *@
+<PageTitle>@L["NavDecisions"]</PageTitle>
+<RequireRole Roles="RulesText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavDecisions"]</h1>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Open">@L["RecordDecision"]</FluentButton>
+    }
+  </div>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_decisions?.Count == 0)">
+    <Empty>
+      <div class="card">
+        <p><strong>@L["NoDecisionsYet"]</strong></p>
+        <p class="muted">@L["NoDecisionsHint"]</p>
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["DecisionTitle"]</th>
+            <th scope="col">@L["DecidedByLabel"]</th>
+            <th scope="col" class="num">@L["Files"]</th>
+            <th scope="col" class="num">@L["NavRules"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var decision in _decisions!)
+          {
+            <tr>
+              <td data-label="@L["Date"]" class="nowrap">@DateText.Format(decision.DecisionDate)</td>
+              <td data-label="@L["DecisionTitle"]"><a href="@Session.Href($"decisions/{decision.Id}")"><bdi>@decision.Title</bdi></a></td>
+              <td data-label="@L["DecidedByLabel"]">@L["DecisionSource." + decision.Source]</td>
+              <td data-label="@L["Files"]" class="num">@NumberText.Format(decision.FileCount)</td>
+              <td data-label="@L["NavRules"]" class="num">@NumberText.Format(decision.RuleCount)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_open" Title="@L["RecordDecision"]" OnClose="() => _open = false" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <DecisionFields Draft="_draft" Tried="_tried" Problem="_problem" />
+      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" Max="MaxFiles" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    /// <summary>The server's limit (<c>DecisionFile.MaxPerDecision</c>).</summary>
+    internal const int MaxFiles = 20;
+
+    private IReadOnlyList<DecisionItem>? _decisions;
+    private DecisionDraft _draft = new();
+    private FileSelection _files = new();
+    private bool _open;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(RulesText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListDecisionsAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _decisions = result.Value;
+    }
+
+    private void Open() => (_open, _tried, _problem, _draft, _files) = (true, false, null, new DecisionDraft(), new FileSelection());
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || !_draft.IsComplete)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.RecordDecisionAsync(new RecordDecisionRequest(_draft.Date!.Value, _draft.Source, _draft.Title!.Trim(), _draft.CleanNotes, _files.Ids));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } decision)
+        {
+            _open = false;
+            Navigation.NavigateTo(Session.Href($"decisions/{decision.Id}?recorded=true"));
+        }
+    }
+}

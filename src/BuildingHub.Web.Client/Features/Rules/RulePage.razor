@@ -1,0 +1,307 @@
+@page "/{Building}/rules/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* One rule and its versions, the latest first (R-0006 FR-2 to FR-5, AC-1, AC-3), from prototypes/m2/rules.html. A
+   version that issued charges follow never changes; when a charge was issued while the manager was editing, the text
+   is kept and may be saved as a new version. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="RulesText.Readers">
+  <p><a href="@Session.Href("rules")">@L["BackToRules"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_rule is { } rule)
+    {
+      <h1><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@Title</bdi> <span class="badge">@L["RuleCategory." + rule.Category]</span></h1>
+      @if ((_done ?? (Added ? L["RuleAdded"].Value : null)) is { } done)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@done</FluentMessageBar></div>
+      }
+      @if (CanChange)
+      {
+        <div class="toolbar">
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenNew">@L["NewVersion"]</FluentButton>
+          @if (rule.Versions[0].State != RuleVersionState.Ended)
+          {
+            <FluentButton OnClick="OpenEnd">@L["EndThisRule"]</FluentButton>
+          }
+        </div>
+      }
+      @foreach (var version in rule.Versions)
+      {
+        <article class="card" aria-labelledby="@($"version-{version.Id}")">
+          <h2 class="dialog-title" id="@($"version-{version.Id}")">@L["VersionN", version.Number] <span class="badge @(version.State switch { RuleVersionState.InForce => "ok", RuleVersionState.Upcoming => "brand", _ => null })">@L["VersionState." + version.State]</span></h2>
+          <p class="small muted">
+            @RulesText.Days(version.EffectiveFrom, version.EffectiveTo, L) · @L["FromTheDecision"] <a href="@Session.Href($"decisions/{version.Decision.Id}")"><bdi>@version.Decision.Title</bdi></a>
+            @if (version.EndDecision is { } end)
+            {
+              @(" · ")@L["EndedByDecision"]@(" ")<a href="@Session.Href($"decisions/{end.Id}")"><bdi>@end.Title</bdi></a>
+            }
+          </p>
+          <p class="body" lang="@LocalText.LanguageOf(version.TextEn)">@LocalText.Of(version.TextFa, version.TextEn)</p>
+          @if (version.Settings is { } settings)
+          {
+            <dl class="facts">
+              <dt>@L["Split"]</dt><dd>@L["Split." + settings.SplitMethod]</dd>
+              <dt>@L["VacantApartments"]</dt><dd>@RulesText.Vacancy(settings, L)</dd>
+              <dt>@L["ProrationLabel"]</dt><dd>@L["Proration." + settings.Proration]</dd>
+              <dt>@L["RoundUpTo"]</dt><dd>@RulesText.Rounding(settings.RoundingUnit, L)</dd>
+              <dt>@L["Buffer"]</dt><dd>@L["Percent", NumberText.Format(settings.BufferPercent)]</dd>
+            </dl>
+          }
+          @if (version.InUseThrough is { } through)
+          {
+            <p class="small muted">@L["VersionInUseNote", DateText.Format(through)]</p>
+          }
+          else if (CanChange)
+          {
+            <p class="small muted">@L["VersionNotInUseNote"]</p>
+            <div class="actions">
+              <FluentButton OnClick="() => OpenRemove(version)" AdditionalAttributes="@Named(L["RemoveVersionN", version.Number])">@L["Remove"]</FluentButton>
+              <FluentButton OnClick="() => OpenEdit(version)" AdditionalAttributes="@Named(L["EditVersionN", version.Number])">@L["Edit"]</FluentButton>
+            </div>
+          }
+        </article>
+      }
+    }
+  </LoadView>
+
+  <ModalDialog Open="@(_step is Step.New or Step.Edit)" Title="@(_step == Step.Edit ? L["EditVersionN", _version?.Number ?? 0] : L["NewVersionOf", Title])" OnClose="Close" Busy="_busy" Wide="true">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem">
+          @if (_problem?.Code == ErrorCodes.RuleVersionInUse)
+          {
+            <span>@L["TextIsKept"] </span>
+            <FluentButton Size="ButtonSize.Small" OnClick="SaveAsNew">@L["SaveAsNewVersion"]</FluentButton>
+          }
+        </ProblemBar>
+      }
+      <RuleVersionFields Draft="_draft" Decisions="_decisions" Financial="Financial" Tried="_tried" Problem="_problem" FromHint="@FromHint" FromError="@FromError" FromChanged="StateHasChanged" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@(_step == Step.Edit ? L["Save"] : L["AddVersion"])</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Remove)" Title="@L["RemoveVersionN", _version?.Number ?? 0]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <p>@(_rule?.Versions.Count == 1 ? L["RemoveOnlyVersion"] : L["RemoveVersionIntro"])</p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RemoveAsync" Loading="_busy" Disabled="_busy">@L["Remove"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.End)" Title="@L["EndRuleTitle", Title]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <p>@L["EndRuleIntro"]</p>
+      <DateField Label="@L["LastDayInForce"]" @bind-Value="_lastDay" Required="true" Today="Today" InputId="rule-last-day"
+                 Error="@(ProblemText.Required(_tried, _lastDay, L) ?? ProblemText.ForField(_problem, "lastDay", L))" />
+      <ChoiceField TValue="DecisionItem" Label="@L["Decision"]" @bind-Value="_endDecision" Items="_decisions" Text="@(d => RulesText.Option(d, L))" Required="true" Id="rule-end-decision"
+                   Error="@(_tried && _endDecision is null ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "decisionId", L))" />
+      <p class="small muted">@L["DecisionNotRecorded"] <a href="@Session.Href("decisions")">@L["NavDecisions"]</a></p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="EndAsync" Loading="_busy" Disabled="_busy">@L["EndRule"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private enum Step
+    {
+        New,
+        Edit,
+        Remove,
+        End,
+    }
+
+    private RuleItem? _rule;
+    private IReadOnlyList<DecisionItem> _decisions = [];
+    private RuleVersionDraft _draft = new();
+    private RuleVersionItem? _version;
+    private DecisionItem? _endDecision;
+    private DateOnly? _lastDay;
+    private Step? _step;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set by the form that added the rule.</summary>
+    [SupplyParameterFromQuery(Name = "added")] public bool Added { get; set; }
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    private bool Financial => _rule?.Category == RuleCategory.Financial;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private string Title => _rule is { } rule ? LocalText.Of(rule.NameFa, rule.NameEn) : L["NavRules"];
+
+    /// <summary>What a new version does to the latest one (AC-3).</summary>
+    private string? FromHint => _step == Step.New && _rule is { } rule && _draft.From is { } from && from > rule.Versions[0].EffectiveFrom && !(rule.Versions[0].EffectiveTo < from)
+        ? L["VersionThenEnds", rule.Versions[0].Number, DateText.Format(from.AddDays(-1))].Value
+        : null;
+
+    /// <summary>The server says that the start is too early; the page knows the first day that is not.</summary>
+    private string? FromError
+    {
+        get
+        {
+            if (_problem?.FieldCode("effectiveFrom") != ErrorCodes.RuleStartTooEarly || _rule is not { } rule)
+            {
+                return null;
+            }
+
+            // A new version follows the latest one, a changed one the version before it.
+            var before = _step == Step.New ? rule.Versions[0] : rule.Versions.SkipWhile(v => v.Id != _version!.Id).Skip(1).FirstOrDefault();
+            return before is null ? null
+                : before.InUseThrough is { } through ? L["StartAfterCharges", DateText.Format(through), before.Number, DateText.Format(through.AddDays(1))].Value
+                : L["StartAfterVersion", before.Number, DateText.Format(before.EffectiveFrom.AddDays(1))].Value;
+        }
+    }
+
+    protected override Task OnInitializedAsync() => Session.HasAny(RulesText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private static Dictionary<string, object> Named(string name) => new() { ["aria-label"] = name };
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (rule, decisions) = (Api.GetRuleAsync(Id), Api.ListDecisionsAsync());
+        await Task.WhenAll(rule, decisions);
+        _loading = false;
+        _loadProblem = (await rule).Problem ?? (await decisions).Problem;
+        (_rule, _decisions) = ((await rule).Value, (await decisions).Value ?? []);
+    }
+
+    private void Show(Step step, RuleVersionItem? version)
+    {
+        (_step, _version, _tried, _problem, _done) = (step, version, false, null, null);
+        Added = false;
+    }
+
+    private void Close() => (_step, _problem) = (null, null);
+
+    private void OpenNew()
+    {
+        Show(Step.New, null);
+        _draft = RuleVersionDraft.After(_rule!.Versions[0]);
+        _draft.Decision = _decisions.Count > 0 ? _decisions[0] : null;
+    }
+
+    private void OpenEdit(RuleVersionItem version)
+    {
+        Show(Step.Edit, version);
+        _draft = RuleVersionDraft.Of(version, _decisions);
+    }
+
+    private void OpenRemove(RuleVersionItem version) => Show(Step.Remove, version);
+
+    private void OpenEnd()
+    {
+        Show(Step.End, null);
+        (_lastDay, _endDecision) = (null, _decisions.Count > 0 ? _decisions[0] : null);
+    }
+
+    /// <summary>Keeps what was typed; the first day must be after the charges the version follows.</summary>
+    private void SaveAsNew() => (_step, _version, _tried, _problem) = (Step.New, null, false, null);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (!_draft.IsComplete(Financial))
+        {
+            return;
+        }
+
+        var (id, request, version) = (_rule!.Id, _draft.ToRequest(Financial), _step == Step.Edit ? _version : null);
+        if (await RunAsync(() => version is null ? Api.AddRuleVersionAsync(id, request) : Api.UpdateRuleVersionAsync(id, version.Id, request)) is { } rule)
+        {
+            (_rule, _done) = (rule, version is null ? L["VersionAdded", rule.Versions[0].Number] : L["VersionSaved", version.Number]);
+        }
+        else if (_problem?.Code == ErrorCodes.RuleVersionInUse && (await Api.GetRuleAsync(id)).Value is { } fresh)
+        {
+            // The list behind the dialog shows the charges that were issued meanwhile.
+            _rule = fresh;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        var version = _version!;
+        if (await RunAsync(() => Api.DeleteRuleVersionAsync(_rule!.Id, version.Id)) is not { } left)
+        {
+            return;
+        }
+
+        if (left.FirstOrDefault(r => r.Id == Id) is { } rule)
+        {
+            (_rule, _done) = (rule, L["VersionRemoved", version.Number]);
+        }
+        else
+        {
+            Navigation.NavigateTo(Session.Href("rules?removed=true"));
+        }
+    }
+
+    private async Task EndAsync()
+    {
+        _tried = true;
+        if (_lastDay is not { } day || _endDecision is not { } decision)
+        {
+            return;
+        }
+
+        if (await RunAsync(() => Api.EndRuleAsync(_rule!.Id, new EndRuleRequest(day, decision.Id))) is { } rule)
+        {
+            (_rule, _done) = (rule, L["RuleEnds", DateText.Format(day)]);
+        }
+    }
+
+    /// <summary>Sends a change once and closes the dialog when it was made.</summary>
+    private async Task<T?> RunAsync<T>(Func<Task<ApiResult<T>>> action)
+        where T : class
+    {
+        if (_busy)
+        {
+            return null;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _step = null;
+        }
+
+        return result.Value;
+    }
+}

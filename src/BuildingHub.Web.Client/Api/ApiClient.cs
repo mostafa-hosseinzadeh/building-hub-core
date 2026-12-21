@@ -16,6 +16,7 @@ public sealed partial class ApiClient(HttpClient http)
 
     private const string AntiforgeryHeader = "X-CSRF";
     private const string CorrelationHeader = "X-Correlation-Id";
+    private const string IdempotencyKeyHeader = "Idempotency-Key";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -24,6 +25,9 @@ public sealed partial class ApiClient(HttpClient http)
 
     /// <summary>How long one attempt may take before the page says so instead of waiting on.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>The same for an upload: 5 MB over a slow phone connection takes longer than other calls.</summary>
+    public TimeSpan UploadTimeout { get; set; } = TimeSpan.FromMinutes(3);
 
     /// <summary>The route of the building the client works in; calls of one building go under it (ADR 0020).</summary>
     public string? BuildingRoute { get; set; }
@@ -40,31 +44,41 @@ public sealed partial class ApiClient(HttpClient http)
     }
 
     private Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default) =>
-        SendAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, Prefix + path), retry: true, cancellationToken);
+        SendAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, Prefix + path), retry: true, Timeout, cancellationToken);
 
     private Task<ApiResult<T>> PostAsync<T>(string path, object? body = null, CancellationToken cancellationToken = default) =>
+        SendAsync<T>(() => Post(path, JsonContent.Create(body ?? new { }, options: Json)), retry: false, Timeout, cancellationToken);
+
+    /// <summary>A POST the server carries out once per <paramref name="key"/> (docs/api, Idempotency). The form makes the
+    /// key when it opens and sends the same one again when the user repeats a failed attempt.</summary>
+    private Task<ApiResult<T>> PostOnceAsync<T>(string path, object body, Guid key) =>
         SendAsync<T>(
             () =>
             {
-                var request = new HttpRequestMessage(HttpMethod.Post, Prefix + path)
-                {
-                    Content = JsonContent.Create(body ?? new { }, options: Json),
-                };
-                if (AntiforgeryToken is { } token)
-                {
-                    request.Headers.Add(AntiforgeryHeader, token);
-                }
-
+                var request = Post(path, JsonContent.Create(body, options: Json));
+                request.Headers.Add(IdempotencyKeyHeader, key.ToString());
                 return request;
             },
             retry: false,
-            cancellationToken);
+            Timeout,
+            CancellationToken.None);
 
-    private async Task<ApiResult<T>> SendAsync<T>(Func<HttpRequestMessage> create, bool retry, CancellationToken cancellationToken)
+    private HttpRequestMessage Post(string path, HttpContent content)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, Prefix + path) { Content = content };
+        if (AntiforgeryToken is { } token)
+        {
+            request.Headers.Add(AntiforgeryHeader, token);
+        }
+
+        return request;
+    }
+
+    private async Task<ApiResult<T>> SendAsync<T>(Func<HttpRequestMessage> create, bool retry, TimeSpan limit, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
-            var result = await SendOnceAsync<T>(create, cancellationToken);
+            var result = await SendOnceAsync<T>(create, limit, cancellationToken);
             var transient = result.Problem is { } p && (p.Code is ClientCodes.Network or ClientCodes.Timeout || p.Status is 502 or 503 or 504);
             if (!retry || !transient || attempt >= ReadRetryDelays.Length || cancellationToken.IsCancellationRequested)
             {
@@ -75,10 +89,10 @@ public sealed partial class ApiClient(HttpClient http)
         }
     }
 
-    private async Task<ApiResult<T>> SendOnceAsync<T>(Func<HttpRequestMessage> create, CancellationToken cancellationToken)
+    private async Task<ApiResult<T>> SendOnceAsync<T>(Func<HttpRequestMessage> create, TimeSpan limit, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(Timeout);
+        timeout.CancelAfter(limit);
         try
         {
             using var request = create();

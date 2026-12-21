@@ -1,0 +1,23 @@
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The fields of a decision (R-0006 FR-1), in the dialogs that record and edit one. *@
+<DateField Label="@L["DecisionDate"]" @bind-Value="Draft.Date" Required="true" Today="@DateText.Today(Session.Building?.TimeZone)" InputId="decision-date"
+           Error="@(ProblemText.Required(Tried, Draft.Date, L) ?? ProblemText.ForField(Problem, "decisionDate", L))" />
+<RadioField TValue="DecisionSource" Label="@L["DecidedByLabel"]" @bind-Value="Draft.Source" Items="Enum.GetValues<DecisionSource>()" Text="@(s => L["DecisionSource." + s].Value)" Error="@ProblemText.ForField(Problem, "source", L)" />
+<TextField Label="@L["DecisionTitle"]" @bind-Value="Draft.Title" Required="true" MaxLength="200" Id="decision-title"
+           Error="@(ProblemText.Required(Tried, Draft.Title, L) ?? ProblemText.ForField(Problem, "title", L))" />
+<TextAreaField Label="@L["NotesOptional"]" @bind-Value="Draft.Notes" MaxLength="4000" Id="decision-notes" Error="@ProblemText.ForField(Problem, "notes", L)" />
+
+@code {
+    [Parameter, EditorRequired] public DecisionDraft Draft { get; set; } = new();
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+}

@@ -1,0 +1,175 @@
+@page "/{Building}/rules"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The building's rules (R-0006 FR-2, FR-3), from prototypes/m2/rules.html, the list and the new rule. *@
+<PageTitle>@L["NavRules"]</PageTitle>
+<RequireRole Roles="RulesText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavRules"]</h1>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Open" Disabled="@(_rules is null)">@L["NewRule"]</FluentButton>
+    }
+  </div>
+  <p class="small muted">@L["MembersSeeRulesOn"] <a href="@Session.Href("rules-in-force")">@L["NavRulesInForce"]</a></p>
+  @if (Removed is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["RuleRemoved"]</FluentMessageBar></div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_rules?.Count == 0)">
+    <Empty>
+      <div class="card">
+        <p><strong>@L["NoRulesYet"]</strong></p>
+        <p class="muted">@L["NoRulesHint"] <a href="@Session.Href("decisions")">@L["NavDecisions"]</a></p>
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Rule"]</th>
+            <th scope="col">@L["RuleCategoryLabel"]</th>
+            <th scope="col">@L["RuleSummary"]</th>
+            <th scope="col">@L["InForceSinceLabel"]</th>
+            <th scope="col">@L["NextVersion"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var rule in _rules!)
+          {
+            var current = rule.Versions.FirstOrDefault(v => v.State == RuleVersionState.InForce);
+            var next = rule.Versions.LastOrDefault(v => v.State == RuleVersionState.Upcoming);
+            var shown = current ?? next ?? rule.Versions[0];
+            <tr class="@(current is null && next is null ? "muted" : null)">
+              <td data-label="@L["Rule"]"><a href="@Session.Href($"rules/{rule.Id}")"><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</bdi></a></td>
+              <td data-label="@L["RuleCategoryLabel"]">@L["RuleCategory." + rule.Category]</td>
+              <td data-label="@L["RuleSummary"]">
+                @if (shown.Settings is { } settings)
+                {
+                  @L["RuleSettingsSummary", L["Split." + settings.SplitMethod].Value, RulesText.Vacancy(settings, L)]
+                }
+                else
+                {
+                  <bdi class="clamp" lang="@LocalText.LanguageOf(shown.TextEn)">@LocalText.Of(shown.TextFa, shown.TextEn)</bdi>
+                }
+              </td>
+              <td data-label="@L["InForceSinceLabel"]">
+                @if (current is not null)
+                {
+                  @DateText.Format(current.EffectiveFrom)
+                }
+                else if (next is null)
+                {
+                  <span class="badge">@L["VersionState.Ended"]</span>
+                }
+                else
+                {
+                  @DateText.Missing
+                }
+              </td>
+              <td data-label="@L["NextVersion"]">
+                @if (next is not null)
+                {
+                  <span class="badge brand">@L["VersionFrom", next.Number, DateText.Format(next.EffectiveFrom)]</span>
+                }
+                else if (current?.EffectiveTo is { } end)
+                {
+                  <span class="badge off">@L["EndsOn", DateText.Format(end)]</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_open" Title="@L["NewRule"]" OnClose="() => _open = false" Busy="_busy" Wide="true">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="row">
+        <TextField Label="@L["PersianName"]" @bind-Value="_nameFa" Required="true" MaxLength="100" Id="rule-name-fa"
+                   Error="@(ProblemText.Required(_tried, _nameFa, L) ?? ProblemText.ForField(_problem, "nameFa", L))" />
+        <TextField Label="@L["EnglishNameOptional"]" @bind-Value="_nameEn" MaxLength="100" Ltr="true" Id="rule-name-en" Error="@ProblemText.ForField(_problem, "nameEn", L)" />
+      </div>
+      <RadioField TValue="RuleCategory" Label="@L["RuleCategoryLabel"]" @bind-Value="_category" Items="Enum.GetValues<RuleCategory>()" Text="@(c => L["RuleCategory." + c].Value)" Error="@ProblemText.ForField(_problem, "category", L)" />
+      <RuleVersionFields Draft="_draft" Decisions="_decisions" Financial="Financial" Tried="_tried" Problem="_problem" Prefix="version." />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AddAsync" Loading="_busy" Disabled="_busy">@L["AddRule"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private IReadOnlyList<RuleItem>? _rules;
+    private IReadOnlyList<DecisionItem> _decisions = [];
+    private RuleVersionDraft _draft = new();
+    private RuleCategory _category;
+    private string? _nameFa;
+    private string? _nameEn;
+    private bool _open;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    /// <summary>Set by the page of a rule that was removed with its only version.</summary>
+    [SupplyParameterFromQuery(Name = "removed")] public string? Removed { get; set; }
+
+    private bool Financial => _category == RuleCategory.Financial;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(RulesText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (rules, decisions) = (Api.ListRulesAsync(), Api.ListDecisionsAsync());
+        await Task.WhenAll(rules, decisions);
+        _loading = false;
+        _loadProblem = (await rules).Problem ?? (await decisions).Problem;
+        (_rules, _decisions) = ((await rules).Value, (await decisions).Value ?? []);
+    }
+
+    private void Open()
+    {
+        (_open, _tried, _problem, _nameFa, _nameEn, _category) = (true, false, null, null, null, RuleCategory.Financial);
+        // The latest decision is the one just recorded.
+        _draft = new RuleVersionDraft { Decision = _decisions.Count > 0 ? _decisions[0] : null };
+    }
+
+    private async Task AddAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_nameFa) || !_draft.IsComplete(Financial))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.AddRuleAsync(new AddRuleRequest(_nameFa.Trim(), string.IsNullOrWhiteSpace(_nameEn) ? null : _nameEn.Trim(), _category, _draft.ToRequest(Financial)));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } rule)
+        {
+            _open = false;
+            Navigation.NavigateTo(Session.Href($"rules/{rule.Id}?added=true"));
+        }
+    }
+}

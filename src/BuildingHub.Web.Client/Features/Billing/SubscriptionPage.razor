@@ -13,7 +13,7 @@
    where it stands, the periods on offer with the fee for today's active apartments and the days they would cover,
    the payment claims with their tickets, and the accepted periods with their receipts. The fee is the operator's and
    is never posted to the building's ledger. The manager pays outside the app and registers the payment here, also
-   while the building is unpaid (AC-2). The receipt image joins the form in step 2.5. *@
+   while the building is unpaid (AC-2). *@
 <PageTitle>@L["NavSubscription"]</PageTitle>
 <RequireRole Roles="[Role.Manager]">
   <h1>@L["NavSubscription"]</h1>
@@ -151,11 +151,11 @@
           <TextField Label="@L["PaymentReference"]" @bind-Value="_reference" Required="true" MaxLength="100" Id="claim-reference" Hint="@L["PaymentReferenceHint"]"
                      Error="@(ProblemText.Required(_tried, _reference, L) ?? ProblemText.ForField(_problem, "reference", L))" />
           <TextAreaField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="1000" Id="claim-note" Error="@ProblemText.ForField(_problem, "note", L)" />
-          <p class="small muted">@L["ClaimReceiptLater"]</p>
+          <FileField Label="@L["PaymentReceiptOptional"]" Id="claim-receipt" Selection="_files" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptFileId", L)" />
         </ChildContent>
         <Actions>
           <FluentButton OnClick="() => _claimOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
-          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RegisterAsync" Loading="_busy" Disabled="_busy">@L["RegisterPayment"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RegisterAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["RegisterPayment"]</FluentButton>
         </Actions>
       </ModalDialog>
     }
@@ -169,6 +169,7 @@
     private DateOnly? _paidOn;
     private string? _reference;
     private string? _note;
+    private FileSelection _files = new();
     private string? _done;
     private bool _loading = true;
     private bool _busy;
@@ -199,7 +200,7 @@
     private void OpenClaimDialog()
     {
         var first = _subscription!.Offers[0];
-        (_kind, _amount, _paidOn, _reference, _note, _tried, _problem, _done, _claimOpen) = (first.Kind, first.Fee, Today, null, null, false, null, null, true);
+        (_kind, _amount, _paidOn, _reference, _note, _files, _tried, _problem, _done, _claimOpen) = (first.Kind, first.Fee, Today, null, null, new FileSelection(), false, null, null, true);
     }
 
     // The amount follows the fee of the period chosen until the manager types another.
@@ -216,13 +217,13 @@
     private async Task RegisterAsync()
     {
         _tried = true;
-        if (_busy || _amount is not { } amount || _paidOn is not { } paidOn || string.IsNullOrWhiteSpace(_reference))
+        if (_busy || _files.Uploading || _amount is not { } amount || _paidOn is not { } paidOn || string.IsNullOrWhiteSpace(_reference))
         {
             return;
         }
 
         (_busy, _problem) = (true, null);
-        var result = await Api.RegisterSubscriptionClaimAsync(new RegisterSubscriptionClaimRequest(_kind, amount, paidOn, _reference.Trim(), string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()));
+        var result = await Api.RegisterSubscriptionClaimAsync(new RegisterSubscriptionClaimRequest(_kind, amount, paidOn, _reference.Trim(), string.IsNullOrWhiteSpace(_note) ? null : _note.Trim(), _files.Ids?[0]));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is { } claim)

@@ -829,7 +829,6 @@
   <data name="ManualVerificationFromPerson" xml:space="preserve"><value>این تیکت را از صفحهٔ همان شخص، در بخش دسترسی، باز کنید تا پرونده‌اش همراه شود.</value></data>
   <data name="ManualVerificationSubject" xml:space="preserve"><value>تأیید دستی شمارهٔ {0}</value></data>
   <data name="AskManualVerification" xml:space="preserve"><value>ربات ندارد؟ از مدیر سامانه بخواهید شماره را دستی تأیید کند</value></data>
-  <data name="TicketAttachmentsLater" xml:space="preserve"><value>پیوست در نسخه‌ای دیگر ممکن می‌شود.</value></data>
   <data name="SendTicket" xml:space="preserve"><value>فرستادن</value></data>
   <data name="TicketReply" xml:space="preserve"><value>پاسخ</value></data>
   <data name="TicketReopen" xml:space="preserve"><value>باز کردن دوباره</value></data>
@@ -950,7 +949,6 @@
   <data name="ClaimCovers" xml:space="preserve"><value>اگر پذیرفته شود، دوره از {0} تا {1} است.</value></data>
   <data name="AmountPaidRials" xml:space="preserve"><value>مبلغ پرداخت‌شده (ریال)</value></data>
   <data name="PaymentReferenceHint" xml:space="preserve"><value>شمارهٔ پیگیری بانک، یا اینکه چگونه پرداختید.</value></data>
-  <data name="ClaimReceiptLater" xml:space="preserve"><value>پیوست تصویر رسید در نسخه‌ای دیگر ممکن می‌شود.</value></data>
   <data name="PaymentRegistered" xml:space="preserve"><value>پرداختتان ثبت شد، با تیکت {0} برای مدیر سامانه.</value></data>
   <data name="ClaimFee" xml:space="preserve"><value>هزینهٔ دوره</value></data>
   <data name="AcceptClaim" xml:space="preserve"><value>پذیرفتن پرداخت</value></data>
@@ -1020,4 +1018,274 @@
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>شارژهای صادرشده از این تصمیم پیروی می‌کنند و دیگر تغییر نمی‌کند. هنوز می‌توانید پرونده بیفزایید.</value></data>
   <data name="Field.rules.start_too_early" xml:space="preserve"><value>نسخه باید پس از آغاز نسخهٔ پیشین و پس از شارژهایی آغاز شود که از آن پیروی کرده‌اند.</value></data>
   <data name="Field.rules.end_too_early" xml:space="preserve"><value>شارژهای صادرشده پس از این روز هم از این قاعده پیروی می‌کنند.</value></data>
+  <data name="MenuAccounting" xml:space="preserve"><value>حسابداری</value></data>
+  <data name="NavJournal" xml:space="preserve"><value>دفتر روزنامه</value></data>
+  <data name="NavAccounts" xml:space="preserve"><value>حساب‌ها</value></data>
+  <data name="NavFiscalYears" xml:space="preserve"><value>سال‌های مالی</value></data>
+  <data name="Account" xml:space="preserve"><value>حساب</value></data>
+  <data name="Fund" xml:space="preserve"><value>صندوق</value></data>
+  <data name="Fund.Owner" xml:space="preserve"><value>صندوق مالکان</value></data>
+  <data name="Fund.ResidentOperating" xml:space="preserve"><value>صندوق جاری ساکنان</value></data>
+  <data name="Fund.Reserve" xml:space="preserve"><value>صندوق ذخیره</value></data>
+  <data name="Fund.ShortfallCoverage" xml:space="preserve"><value>ذخیرهٔ پوشش کسری</value></data>
+  <data name="FiscalYear" xml:space="preserve"><value>سال مالی</value></data>
+  <data name="Date" xml:space="preserve"><value>تاریخ</value></data>
+  <data name="Description" xml:space="preserve"><value>شرح</value></data>
+  <data name="Debit" xml:space="preserve"><value>بدهکار</value></data>
+  <data name="Credit" xml:space="preserve"><value>بستانکار</value></data>
+  <data name="DebitRials" xml:space="preserve"><value>بدهکار (ریال)</value></data>
+  <data name="CreditRials" xml:space="preserve"><value>بستانکار (ریال)</value></data>
+  <data name="AmountRials" xml:space="preserve"><value>مبلغ (ریال)</value></data>
+  <data name="BalanceRials" xml:space="preserve"><value>مانده (ریال)</value></data>
+  <data name="Total" xml:space="preserve"><value>جمع</value></data>
+  <data name="Add" xml:space="preserve"><value>افزودن</value></data>
+  <data name="EditN" xml:space="preserve"><value>اصلاح {0}</value></data>
+  <data name="AccountGroup.Asset" xml:space="preserve"><value>دارایی‌ها</value></data>
+  <data name="AccountGroup.Liability" xml:space="preserve"><value>بدهی‌ها</value></data>
+  <data name="AccountGroup.FundBalance" xml:space="preserve"><value>ماندهٔ صندوق‌ها</value></data>
+  <data name="AccountGroup.Income" xml:space="preserve"><value>درآمدها</value></data>
+  <data name="AccountGroup.OperationalExpense" xml:space="preserve"><value>هزینه‌های جاری</value></data>
+  <data name="AccountGroup.CapitalExpense" xml:space="preserve"><value>هزینه‌های سرمایه‌ای و استثنایی</value></data>
+  <data name="AccountGroupLabel" xml:space="preserve"><value>گروه</value></data>
+  <data name="AccountGroupHint" xml:space="preserve"><value>کد با رقم گروه آغاز می‌شود. حساب‌های ماندهٔ صندوق ثابت‌اند.</value></data>
+  <data name="AccountCode" xml:space="preserve"><value>کد</value></data>
+  <data name="AccountCodeHint" xml:space="preserve"><value>چهار رقم؛ بعداً عوض نمی‌شود.</value></data>
+  <data name="AccountCodeInvalid" xml:space="preserve"><value>چهار رقم که با رقم گروه آغاز شود.</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>حساب {0}، {1}</value></data>
+  <data name="PersianName" xml:space="preserve"><value>نام فارسی</value></data>
+  <data name="EnglishName" xml:space="preserve"><value>نام انگلیسی</value></data>
+  <data name="EnglishNameOptional" xml:space="preserve"><value>نام انگلیسی (اختیاری)</value></data>
+  <data name="InactiveAccountsToo" xml:space="preserve"><value>حساب‌های غیرفعال هم</value></data>
+  <data name="AccountBalancesNote" xml:space="preserve"><value>ماندهٔ همهٔ صندوق‌ها با هم تا {0}. درآمد و هزینه از {1} شمرده می‌شود.</value></data>
+  <data name="SystemAccount" xml:space="preserve"><value>سیستمی</value></data>
+  <data name="SystemAccountNote" xml:space="preserve"><value>برنامه خودش در این حساب سند می‌زند؛ پس نامش عوض می‌شود ولی غیرفعال نمی‌شود.</value></data>
+  <data name="AccountRenameNote" xml:space="preserve"><value>نام تازه همه‌جا دیده می‌شود، در سندهای پیشین هم. کد و گروه همان می‌مانند.</value></data>
+  <data name="AddAccount" xml:space="preserve"><value>افزودن حساب</value></data>
+  <data name="DeactivateAccount" xml:space="preserve"><value>غیرفعال کردن این حساب</value></data>
+  <data name="ActivateAccount" xml:space="preserve"><value>فعال کردن این حساب</value></data>
+  <data name="DeactivateAccountTitle" xml:space="preserve"><value>غیرفعال کردن حساب {0}، {1}؟</value></data>
+  <data name="DeactivateAccountIntro" xml:space="preserve"><value>این حساب دیگر سند تازه نمی‌گیرد. سندهای پیشینش می‌مانند و می‌توانید دوباره فعالش کنید.</value></data>
+  <data name="AccountAdded" xml:space="preserve"><value>حساب {0} افزوده شد.</value></data>
+  <data name="AccountSaved" xml:space="preserve"><value>حساب {0} ذخیره شد.</value></data>
+  <data name="AccountDeactivated" xml:space="preserve"><value>حساب {0} غیرفعال شد.</value></data>
+  <data name="AccountActivated" xml:space="preserve"><value>حساب {0} فعال شد.</value></data>
+  <data name="GapPeriod" xml:space="preserve"><value>دورهٔ میانی {0}</value></data>
+  <data name="Entries" xml:space="preserve"><value>سندها</value></data>
+  <data name="FiscalYearStatus.Planned" xml:space="preserve"><value>برنامه‌ریزی‌شده</value></data>
+  <data name="FiscalYearStatus.Open" xml:space="preserve"><value>باز</value></data>
+  <data name="FiscalYearStatus.Closed" xml:space="preserve"><value>بسته</value></data>
+  <data name="CurrentYear" xml:space="preserve"><value>سال جاری</value></data>
+  <data name="ReadyToClose" xml:space="preserve"><value>آمادهٔ بستن</value></data>
+  <data name="ReopenedYear" xml:space="preserve"><value>دوباره باز شده</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>در {0}</value></data>
+  <data name="CloseYear" xml:space="preserve"><value>بستن سال</value></data>
+  <data name="CloseYearN" xml:space="preserve"><value>بستن سال {0}</value></data>
+  <data name="Reopen" xml:space="preserve"><value>باز کردن</value></data>
+  <data name="ReopenYearN" xml:space="preserve"><value>باز کردن سال مالی {0}</value></data>
+  <data name="FiscalYearsNote" xml:space="preserve"><value>سال‌ها به ترتیب و پس از پایانشان بسته می‌شوند. فقط آخرین سال بسته باز می‌شود. سال بعد خودبه‌خود آغاز می‌شود.</value></data>
+  <data name="FiscalYearStartTitle" xml:space="preserve"><value>آغاز سال مالی</value></data>
+  <data name="FiscalYearStartIs" xml:space="preserve"><value>هر سال از {0} آغاز می‌شود.</value></data>
+  <data name="FiscalYearStartPlanned" xml:space="preserve"><value>هر سال از {0} آغاز می‌شود؛ از {1} به بعد از {2}.</value></data>
+  <data name="DayAndMonth" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ChangeFiscalYearStart" xml:space="preserve"><value>تغییر برای سال‌های آینده</value></data>
+  <data name="CancelStartChange" xml:space="preserve"><value>لغو تغییر</value></data>
+  <data name="ChangeStartTitle" xml:space="preserve"><value>تغییر آغاز سال مالی</value></data>
+  <data name="Day" xml:space="preserve"><value>روز</value></data>
+  <data name="Month" xml:space="preserve"><value>ماه</value></data>
+  <data name="WhatHappens" xml:space="preserve"><value>چه می‌شود</value></data>
+  <data name="Period" xml:space="preserve"><value>دوره</value></data>
+  <data name="YearUnchanged" xml:space="preserve"><value>{0}، بی‌تغییر</value></data>
+  <data name="GapPeriodNote" xml:space="preserve"><value>دورهٔ میانی مانند یک سال مالی کوتاه است: شماره‌گذاری خودش را دارد و جدا بسته می‌شود. تا آغاز دورهٔ میانی می‌توانید تغییر را لغو کنید.</value></data>
+  <data name="StartChangeSaved" xml:space="preserve"><value>تغییر آغاز سال مالی ثبت شد.</value></data>
+  <data name="StartChangeCancelled" xml:space="preserve"><value>تغییر آغاز سال مالی لغو شد.</value></data>
+  <data name="IncomeRials" xml:space="preserve"><value>درآمد (ریال)</value></data>
+  <data name="ExpensesRials" xml:space="preserve"><value>هزینه (ریال)</value></data>
+  <data name="ToBalanceRials" xml:space="preserve"><value>به مانده (ریال)</value></data>
+  <data name="CloseYearIntro" xml:space="preserve"><value>درآمد و هزینهٔ سال، با یک سند بستن برای هر صندوق در تاریخ {0}، به ماندهٔ صندوق می‌رود. پس از آن سندی در {1} ثبت نمی‌شود.</value></data>
+  <data name="CloseYearNoResult" xml:space="preserve"><value>سال درآمد و هزینه‌ای ندارد؛ پس سند بستن لازم نیست.</value></data>
+  <data name="ReopenYearIntro" xml:space="preserve"><value>سندهای بستن برگشت می‌خورند و دوباره می‌توان در {0} سند ثبت کرد. گزارش‌های {0} که پیش‌تر داده‌اید ممکن است عوض شوند. دلیل در گزارش رویدادهای ساختمان می‌ماند.</value></data>
+  <data name="TotpAgainHint" xml:space="preserve"><value>از برنامهٔ تأیید دومرحله‌ای، تا مطمئن شویم خودتان هستید.</value></data>
+  <data name="YearClosed" xml:space="preserve"><value>سال مالی {0} بسته شد. سندهای بستن: {1}.</value></data>
+  <data name="YearClosedNoEntries" xml:space="preserve"><value>سال مالی {0} بسته شد. سند بستن لازم نبود.</value></data>
+  <data name="YearReopened" xml:space="preserve"><value>سال مالی {0} دوباره باز است. پس از اصلاح‌ها دوباره آن را ببندید.</value></data>
+  <data name="EntryNumber" xml:space="preserve"><value>شماره</value></data>
+  <data name="EntryKind.Charge" xml:space="preserve"><value>شارژ</value></data>
+  <data name="EntryKind.Payment" xml:space="preserve"><value>پرداخت</value></data>
+  <data name="EntryKind.Expense" xml:space="preserve"><value>هزینه</value></data>
+  <data name="EntryKind.CashDeposit" xml:space="preserve"><value>واریز نقدی</value></data>
+  <data name="EntryKind.Adjusting" xml:space="preserve"><value>اصلاحی</value></data>
+  <data name="EntryKind.Reversal" xml:space="preserve"><value>برگشتی</value></data>
+  <data name="EntryKind.YearClose" xml:space="preserve"><value>بستن سال</value></data>
+  <data name="Reversed" xml:space="preserve"><value>برگشت خورده</value></data>
+  <data name="JournalSearchHint" xml:space="preserve"><value>شماره یا شرح</value></data>
+  <data name="NoEntriesYet" xml:space="preserve"><value>هنوز سندی ثبت نشده است.</value></data>
+  <data name="NoEntriesHint" xml:space="preserve"><value>سندها هنگام صدور شارژ، پذیرفتن پرداخت و ثبت هزینه خودبه‌خود نوشته می‌شوند.</value></data>
+  <data name="NoEntryMatches" xml:space="preserve"><value>سندی با این فیلترها پیدا نشد.</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>پاک کردن فیلترها</value></data>
+  <data name="ReversalOfEntry" xml:space="preserve"><value>برگشت سند {0}</value></data>
+  <data name="CloseOfYear" xml:space="preserve"><value>بستن سال {0}</value></data>
+  <data name="BackToJournal" xml:space="preserve"><value>همهٔ سندها</value></data>
+  <data name="EntryTitle" xml:space="preserve"><value>سند {0}</value></data>
+  <data name="EntryTitleOfDate" xml:space="preserve"><value>سند {0} در {1}</value></data>
+  <data name="EntryPosted" xml:space="preserve"><value>سند {0} ثبت شد.</value></data>
+  <data name="ReversedOn" xml:space="preserve"><value>این سند در {0} برگشت خورد با</value></data>
+  <data name="ReasonIs" xml:space="preserve"><value>دلیل:</value></data>
+  <data name="ReversesEntry" xml:space="preserve"><value>این سند برگشت می‌زند به</value></data>
+  <data name="PostedBy" xml:space="preserve"><value>ثبت‌کننده</value></data>
+  <data name="PostedEntryNote" xml:space="preserve"><value>سند ثبت‌شده هرگز عوض نمی‌شود. اگر نادرست است، برگشتش بزنید و سند درست را ثبت کنید.</value></data>
+  <data name="RecordEntryNote" xml:space="preserve"><value>این سند مال یک شارژ، پرداخت، هزینه یا واریز نقدی است. آن را از صفحهٔ خودش برگردانید تا رکورد و دفتر یکی بمانند.</value></data>
+  <data name="CloseEntryNote" xml:space="preserve"><value>این سند را بستن سال نوشته است؛ باز کردن سال آن را برمی‌گرداند.</value></data>
+  <data name="ReverseEntry" xml:space="preserve"><value>برگشت زدن سند</value></data>
+  <data name="ReverseEntryN" xml:space="preserve"><value>برگشت زدن سند {0}</value></data>
+  <data name="ReverseEntryIntro" xml:space="preserve"><value>سندی تازه با جای بدهکار و بستانکارِ وارونه ثبت می‌شود. هر دو سند در دفتر می‌مانند و به هم پیوند دارند. این کار بازگشت ندارد.</value></data>
+  <data name="ReversalDate" xml:space="preserve"><value>تاریخ برگشت</value></data>
+  <data name="ReversalDateHint" xml:space="preserve"><value>در تاریخ سند، {0}، یا پس از آن و در یک سال مالی باز.</value></data>
+  <data name="NewAdjustingEntry" xml:space="preserve"><value>سند اصلاحی تازه</value></data>
+  <data name="AdjustingEntryIntro" xml:space="preserve"><value>این فرم فقط برای اصلاح حساب‌هاست. شارژ، پرداخت و هزینه فرم خودشان را دارند و سندش خودبه‌خود نوشته می‌شود.</value></data>
+  <data name="FiscalYearIs" xml:space="preserve"><value>سال مالی {0}، {1}</value></data>
+  <data name="YearIsClosed" xml:space="preserve"><value>سال مالی {0} بسته است.</value></data>
+  <data name="EntryLines" xml:space="preserve"><value>سطرها</value></data>
+  <data name="AddLine" xml:space="preserve"><value>افزودن سطر</value></data>
+  <data name="RemoveLineN" xml:space="preserve"><value>حذف سطر {0}</value></data>
+  <data name="DebitOrCredit" xml:space="preserve"><value>یا بدهکار یا بستانکار، بیش از صفر.</value></data>
+  <data name="BalanceHint" xml:space="preserve"><value>هر سطر یا بدهکار دارد یا بستانکار؛ در هر صندوق دو سوی سند باید برابر باشد.</value></data>
+  <data name="FundTotals" xml:space="preserve"><value>بدهکار {0}، بستانکار {1}</value></data>
+  <data name="MoreCreditNeeded" xml:space="preserve"><value>{0} ریال بستانکار کم است</value></data>
+  <data name="MoreDebitNeeded" xml:space="preserve"><value>{0} ریال بدهکار کم است</value></data>
+  <data name="Balanced" xml:space="preserve"><value>تراز است</value></data>
+  <data name="NotBalanced" xml:space="preserve"><value>تراز نیست</value></data>
+  <data name="EntryUnbalanced" xml:space="preserve"><value>سند در همهٔ صندوق‌ها تراز نیست. اینجا پول میان صندوق‌ها جابه‌جا نمی‌شود: بدهکار و بستانکار هر صندوق باید برابر باشد.</value></data>
+  <data name="ReviewAndPost" xml:space="preserve"><value>بازبینی و ثبت</value></data>
+  <data name="PostEntryTitle" xml:space="preserve"><value>ثبت این سند؟</value></data>
+  <data name="PostEntry" xml:space="preserve"><value>ثبت سند</value></data>
+  <data name="PostEntryNote" xml:space="preserve"><value>سند ثبت‌شده ویرایش یا پاک نمی‌شود؛ اشتباه با سند برگشتی درست می‌شود.</value></data>
+  <data name="NavRulesInForce" xml:space="preserve"><value>قواعد جاری</value></data>
+  <data name="NavRules" xml:space="preserve"><value>قواعد</value></data>
+  <data name="NavDecisions" xml:space="preserve"><value>تصمیم‌ها</value></data>
+  <data name="Decision" xml:space="preserve"><value>تصمیم</value></data>
+  <data name="DecisionDate" xml:space="preserve"><value>تاریخ تصمیم</value></data>
+  <data name="DecisionTitle" xml:space="preserve"><value>عنوان</value></data>
+  <data name="DecidedByLabel" xml:space="preserve"><value>تصمیم‌گیرنده</value></data>
+  <data name="DecisionSource.BuildingMeeting" xml:space="preserve"><value>جلسهٔ ساختمان</value></data>
+  <data name="DecisionSource.Manager" xml:space="preserve"><value>مدیر</value></data>
+  <data name="DecidedBy.BuildingMeeting" xml:space="preserve"><value>تصمیم جلسهٔ ساختمان، {0}</value></data>
+  <data name="DecidedBy.Manager" xml:space="preserve"><value>تصمیم مدیر، {0}</value></data>
+  <data name="Notes" xml:space="preserve"><value>یادداشت</value></data>
+  <data name="NotesOptional" xml:space="preserve"><value>یادداشت (اختیاری)</value></data>
+  <data name="RecordedBy" xml:space="preserve"><value>ثبت‌کننده</value></data>
+  <data name="RecordDecision" xml:space="preserve"><value>ثبت تصمیم</value></data>
+  <data name="EditDecision" xml:space="preserve"><value>اصلاح تصمیم</value></data>
+  <data name="DecisionRecorded" xml:space="preserve"><value>تصمیم ثبت شد.</value></data>
+  <data name="DecisionFiles" xml:space="preserve"><value>پرونده‌ها (صورت‌جلسه، برگهٔ امضا)</value></data>
+  <data name="DecisionNotRecorded" xml:space="preserve"><value>هنوز ثبت نشده؟ نخست آن را ثبت کنید در</value></data>
+  <data name="NoDecisionsYet" xml:space="preserve"><value>تصمیمی ثبت نشده است.</value></data>
+  <data name="NoDecisionsHint" xml:space="preserve"><value>آنچه جلسهٔ ساختمان یا مدیر تصمیم گرفته است، با صورت‌جلسه‌اش ثبت می‌شود. هر قاعده به تصمیم پشتش پیوند دارد.</value></data>
+  <data name="BackToDecisions" xml:space="preserve"><value>همهٔ تصمیم‌ها</value></data>
+  <data name="RulesFromDecision" xml:space="preserve"><value>قاعده‌های این تصمیم</value></data>
+  <data name="NoRulesFromDecision" xml:space="preserve"><value>هنوز هیچ.</value></data>
+  <data name="RuleEndedHere" xml:space="preserve"><value>پایان یافت</value></data>
+  <data name="VersionLower" xml:space="preserve"><value>نسخهٔ {0}</value></data>
+  <data name="MakeOrChangeRule" xml:space="preserve"><value>ساختن یا تغییر قاعده</value></data>
+  <data name="Files" xml:space="preserve"><value>پرونده‌ها</value></data>
+  <data name="NoFiles" xml:space="preserve"><value>پرونده‌ای نیست.</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>افزودن پرونده</value></data>
+  <data name="FilesAdded" xml:space="preserve"><value>پرونده‌ها افزوده شد.</value></data>
+  <data name="FilesStay" xml:space="preserve"><value>پروندهٔ افزوده‌شده به تصمیم بعداً برداشته نمی‌شود.</value></data>
+  <data name="Rule" xml:space="preserve"><value>قاعده</value></data>
+  <data name="RuleCategoryLabel" xml:space="preserve"><value>دسته</value></data>
+  <data name="RuleCategory.Financial" xml:space="preserve"><value>مالی</value></data>
+  <data name="RuleCategory.NonFinancial" xml:space="preserve"><value>غیرمالی</value></data>
+  <data name="RuleSummary" xml:space="preserve"><value>خلاصه</value></data>
+  <data name="RuleSettingsSummary" xml:space="preserve"><value>{0} · واحد خالی: {1}</value></data>
+  <data name="InForceSinceLabel" xml:space="preserve"><value>جاری از</value></data>
+  <data name="NextVersion" xml:space="preserve"><value>بعدی</value></data>
+  <data name="VersionFrom" xml:space="preserve"><value>نسخهٔ {0} از {1}</value></data>
+  <data name="EndsOn" xml:space="preserve"><value>پایان در {0}</value></data>
+  <data name="MembersSeeRulesOn" xml:space="preserve"><value>اعضا قاعده‌های جاری را می‌بینند در</value></data>
+  <data name="NoRulesYet" xml:space="preserve"><value>هنوز قاعده‌ای نیست.</value></data>
+  <data name="NoRulesHint" xml:space="preserve"><value>قاعده می‌گوید هزینه‌ها چگونه تقسیم می‌شود و از فضاهای مشترک چگونه استفاده می‌شود. نخست تصمیم را ثبت کنید، سپس قاعدهٔ برآمده از آن را.</value></data>
+  <data name="NewRule" xml:space="preserve"><value>قاعدهٔ تازه</value></data>
+  <data name="AddRule" xml:space="preserve"><value>افزودن قاعده</value></data>
+  <data name="RuleAdded" xml:space="preserve"><value>قاعده افزوده شد.</value></data>
+  <data name="RuleRemoved" xml:space="preserve"><value>قاعده با تنها نسخه‌اش برداشته شد.</value></data>
+  <data name="BackToRules" xml:space="preserve"><value>همهٔ قاعده‌ها</value></data>
+  <data name="VersionN" xml:space="preserve"><value>نسخهٔ {0}</value></data>
+  <data name="VersionState.Upcoming" xml:space="preserve"><value>آینده</value></data>
+  <data name="VersionState.InForce" xml:space="preserve"><value>جاری</value></data>
+  <data name="VersionState.Ended" xml:space="preserve"><value>پایان‌یافته</value></data>
+  <data name="FromTo" xml:space="preserve"><value>از {0} تا {1}</value></data>
+  <data name="FromDate" xml:space="preserve"><value>از {0}</value></data>
+  <data name="FromTheDecision" xml:space="preserve"><value>از تصمیم</value></data>
+  <data name="EndedByDecision" xml:space="preserve"><value>پایان با تصمیم</value></data>
+  <data name="Split" xml:space="preserve"><value>شیوهٔ تقسیم</value></data>
+  <data name="Split.Equal" xml:space="preserve"><value>برابر</value></data>
+  <data name="Split.Area" xml:space="preserve"><value>بر پایهٔ متراژ</value></data>
+  <data name="Split.Residents" xml:space="preserve"><value>بر پایهٔ تعداد ساکنان</value></data>
+  <data name="Split.Ratio" xml:space="preserve"><value>با ضریب هر واحد</value></data>
+  <data name="Split.Fixed" xml:space="preserve"><value>مبلغ ثابت هر واحد</value></data>
+  <data name="Split.ManualList" xml:space="preserve"><value>فهرست دستی</value></data>
+  <data name="VacantApartments" xml:space="preserve"><value>واحد خالی</value></data>
+  <data name="Vacancy.Full" xml:space="preserve"><value>سهم کامل می‌دهد</value></data>
+  <data name="Vacancy.Percentage" xml:space="preserve"><value>درصدی از سهم را می‌دهد</value></data>
+  <data name="Vacancy.None" xml:space="preserve"><value>سهمی ندارد</value></data>
+  <data name="VacancyPays" xml:space="preserve"><value>{0}٪ سهم را می‌دهد</value></data>
+  <data name="VacancyPercentLabel" xml:space="preserve"><value>سهم واحد خالی (٪)</value></data>
+  <data name="VacancyPercentHint" xml:space="preserve"><value>بیش از 0 و کمتر از 100.</value></data>
+  <data name="ProrationLabel" xml:space="preserve"><value>تغییر ساکن در میانهٔ دوره</value></data>
+  <data name="Proration.DayBased" xml:space="preserve"><value>به نسبت روزهای هر کدام</value></data>
+  <data name="Proration.PeriodEnd" xml:space="preserve"><value>همه با ساکنِ پایان دوره</value></data>
+  <data name="RoundUpTo" xml:space="preserve"><value>گرد کردن رو به بالا تا</value></data>
+  <data name="NoRounding" xml:space="preserve"><value>بی گرد کردن</value></data>
+  <data name="Buffer" xml:space="preserve"><value>افزودهٔ پوشش کسری</value></data>
+  <data name="BufferPercentLabel" xml:space="preserve"><value>افزودهٔ پوشش کسری (٪)</value></data>
+  <data name="BufferPercentHint" xml:space="preserve"><value>0 تا 10؛ به ذخیرهٔ پوشش کسری می‌رود.</value></data>
+  <data name="InForceFrom" xml:space="preserve"><value>جاری از</value></data>
+  <data name="InForceFromHint" xml:space="preserve"><value>نخستین روزی که قاعده جاری است.</value></data>
+  <data name="UntilOptional" xml:space="preserve"><value>تا (اختیاری)</value></data>
+  <data name="RuleTextFa" xml:space="preserve"><value>متن فارسی قاعده</value></data>
+  <data name="RuleTextEn" xml:space="preserve"><value>متن انگلیسی قاعده (اختیاری)</value></data>
+  <data name="RuleTextEnHint" xml:space="preserve"><value>اگر خالی بماند، کاربران انگلیسی‌زبان متن فارسی را می‌بینند.</value></data>
+  <data name="NewVersion" xml:space="preserve"><value>نسخهٔ تازه</value></data>
+  <data name="NewVersionOf" xml:space="preserve"><value>نسخهٔ تازهٔ «{0}»</value></data>
+  <data name="AddVersion" xml:space="preserve"><value>افزودن نسخه</value></data>
+  <data name="EditVersionN" xml:space="preserve"><value>اصلاح نسخهٔ {0}</value></data>
+  <data name="RemoveVersionN" xml:space="preserve"><value>حذف نسخهٔ {0}</value></data>
+  <data name="RemoveVersionIntro" xml:space="preserve"><value>نسخهٔ پیش از آن ادامه می‌یابد، تا پایانی که برایش تصمیم گرفته شده یا نسخهٔ بعدی.</value></data>
+  <data name="RemoveOnlyVersion" xml:space="preserve"><value>این تنها نسخهٔ قاعده است؛ پس قاعده هم با آن برداشته می‌شود.</value></data>
+  <data name="VersionInUseNote" xml:space="preserve"><value>شارژهای صادرشده تا {0} از این نسخه پیروی می‌کنند؛ پس ویرایش نمی‌شود. برای تغییر قاعده نسخهٔ تازه‌ای بیفزایید.</value></data>
+  <data name="VersionNotInUseNote" xml:space="preserve"><value>هنوز شارژی از این نسخه پیروی نکرده است؛ می‌توانید آن را ویرایش کنید یا بردارید.</value></data>
+  <data name="VersionThenEnds" xml:space="preserve"><value>نسخهٔ {0} خودبه‌خود در {1} پایان می‌یابد.</value></data>
+  <data name="StartAfterCharges" xml:space="preserve"><value>شارژهای تا {0} از نسخهٔ {1} پیروی کرده‌اند. این نسخه از {2} به بعد می‌تواند آغاز شود.</value></data>
+  <data name="StartAfterVersion" xml:space="preserve"><value>این نسخه باید پس از نسخهٔ {0} آغاز شود: از {1} به بعد.</value></data>
+  <data name="VersionAdded" xml:space="preserve"><value>نسخهٔ {0} افزوده شد.</value></data>
+  <data name="VersionSaved" xml:space="preserve"><value>نسخهٔ {0} ذخیره شد.</value></data>
+  <data name="VersionRemoved" xml:space="preserve"><value>نسخهٔ {0} برداشته شد.</value></data>
+  <data name="TextIsKept" xml:space="preserve"><value>متن شما نگه داشته شد.</value></data>
+  <data name="SaveAsNewVersion" xml:space="preserve"><value>ذخیره به‌عنوان نسخهٔ تازه</value></data>
+  <data name="EndThisRule" xml:space="preserve"><value>پایان دادن به قاعده</value></data>
+  <data name="EndRule" xml:space="preserve"><value>پایان قاعده</value></data>
+  <data name="EndRuleTitle" xml:space="preserve"><value>پایان دادن به «{0}»</value></data>
+  <data name="EndRuleIntro" xml:space="preserve"><value>وقتی به کار می‌آید که قاعده بی جانشین کنار می‌رود. در تاریخچه می‌ماند.</value></data>
+  <data name="LastDayInForce" xml:space="preserve"><value>آخرین روز جاری بودن</value></data>
+  <data name="RuleEnds" xml:space="preserve"><value>قاعده در {0} پایان می‌یابد.</value></data>
+  <data name="RulesInForceIntro" xml:space="preserve"><value>قاعده‌های {0} در امروز، {1}. شارژها از قاعده‌های مالی پیروی می‌کنند.</value></data>
+  <data name="MemberRules.Financial" xml:space="preserve"><value>هزینه‌ها</value></data>
+  <data name="MemberRules.NonFinancial" xml:space="preserve"><value>زندگی در ساختمان</value></data>
+  <data name="ChangesOn" xml:space="preserve"><value>تغییر از {0}:</value></data>
+  <data name="InForceSince" xml:space="preserve"><value>جاری از {0}</value></data>
+  <data name="InForceAgain" xml:space="preserve"><value>دوباره جاری از {0}</value></data>
+  <data name="EarlierVersions" xml:space="preserve"><value>نسخه‌های پیشین ({0})</value></data>
+  <data name="RulesNoLongerInForce" xml:space="preserve"><value>قاعده‌های کنار گذاشته‌شده ({0})</value></data>
+  <data name="NoRulesRecorded" xml:space="preserve"><value>مدیر ساختمان هنوز قاعده‌ای ثبت نکرده است.</value></data>
+  <data name="Attachments" xml:space="preserve"><value>پیوست‌ها (اختیاری)</value></data>
+  <data name="ScreenshotOptional" xml:space="preserve"><value>تصویر صفحه (اختیاری)</value></data>
+  <data name="PaymentReceipt" xml:space="preserve"><value>رسید</value></data>
+  <data name="PaymentReceiptOptional" xml:space="preserve"><value>رسید پرداخت (اختیاری)</value></data>
+  <data name="FilesHint" xml:space="preserve"><value>تصویر JPEG، PNG و WebP یا PDF، هر کدام تا 5 مگابایت؛ دست بالا {0} پرونده. تصویرهای بزرگ نخست کوچک می‌شوند. مکان و داده‌های پنهان دیگر از تصویرها پاک می‌شود.</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>تصویر JPEG، PNG یا WebP تا 5 مگابایت. تصویر بزرگ نخست کوچک می‌شود. مکان و داده‌های پنهان دیگر پاک می‌شود.</value></data>
+  <data name="ImageTypes" xml:space="preserve"><value>اینجا فقط تصویر JPEG، PNG و WebP پذیرفته می‌شود.</value></data>
+  <data name="Uploading" xml:space="preserve"><value>در حال بارگذاری…</value></data>
+  <data name="FileNotAdded" xml:space="preserve"><value>افزوده نشد:</value></data>
+  <data name="FileUnreadable" xml:space="preserve"><value>پرونده خوانده نشد. نسخهٔ دیگری را امتحان کنید.</value></data>
+  <data name="RemoveFileN" xml:space="preserve"><value>حذف {0}</value></data>
 </root>

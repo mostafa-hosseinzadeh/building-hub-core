@@ -1,0 +1,103 @@
+@page "/{Building}/rules-in-force"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The rules every member reads in their own language, with who decided them and when, and their history (R-0006 FR-6,
+   AC-2), from prototypes/m2/active-rules.html. The decisions' files stay with the manager and the auditor. *@
+<PageTitle>@L["NavRulesInForce"]</PageTitle>
+<h1>@L["NavRulesInForce"]</h1>
+<LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_rules is { InForce.Count: 0, NoLongerInForce.Count: 0 })">
+  <Empty><div class="card"><p>@L["NoRulesRecorded"]</p></div></Empty>
+  <ChildContent>
+    @if (_rules is { } rules)
+    {
+      <p class="muted">@L["RulesInForceIntro", Session.BuildingSession?.Name ?? string.Empty, DateText.Format(rules.Date)]</p>
+      @foreach (var category in rules.InForce.GroupBy(r => r.Category).OrderBy(g => g.Key))
+      {
+        <h2>@L["MemberRules." + category.Key]</h2>
+        @foreach (var rule in category)
+        {
+          var current = rule.Current!;
+          <article class="card" aria-labelledby="@($"rule-{rule.Id}")">
+            <h3 class="dialog-title" id="@($"rule-{rule.Id}")" lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</h3>
+            <p class="body" lang="@LocalText.LanguageOf(current.TextEn)">@LocalText.Of(current.TextFa, current.TextEn)</p>
+            @if (rule.Next is { } next)
+            {
+              <div class="message-block">
+                <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false"><strong>@L["ChangesOn", DateText.Format(next.EffectiveFrom)]</strong> <span lang="@LocalText.LanguageOf(next.TextEn)">@LocalText.Of(next.TextFa, next.TextEn)</span></FluentMessageBar>
+              </div>
+            }
+            else if (current.EffectiveTo is { } end)
+            {
+              <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["EndsOn", DateText.Format(end)]</FluentMessageBar></div>
+            }
+            <p class="small muted">@L["InForceSince", DateText.Format(current.EffectiveFrom)] · @Decided(current.Decision)</p>
+            @if (rule.Earlier.Count > 0)
+            {
+              <details class="history">
+                <summary>@L["EarlierVersions", rule.Earlier.Count]</summary>
+                @foreach (var version in rule.Earlier)
+                {
+                  @Earlier(version)
+                }
+              </details>
+            }
+          </article>
+        }
+      }
+      @if (rules.NoLongerInForce.Count > 0)
+      {
+        <details class="history">
+          <summary>@L["RulesNoLongerInForce", rules.NoLongerInForce.Count]</summary>
+          @foreach (var rule in rules.NoLongerInForce)
+          {
+            <h3 lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</h3>
+            @if (rule.Next is { } next)
+            {
+              <p class="small">@L["InForceAgain", DateText.Format(next.EffectiveFrom)]</p>
+            }
+            @foreach (var version in rule.Earlier)
+            {
+              @Earlier(version)
+            }
+          }
+        </details>
+      }
+    }
+  </ChildContent>
+</LoadView>
+
+@code {
+    private RulesInForceResponse? _rules;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetRulesInForceAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _rules = result.Value;
+    }
+
+    private string Decided(DecisionReference decision) => L["DecidedBy." + decision.Source, DateText.Format(decision.DecisionDate)];
+
+    private RenderFragment Earlier(MemberRuleVersion version) =>
+        @<div class="small">
+          <p><strong>@RulesText.Days(version.EffectiveFrom, version.EffectiveTo, L)</strong></p>
+          <p class="body" lang="@LocalText.LanguageOf(version.TextEn)">@LocalText.Of(version.TextFa, version.TextEn)</p>
+          <p class="muted">@Decided(version.Decision)</p>
+        </div>;
+}

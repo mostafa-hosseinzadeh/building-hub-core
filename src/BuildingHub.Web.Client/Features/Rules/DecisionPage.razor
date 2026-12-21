@@ -1,0 +1,189 @@
+@page "/{Building}/decisions/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* One decision with its files and the rules it enacted or ended (R-0006 FR-1, FR-3), from prototypes/m2/decisions.html.
+   It may be edited until an issued charge follows it; files may always be added. *@
+<PageTitle>@(_decision?.Title ?? L["NavDecisions"])</PageTitle>
+<RequireRole Roles="RulesText.Readers">
+  <p><a href="@Session.Href("decisions")">@L["BackToDecisions"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_decision is { } decision)
+    {
+      <h1><bdi>@decision.Title</bdi></h1>
+      @if ((_done ?? (Recorded ? L["DecisionRecorded"].Value : null)) is { } done)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@done</FluentMessageBar></div>
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Date"]</dt><dd>@DateText.Format(decision.DecisionDate)</dd>
+          <dt>@L["DecidedByLabel"]</dt><dd>@L["DecisionSource." + decision.Source]</dd>
+          @if (decision.Notes is not null)
+          {
+            <dt>@L["Notes"]</dt><dd class="body">@decision.Notes</dd>
+          }
+          <dt>@L["RecordedBy"]</dt>
+          <dd>
+            @if (decision.RecordedBy is not null)
+            {
+              <bdi>@decision.RecordedBy</bdi>@(" · ")
+            }
+            @DateText.Format(decision.RecordedAt, Session.Building?.TimeZone)
+          </dd>
+        </dl>
+        <h2>@L["Files"]</h2>
+        @if (decision.Files.Count == 0)
+        {
+          <p class="muted">@L["NoFiles"]</p>
+        }
+        <FileLinks Files="decision.Files" InBuilding="true" />
+        <h2>@L["RulesFromDecision"]</h2>
+        @if (decision.Rules.Count == 0)
+        {
+          <p class="muted">@L["NoRulesFromDecision"]</p>
+        }
+        else
+        {
+          <ul class="links">
+            @foreach (var rule in decision.Rules)
+            {
+              <li><a href="@Session.Href($"rules/{rule.RuleId}")"><bdi>@LocalText.Of(rule.NameFa, rule.NameEn)</bdi>@L["ListSeparator"]@(rule.Ended ? L["RuleEndedHere"] : L["VersionLower", rule.Number])</a></li>
+            }
+          </ul>
+        }
+        @if (decision.IsInUse)
+        {
+          <p class="small muted">@L["Error.rules.decision_in_use"]</p>
+        }
+        @if (CanChange)
+        {
+          <div class="actions">
+            @if (decision.Files.Count < DecisionsPage.MaxFiles)
+            {
+              <FluentButton OnClick="OpenFiles">@L["AddFiles"]</FluentButton>
+            }
+            @if (!decision.IsInUse)
+            {
+              <FluentButton OnClick="OpenEdit">@L["Edit"]</FluentButton>
+            }
+            <FluentAnchorButton Href="@Session.Href("rules")" Appearance="ButtonAppearance.Primary">@L["MakeOrChangeRule"]</FluentAnchorButton>
+          </div>
+        }
+      </div>
+    }
+  </LoadView>
+
+  <ModalDialog Open="_editing" Title="@L["EditDecision"]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <DecisionFields Draft="_draft" Tried="_tried" Problem="_problem" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="_adding" Title="@L["AddFiles"]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <p>@L["FilesStay"]</p>
+      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" Max="@(DecisionsPage.MaxFiles - (_decision?.Files.Count ?? 0))" Changed="StateHasChanged" Disabled="_busy"
+                 Error="@(_tried && _files.Files.Count == 0 ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "fileIds", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AddFilesAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["AddFiles"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private DecisionDetails? _decision;
+    private DecisionDraft _draft = new();
+    private FileSelection _files = new();
+    private bool _editing;
+    private bool _adding;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private string? _done;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set by the form that recorded the decision.</summary>
+    [SupplyParameterFromQuery(Name = "recorded")] public bool Recorded { get; set; }
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(RulesText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.GetDecisionAsync(Id);
+        _loading = false;
+        _loadProblem = result.Problem;
+        _decision = result.Value;
+    }
+
+    private void OpenEdit() => (_editing, _tried, _problem, _done, _draft) = (true, false, null, null, DecisionDraft.Of(_decision!));
+
+    private void OpenFiles() => (_adding, _tried, _problem, _done, _files) = (true, false, null, null, new FileSelection());
+
+    private void Close() => (_editing, _adding) = (false, false);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_draft.IsComplete)
+        {
+            await RunAsync(() => Api.UpdateDecisionAsync(Id, new UpdateDecisionRequest(_draft.Date!.Value, _draft.Source, _draft.Title!.Trim(), _draft.CleanNotes)), "Saved");
+        }
+    }
+
+    private async Task AddFilesAsync()
+    {
+        _tried = true;
+        if (_files.Ids is { } ids && !_files.Uploading)
+        {
+            await RunAsync(() => Api.AddDecisionFilesAsync(Id, new AddDecisionFilesRequest(ids)), "FilesAdded");
+        }
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<DecisionDetails>>> action, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } decision)
+        {
+            (_decision, _done) = (decision, L[done]);
+            Close();
+        }
+    }
+}

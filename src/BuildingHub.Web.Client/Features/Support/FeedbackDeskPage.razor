@@ -49,6 +49,10 @@
               <td data-label="@L["Kind"]">@L["FeedbackKind." + item.Kind]</td>
               <td data-label="@L["FeedbackMessage"]">
                 <span class="body" dir="auto">@item.Message</span>
+                @if (item.Screenshot is { } screenshot)
+                {
+                  <FileLinks Files="[screenshot]" />
+                }
                 @if (item.Reply is { } reply)
                 {
                   <span class="reply small"><span class="muted">@L["FeedbackYourReply"]</span> <span dir="auto">@reply</span></span>

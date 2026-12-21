@@ -11,8 +11,7 @@
 
 @* Feedback to the operator from every signed-in user (R-0024 FR-5, AC-3), from prototypes/m1t/feedback.html: an idea,
    a problem or praise, a message, and if the user agrees the address of the page they came from. Building data is not
-   attached. The user sees only their own feedback and its replies; opening the page marks the replies seen. The
-   screenshot joins the form in step 2.5. *@
+   attached. The user sees only their own feedback and its replies; opening the page marks the replies seen. *@
 <PageTitle>@L["NavFeedback"]</PageTitle>
 <h1>@L["FeedbackTitle"]</h1>
 <p>@L["FeedbackIntro"]</p>
@@ -46,9 +45,10 @@
         <p class="small muted"><span class="ltr">@fromPage</span></p>
       </div>
     }
+    <FileField Label="@L["ScreenshotOptional"]" Id="feedback-screenshot" Selection="_files" ImagesOnly="true" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "screenshotFileId", L)" />
     <p class="small muted">@L["FeedbackNoBuildingData"]</p>
     <div class="actions">
-      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy">@L["SendFeedback"]</FluentButton>
+      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["SendFeedback"]</FluentButton>
     </div>
   </form>
 
@@ -73,6 +73,10 @@
                 }
               </p>
               <p class="body" dir="auto">@item.Message</p>
+              @if (item.Screenshot is { } screenshot)
+              {
+                <FileLinks Files="[screenshot]" />
+              }
               @if (item.Reply is { } reply)
               {
                 <div class="reply">
@@ -92,6 +96,7 @@
     private IReadOnlyList<FeedbackItem> _items = [];
     private FeedbackKind _kind = FeedbackKind.Idea;
     private string? _message;
+    private FileSelection _files = new();
     private bool _includePage = true;
     private bool _loading = true;
     private bool _busy;
@@ -123,18 +128,18 @@
     private async Task SendAsync()
     {
         _tried = true;
-        if (_busy || string.IsNullOrWhiteSpace(_message))
+        if (_busy || _files.Uploading || string.IsNullOrWhiteSpace(_message))
         {
             return;
         }
 
         (_busy, _problem, _sent) = (true, null, false);
-        var result = await Api.SendFeedbackAsync(new SendFeedbackRequest(_kind, _message.Trim(), _includePage ? FromPage : null));
+        var result = await Api.SendFeedbackAsync(new SendFeedbackRequest(_kind, _message.Trim(), _includePage ? FromPage : null, _files.Ids?[0]));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is { } sent)
         {
-            (_items, _message, _tried, _sent) = ([sent, .. _items], null, false, true);
+            (_items, _message, _files, _tried, _sent) = ([sent, .. _items], null, new FileSelection(), false, true);
         }
     }
 }

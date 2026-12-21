@@ -152,6 +152,9 @@ nav.side .group { padding: 0.75rem 1rem 0.25rem; color: var(--colorNeutralForegr
    "+98 912 ..." has no strong letter, so plaintext would read it backwards (prototype finding). */
 .ltr { direction: ltr; unicode-bidi: isolate; }
 .ltr-input::part(input), .ltr-input input { direction: ltr; text-align: start; }
+/* The typed text follows its own language; the label and messages stay on the side of the page's language. */
+.text-rtl fluent-textarea::part(control) { direction: rtl; }
+.text-ltr fluent-textarea::part(control) { direction: ltr; }
 
 .code-box {
   font-family: ui-monospace, monospace;
@@ -292,7 +295,7 @@ ol.steps li[aria-current="step"] { border-color: var(--colorBrandStroke1); color
 }
 
 @media (max-width: 720px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   nav.side { display: flex; overflow-x: auto; padding: 0; border-inline-end: none; border-block-end: 1px solid var(--colorNeutralStroke2); }
   nav.side .group { display: none; }
   nav.side a { white-space: nowrap; border-inline-start: none; border-block-end: 3px solid transparent; }
@@ -344,3 +347,64 @@ fluent-textarea { display: block; inline-size: 100%; max-inline-size: none; }
 fluent-textarea::part(root) { inline-size: 100%; max-inline-size: none; }
 fluent-textarea::part(control) { min-block-size: 5.5rem; }
 section > ol.thread { margin-block-end: 1rem; }
+
+/* Accounting and rules (M2), from prototypes/m2/m2.css. */
+.nowrap { white-space: nowrap; }
+.toolbar h1 { margin: 0; }
+.dialog.wide { inline-size: min(46rem, 92vw); }
+fieldset.choices { margin-block-end: 0.75rem; }
+fieldset.choices > div { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; }
+fieldset.choices label { display: flex; gap: 0.4rem; align-items: center; }
+fieldset.choices input { accent-color: var(--colorBrandBackground); }
+.file-field { margin-block-end: 0.75rem; }
+.file-field > label { display: block; margin-block-end: 0.2rem; }
+.file-field input[type="file"] { max-inline-size: 100%; font: inherit; color: var(--colorNeutralForeground1); }
+.file-field p { margin: 0.2rem 0 0; }
+ul.links { padding-inline-start: 1.25rem; }
+ul.links li { padding-block: 0.25rem; }
+p.body + dl.facts { margin-block-start: 0.5rem; }
+ul.files { list-style: none; padding: 0; margin: 0.35rem 0 0; display: grid; gap: 0.35rem; }
+ul.files li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; overflow-wrap: anywhere; }
+details > summary { cursor: pointer; }
+details.history { margin-block-start: 0.5rem; }
+/* The first lines of a rule's text in a list; its page has all of it. */
+.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+table.data tr.group th { background: var(--colorNeutralBackground2); color: var(--colorNeutralForeground1); font-size: 13px; }
+table.data tr.total td { font-weight: 600; border-block-start: 1px solid var(--colorNeutralStrokeAccessible); }
+/* Without this, the debit and credit columns of two funds in one entry do not line up. */
+table.data.lines { table-layout: fixed; }
+table.data.lines th:first-child { inline-size: 55%; }
+
+/* The lines of an adjusting entry: a grid on a wide screen, a card per line on a phone. */
+ul.entry-lines { list-style: none; padding: 0; margin: 0; }
+ul.entry-lines li { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr auto; gap: 0.5rem; align-items: start; margin-block-end: 0.5rem; }
+ul.entry-lines li > * { min-inline-size: 0; }
+ul.entry-lines li > .link-button { margin-block-start: 1.9rem; }
+.balance { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; padding: 0.5rem 0.75rem; background: var(--colorNeutralBackground2); border-radius: var(--borderRadiusMedium); }
+
+@media (max-width: 720px) {
+  .row.stack > * { flex-basis: 100%; }
+  ul.entry-lines li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--colorNeutralStroke2); border-radius: 6px; padding: 0.6rem; }
+  ul.entry-lines li > .wide, ul.entry-lines li > .link-button { grid-column: 1 / -1; }
+  ul.entry-lines li > .link-button { margin-block-start: 0; justify-self: start; }
+  table.data.responsive tr.group th { display: block; }
+  table.data.responsive td:empty { display: none; }
+  table.data.responsive tr.total td { border-block-start: none; }
+  table.data.responsive tr.total { border-block-start: 1px solid var(--colorNeutralStrokeAccessible); }
+  /* Long lists: two lines per row instead of one line per column. */
+  table.data.responsive.compact tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0.75rem; }
+  table.data.responsive.compact tr.group { display: block; padding: 0; }
+  table.data.responsive.compact td { display: block; padding: 0; text-align: start; }
+  table.data.responsive.compact td.num { text-align: end; white-space: nowrap; }
+  table.journal td.description { grid-area: 1 / 1 / 2 / 3; }
+  table.journal td.num { grid-area: 1 / 3; }
+  table.journal td.number, table.journal td.date { color: var(--colorNeutralForeground3); font-size: 12px; }
+  table.journal td.number { grid-area: 2 / 1; }
+  table.journal td.date { grid-area: 2 / 2; }
+  table.data.journal td.kind { grid-area: 2 / 3; text-align: end; }
+  table.accounts td.code { grid-area: 1 / 1; }
+  table.accounts td.name { grid-area: 1 / 2; }
+  table.accounts td.num { grid-area: 1 / 3; }
+  table.accounts td.state { grid-area: 2 / 2; }
+  table.accounts td.row-actions { grid-area: 2 / 3; }
+}

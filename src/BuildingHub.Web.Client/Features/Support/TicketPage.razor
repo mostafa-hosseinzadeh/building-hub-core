@@ -43,6 +43,7 @@
           {
             <TextAreaField Label="@(Active ? L["TicketMessage"] : L["TicketReopenMessage"])" @bind-Value="_message" MaxLength="4000" Id="ticket-reply"
                            Error="@((Active ? ProblemText.Required(_tried, _message, L) : null) ?? ProblemText.ForField(_problem, "message", L))" />
+            <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
           }
           else
           {
@@ -55,11 +56,11 @@
             }
             @if (Active)
             {
-              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="ReplyAsync">@L["SendReply"]</FluentButton>
+              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading)" OnClick="ReplyAsync">@L["SendReply"]</FluentButton>
             }
             else if (details.CanReopen)
             {
-              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="ReopenAsync">@L["ReopenTicket"]</FluentButton>
+              <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading)" OnClick="ReopenAsync">@L["ReopenTicket"]</FluentButton>
             }
           </div>
         </section>
@@ -71,6 +72,7 @@
 @code {
     private TicketDetails? _details;
     private string? _message;
+    private FileSelection _files = new();
     private string? _done;
     private bool _loading = true;
     private bool _busy;
@@ -107,11 +109,11 @@
             return;
         }
 
-        await RunAsync(() => Api.ReplyToTicketAsync(Id, new TicketMessageRequest(_message.Trim())), L["TicketReplySent"]);
+        await RunAsync(() => Api.ReplyToTicketAsync(Id, new TicketMessageRequest(_message.Trim(), _files.Ids)), L["TicketReplySent"]);
     }
 
     private Task ReopenAsync() =>
-        RunAsync(() => Api.ReopenTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim())), L["TicketReopened"]);
+        RunAsync(() => Api.ReopenTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim(), _files.Ids)), L["TicketReopened"]);
 
     private async Task CloseAsync()
     {
@@ -136,7 +138,7 @@
         _problem = result.Problem;
         if (result.Value is { } details)
         {
-            (_details, _message, _tried, _done) = (details, null, false, done);
+            (_details, _message, _files, _tried, _done) = (details, null, new FileSelection(), false, done);
         }
     }
 }
