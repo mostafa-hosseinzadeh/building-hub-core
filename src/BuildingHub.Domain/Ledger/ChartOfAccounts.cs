@@ -1,0 +1,30 @@
+namespace BuildingHub.Domain.Ledger;
+
+/// <summary>The fixed chart of accounts and the four funds every building starts with (R-0007 FR-1, FR-2), read from
+/// the embedded <c>ChartOfAccounts.csv</c> and <c>Funds.csv</c>. They hold the names the owner accepted
+/// (docs/domain/README.md); names never contain a comma.</summary>
+public static class ChartOfAccounts
+{
+    /// <summary>New accounts for a new building.</summary>
+    public static IReadOnlyList<Account> CreateAccounts() =>
+        [.. Rows("ChartOfAccounts.csv", "Code,Type,IsSystem,NameFa,NameEn")
+            .Select(r => Account.Seed(r[0], Enum.Parse<AccountType>(r[1]), bool.Parse(r[2]), r[3], r[4]))];
+
+    /// <summary>New funds for a new building.</summary>
+    public static IReadOnlyList<Fund> CreateFunds() =>
+        [.. Rows("Funds.csv", "Code,NameFa,NameEn").Select(r => Fund.Seed(Enum.Parse<FundCode>(r[0]), r[1], r[2]))];
+
+    private static List<string[]> Rows(string file, string header)
+    {
+        var resource = $"BuildingHub.Domain.Ledger.{file}";
+        using var stream = typeof(ChartOfAccounts).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"Embedded resource {resource} is missing.");
+        using var reader = new StreamReader(stream);
+        var lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var columns = header.Split(',').Length;
+        var rows = lines.Skip(1).Select(l => l.Split(',')).ToList();
+        return lines[0] == header && rows.TrueForAll(r => r.Length == columns)
+            ? rows
+            : throw new FormatException($"{file} is malformed.");
+    }
+}

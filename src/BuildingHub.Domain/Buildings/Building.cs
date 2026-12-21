@@ -1,3 +1,4 @@
+using BuildingHub.Domain.Calendar;
 using BuildingHub.Domain.Common;
 
 namespace BuildingHub.Domain.Buildings;
@@ -97,6 +98,12 @@ public sealed class Building : TrackedEntity, ITenantOwned
         if (!IsKnownTimeZone(TimeZone))
         {
             errors.Add(new DomainError(BuildingErrors.InvalidTimeZone, "timeZone"));
+        }
+
+        // The first fiscal year is the one of the go-live date (R-0007 FR-5).
+        if (!SolarHijriCalendar.IsSupported(goLiveDate))
+        {
+            errors.Add(new DomainError(BuildingErrors.OutOfRange, "goLiveDate"));
         }
 
         if (!Enum.IsDefined(defaultCurrencyUnit))

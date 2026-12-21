@@ -643,6 +643,11 @@
   <data name="Error.billing.month_basis_fixed" xml:space="preserve"><value>The month basis of subscription periods is fixed at installation.</value></data>
   <data name="Error.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
   <data name="Field.billing.period_not_offered" xml:space="preserve"><value>This period is not offered now.</value></data>
+  <data name="Error.ledger.fund_unbalanced" xml:space="preserve"><value>The debits and credits of each fund must be equal.</value></data>
+  <data name="Error.ledger.period_closed" xml:space="preserve"><value>The fiscal year of this date is closed.</value></data>
+  <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>No fiscal year covers this date.</value></data>
+  <data name="Error.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>
+  <data name="Field.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>
   <data name="Error.billing.subscription_inactive" xml:space="preserve"><value>The building's subscription has ended, so it is read-only. The manager can still register a payment and open tickets.</value></data>
   <data name="Error.http.method_not_allowed" xml:space="preserve"><value>This action is not available here.</value></data>
   <data name="Error.http.payload_too_large" xml:space="preserve"><value>What was sent is too large.</value></data>

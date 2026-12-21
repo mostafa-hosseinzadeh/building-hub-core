@@ -5,6 +5,7 @@ using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
+using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
@@ -97,6 +98,16 @@ public sealed class BuildingHubDbContext(
     public DbSet<SubscriptionClaim> SubscriptionClaims => Set<SubscriptionClaim>();
 
     public DbSet<SubscriptionPeriod> SubscriptionPeriods => Set<SubscriptionPeriod>();
+
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<Fund> Funds => Set<Fund>();
+
+    public DbSet<FiscalYear> FiscalYears => Set<FiscalYear>();
+
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+
+    public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
@@ -230,6 +241,9 @@ public sealed class BuildingHubDbContext(
         }
         else
         {
+            // The trial balance sums from the index alone.
+            NpgsqlIndexBuilderExtensions.IncludeProperties(
+                JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));
             foreach (var entity in TrackedEntities(builder))
             {
                 // Mapped to the system column xmin by Npgsql.
@@ -292,6 +306,19 @@ public sealed class BuildingHubDbContext(
         builder.Entity<Headcount>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.HeadcountNoOverlapTrigger));
         builder.Entity<VacancyPeriod>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.VacancyPeriodNoOverlapTrigger));
         builder.Entity<RoleAssignment>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.RoleAssignmentNoOverlapTrigger));
+        builder.Entity<FiscalYear>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.FiscalYearNoOverlapTrigger));
+        builder.Entity<JournalEntry>().ToTable(t =>
+        {
+            t.HasTrigger(SqlServerSafetyNets.JournalEntryNoChangeTrigger);
+            t.HasTrigger(SqlServerSafetyNets.JournalEntryOpenYearTrigger);
+        });
+        builder.Entity<JournalLine>().ToTable(t =>
+        {
+            t.HasTrigger(SqlServerSafetyNets.JournalLineNoChangeTrigger);
+            t.HasTrigger(SqlServerSafetyNets.JournalLineOpenYearTrigger);
+        });
+        SqlServerIndexBuilderExtensions.IncludeProperties(
+            JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));
     }
 
     private static bool IsSafetyNetError(SqlError error, string constraintName) =>

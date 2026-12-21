@@ -19,7 +19,7 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 - **Golden images:** statement PNG and PDF rendered from fixed data compared with committed reference images (pixel tolerance). After an intended layout change, run with `BUILDINGHUB_UPDATE_GOLDEN=1`, review the new images and commit them.
 - **Calendar:** see [reference/solar-hijri-calendar.md](../reference/solar-hijri-calendar.md).
 - **Import template:** generated template equals the committed file.
-- **Consistency:** the nightly consistency job's checks run after every integration test class.
+- **Consistency:** after every integration test class that starts the app, `AppHost` checks that each fund of each building balances (R-0007 NFR-1); the other checks of the nightly consistency job join with it (step 2.2).
 - **Parsers:** each SMS and bank template has tests on anonymised samples in `tests/Fixtures/` (see its README; never commit real bank data).
 - **Calendar comparison:** .NET `PersianCalendar` versus the official table, year by year.
 - **Performance:** a .NET load script (`tests/perf`) seeds 200 apartments and 5 years and measures the targets in R-0019 before each minor release.

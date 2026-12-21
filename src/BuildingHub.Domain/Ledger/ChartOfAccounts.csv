@@ -1,0 +1,37 @@
+Code,Type,IsSystem,NameFa,NameEn
+1100,Asset,true,حساب بانکی,Bank account
+1110,Asset,true,صندوق نقدی,Cash box
+1200,Asset,true,بدهی ساکنان,Receivables from residents
+1210,Asset,true,بدهی مالکان,Receivables from owners
+2100,Liability,true,پیش‌پرداخت ساکنان,Advances from residents
+2110,Liability,true,پیش‌پرداخت مالکان,Advances from owners
+2200,Liability,true,طلب مدیر,Payable to manager
+2900,Liability,false,پرداختنی‌های دیگر,Other payables
+3100,FundBalance,true,ماندهٔ صندوق مالکان,Owner fund balance
+3200,FundBalance,true,ماندهٔ صندوق جاری ساکنان,Resident operating fund balance
+3300,FundBalance,true,ماندهٔ صندوق ذخیره,Reserve fund balance
+3400,FundBalance,true,ماندهٔ ذخیرهٔ پوشش کسری,Shortfall coverage reserve balance
+3900,FundBalance,true,ماندهٔ آغازین (ورود اطلاعات),Opening balances (import)
+4100,Income,true,شارژ ماهانهٔ ثابت,Fixed monthly charges
+4210,Income,true,سهم آب,Water recovery
+4220,Income,true,سهم گاز,Gas recovery
+4230,Income,true,سهم برق,Electricity recovery
+4290,Income,true,سهم هزینه‌های مشترک دیگر,Other shared-cost recovery
+4300,Income,true,سهم مالکان در کارهای اساسی,Owner contributions for major works
+4400,Income,true,واریز به صندوق ذخیره,Reserve contributions
+4500,Income,true,افزودهٔ پوشش کسری,Collection buffer contributions
+4600,Income,false,درآمدهای دیگر,Other income
+4900,Income,true,تفاوت گرد کردن,Rounding differences
+5100,OperationalExpense,false,آب,Water
+5110,OperationalExpense,false,گاز,Gas
+5120,OperationalExpense,false,برق,Electricity
+5200,OperationalExpense,false,نظافت,Cleaning
+5300,OperationalExpense,false,نگه‌داری آسانسور,Elevator maintenance
+5400,OperationalExpense,false,تعمیرهای جزئی,Minor repairs
+5500,OperationalExpense,false,سرایدار و کارکنان,Caretaker and staff
+5600,OperationalExpense,true,کارمزد بانکی,Bank fees
+5900,OperationalExpense,false,هزینه‌های جاری دیگر,Other operational
+6100,CapitalExpense,false,بهسازی ساختمان,Building improvements
+6200,CapitalExpense,false,تعمیرهای اساسی,Major repairs
+6300,CapitalExpense,false,تجهیزات,Equipment
+6900,ExceptionalExpense,true,بدهی‌های بخشیده,Write-offs of uncollectable debts

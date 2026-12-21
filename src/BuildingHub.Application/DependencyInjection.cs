@@ -51,6 +51,9 @@ public static class DependencyInjection
         services.AddScoped<Billing.Subscriptions>();
         services.AddScoped<Billing.SubscriptionReceipts>();
         services.AddScoped<Billing.SubscriptionReminders>();
+        services.AddScoped<Ledger.FiscalYears>();
+        services.AddScoped<Ledger.LedgerPostingService>();
+        services.AddScoped<Ledger.TrialBalances>();
         return services;
     }
 }

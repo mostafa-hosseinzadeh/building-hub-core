@@ -52,12 +52,12 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` | DecisionDate, Source, Title, Notes |
 | `Rules.Rule` / `Rules.RuleVersion` | Key, Category / RuleId, DecisionId, EffectiveFrom, EffectiveTo, TextFa, TextEn, Settings (jsonb), IsLocked |
-| `Ledger.Account` | Code (unique), NameFa, NameEn, Type, ParentId, IsPostable, IsSystem, IsActive |
-| `Ledger.Fund` | Code, NameFa, NameEn |
-| `Ledger.FiscalYear` | StartDate, EndDate, Status, ClosedAt, ClosedBy |
-| `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind, Description, SourceType, SourceId, ReversesEntryId, ImportBatchId, IsHistorical, PostedAt, PostedBy, ManagementTermId |
-| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit, TenureId, ManagementTermId |
-| `Ledger.EntryNumberCounter` | FiscalYearId, NextNumber |
+| `Ledger.Account` | Code (unique per building), NameFa, NameEn, Type (the group: Asset, Liability, FundBalance, Income, OperationalExpense, CapitalExpense, ExceptionalExpense), IsSystem, IsActive |
+| `Ledger.Fund` | Code (Owner, ResidentOperating, Reserve, ShortfallCoverage; unique per building), NameFa, NameEn |
+| `Ledger.FiscalYear` | StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |
+| `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, Adjusting, Reversal, YearClose), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
+| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers) |
+| `Ledger.EntryNumberCounter` | FiscalYearId (the key), NextNumber |
 | `Charges.CostCategory` | Name, PayerRole, FundId, IncomeAccountId, ExpenseAccountId |
 | `Charges.ChargeBatch` / `ChargeLine` / `ChargeLineExemption` / `ChargeLineShare` | period, status / method, amount, vacancy, proration, rounding, buffer, RuleVersionId, ExpenseId / ApartmentId / TenureId, weight inputs, share |
 | `Charges.Obligation` | TenureId, ChargeLineId, Amount, PaidAmount, DueDate, Kind (Charge, Buffer, Manual, Imported) |
@@ -91,8 +91,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 
 | Rule | Mechanism |
 | --- | --- |
-| Each fund balances in every entry | Deferred constraint trigger on `Ledger.JournalLine` |
-| Posted entries and lines never change | Trigger rejects UPDATE and DELETE on `JournalEntry` and `JournalLine` |
+| Each fund balances in every entry, and an entry has lines | Deferred constraint triggers on `Ledger.JournalEntry` and `JournalLine`, refusing with `CK_JournalEntry_FundBalance` at commit (PostgreSQL only, see below) |
+| Posted entries and lines never change | Trigger rejects UPDATE, DELETE and TRUNCATE on `JournalEntry` and `JournalLine` |
 | Audit events never change | Trigger rejects UPDATE, DELETE and TRUNCATE on `Audit.AuditEvent` |
 | Audit hash chain | One chain per building and one for the platform (`TenantId` null), ADR 0020. Insert trigger, under the chain's advisory lock, takes the next `Id` and computes `PreviousHash` from the chain's last event and `Hash` (same formula as `AuditEvent.Verify`; the tenant is not hashed), so each chain follows `Id` order whoever inserts |
 | Buildings apart (ADR 0020) | Every building table has `TenantId` with a foreign key to `Tenancy.Tenant`, an alternate key `("TenantId", "Id")`, and composite foreign keys `("TenantId", "XId")` to it, so no row refers to a row of another building; unique indexes of a building lead with `TenantId` |
@@ -100,8 +100,9 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | One building per tenant | Unique index `IX_Building_Single` on `"TenantId"` |
 | Administrator is a platform role | `CK_RoleAssignment_Tenant`: `TenantId` and `PartyId` are null and `UserId` set exactly for `Administrator`; a building role has `TenantId` and `PartyId` and no `UserId` |
 | Debit xor credit | `CHECK (("Debit" > 0 AND "Credit" = 0) OR ("Credit" > 0 AND "Debit" = 0))` |
-| No posting to closed years | Trigger checks `FiscalYear.Status` and date range on insert |
-| Gap-free numbers | Counter row locked `FOR UPDATE` in the posting transaction; `UNIQUE ("FiscalYearId", "Number")` |
+| No posting to closed years | Triggers on insert of `JournalEntry` and `JournalLine` check `FiscalYear.Status` and the date range (`CK_JournalEntry_OpenYear`) and hold a shared lock on the year, so it cannot close meanwhile |
+| Fiscal years of a building never overlap | `EX_FiscalYear_NoOverlap`, an exclusion constraint like the ones below |
+| Gap-free numbers | `LedgerPostingService` raises the counter row in the posting transaction, which locks it until the commit; a rollback gives the number back; `IX_JournalEntry_Number` is unique on `("TenantId", "FiscalYearId", "Number")` |
 | No overlapping tenures, headcounts, vacancy periods, role assignments, rule versions, apartment attribute values | `EXCLUDE USING gist` on `daterange` (btree_gist extension); role assignments per account or record, with `coalesce` over `TenantId`, `UserId` and `PartyId` |
 | Phone numbers in international form | `CHECK ("PhoneNumber" LIKE '+%')` on `Access.UserAccount` |
 | One open management term per building | Unique index `IX_ManagementTerm_Open` on `"TenantId"` `WHERE "EndedAt" IS NULL` |
@@ -113,7 +114,7 @@ With one database user, these triggers are the main protection against direct ta
 
 ## Indexes
 
-- `JournalLine ("AccountId", "FundId") INCLUDE ("Debit", "Credit")`, `JournalLine ("TenureId")`, `JournalEntry ("EntryDate")`
+- `JournalLine ("TenantId", "AccountId", "FundId") INCLUDE ("Debit", "Credit", "JournalEntryId")`, `JournalLine ("TenantId", "TenureId")`, `JournalEntry ("TenantId", "EntryDate")`
 - `Obligation ("TenureId") WHERE "PaidAmount" < "Amount"`, `Obligation ("DueDate")`
 - `PaymentClaim ("Status", "CreatedAt")`, `BankTransaction ("Status", "TransactionDate")`
 - `AuditEvent ("EntityType", "EntityId")`, `AuditEvent ("OccurredAt")`
@@ -127,7 +128,7 @@ With one database user, these triggers are the main protection against direct ta
 - Containers: applied by `deploy/migrate.sh` (a one-shot run of the app image with `--migrate`) before the new app starts, first against a disposable database in ci.sh (DBC-06); the app does not migrate at start-up.
 - Windows shared hosting: `Database:MigrateOnStartup=true` applies pending migrations at start-up under an application lock behind a maintenance page, or the operator runs the idempotent script shipped in the package (ADR 0017).
 - Every migration exists for both engines; a test checks that both projects have the same migration names in the same order. SQL Server starts from one `Baseline` migration (step 1.6) that stands for the PostgreSQL migrations up to `AccountsAndScopes`, made before it was supported; the names match from there on. ci.sh also fails when either project lags behind the model (`dotnet ef migrations has-pending-model-changes`).
-- Seed data (chart of accounts, funds, cost categories) as migrations (DBC-07). A schema test compares the model with the migrations.
+- Seed data of the installation as migrations (DBC-07); the chart of accounts and the funds are seeded per building, when it is created (R-0007 FR-1). A schema test compares the model with the migrations.
 
 ## Engine equivalents (SQL Server)
 
@@ -142,5 +143,7 @@ With one database user, these triggers are the main protection against direct ta
 | `EXCLUDE USING gist` on `daterange` | After insert and update trigger checking overlaps with `UPDLOCK, HOLDLOCK`; it raises error 51000 with the PostgreSQL constraint's name as the message, so the application maps both engines to the same error. Two writers that collide deadlock and one is retried by the execution strategy |
 | Partial unique index | Filtered unique index |
 | `"Route" = LOWER("Route")` | The same with `COLLATE Latin1_General_100_BIN2`: the default collation ignores case |
-| Deferred constraint trigger (fund balance) | No deferred triggers (decided in step 1.6): the posting service checks that each fund balances before it commits, in the same transaction; an unbalanced entry found by the nightly consistency job is an incident. The SQL Server form of the remaining ledger triggers arrives with them in M2 |
-| `FOR UPDATE` on the entry counter | `UPDLOCK, ROWLOCK` |
+| Deferred constraint trigger (fund balance) | No deferred triggers (decided in step 1.6): the posting service checks that each fund balances before it commits, in the same transaction; an unbalanced entry found by the nightly consistency job is an incident |
+| Triggers against changing posted entries | After update and delete triggers raising error 51001. `JournalLine` refers to `JournalEntry`, so SQL Server refuses to truncate the latter; the always-empty table `Ledger.JournalLineTruncateGuard` does the same for `JournalLine` |
+| Trigger against posting to a closed year (`FOR SHARE`) | After insert triggers reading the year with `HOLDLOCK`, raising error 51000 with the rule's name |
+| `UPDATE ... RETURNING` on the entry counter; `FOR UPDATE` on the building row while fiscal years open | `UPDATE ... OUTPUT`; `UPDLOCK, ROWLOCK` |

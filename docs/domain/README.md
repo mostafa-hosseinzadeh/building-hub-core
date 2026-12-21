@@ -38,7 +38,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | People | `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `Rule`, `RuleVersion` | Versions of a rule do not overlap; versions used by issued charges are immutable. |
-| Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years. |
+| Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
 | Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` | Shares add up to the line total; batch issue and reversal are atomic. |
 | Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
 | Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
@@ -94,9 +94,9 @@ erDiagram
 
 `TENURE` is either an ownership or a residency tenure; the database stores both in one `People.Tenure` table with a `Kind` column (see [database](../database/README.md)).
 
-## Fixed chart of accounts (seeded at setup)
+## Fixed chart of accounts (seeded with each building)
 
-Codes are stable; names are seeded in Persian and English. The building's manager may add accounts under any group (R-0007 FR-1).
+Codes are stable; names are seeded in Persian and English from `src/BuildingHub.Domain/Ledger/ChartOfAccounts.csv` and `Funds.csv`, which hold the same rows as these tables. The groups are the account types; the building's manager may add accounts under any group (R-0007 FR-1).
 
 | Code | Account | Persian name | Type | Posted by the system |
 | --- | --- | --- | --- | --- |
@@ -145,6 +145,15 @@ Accounts posted by the system can be renamed but not deactivated (R-0007 FR-1).
 | Resident operating | صندوق جاری ساکنان |
 | Reserve | صندوق ذخیره |
 | Shortfall coverage reserve | ذخیرهٔ پوشش کسری |
+
+## Fiscal years
+
+A building starts with the fiscal year of its go-live date. The next years open by themselves, when an entry is first posted to them:
+
+- forward, one year beyond the current one at most, so a mistyped date opens nothing far ahead;
+- backward, to the year of the go-live date, when the manager moves that date earlier before the building is live.
+
+A date outside these years is refused with `ledger.no_fiscal_year`, a date in a closed year with `ledger.period_closed`. Years before the go-live date come with the historical import (M6).
 
 ## Standard journal entries
 

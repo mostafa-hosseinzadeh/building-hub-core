@@ -36,6 +36,15 @@ public sealed class BuildingTests
         Assert.All(result.Errors, e => Assert.Equal("validation.too_long", e.Code));
     }
 
+    [Fact]
+    public void The_go_live_date_is_within_the_official_calendar()
+    {
+        var result = Building.Create("Sample", null, null, DateOnly.MinValue, CurrencyUnit.Irr, DigitStyle.Western);
+
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(("goLiveDate", "validation.out_of_range"), (error.Field, error.Code));
+    }
+
     [Theory]
     [InlineData("Mars/Olympus")]
     [InlineData("UTC")]

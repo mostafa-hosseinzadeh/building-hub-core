@@ -4,6 +4,7 @@ using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Building = BuildingHub.Domain.Buildings.Building;
@@ -13,8 +14,8 @@ namespace BuildingHub.Application.Tenancy;
 /// <summary>
 /// Creates a building (R-0023 FR-2): its tenant, its settings, its route when one is given, and the first management
 /// term and active membership of its manager, in one transaction. <see cref="NewBuildings"/> offers it to users who
-/// verified their mobile in the platform bot, who become the manager (step T.3c). The chart of accounts and the funds join in
-/// milestone 2.
+/// verified their mobile in the platform bot, who become the manager (step T.3c). The building starts with the fixed
+/// chart of accounts, the four funds and the fiscal year of its go-live date (R-0007 FR-1, FR-2, FR-5).
 /// </summary>
 public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant, TimeProvider clock)
 {
@@ -66,6 +67,10 @@ public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant
         db.Buildings.Add(building);
         db.ManagementTerms.Add(ManagementTerm.StartFirst(managerUserId, clock.GetUtcNow()));
         db.Memberships.Add(Membership.Start(managerUserId, MembershipStatus.Active));
+
+        db.Accounts.AddRange(ChartOfAccounts.CreateAccounts());
+        db.Funds.AddRange(ChartOfAccounts.CreateFunds());
+        db.FiscalYears.Add(FiscalYear.OpenFor(building.GoLiveDate, building.FiscalYearStartMonth, building.FiscalYearStartDay));
 
         // The trial starts now, or, below the free limit, when the building reaches it (R-0026 FR-1b, FR-3).
         var subscription = Domain.Billing.Subscription.Create();
