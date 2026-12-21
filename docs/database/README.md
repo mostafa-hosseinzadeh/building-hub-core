@@ -50,8 +50,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Access.AccessCode` | UserId, Purpose (PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
 | `Access.OneTimeLink` | UserId, Purpose (SignIn, PasswordReset, Connect), TokenHash (SHA-256, unique), ExpiresAt (15 minutes), UsedAt, RevokedAt; the row version stops a second use |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
-| `Rules.Decision` | DecisionDate, Source, Title, Notes |
-| `Rules.Rule` / `Rules.RuleVersion` | Key, Category / RuleId, DecisionId, EffectiveFrom, EffectiveTo, TextFa, TextEn, Settings (jsonb), IsLocked |
+| `Rules.Decision` / `DecisionFile` | DecisionDate, Source (BuildingMeeting, Manager), Title, Notes / DecisionId, FileId (unique) |
+| `Rules.Rule` / `Rules.RuleVersion` | NameFa, NameEn (optional), Category (Financial, NonFinancial), LastVersionNumber (its change makes two simultaneous changes of the versions conflict) / RuleId, Number (unique per rule), DecisionId, EffectiveFrom, EffectiveTo (the last day in force), DecidedTo (the end a decision set, whatever versions follow; `CK_RuleVersion_DecidedTo`), EndDecisionId (the decision that ended the rule without a replacement), TextFa, TextEn (optional), the settings of a financial rule (SplitMethod, Vacancy, VacancyPercent, Proration, RoundingUnit, BufferPercent: all or none, `CK_RuleVersion_Settings`, each with its own check), InUseThrough (the last day of the issued charges that follow it; set, the version is fixed) |
 | `Ledger.Account` | Code (unique per building), NameFa, NameEn, Type (the group: Asset, Liability, FundBalance, Income, OperationalExpense, CapitalExpense, ExceptionalExpense), IsSystem, IsActive |
 | `Ledger.Fund` | Code (Owner, ResidentOperating, Reserve, ShortfallCoverage; unique per building), NameFa, NameEn |
 | `Ledger.FiscalYear` | StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |

@@ -37,14 +37,14 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Building | `Building` (single row), `Apartment`, `ApartmentAttributeValue` | One building; unique apartment numbers; area > 0. |
 | People | `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
-| Rules | `Decision`, `Rule`, `RuleVersion` | Versions of a rule do not overlap; versions used by issued charges are immutable. |
+| Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
 | Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` | Shares add up to the line total; batch issue and reversal are atomic. |
 | Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
 | Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
-| Files | `StoredFile`; owners: `TicketAttachment`, link columns on feedback and subscription claim, later on claim, expense, decision, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
+| Files | `StoredFile`; owners: `TicketAttachment`, `DecisionFile`, link columns on feedback and subscription claim, later on claim, expense, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
 | Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Only before go-live; commit in one transaction. |
 | Audit and system | `AuditEvent`, `JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | Audit is append-only with a hash chain. |
 

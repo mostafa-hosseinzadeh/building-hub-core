@@ -54,6 +54,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 - Random storage keys (256 bits); original names kept only as metadata, without path, control characters or direction marks, and with the real type's extension.
 - An upload belongs to its uploader alone until a record takes it, in the record's own transaction; at most 20 such uploads per user, deleted after 24 hours. A record takes only uploads of the user who saves it.
 - Served only after checking access to the owning record: `GET buildings/{route}/files/{id}` for a building's records, `GET files/{id}` outside a building (the own upload, the own feedback, everything for the administrator). Anyone else gets the same 404 as for a file that does not exist. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`. The browser never gets an address of the storage itself.
+- Decision files (minutes, signature sheets) hold neighbours' names and signatures: the manager, the auditor and the administrator read them; other members get a decision's source and date only (R-0006 FR-1). The audit events of a decision leave its notes out.
 - A linked file cannot be deleted: the owner's foreign key refuses it in the database (R-0017 FR-5).
 - Optional ClamAV scan (off by default) before a file becomes visible.
 

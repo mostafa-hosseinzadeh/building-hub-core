@@ -55,3 +55,4 @@ Every rule in force is visible to users, and every financial calculation can poi
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-21 | FR-1: when a decision may be edited and who sees its files; FR-2: English text optional; FR-4: a rule may end without a replacement | Review of the M2 prototypes (`prototypes/m2/`, UX-04) | Project owner, 2026-12-21 |
+| 2026-12-21 | Proposed with step 2.4, for the owner's review: a new version starts after the latest one; removing a version no charge follows lets the one before it run on, and a rule goes with its only version; a rule's name does not change; a decision is not dated in the future, takes up to 20 files and none is removed; members do not see a rule before its first day, but they see the next version of a rule in force | Choices made while building step 2.4 | — |

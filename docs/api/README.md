@@ -159,6 +159,24 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 
 "TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
 
+## Rules and decisions
+
+A building's decisions and rules (R-0006), under `/api/buildinghub/v1/buildings/{route}`. Days are inclusive.
+
+| Endpoint | Who | What |
+| --- | --- | --- |
+| `GET decisions`, `GET decisions/{id}` | manager, auditor, administrator | Decisions, the latest first; one with its notes, files, the rule versions it enacted or ended, and `isInUse` |
+| `POST decisions` | manager | Records a decision (`decisionDate` not after today, `source` `BuildingMeeting` or `Manager`, `title`, `notes`) with `fileIds` from `POST files` |
+| `POST decisions/{id}/update` | manager | Corrects it; 409 `rules.decision_in_use` once an issued charge follows one of its rule versions |
+| `POST decisions/{id}/files` | manager | Adds `fileIds`, also to a decision in use; up to 20 files for a decision, none is ever removed |
+| `GET rules`, `GET rules/{id}` | manager, auditor, administrator | Rules with every version, the latest first: its `state` (`Upcoming`, `InForce`, `Ended`), days, texts, settings, decisions and `inUseThrough` |
+| `POST rules` | manager | A rule with its first version. Financial rules need `settings`, the others take none. English name and text are optional |
+| `POST rules/{id}/versions` | manager | Adds a version after the latest one, which then ends on the day before (AC-3); field error `rules.start_too_early` when it would start no later than the latest one, or within the days of charges that follow that one |
+| `POST rules/{id}/versions/{versionId}/update` | manager | Changes a version between its neighbours; 409 `rules.version_in_use` once an issued charge follows it (AC-1) |
+| `POST rules/{id}/versions/{versionId}/delete` | manager | Removes a version no charge follows: the one before it runs on, and a rule goes with its only version. Answers the rules that are left |
+| `POST rules/{id}/end` | manager | Ends the rule without a replacement: `lastDay` and `decisionId`; field error `rules.end_too_early` when charges follow it after that day |
+| `GET rules/in-force` | every member | The rules in force today with the known next version and the earlier ones, and rules no longer in force (FR-6). Texts in both languages (English null where missing: show the Persian); of a decision only `source` and `decisionDate` |
+
 ## Jobs
 
 Scheduled jobs (R-0022 FR-4 to FR-6, ADR 0017; runbook in docs/deployment). For the administrator: `GET system/jobs` lists the hosting profile, the job mode, whether a trigger token is set, and each job with its period, next due time, `overdue` (late by more than its period), `running`, `resuming` (a run stopped with work left) and its last run; `GET system/jobs/runs?job=&page=&pageSize=` lists runs newest first (trigger, start and end, outcome `Running`, `Succeeded`, `Paused`, `Failed` or `Abandoned`, items processed, failed and skipped, a short error); `POST system/jobs/{name}/run` runs one chunk at once, due or not (404 for an unknown job, 409 `jobs.busy` while it runs). `POST system/jobs/run-due` is the trigger URL for the host's scheduled task: it needs `Authorization: Bearer` with `Jobs:TriggerToken` and no session or antiforgery token, answers 401 `access.unauthenticated` without it, and runs one chunk of each due job.
