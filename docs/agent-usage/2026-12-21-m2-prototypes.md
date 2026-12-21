@@ -9,10 +9,10 @@ Usage:
   Planned with: claude-opus-5-5, effort not recorded
   Steps: one session, claude-opus-5-5: read requirements and earlier prototypes, write eight pages, check them in a browser
   Size changes: none
-  Tokens: input 180,445 (cache writes 180,418) · output 61,777 · cached 1,666,892 · Source: tool (up to committing)
-  Cost: unknown · Duration: 2026-12-21 06:27 to 06:42 UTC
-  Rework: phone layout of the long lists, heading order; review rounds: none yet · Outcome: open
+  Tokens: input 192,219 (cache writes 192,176) · output 69,214 · cached 2,903,602 · Source: tool (up to committing the review answers)
+  Cost: unknown · Duration: 2026-12-21 06:27 to 07:26 UTC, waits for the owner included
+  Rework: phone layout of the long lists, heading order; review rounds: 1 (owner, no changes to the pages; answers recorded) · Outcome: open
 ```
 
-- Requests: 14 model responses.
+- Requests: 20 model responses.
 - "input" is input the model processed anew (uncached input and prompt-cache writes); "cached" is prompt-cache reads.
