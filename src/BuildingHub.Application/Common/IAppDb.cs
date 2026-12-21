@@ -106,6 +106,9 @@ public interface IAppDb
 
     DbSet<JournalLine> JournalLines { get; }
 
+    /// <summary>Finished financial POSTs by <c>Idempotency-Key</c>; building-owned.</summary>
+    DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
+
     DbSet<AuditEvent> AuditEvents { get; }
 
     /// <summary>Scheduled jobs' due times, leases and checkpoints (R-0022 FR-4, FR-5); central.</summary>

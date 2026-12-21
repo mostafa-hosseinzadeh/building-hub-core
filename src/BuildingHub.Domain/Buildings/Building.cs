@@ -26,7 +26,7 @@ public sealed class Building : TrackedEntity, ITenantOwned
     /// <summary>IANA time zone used to turn moments into business dates.</summary>
     public string TimeZone { get; private set; }
 
-    /// <summary>Month of the Solar Hijri year the fiscal year starts in (1 = Farvardin).</summary>
+    /// <summary>Month of the Solar Hijri year in which fiscal years not opened yet start (1 = Farvardin).</summary>
     public int FiscalYearStartMonth { get; private set; } = 1;
 
     public int FiscalYearStartDay { get; private set; } = 1;
@@ -77,6 +77,28 @@ public sealed class Building : TrackedEntity, ITenantOwned
 
         Apply(name, address, timeZone, goLiveDate, defaultCurrencyUnit, defaultDigits);
         return [];
+    }
+
+    /// <summary>Changes the day later fiscal years start on (R-0007 FR-5); years opened already keep their dates.</summary>
+    public IReadOnlyList<DomainError> ChangeFiscalYearStart(int month, int day)
+    {
+        var errors = new List<DomainError>();
+        if (month is < 1 or > 12)
+        {
+            errors.Add(new DomainError(BuildingErrors.OutOfRange, "month"));
+        }
+
+        if (day is < 1 or > Ledger.FiscalYear.MaxStartDay)
+        {
+            errors.Add(new DomainError(BuildingErrors.OutOfRange, "day"));
+        }
+
+        if (errors.Count == 0)
+        {
+            (FiscalYearStartMonth, FiscalYearStartDay) = (month, day);
+        }
+
+        return errors;
     }
 
     private List<DomainError> Apply(

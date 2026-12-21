@@ -13,6 +13,30 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
     /// <summary>The entry this one reverses; set exactly for <see cref="JournalEntryKind.Reversal"/>.</summary>
     public long? ReversesEntryId { get; init; }
 
+    /// <summary>Lets the entry use deactivated accounts: only closing a year and taking its closing back do, because an
+    /// account may have been deactivated in between.</summary>
+    public bool AllowsInactiveAccounts { get; init; }
+
+    /// <summary>The entry that takes <paramref name="entry"/> back (R-0007 FR-3): the same lines with debit and credit
+    /// swapped, and the reason as its description.</summary>
+    public static JournalEntryDraft ReversalOf(
+        JournalEntry entry,
+        DateOnly date,
+        string reason,
+        IReadOnlyDictionary<long, string> accountCodes,
+        IReadOnlyDictionary<long, FundCode> funds)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(accountCodes);
+        ArgumentNullException.ThrowIfNull(funds);
+        var lines = entry.Lines.OrderBy(l => l.Id).Select(l =>
+        {
+            var wasDebit = l.Debit.IsPositive;
+            return new JournalLineDraft(accountCodes[l.AccountId], funds[l.FundId], !wasDebit, wasDebit ? l.Debit : l.Credit, l.TenureId, l.ManagementTermId);
+        });
+        return new JournalEntryDraft(date, JournalEntryKind.Reversal, reason, [.. lines]) { ReversesEntryId = entry.Id };
+    }
+
     /// <summary>What is wrong with the entry by itself, before accounts and the fiscal year are looked up.</summary>
     public IReadOnlyList<DomainError> Validate()
     {

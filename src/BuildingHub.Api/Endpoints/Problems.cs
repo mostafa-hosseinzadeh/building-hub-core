@@ -63,6 +63,17 @@ internal static class Problems
         [ErrorCodes.ClaimNotOpen] = StatusCodes.Status409Conflict,
         [ErrorCodes.MonthBasisFixed] = StatusCodes.Status409Conflict,
         [ErrorCodes.PeriodClosed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountInactive] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountIsSystem] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AccountHasBalance] = StatusCodes.Status409Conflict,
+        [ErrorCodes.EntryNotReversible] = StatusCodes.Status409Conflict,
+        [ErrorCodes.AlreadyReversed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.YearNotEnded] = StatusCodes.Status409Conflict,
+        [ErrorCodes.YearOrder] = StatusCodes.Status409Conflict,
+        [ErrorCodes.YearNotClosed] = StatusCodes.Status409Conflict,
+        [ErrorCodes.StartUnchanged] = StatusCodes.Status409Conflict,
+        [ErrorCodes.NoPlannedChange] = StatusCodes.Status409Conflict,
+        [ErrorCodes.IdempotencyKeyReused] = StatusCodes.Status422UnprocessableEntity,
         [ErrorCodes.JobBusy] = StatusCodes.Status409Conflict,
     };
 

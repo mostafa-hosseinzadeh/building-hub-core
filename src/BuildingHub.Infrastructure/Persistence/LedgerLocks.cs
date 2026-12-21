@@ -32,6 +32,21 @@ public sealed class LedgerLocks(BuildingHubDbContext db) : ILedgerLocks
         return (await sql.ToListAsync(cancellationToken)).Single();
     }
 
+    public async Task LockEntryNumbersAsync(long fiscalYearId, CancellationToken cancellationToken)
+    {
+        var tenant = TenantInTransaction();
+        var sql = db.Database.IsSqlServer()
+            ? db.Database.SqlQuery<long>($"""
+                SELECT "NextNumber" AS "Value" FROM "Ledger"."EntryNumberCounter" WITH (UPDLOCK, ROWLOCK)
+                WHERE "TenantId" = {tenant} AND "FiscalYearId" = {fiscalYearId}
+                """)
+            : db.Database.SqlQuery<long>($"""
+                SELECT "NextNumber" AS "Value" FROM "Ledger"."EntryNumberCounter"
+                WHERE "TenantId" = {tenant} AND "FiscalYearId" = {fiscalYearId} FOR UPDATE
+                """);
+        await sql.ToListAsync(cancellationToken);
+    }
+
     private long TenantInTransaction()
     {
         if (db.Database.CurrentTransaction is null)

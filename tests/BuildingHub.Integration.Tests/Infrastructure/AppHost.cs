@@ -1,3 +1,4 @@
+using BuildingHub.Application.Ledger;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -82,22 +83,26 @@ public sealed class AppHost : IAsyncDisposable
         }
     }
 
-    /// <summary>Stops the API, after checking that the trial balance of every building is zero in each fund (R-0007
+    /// <summary>Stops the API, after the checks of the nightly consistency job on every building's ledger (R-0007
     /// NFR-1), whatever the tests of the class did.</summary>
     public async ValueTask DisposeAsync()
     {
-        List<string> unbalanced;
+        var findings = new List<string>();
         await using (var scope = Factory.Services.CreateAsyncScope())
         {
-            var funds = await scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>().JournalLines.IgnoreQueryFilters()
-                .GroupBy(l => new { l.TenantId, l.FundId })
-                .Select(g => new { g.Key.TenantId, g.Key.FundId, Debit = g.Sum(l => l.DebitRials), Credit = g.Sum(l => l.CreditRials) })
-                .ToListAsync();
-            unbalanced = [.. funds.Where(f => f.Debit != f.Credit).Select(f => $"building {f.TenantId}, fund {f.FundId}: {f.Debit} and {f.Credit}")];
+            var tenant = scope.ServiceProvider.GetRequiredService<TenantScope>();
+            var consistency = scope.ServiceProvider.GetRequiredService<LedgerConsistency>();
+            foreach (var building in await scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>().Tenants.Select(t => t.Id).ToListAsync())
+            {
+                using (tenant.Visit(building))
+                {
+                    findings.AddRange((await consistency.CheckAsync(CancellationToken.None)).Select(f => $"building {building}: {f}"));
+                }
+            }
         }
 
         await Factory.DisposeAsync();
-        Assert.Empty(unbalanced);
+        Assert.Empty(findings);
     }
 }
 

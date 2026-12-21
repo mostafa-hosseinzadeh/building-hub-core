@@ -45,6 +45,8 @@ public static class DependencyInjection
         services.AddHostedService<Jobs.JobCatchUpAtStart>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.SubscriptionCheckJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.ReceivedUpdatesCleanupJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Jobs.JobRunsCleanupJob>();
         services.AddSingleton<Application.Statements.IStatementRenderer, Statements.SkiaStatementRenderer>();
         services.AddSingleton(TimeProvider.System);

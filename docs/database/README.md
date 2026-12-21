@@ -71,7 +71,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Files.StoredFile` | StorageKey, OriginalName, ContentType, Size, Sha256, ScanStatus |
 | `Audit.AuditEvent` | OccurredAt, UserId, ActingRole, Channel (Web, Telegram, Bale, …), Action, EntityType, EntityId, Changes (`json`, not `jsonb`, so the hashed text is kept exactly), CorrelationId, PreviousHash, Hash |
 | `Importing.ImportBatch` / `ImportSheet` / `ImportRow` / `ImportIssue` | status, auditor approval / sheet name / raw values (jsonb) / severity, code, column |
-| `System.JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | as named; `JobLease` also keeps NextDueAt and Checkpoint (ADR 0017) |
+| `System.JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | as named; `JobLease` also keeps NextDueAt and Checkpoint (ADR 0017). `IdempotencyRecord` (building, step 2.2): UserId, Operation, Key (unique together, `IX_IdempotencyRecord_Key`), Fingerprint (SHA-256 of the request), Response (JSON), CreatedAt; deleted a day later |
 | `Messaging.MessengerAccount` (central, step T.3b) | Messenger, ProviderUserId, ChatId, PersonId (`Identity.Person`), VerifiedMobile, LinkedAt, EndedAt; one open link per messenger user and per person and messenger |
 | `Messaging.ReceivedUpdate` (central, step T.3b) | Messenger, UpdateId (the key), ReceivedAt; clean-up comes with the job runner (step 1.7) |
 | `Messaging.Conversation` (central, step T.3b) | Messenger, ChatId (the key), ProviderUserId, Step (Idle, AwaitingFirstName, AwaitingLastName), ProvedMobile, FirstName, ConnectUserId, UpdatedAt; a step starts over after 30 minutes |
@@ -91,7 +91,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 
 | Rule | Mechanism |
 | --- | --- |
-| Each fund balances in every entry, and an entry has lines | Deferred constraint triggers on `Ledger.JournalEntry` and `JournalLine`, refusing with `CK_JournalEntry_FundBalance` at commit (PostgreSQL only, see below) |
+| Each fund balances in every entry, and an entry has lines | Deferred constraint triggers on `Ledger.JournalEntry` and `JournalLine`, refusing with `CK_JournalEntry_FundBalance` at commit (PostgreSQL only, see below). They look lines up by building and entry, which the index covers |
 | Posted entries and lines never change | Trigger rejects UPDATE, DELETE and TRUNCATE on `JournalEntry` and `JournalLine` |
 | Audit events never change | Trigger rejects UPDATE, DELETE and TRUNCATE on `Audit.AuditEvent` |
 | Audit hash chain | One chain per building and one for the platform (`TenantId` null), ADR 0020. Insert trigger, under the chain's advisory lock, takes the next `Id` and computes `PreviousHash` from the chain's last event and `Hash` (same formula as `AuditEvent.Verify`; the tenant is not hashed), so each chain follows `Id` order whoever inserts |
@@ -146,4 +146,4 @@ With one database user, these triggers are the main protection against direct ta
 | Deferred constraint trigger (fund balance) | No deferred triggers (decided in step 1.6): the posting service checks that each fund balances before it commits, in the same transaction; an unbalanced entry found by the nightly consistency job is an incident |
 | Triggers against changing posted entries | After update and delete triggers raising error 51001. `JournalLine` refers to `JournalEntry`, so SQL Server refuses to truncate the latter; the always-empty table `Ledger.JournalLineTruncateGuard` does the same for `JournalLine` |
 | Trigger against posting to a closed year (`FOR SHARE`) | After insert triggers reading the year with `HOLDLOCK`, raising error 51000 with the rule's name |
-| `UPDATE ... RETURNING` on the entry counter; `FOR UPDATE` on the building row while fiscal years open | `UPDATE ... OUTPUT`; `UPDLOCK, ROWLOCK` |
+| `UPDATE ... RETURNING` on the entry counter; `FOR UPDATE` on the building row while fiscal years open, close, reopen or move, then on a year's counter while it closes or an account is deactivated | `UPDATE ... OUTPUT`; `UPDLOCK, ROWLOCK` |

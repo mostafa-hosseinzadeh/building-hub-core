@@ -30,6 +30,10 @@ internal static class Policies
     /// administrator see everything; past managers their terms; owners and residents their tenures.</summary>
     public const string ScopedRead = "ScopedRead";
 
+    /// <summary>The journal, the accounts and the fiscal years: whoever reads everything, and past managers, for whom the
+    /// queries return the entries of their terms (R-0004 FR-4, AC-2). Owners and residents do not read the ledger.</summary>
+    public const string LedgerRead = "LedgerRead";
+
     /// <summary>Reset codes and the manual verification of a mobile (R-0003 FR-5, revised; R-0023 FR-11): the
     /// administrator, outside any building. Managers issue no codes and change no accounts (ADR 0021 point 8).</summary>
     public const string AccountSupport = "AccountSupport";
@@ -42,6 +46,7 @@ internal static class Policies
         [Management] = [Role.Manager],
         [ManagementRead] = [Role.Manager, Role.Auditor, Role.Administrator],
         [ScopedRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Owner, Role.Resident, Role.Administrator],
+        [LedgerRead] = [Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator],
         [AccountSupport] = [Role.Administrator],
     };
 

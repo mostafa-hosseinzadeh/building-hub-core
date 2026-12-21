@@ -1,7 +1,10 @@
 using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Ledger;
 using BuildingHub.Domain.Common;
-using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
+using AccountType = BuildingHub.Domain.Ledger.AccountType;
+using FundCode = BuildingHub.Domain.Ledger.FundCode;
 
 namespace BuildingHub.Application.Ledger;
 
@@ -24,6 +27,40 @@ public sealed record TrialBalance(DateRange Period, IReadOnlyList<TrialBalanceRo
 /// days: months, seasons and fiscal years are only boundaries.</summary>
 public sealed class TrialBalances(IAppDb db)
 {
+    /// <summary>The trial balance from one day to another, as the API answers it.</summary>
+    public async Task<Result<TrialBalanceResponse>> GetAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
+    {
+        var errors = new List<DomainError>();
+        if (from is null)
+        {
+            errors.Add(new DomainError(TextRules.Required, "from"));
+        }
+
+        if (to is null)
+        {
+            errors.Add(new DomainError(TextRules.Required, "to"));
+        }
+        else if (to < from)
+        {
+            errors.Add(new DomainError(PeopleErrors.EndBeforeStart, "to"));
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure<TrialBalanceResponse>(errors);
+        }
+
+        var balance = await GetAsync(new DateRange(from!.Value, to!.Value), cancellationToken);
+        return new TrialBalanceResponse(from.Value, to.Value, [.. balance.Rows.Select(r => new TrialBalanceItem(
+            r.AccountCode,
+            r.NameFa,
+            r.NameEn,
+            (Contracts.Ledger.AccountType)(int)r.Type,
+            (Contracts.Ledger.FundCode)(int)r.Fund,
+            r.Debit.Rials,
+            r.Credit.Rials))]);
+    }
+
     public async Task<TrialBalance> GetAsync(DateRange period, CancellationToken cancellationToken)
     {
         var entries = db.JournalEntries.Where(e => e.EntryDate >= period.Start && e.EntryDate <= period.End);

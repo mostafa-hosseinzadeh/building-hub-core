@@ -92,6 +92,8 @@ Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, 
 | Job | Every | What it does | If it does not run | Recovery |
 | --- | --- | --- | --- | --- |
 | `SubscriptionCheck` | hour | Starts the trial of buildings that reached the free limit; sends the 14-, 7- and 1-day subscription reminders, each once (R-0026) | Reminders come late; a building past its end still turns read-only on time, because the state is computed on each request | Run it; it is safe to repeat |
+| `LedgerConsistency` | day | Checks every building's ledger (R-0007 NFR-1): each entry has lines and balances in each fund, lies in its year, numbers have no gap, years follow each other, closed years hold no income or expenses | Tampering or a defect stays unnoticed | Run it. A run with failed items, or an error "The ledger of building … breaks the rule …" in the log, is an incident: keep the log and a backup, change nothing by hand, and report it |
+| `IdempotencyCleanup` | day | Forgets the answers of financial requests older than 24 hours | The table grows | Run it |
 | `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
 | `JobRunsCleanup` | day | Deletes job runs older than `Jobs__RunsRetentionDays`, 1,000 at a time | The run history grows | Run it; a large backlog continues on the next run |
 

@@ -109,6 +109,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
+    public DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords => Set<Domain.Idempotency.IdempotencyRecord>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<Domain.Jobs.JobLease> JobLeases => Set<Domain.Jobs.JobLease>();
