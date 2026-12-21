@@ -3,6 +3,7 @@ using BuildingHub.Domain.Audit;
 using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Files;
 using BuildingHub.Domain.Identity;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Messaging;
@@ -75,6 +76,13 @@ public interface IAppDb
 
     /// <summary>The messages of tickets; building-owned.</summary>
     DbSet<TicketMessage> TicketMessages { get; }
+
+    /// <summary>The files of ticket messages; building-owned.</summary>
+    DbSet<TicketAttachment> TicketAttachments { get; }
+
+    /// <summary>Uploaded files' metadata (R-0017); filtered to the request's building, or outside one to files of no
+    /// building.</summary>
+    DbSet<StoredFile> StoredFiles { get; }
 
     /// <summary>Feedback from users to the administrator (R-0024 FR-5); central.</summary>
     DbSet<Feedback> Feedback { get; }

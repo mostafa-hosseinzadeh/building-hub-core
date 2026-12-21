@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<Tenures>();
         services.AddScoped<Occupancy>();
         services.AddScoped<SupportNotices>();
+        services.AddScoped<Files.StoredFiles>();
         services.AddScoped<Tickets>();
         services.AddScoped<Feedbacks>();
         services.AddScoped<Billing.BillingStatus>();

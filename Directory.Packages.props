@@ -28,6 +28,10 @@
     <!-- Second engine for Windows shared hosting (ADR 0017; approved 2026-12-12, ADR 0016). -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
   </ItemGroup>
+  <ItemGroup Label="Files">
+    <!-- S3-compatible file storage (R-0017 FR-3); approved in ADR 0016. -->
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
+  </ItemGroup>
   <ItemGroup Label="Statements">
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.159.0" />

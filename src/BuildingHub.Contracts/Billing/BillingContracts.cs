@@ -55,7 +55,7 @@ public sealed record SubscriptionStatusItem(
 public sealed record SubscriptionOffer(PeriodKind Kind, long PricePerApartmentMonth, long Fee, DateOnly StartsOn, DateOnly EndsOn);
 
 /// <summary>A subscription payment claim (R-0026 FR-4, FR-5); amounts in whole rials. <c>PeriodId</c> is the accepted
-/// period.</summary>
+/// period; <c>Receipt</c> the file the manager attached.</summary>
 public sealed record SubscriptionClaimItem(
     long Id,
     long BuildingId,
@@ -75,7 +75,8 @@ public sealed record SubscriptionClaimItem(
     ClaimState State,
     DateTimeOffset? DecidedAt,
     string? Reason,
-    long? PeriodId);
+    long? PeriodId,
+    Files.FileItem? Receipt = null);
 
 /// <summary>An accepted period; its receipt is at <c>billing/periods/{id}/receipt</c>.</summary>
 public sealed record SubscriptionPeriodItem(long Id, long ClaimId, PeriodKind Kind, DateOnly StartsOn, DateOnly EndsOn, long Fee, long Amount, DateTimeOffset AcceptedAt);
@@ -95,7 +96,7 @@ public sealed record DepositAccountItem(string Iban, string Holder);
 
 /// <summary>The manager's claim (R-0026 FR-4): <c>Amount</c> in whole rials as paid, <c>Reference</c> the bank's
 /// tracking number or a description of the payment. The receipt image comes with milestone M2.</summary>
-public sealed record RegisterSubscriptionClaimRequest(PeriodKind Kind, long Amount, DateOnly PaidOn, string Reference, string? Note);
+public sealed record RegisterSubscriptionClaimRequest(PeriodKind Kind, long Amount, DateOnly PaidOn, string Reference, string? Note, long? ReceiptFileId = null);
 
 /// <summary>The administrator's message with a claim decision: optional when accepting, required as the reason when
 /// rejecting and as the question when asking for more information. It is written into the claim's ticket.</summary>

@@ -270,7 +270,7 @@ public sealed class Ticket : TrackedEntity, ITenantOwned
 }
 
 /// <summary>One message of a ticket's thread (<c>Support.TicketMessage</c>, R-0024 FR-2): plain text, shown escaped
-/// (NFR-1). Attachments wait for the upload pipeline of milestone M2 (owner's decision at the start of step T.4).</summary>
+/// (NFR-1). Its files are in <see cref="TicketAttachment"/>.</summary>
 public sealed class TicketMessage : TrackedEntity, ITenantOwned
 {
     public const int BodyMaxLength = 4000;
@@ -303,4 +303,25 @@ public sealed class TicketMessage : TrackedEntity, ITenantOwned
             ? Result.Failure<TicketMessage>(errors)
             : new TicketMessage { TicketId = ticketId, AuthorUserId = authorUserId, ByAdministrator = byAdministrator, Body = text, SentAt = now };
     }
+}
+
+/// <summary>A file of a ticket message (<c>Support.TicketAttachment</c>, R-0024 FR-1): up to <see cref="MaxPerMessage"/>
+/// with each message, from either side. It is the file's owner: whoever reads the ticket reads the file (R-0017 FR-4).
+/// </summary>
+public sealed class TicketAttachment : TrackedEntity, ITenantOwned
+{
+    public const int MaxPerMessage = 5;
+
+    private TicketAttachment()
+    {
+    }
+
+    /// <inheritdoc/>
+    public long TenantId { get; private set; }
+
+    public long TicketMessageId { get; private set; }
+
+    public long FileId { get; private set; }
+
+    public static TicketAttachment Of(long ticketMessageId, long fileId) => new() { TicketMessageId = ticketMessageId, FileId = fileId };
 }

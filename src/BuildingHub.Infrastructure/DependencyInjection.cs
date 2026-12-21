@@ -47,7 +47,13 @@ public static class DependencyInjection
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.ReceivedUpdatesCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Files.UnusedFilesCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Jobs.JobRunsCleanupJob>();
+        services.AddSingleton<Files.FileStorageOptions>();
+        services.AddSingleton<Application.Files.IFileStore>(provider => provider.GetRequiredService<Files.FileStorageOptions>() is { S3: { } s3 }
+            ? new Files.S3FileStore(s3)
+            : new Files.LocalFileStore(provider.GetRequiredService<Files.FileStorageOptions>().LocalPath));
+        services.AddSingleton<Application.Files.IImageCleaner, Files.SkiaImageCleaner>();
         services.AddSingleton<Application.Statements.IStatementRenderer, Statements.SkiaStatementRenderer>();
         services.AddSingleton(TimeProvider.System);
         services.AddDataProtection().SetApplicationName("BuildingHub");

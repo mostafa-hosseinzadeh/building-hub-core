@@ -15,7 +15,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | File | Purpose |
 | --- | --- |
 | `compose.yaml` | Production services: `app` (and `clamav` under a profile) |
-| `compose.dev.yaml` | Development overrides: a local PostgreSQL container, MinIO for S3 testing, Mailpit for email |
+| `compose.dev.yaml` | Development overrides: a local PostgreSQL container, SeaweedFS for S3 testing (profile `s3`), Mailpit for email |
 | `.env.example` | Every setting, documented |
 | `nginx/buildinghub.conf.example` | Server block: proxy, security headers, `client_max_body_size 6m`, long cache for `/_framework/` |
 | `migrate.sh` | Runs the app image once with `--migrate` |
@@ -38,8 +38,12 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Jobs__RunsRetentionDays` | `30` | Job run history kept for the job list |
 | `Jobs__<Name>__Enabled`, `Jobs__<Name>__PeriodMinutes` | `true`, per job | Pause or retune one job; names in the jobs runbook below |
 | `FileStorage__Provider` | `Local` | `Local` or `S3` |
-| `FileStorage__LocalPath` | `/data/files` | Mounted volume |
-| `FileStorage__S3__*` | — | Endpoint, bucket, keys (secret) |
+| `FileStorage__LocalPath` | `/data/files` (`App_Data/files` on shared hosting) | Mounted volume; a relative path is under the application's folder |
+| `FileStorage__S3__ServiceUrl` | — | Address of the S3-compatible storage; empty for Amazon S3 |
+| `FileStorage__S3__Region` | `us-east-1` | Region used in signatures |
+| `FileStorage__S3__Bucket` | — | Required for `S3`; an existing, private bucket |
+| `FileStorage__S3__AccessKey`, `FileStorage__S3__SecretKey` | — | Required for `S3`; secrets. The key needs to read, write and delete objects of the bucket |
+| `FileStorage__S3__ForcePathStyle` | `true` with a `ServiceUrl` | Bucket in the path instead of the host name |
 | `Email__From` | — | Sender address; email (password reset links, alerts) is off until this and `Email__Smtp__Host` are set |
 | `Email__Smtp__Host`, `Email__Smtp__Port` | —, `587` | SMTP server |
 | `Email__Smtp__Security` | `StartTls` | `StartTls`, `SslOnConnect` (port 465) or `None` (local relay only) |
@@ -94,6 +98,7 @@ Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, 
 | `SubscriptionCheck` | hour | Starts the trial of buildings that reached the free limit; sends the 14-, 7- and 1-day subscription reminders, each once (R-0026) | Reminders come late; a building past its end still turns read-only on time, because the state is computed on each request | Run it; it is safe to repeat |
 | `LedgerConsistency` | day | Checks every building's ledger (R-0007 NFR-1): each entry has lines and balances in each fund, lies in its year, numbers have no gap, years follow each other, closed years hold no income or expenses | Tampering or a defect stays unnoticed | Run it. A run with failed items, or an error "The ledger of building … breaks the rule …" in the log, is an incident: keep the log and a backup, change nothing by hand, and report it |
 | `IdempotencyCleanup` | day | Forgets the answers of financial requests older than 24 hours | The table grows | Run it |
+| `UnusedFilesCleanup` | hour | Deletes uploads that no record took within 24 hours, with their content; never a file of a record (R-0017 FR-5) | Storage fills with abandoned uploads, and a user with 20 of them cannot upload more | Run it; after a storage error the file stays for the next run |
 | `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
 | `JobRunsCleanup` | day | Deletes job runs older than `Jobs__RunsRetentionDays`, 1,000 at a time | The run history grows | Run it; a large backlog continues on the next run |
 
@@ -109,7 +114,7 @@ Backups are the operator's responsibility (ADR 0011).
 
 ## Development
 
-`docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build` builds the image and starts the app (http://127.0.0.1:8085), PostgreSQL (127.0.0.1:5442) and Mailpit (http://127.0.0.1:8025); MinIO joins when file storage arrives. `deploy/dev.env` holds the development values that `compose.yaml` requires; it contains no secrets. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.
+`docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build` builds the image and starts the app (http://127.0.0.1:8085), PostgreSQL (127.0.0.1:5442) and Mailpit (http://127.0.0.1:8025); Files go to a volume; to try S3 storage, add `--profile s3` and set `FILE_STORAGE_PROVIDER=S3`, which uses a SeaweedFS container. `deploy/dev.env` holds the development values that `compose.yaml` requires; it contains no secrets. `dotnet watch` on `BuildingHub.Api` is also supported with the same dev services.
 
 ## Windows shared hosting
 

@@ -671,6 +671,13 @@
   <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>پیام‌رسان ربات را نپذیرفت یا در دسترس نبود. توکن و پراکسی را بررسی کنید و دوباره وصل کنید.</value></data>
   <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>شمارهٔ خودتان را بفرستید، نه شمارهٔ کس دیگری را.</value></data>
   <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>این نشانی ربات شناخته نیست.</value></data>
+  <data name="Error.files.too_large" xml:space="preserve"><value>پرونده از 5 مگابایت بزرگ‌تر است.</value></data>
+  <data name="Error.files.type_not_allowed" xml:space="preserve"><value>تنها تصویر JPEG، PNG و WebP و پروندهٔ PDF پذیرفته می‌شود. تغییر نام، نوع پرونده را تغییر نمی‌دهد.</value></data>
+  <data name="Error.files.image_unreadable" xml:space="preserve"><value>تصویر آسیب دیده یا ناقص است. نسخهٔ دیگری را امتحان کنید.</value></data>
+  <data name="Error.files.image_too_large" xml:space="preserve"><value>تصویر بیش از 25 مگاپیکسل است. تصویر کوچک‌تری بفرستید.</value></data>
+  <data name="Error.files.too_many_unused" xml:space="preserve"><value>پرونده‌های زیادی بارگذاری کرده‌اید که هنوز فرستاده نشده‌اند. آن‌ها را بفرستید یا فردا دوباره امتحان کنید.</value></data>
+  <data name="Field.files.type_not_allowed" xml:space="preserve"><value>این نوع پرونده این‌جا پذیرفته نمی‌شود.</value></data>
+  <data name="Field.files.too_many" xml:space="preserve"><value>شمار پرونده‌ها زیاد است.</value></data>
   <data name="Error.support.action_not_available" xml:space="preserve"><value>این تیکت چنین کاری ندارد.</value></data>
   <data name="Error.support.feedback_replied" xml:space="preserve"><value>به این بازخورد پیش‌تر پاسخ داده شده است.</value></data>
   <data name="Error.support.reopen_not_allowed" xml:space="preserve"><value>این تیکت دیگر باز نمی‌شود؛ تیکت تازه‌ای بفرستید.</value></data>

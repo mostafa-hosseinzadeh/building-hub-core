@@ -13,8 +13,7 @@ public enum FeedbackKind
 /// Feedback from any signed-in user to the administrator (<c>Support.Feedback</c>, central; R-0024 FR-5; step T.4): a
 /// kind, a plain-text message (NFR-1) and, if the sender chose to include it, the page it concerns. No building data is
 /// attached. The administrator answers once; the sender sees their own feedback and the reply, and the reply stays
-/// unread until they list their feedback (FR-7). The screenshot waits for the upload pipeline of milestone M2 (owner's
-/// decision at the start of step T.4).
+/// unread until they list their feedback (FR-7). It may carry one screenshot (R-0017).
 /// </summary>
 public sealed class Feedback : TrackedEntity
 {
@@ -36,6 +35,9 @@ public sealed class Feedback : TrackedEntity
     /// <summary>The site path the feedback concerns, such as <c>/sample-tower/my-home</c>; null when not given.</summary>
     public string? Page { get; private set; }
 
+    /// <summary>The screenshot, an image the sender uploaded; null when none was sent.</summary>
+    public long? ScreenshotFileId { get; private set; }
+
     public DateTimeOffset SentAt { get; private set; }
 
     public string? Reply { get; private set; }
@@ -47,7 +49,7 @@ public sealed class Feedback : TrackedEntity
     /// <summary>True from the reply until the sender has seen it.</summary>
     public bool ReplyUnread { get; private set; }
 
-    public static Result<Feedback> Send(long userId, FeedbackKind kind, string? message, string? page, DateTimeOffset now)
+    public static Result<Feedback> Send(long userId, FeedbackKind kind, string? message, string? page, DateTimeOffset now, long? screenshotFileId = null)
     {
         var errors = new List<DomainError>();
         var text = TextRules.RequiredText(message, MessageMaxLength, "message", errors);
@@ -61,7 +63,7 @@ public sealed class Feedback : TrackedEntity
 
         return errors.Count > 0
             ? Result.Failure<Feedback>(errors)
-            : new Feedback { UserId = userId, Kind = kind, Message = text, Page = path, SentAt = now };
+            : new Feedback { UserId = userId, Kind = kind, Message = text, Page = path, SentAt = now, ScreenshotFileId = screenshotFileId };
     }
 
     public Result<bool> Answer(string? reply, long administratorId, DateTimeOffset now)

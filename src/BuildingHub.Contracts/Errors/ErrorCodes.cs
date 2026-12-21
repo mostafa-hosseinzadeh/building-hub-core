@@ -209,6 +209,26 @@ public static class ErrorCodes
     /// <summary>No change of the fiscal-year start is waiting, or its gap-filler period started (R-0007 FR-5).</summary>
     public const string NoPlannedChange = "ledger.no_planned_change";
 
+    // Files (R-0017)
+
+    /// <summary>The upload is over 5 MB (FR-1; 413).</summary>
+    public const string FileTooLarge = "files.too_large";
+
+    /// <summary>The content is not a JPEG, PNG, WebP or PDF (FR-1, AC-1; 415), or the field takes images only.</summary>
+    public const string FileTypeNotAllowed = "files.type_not_allowed";
+
+    /// <summary>The image is damaged or incomplete.</summary>
+    public const string ImageUnreadable = "files.image_unreadable";
+
+    /// <summary>The image has more pixels than the server decodes.</summary>
+    public const string ImageTooLarge = "files.image_too_large";
+
+    /// <summary>More files than the record takes; a field error.</summary>
+    public const string TooManyFiles = "files.too_many";
+
+    /// <summary>The user has too many uploads that no record uses yet (409).</summary>
+    public const string TooManyUnusedFiles = "files.too_many_unused";
+
     // Idempotency of financial POSTs (ADR 0010)
 
     /// <summary>The <c>Idempotency-Key</c> header is missing or not a UUID.</summary>

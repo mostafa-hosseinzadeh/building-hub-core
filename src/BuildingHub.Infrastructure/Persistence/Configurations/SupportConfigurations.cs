@@ -1,3 +1,4 @@
+using BuildingHub.Domain.Files;
 using BuildingHub.Domain.Support;
 using BuildingHub.Domain.Tenancy;
 using BuildingHub.Infrastructure.Access;
@@ -62,6 +63,21 @@ internal sealed class TicketMessageConfiguration : IEntityTypeConfiguration<Tick
     }
 }
 
+internal sealed class TicketAttachmentConfiguration : IEntityTypeConfiguration<TicketAttachment>
+{
+    public void Configure(EntityTypeBuilder<TicketAttachment> entity)
+    {
+        entity.ToTable("TicketAttachment", "Support");
+        entity.MapTenantOwned();
+        entity.HasOne<TicketMessage>().WithMany()
+            .HasForeignKey(a => new { a.TenantId, a.TicketMessageId }).HasPrincipalKey(m => new { m.TenantId, m.Id }).OnDelete(DeleteBehavior.Restrict);
+
+        // A file has one owner, and an owned file cannot be deleted (R-0017 FR-5).
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(a => a.FileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(a => a.FileId).IsUnique();
+    }
+}
+
 internal sealed class FeedbackConfiguration : IEntityTypeConfiguration<Feedback>
 {
     public void Configure(EntityTypeBuilder<Feedback> entity)
@@ -74,6 +90,8 @@ internal sealed class FeedbackConfiguration : IEntityTypeConfiguration<Feedback>
         entity.Property(f => f.Reply).HasMaxLength(Feedback.MessageMaxLength);
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<UserAccount>().WithMany().HasForeignKey(f => f.RepliedByUserId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(f => f.ScreenshotFileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(f => f.ScreenshotFileId).IsUnique().HasFilter("\"ScreenshotFileId\" IS NOT NULL");
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_Feedback_Reply",
             "(\"Reply\" IS NULL AND \"RepliedAt\" IS NULL AND \"RepliedByUserId\" IS NULL) OR (\"Reply\" IS NOT NULL AND \"RepliedAt\" IS NOT NULL AND \"RepliedByUserId\" IS NOT NULL)"));

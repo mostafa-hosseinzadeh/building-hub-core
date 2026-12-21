@@ -1,10 +1,12 @@
 using System.Globalization;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Files;
 using BuildingHub.Application.Support;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Billing;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Files;
 using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Calendar;
 using BuildingHub.Domain.Common;
@@ -30,6 +32,7 @@ public sealed class Subscriptions(
     TenantScope scope,
     IRequestContext request,
     SupportNotices notices,
+    StoredFiles files,
     TimeProvider clock)
 {
     /// <summary>The filtered unique index allowing one open claim per building.</summary>
@@ -92,6 +95,12 @@ public sealed class Subscriptions(
         {
             notices.Reset();
             return new DomainError(BillingErrors.ClaimAlreadyOpen);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another record took the receipt file at the same moment.
+            notices.Reset();
+            return new DomainError(Contracts.Errors.ErrorCodes.Conflict);
         }
     }
 
@@ -265,9 +274,10 @@ public sealed class Subscriptions(
         DecideAsync(claimId, input?.Message, ClaimDecision.Ask, cancellationToken);
 
     /// <summary>The claim of a ticket, for the ticket's page.</summary>
-    public static SubscriptionClaimItem Item(SubscriptionClaim claim, string? route, string name, long? periodId)
+    public static SubscriptionClaimItem Item(SubscriptionClaim claim, string? route, string name, long? periodId, IReadOnlyDictionary<long, FileItem> receipts)
     {
         ArgumentNullException.ThrowIfNull(claim);
+        ArgumentNullException.ThrowIfNull(receipts);
         return new SubscriptionClaimItem(
             claim.Id,
             claim.TenantId,
@@ -287,7 +297,8 @@ public sealed class Subscriptions(
             (Contracts.Billing.ClaimState)(int)claim.State,
             claim.DecidedAt,
             claim.Reason,
-            periodId);
+            periodId,
+            claim.ReceiptFileId is { } receipt ? receipts[receipt] : null);
     }
 
     /// <summary>A date in the installation's month basis, as the receipt and the notices show it.</summary>
@@ -331,7 +342,13 @@ public sealed class Subscriptions(
         db.Tickets.Add(ticket);
         await db.SaveAsync(token);
 
-        var claimed = SubscriptionClaim.Register(price, apartments, input.Amount, input.PaidOn, input.Reference, input.Note, ticket.Id, userId, today, now);
+        var linked = await files.LinkAsync(input.ReceiptFileId is { } id ? [id] : null, "receiptFileId", 1, imagesOnly: false, token);
+        if (!linked.IsSuccess)
+        {
+            return Result.Failure<SubscriptionClaimItem>(linked.Errors);
+        }
+
+        var claimed = SubscriptionClaim.Register(price, apartments, input.Amount, input.PaidOn, input.Reference, input.Note, ticket.Id, userId, today, now, linked.Value.SingleOrDefault()?.Id);
         if (!claimed.IsSuccess)
         {
             return Result.Failure<SubscriptionClaimItem>(claimed.Errors);
@@ -362,11 +379,12 @@ public sealed class Subscriptions(
             Amount = claim.Amount.Rials,
             claim.PaidOn,
             claim.TicketId,
+            claim.ReceiptFileId,
         });
         await notices.NotifyAsync(await notices.AdministratorsAsync(null, token), "TicketSubject", [ticket.Id], "TicketOpened", [ticket.Id, ticket.Category], token);
         await db.SaveAsync(token);
         var (route, name) = await BuildingAsync(tenantId, token);
-        return Item(claim, route, name, null);
+        return Item(claim, route, name, null, await ReceiptsAsync([claim], token));
     }
 
     private enum ClaimDecision
@@ -487,7 +505,7 @@ public sealed class Subscriptions(
             await notices.NotifyAsync(await notices.ManagersAsync(claim.TenantId, null, token), "SubscriptionSubject", [], notice, values, token);
             await db.SaveAsync(token);
             var (route, name) = await BuildingAsync(claim.TenantId, token);
-            return Item(claim, route, name, period?.Id);
+            return Item(claim, route, name, period?.Id, await ReceiptsAsync([claim], token));
         }
     }
 
@@ -568,8 +586,9 @@ public sealed class Subscriptions(
             .ToListAsync(token);
         var (route, name) = await BuildingAsync(tenantId, token);
         var periodOf = periods.ToDictionary(p => p.ClaimId, p => p.Id);
+        var receipts = await ReceiptsAsync(claims, token);
         return (
-            [.. claims.Select(c => Item(c, route, name, periodOf.TryGetValue(c.Id, out var id) ? id : null))],
+            [.. claims.Select(c => Item(c, route, name, periodOf.TryGetValue(c.Id, out var id) ? id : null, receipts))],
             [.. periods.Select(p => new SubscriptionPeriodItem(p.Id, p.ClaimId, (Contracts.Billing.PeriodKind)(int)p.Kind, p.StartsOn, p.EndsOn, p.Fee.Rials, p.Amount.Rials, p.AcceptedAt))]);
     }
 
@@ -585,12 +604,17 @@ public sealed class Subscriptions(
         var periods = await db.SubscriptionPeriods.IgnoreQueryFilters().AsNoTracking()
             .Where(p => claimIds.Contains(p.ClaimId))
             .ToDictionaryAsync(p => p.ClaimId, p => p.Id, token);
+        var receipts = await ReceiptsAsync(claims, token);
         return [.. claims.Select(c => Item(
             c,
             buildings.TryGetValue(c.TenantId, out var b) ? b.Route : null,
             b?.Name ?? "",
-            periods.TryGetValue(c.Id, out var id) ? id : null))];
+            periods.TryGetValue(c.Id, out var id) ? id : null,
+            receipts))];
     }
+
+    private Task<IReadOnlyDictionary<long, FileItem>> ReceiptsAsync(IReadOnlyList<SubscriptionClaim> claims, CancellationToken token) =>
+        files.ItemsAsync(claims.Select(c => c.ReceiptFileId), token);
 
     private async Task<(string? Route, string Name)> BuildingAsync(long tenantId, CancellationToken token)
     {

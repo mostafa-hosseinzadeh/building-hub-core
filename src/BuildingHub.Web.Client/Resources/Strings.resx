@@ -671,6 +671,13 @@
   <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>The messenger refused the bot or could not be reached. Check the token and proxy, then connect again.</value></data>
   <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>Share your own contact, not someone else's.</value></data>
   <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>This bot address is not known.</value></data>
+  <data name="Error.files.too_large" xml:space="preserve"><value>The file is larger than 5 MB.</value></data>
+  <data name="Error.files.type_not_allowed" xml:space="preserve"><value>Only JPEG, PNG and WebP images and PDF files are accepted. Renaming a file does not change its type.</value></data>
+  <data name="Error.files.image_unreadable" xml:space="preserve"><value>The image is damaged or incomplete. Try another copy.</value></data>
+  <data name="Error.files.image_too_large" xml:space="preserve"><value>The picture has more than 25 megapixels. Send a smaller one.</value></data>
+  <data name="Error.files.too_many_unused" xml:space="preserve"><value>You have uploaded many files without sending them. Send them, or try again tomorrow.</value></data>
+  <data name="Field.files.type_not_allowed" xml:space="preserve"><value>This kind of file is not accepted here.</value></data>
+  <data name="Field.files.too_many" xml:space="preserve"><value>Too many files.</value></data>
   <data name="Error.support.action_not_available" xml:space="preserve"><value>This ticket does not offer that action.</value></data>
   <data name="Error.support.feedback_replied" xml:space="preserve"><value>This feedback has already been answered.</value></data>
   <data name="Error.support.reopen_not_allowed" xml:space="preserve"><value>This ticket can no longer be reopened; open a new one.</value></data>

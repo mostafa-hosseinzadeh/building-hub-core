@@ -192,6 +192,12 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
 
+        var storage = await db.StoredFiles.IgnoreQueryFilters().AsNoTracking()
+            .Where(f => f.TenantId != null && ids.Contains(f.TenantId.Value))
+            .GroupBy(f => f.TenantId!.Value)
+            .Select(g => new { g.Key, Bytes = g.Sum(f => f.Size) })
+            .ToDictionaryAsync(g => g.Key, g => g.Bytes, cancellationToken);
+
         var managerOf = terms.GroupBy(t => t.TenantId).ToDictionary(g => g.Key, g => g.First().UserId);
         var managers = await accounts.FindManyAsync([.. managerOf.Values.Distinct()], cancellationToken);
         return [.. rows.Select(r =>
@@ -205,7 +211,7 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
                 manager?.DisplayName,
                 apartments.GetValueOrDefault(r.Tenant.Id),
                 members.GetValueOrDefault(r.Tenant.Id),
-                0,
+                storage.GetValueOrDefault(r.Tenant.Id),
                 manager?.LastSignInAt);
         })];
     }

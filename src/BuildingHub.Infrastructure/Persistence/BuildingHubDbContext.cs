@@ -87,6 +87,10 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
 
+    public DbSet<TicketAttachment> TicketAttachments => Set<TicketAttachment>();
+
+    public DbSet<Domain.Files.StoredFile> StoredFiles => Set<Domain.Files.StoredFile>();
+
     public DbSet<Feedback> Feedback => Set<Feedback>();
 
     public DbSet<BillingSettings> BillingSettings => Set<BillingSettings>();
@@ -255,7 +259,8 @@ public sealed class BuildingHubDbContext(
     }
 
     /// <summary>The building of a tenant-owned row must be the request's building (ADR 0020). Role assignments show
-    /// the building's and the platform's; audit events the chain of the building, or the platform's outside a building.</summary>
+    /// the building's and the platform's; audit events the chain of the building, or the platform's outside a building;
+    /// files those of the building's records, or those of no building outside one.</summary>
     private void AddTenantFilters(ModelBuilder builder)
     {
         var method = typeof(BuildingHubDbContext).GetMethod(nameof(FilterByTenant), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
@@ -266,6 +271,7 @@ public sealed class BuildingHubDbContext(
 
         builder.Entity<RoleAssignment>().HasQueryFilter(a => a.TenantId == null || a.TenantId == CurrentTenantId);
         builder.Entity<AuditEvent>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        builder.Entity<Domain.Files.StoredFile>().HasQueryFilter(f => f.TenantId == CurrentTenantId);
     }
 
     private void FilterByTenant<T>(ModelBuilder builder)

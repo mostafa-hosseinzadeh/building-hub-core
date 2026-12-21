@@ -9,3 +9,6 @@ TestResults/
 *.swp
 deploy/.env
 logs/
+
+# Uploaded files and logs of a local run
+App_Data/

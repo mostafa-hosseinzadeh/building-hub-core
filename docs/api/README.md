@@ -91,23 +91,35 @@ The platform bot (R-0021 FR-15; ADR 0018, ADR 0021; step T.3b):
 
 ## Tickets and feedback
 
-A manager's tickets to the administrator and every user's feedback (R-0024; step T.4). Ticket and feedback text is plain text, shown escaped (NFR-1); attachments and the feedback screenshot come with the upload pipeline of M2. A ticket is `Open` until the administrator answers, then `WaitingForManager` or `WaitingForAdministrator` by turn, `Resolved` by the administrator and `Closed` by the manager. Each side's list marks a ticket `unread` when the other side acted since it last opened the ticket; opening it with `GET .../{id}` marks it read.
+A manager's tickets to the administrator and every user's feedback (R-0024; step T.4). Ticket and feedback text is plain text, shown escaped (NFR-1); files are uploaded first (see [Files](#files)) and named by id. A ticket is `Open` until the administrator answers, then `WaitingForManager` or `WaitingForAdministrator` by turn, `Resolved` by the administrator and `Closed` by the manager. Each side's list marks a ticket `unread` when the other side acted since it last opened the ticket; opening it with `GET .../{id}` marks it read.
 
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
 | `GET buildings/{route}/support/tickets?state=` | manager | The building's tickets, newest activity first; `state` is a state name, `unanswered` (open or waiting for the administrator) or `active` |
-| `POST buildings/{route}/support/tickets` | manager | Opens a ticket: `category`, `subject`, `message`; a `RouteChange` also needs `route`, checked like any route (R-0023 FR-3); a `ManualVerification` needs `partyId`, a Real record with a mobile, not linked, whose mobile no verified person holds (409 `tenancy.not_invitable`, `identity.mobile_already_verified`). Categories: `RouteChange`, `ManualVerification`, `AccountRecovery`, `BackupRestore`, `Subscription`, `Bug`, `Other` |
+| `POST buildings/{route}/support/tickets` | manager | Opens a ticket: `category`, `subject`, `message` and optionally up to 5 `fileIds`; a `RouteChange` also needs `route`, checked like any route (R-0023 FR-3); a `ManualVerification` needs `partyId`, a Real record with a mobile, not linked, whose mobile no verified person holds (409 `tenancy.not_invitable`, `identity.mobile_already_verified`). Categories: `RouteChange`, `ManualVerification`, `AccountRecovery`, `BackupRestore`, `Subscription`, `Bug`, `Other` |
 | `GET buildings/{route}/support/tickets/{id}` | manager | The ticket with its thread and typed data |
-| `POST .../{id}/messages`, `.../close`, `.../reopen` | manager | Reply (409 `support.ticket_not_open` once resolved or closed), close, or reopen within 14 days of the end, with an optional message (409 `support.reopen_not_allowed`) |
+| `POST .../{id}/messages`, `.../close`, `.../reopen` | manager | Reply (409 `support.ticket_not_open` once resolved or closed), close, or reopen within 14 days of the end, with an optional message (409 `support.reopen_not_allowed`). Every message, of either side, may carry up to 5 `fileIds`; the thread gives each message's `attachments` |
 | `GET platform/tickets?state=&category=&buildingId=` | administrator | Every building's tickets, with `oldestUnansweredSince`: since when the oldest ticket of any building has waited for an answer (FR-4) |
 | `GET platform/tickets/{id}` | administrator | A ticket of any building; for a route change whether the route is still free, for a manual verification the record, its mobile and the verified person once there is one |
 | `POST platform/tickets/{id}/messages`, `.../resolve` | administrator | Answer, or resolve with an optional message |
 | `POST platform/tickets/{id}/decision` | administrator | The typed ticket's action (FR-3, AC-1), `Approved` or `Refused` (a refusal needs a `message`). An approved route change changes the route and keeps the old one redirecting; an approved manual verification creates the verified person and their account, with `message` as the audited reason. Either resolves the ticket; 409 `support.action_not_available` for other categories or an approved ticket |
-| `GET access/feedback`, `POST access/feedback` | every signed-in user | One's own feedback, newest first, with the reply (seen from then on); send `kind` (`Idea`, `Problem`, `Praise`), `message` and optionally `page`, a path of this site |
+| `GET access/feedback`, `POST access/feedback` | every signed-in user | One's own feedback, newest first, with the reply (seen from then on); send `kind` (`Idea`, `Problem`, `Praise`), `message` and optionally `page`, a path of this site, and `screenshotFileId`, an uploaded image |
 | `GET platform/feedback?kind=&answered=`, `POST platform/feedback/{id}/reply` | administrator | All feedback with the sender's name; one reply each (409 `support.feedback_replied`) |
 | `GET access/support/summary` | every signed-in user | Unread tickets of the buildings one manages and unseen feedback replies; for the administrator also unread tickets of every building and feedback without a reply |
 
 Each step tells the other side (FR-7): the active administrators or the building's active managers get a short notice in their chat with the platform bot and, where email is configured and the account has an address, an email. Notices carry the ticket number and category only, never what a user wrote. Two changes of one ticket at the same moment answer 409 `concurrency.conflict` to the second.
+
+## Files
+
+Receipts, photos and documents (R-0017; step 2.3). A file is uploaded first; the request that saves its record names its id, and the record takes it in the same transaction. A file has one record. An id that is not an unused upload of the caller answers the field error `validation.unknown_reference`; more files than the record takes, `files.too_many`; a PDF where only an image fits, `files.type_not_allowed`. Uploads no record took are deleted after 24 hours.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `POST files` | every signed-in user | Uploads one file as the form field `file` (`multipart/form-data`, with the `X-CSRF` header) and answers `id`, `name`, `contentType` and `size`. JPEG, PNG, WebP or PDF by content, up to 5 MB: 413 `files.too_large`, 415 `files.type_not_allowed`. Images are encoded again, upright and without metadata: 400 `files.image_unreadable`, or `files.image_too_large` over 25 megapixels. 409 `files.too_many_unused` with 20 uploads waiting for a record. Outside any building, so it also works while a subscription is unpaid |
+| `GET buildings/{route}/files/{id}` | whoever reads the owning record | A file of a building's record: ticket attachments and subscription receipts for the manager and the administrator |
+| `GET files/{id}` | the uploader, the feedback's sender, the administrator | A file outside a building: one's own upload no record took yet and the screenshot of one's own feedback; for the administrator every feedback's, ticket's and claim's |
+
+Images are sent `inline`, PDFs as `attachment`. Without access the answer is the same 404 as for a file that does not exist (AC-3).
 
 ## Subscriptions
 
@@ -116,7 +128,7 @@ Building subscriptions (R-0026; step T.5). Amounts are whole rials. A price is p
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
 | `GET buildings/{route}/billing/subscription` | manager | The state with the trial end, the last paid day, the covered and grace ends and the days left; the month basis; the active apartments; the offered period kinds with their fee and the days they would cover if accepted today; the claims and the accepted periods (FR-6) |
-| `POST buildings/{route}/billing/claims` | manager | Registers a claim: `kind`, `amount` (as paid), `paidOn` (not in the future, at most a year ago), `reference`, optional `note`. Opens a `Subscription` ticket that carries the claim (FR-4). One claim at a time is open (409 `billing.claim_already_open`); a kind not offered on the day the period would start answers 409 `billing.period_not_offered`. The receipt image comes with the upload pipeline of M2 |
+| `POST buildings/{route}/billing/claims` | manager | Registers a claim: `kind`, `amount` (as paid), `paidOn` (not in the future, at most a year ago), `reference`, optional `note`. Opens a `Subscription` ticket that carries the claim (FR-4). One claim at a time is open (409 `billing.claim_already_open`); a kind not offered on the day the period would start answers 409 `billing.period_not_offered`. Optional `receiptFileId`: the payment's receipt, an uploaded image or PDF, given back as the claim's `receipt` |
 | `GET buildings/{route}/billing/periods/{id}/receipt?language=fa\|en` | manager | The period's receipt, an A4 PDF (FR-9) |
 | `GET platform/billing/settings`, `POST platform/billing/settings` | administrator | Whether buildings need a subscription (off until turned on), trial days (default 30), grace days (default 7), the free limit (`freeBelowApartments`, null for off); the prices in effect and those to come |
 | `POST platform/billing/prices` | administrator | One kind's `pricePerApartmentMonth` and whether it is `offered`, from tomorrow on; a second change on the same day replaces the first |
