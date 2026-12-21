@@ -643,6 +643,11 @@
   <data name="Error.billing.month_basis_fixed" xml:space="preserve"><value>گاه‌شمار دوره‌های اشتراک هنگام نصب تعیین شده و عوض نمی‌شود.</value></data>
   <data name="Error.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
   <data name="Field.billing.period_not_offered" xml:space="preserve"><value>این دوره اکنون پیشنهاد نمی‌شود.</value></data>
+  <data name="Error.ledger.fund_unbalanced" xml:space="preserve"><value>بدهکار و بستانکار هر صندوق باید برابر باشد.</value></data>
+  <data name="Error.ledger.period_closed" xml:space="preserve"><value>سال مالی این تاریخ بسته است.</value></data>
+  <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>این تاریخ در هیچ سال مالی نیست.</value></data>
+  <data name="Error.ledger.account_inactive" xml:space="preserve"><value>این حساب غیرفعال است و سند تازه نمی‌گیرد.</value></data>
+  <data name="Field.ledger.account_inactive" xml:space="preserve"><value>این حساب غیرفعال است و سند تازه نمی‌گیرد.</value></data>
   <data name="Error.billing.subscription_inactive" xml:space="preserve"><value>اشتراک ساختمان پایان یافته و ساختمان فقط‌خواندنی است. مدیر ساختمان همچنان پرداخت را ثبت می‌کند و تیکت می‌فرستد.</value></data>
   <data name="Error.http.method_not_allowed" xml:space="preserve"><value>این کار اینجا در دسترس نیست.</value></data>
   <data name="Error.http.payload_too_large" xml:space="preserve"><value>آنچه فرستاده شد بیش از اندازه بزرگ است.</value></data>

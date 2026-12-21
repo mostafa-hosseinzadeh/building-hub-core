@@ -27,6 +27,23 @@ public static class DatabaseErrors
         }
     }
 
+    /// <summary>A rule kept by a trigger that names it like a CHECK constraint.</summary>
+    public static void AssertRule(DbException error, string rule)
+    {
+        switch (error)
+        {
+            case PostgresException postgres:
+                Assert.Equal((PostgresErrorCodes.CheckViolation, rule), (postgres.SqlState, postgres.ConstraintName));
+                break;
+            case SqlException sql:
+                Assert.Equal((SqlServerSafetyNets.ConstraintError, rule), (sql.Number, sql.Message));
+                break;
+            default:
+                Assert.Fail($"unexpected {error.GetType().Name}: {error.Message}");
+                break;
+        }
+    }
+
     /// <summary>The append-only trigger, or on SQL Server the foreign key that stops TRUNCATE.</summary>
     public static void AssertAppendOnly(DbException error)
     {

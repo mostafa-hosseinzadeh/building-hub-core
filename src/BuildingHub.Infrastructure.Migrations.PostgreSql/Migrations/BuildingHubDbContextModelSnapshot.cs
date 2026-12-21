@@ -936,7 +936,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                             t.HasCheckConstraint("CK_Building_DefaultDigits", "\"DefaultDigits\" IN ('Western', 'Persian')");
 
-                            t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 31");
+                            t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 29");
 
                             t.HasCheckConstraint("CK_Building_FiscalYearStartMonth", "\"FiscalYearStartMonth\" BETWEEN 1 AND 12");
                         });
@@ -1213,6 +1213,357 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                             t.HasCheckConstraint("CK_JobRun_Outcome", "\"Outcome\" IN ('Running', 'Succeeded', 'Paused', 'Failed', 'Abandoned')");
 
                             t.HasCheckConstraint("CK_JobRun_Trigger", "\"Trigger\" IN ('Schedule', 'Triggered', 'Manual', 'CatchUp')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.Account", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameFa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_Account_TenantId_Id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Account_Code");
+
+                    b.ToTable("Account", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_Account_Type", "\"Type\" IN ('Asset', 'Liability', 'FundBalance', 'Income', 'OperationalExpense', 'CapitalExpense', 'ExceptionalExpense')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.EntryNumberCounter", b =>
+                {
+                    b.Property<long>("FiscalYearId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("NextNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("FiscalYearId");
+
+                    b.HasIndex("TenantId", "FiscalYearId")
+                        .IsUnique();
+
+                    b.ToTable("EntryNumberCounter", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_EntryNumberCounter_NextNumber", "\"NextNumber\" >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.FiscalYear", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ClosedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_FiscalYear_TenantId_Id");
+
+                    b.HasIndex("ClosedByUserId");
+
+                    b.HasIndex("TenantId", "StartDate");
+
+                    b.ToTable("FiscalYear", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_FiscalYear_Closed", "(\"Status\" = 'Open' AND \"ClosedAt\" IS NULL AND \"ClosedByUserId\" IS NULL) OR (\"Status\" = 'Closed' AND \"ClosedAt\" IS NOT NULL AND \"ClosedByUserId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_FiscalYear_Dates", "\"EndDate\" >= \"StartDate\"");
+
+                            t.HasCheckConstraint("CK_FiscalYear_Status", "\"Status\" IN ('Open', 'Closed')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.Fund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameFa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_Fund_TenantId_Id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Fund_Code");
+
+                    b.ToTable("Fund", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_Fund_Code", "\"Code\" IN ('Owner', 'ResidentOperating', 'Reserve', 'ShortfallCoverage')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.JournalEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date");
+
+                    b.Property<long>("FiscalYearId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<long?>("ManagementTermId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("PostedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("PostedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReversesEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SourceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SourceType")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_JournalEntry_TenantId_Id");
+
+                    b.HasIndex("PostedByUserId");
+
+                    b.HasIndex("TenantId", "EntryDate");
+
+                    b.HasIndex("TenantId", "ManagementTermId");
+
+                    b.HasIndex("TenantId", "ReversesEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_JournalEntry_ReversesEntryId")
+                        .HasFilter("\"ReversesEntryId\" IS NOT NULL");
+
+                    b.HasIndex("TenantId", "FiscalYearId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("IX_JournalEntry_Number");
+
+                    b.ToTable("JournalEntry", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_JournalEntry_Kind", "\"Kind\" IN ('Charge', 'Payment', 'Expense', 'CashDeposit', 'Adjusting', 'Reversal', 'YearClose')");
+
+                            t.HasCheckConstraint("CK_JournalEntry_Number", "\"Number\" >= 1");
+
+                            t.HasCheckConstraint("CK_JournalEntry_Reverses", "(\"Kind\" = 'Reversal' AND \"ReversesEntryId\" IS NOT NULL) OR (\"Kind\" <> 'Reversal' AND \"ReversesEntryId\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_JournalEntry_Source", "(\"SourceType\" IS NULL AND \"SourceId\" IS NULL) OR (\"SourceType\" IS NOT NULL AND \"SourceId\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.JournalLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CreditRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Credit");
+
+                    b.Property<long>("DebitRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Debit");
+
+                    b.Property<long>("FundId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("JournalEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ManagementTermId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("TenureId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "FundId");
+
+                    b.HasIndex("TenantId", "JournalEntryId");
+
+                    b.HasIndex("TenantId", "ManagementTermId");
+
+                    b.HasIndex("TenantId", "TenureId");
+
+                    b.HasIndex("TenantId", "AccountId", "FundId");
+
+                    NpgsqlIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "AccountId", "FundId"), new[] { "DebitRials", "CreditRials", "JournalEntryId" });
+
+                    b.ToTable("JournalLine", "Ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_JournalLine_DebitXorCredit", "(\"Debit\" > 0 AND \"Credit\" = 0) OR (\"Credit\" > 0 AND \"Debit\" = 0)");
                         });
                 });
 
@@ -2662,6 +3013,129 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.Account", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.EntryNumberCounter", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.FiscalYear", null)
+                        .WithOne("Numbers")
+                        .HasForeignKey("BuildingHub.Domain.Ledger.EntryNumberCounter", "TenantId", "FiscalYearId")
+                        .HasPrincipalKey("BuildingHub.Domain.Ledger.FiscalYear", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.FiscalYear", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ClosedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.Fund", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.JournalEntry", b =>
+                {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("PostedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.FiscalYear", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FiscalYearId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Access.ManagementTerm", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ManagementTermId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ReversesEntryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.JournalLine", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.Account", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AccountId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.Fund", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FundId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("TenantId", "JournalEntryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Access.ManagementTerm", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ManagementTermId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Messaging.MessengerAccount", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Identity.VerifiedPerson", null)
@@ -2885,6 +3359,17 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
             modelBuilder.Entity("BuildingHub.Domain.Buildings.Apartment", b =>
                 {
                     b.Navigation("AttributeValues");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.FiscalYear", b =>
+                {
+                    b.Navigation("Numbers")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.JournalEntry", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.People.Tenure", b =>

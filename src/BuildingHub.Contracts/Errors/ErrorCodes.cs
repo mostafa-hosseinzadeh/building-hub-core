@@ -162,6 +162,20 @@ public static class ErrorCodes
     public const string BuildingReadOnly = "tenancy.building_read_only";
     public const string StatusChangeNotAllowed = "tenancy.status_change_not_allowed";
 
+    // Ledger (R-0007)
+
+    /// <summary>The debits and credits of a fund in the entry are not equal (AC-1).</summary>
+    public const string FundUnbalanced = "ledger.fund_unbalanced";
+
+    /// <summary>The fiscal year of the entry's date is closed (AC-4).</summary>
+    public const string PeriodClosed = "ledger.period_closed";
+
+    /// <summary>No fiscal year covers the entry's date.</summary>
+    public const string NoFiscalYear = "ledger.no_fiscal_year";
+
+    /// <summary>The account is deactivated.</summary>
+    public const string AccountInactive = "ledger.account_inactive";
+
     // People (R-0002)
     public const string CoOwnerSharesNot100 = "people.coowner_shares_not_100";
     public const string TenureOverlap = "people.tenure_overlap";

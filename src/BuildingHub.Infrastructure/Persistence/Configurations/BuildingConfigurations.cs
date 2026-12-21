@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Buildings;
+using BuildingHub.Domain.Ledger;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,7 +22,7 @@ internal sealed class BuildingConfiguration : IEntityTypeConfiguration<Building>
         entity.ToTable(t =>
         {
             t.HasCheckConstraint("CK_Building_FiscalYearStartMonth", "\"FiscalYearStartMonth\" BETWEEN 1 AND 12");
-            t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 31");
+            t.HasCheckConstraint("CK_Building_FiscalYearStartDay", $"\"FiscalYearStartDay\" BETWEEN 1 AND {FiscalYear.MaxStartDay}");
         });
         // One settings row per building (ADR 0020).
         entity.HasIndex(b => b.TenantId).IsUnique().HasDatabaseName(SingleIndex);

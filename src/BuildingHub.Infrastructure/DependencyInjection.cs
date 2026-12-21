@@ -22,6 +22,7 @@ public static class DependencyInjection
             options.UseBuildingHubDatabase(GetConnectionString(configuration), DatabaseOptions.GetProvider(configuration));
         });
         services.AddScoped<IAppDb>(provider => provider.GetRequiredService<BuildingHubDbContext>());
+        services.AddScoped<Application.Ledger.ILedgerLocks, Persistence.LedgerLocks>();
         services.AddScoped<IUserAccounts, UserAccountService>();
         services.AddScoped<PasswordResetEmails>();
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section);

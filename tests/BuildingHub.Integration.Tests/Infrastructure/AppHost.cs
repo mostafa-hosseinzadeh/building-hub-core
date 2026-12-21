@@ -82,7 +82,23 @@ public sealed class AppHost : IAsyncDisposable
         }
     }
 
-    public ValueTask DisposeAsync() => Factory.DisposeAsync();
+    /// <summary>Stops the API, after checking that the trial balance of every building is zero in each fund (R-0007
+    /// NFR-1), whatever the tests of the class did.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        List<string> unbalanced;
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var funds = await scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>().JournalLines.IgnoreQueryFilters()
+                .GroupBy(l => new { l.TenantId, l.FundId })
+                .Select(g => new { g.Key.TenantId, g.Key.FundId, Debit = g.Sum(l => l.DebitRials), Credit = g.Sum(l => l.CreditRials) })
+                .ToListAsync();
+            unbalanced = [.. funds.Where(f => f.Debit != f.Credit).Select(f => $"building {f.TenantId}, fund {f.FundId}: {f.Debit} and {f.Credit}")];
+        }
+
+        await Factory.DisposeAsync();
+        Assert.Empty(unbalanced);
+    }
 }
 
 public sealed class TestClock : TimeProvider

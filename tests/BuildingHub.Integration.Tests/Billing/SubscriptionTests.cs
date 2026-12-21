@@ -58,6 +58,8 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("AC", "R-0026.AC-4")]
     public async Task A_claim_is_priced_per_apartment_and_its_accepted_period_starts_after_the_current_one()
     {
+        // The rows a new building starts with: its chart, funds and first fiscal year.
+        var ledgerRows = await LedgerRowsAsync();
         await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/settings", new UpdateBillingSettingsRequest(true, 30, 7, 10, null, null));
         var settings = await _admin.PostOkAsync<BillingSettingsResponse>("platform/billing/prices", new SetSubscriptionPriceRequest(PeriodKind.Quarterly, 100_000, true));
         Assert.Empty(settings.Prices);
@@ -130,7 +132,8 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(["billing.trial_started", "billing.trial_set", "billing.claim_registered", "billing.claim_information_requested", "billing.claim_accepted"], audit);
 
         // AC-4: no subscription action writes to the building's ledger.
-        Assert.Equal(0, await LedgerRowsAsync());
+        Assert.Equal(ledgerRows, await LedgerRowsAsync());
+        Assert.Equal(0, await _host.WithDbAsync(db => db.JournalEntries.CountAsync()));
     }
 
     [Fact]

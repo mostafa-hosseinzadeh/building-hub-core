@@ -4,6 +4,7 @@ using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Identity;
+using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.Messaging;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Platform;
@@ -92,6 +93,18 @@ public interface IAppDb
 
     /// <summary>Accepted subscription periods; building-owned.</summary>
     DbSet<SubscriptionPeriod> SubscriptionPeriods { get; }
+
+    /// <summary>The chart of accounts (R-0007 FR-1); building-owned, like the rest of the ledger.</summary>
+    DbSet<Account> Accounts { get; }
+
+    DbSet<Fund> Funds { get; }
+
+    DbSet<FiscalYear> FiscalYears { get; }
+
+    /// <summary>Posted entries, which never change. Only <c>LedgerPostingService</c> adds them.</summary>
+    DbSet<JournalEntry> JournalEntries { get; }
+
+    DbSet<JournalLine> JournalLines { get; }
 
     DbSet<AuditEvent> AuditEvents { get; }
 
