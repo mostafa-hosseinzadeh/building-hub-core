@@ -20,7 +20,7 @@ public sealed class ApiClient(HttpClient http) : IDisposable
         return session;
     }
 
-    public async Task<HttpResponseMessage> PostAsync(string path, object? body, bool withAntiforgery = true)
+    public async Task<HttpResponseMessage> PostAsync(string path, object? body, bool withAntiforgery = true, Guid? idempotencyKey = null)
     {
         if (withAntiforgery && _antiforgeryToken is null)
         {
@@ -31,6 +31,11 @@ public sealed class ApiClient(HttpClient http) : IDisposable
         if (withAntiforgery)
         {
             request.Headers.Add("X-CSRF", _antiforgeryToken);
+        }
+
+        if (idempotencyKey is { } key)
+        {
+            request.Headers.Add("Idempotency-Key", key.ToString());
         }
 
         var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
@@ -47,9 +52,9 @@ public sealed class ApiClient(HttpClient http) : IDisposable
         return (await response.Content.ReadFromJsonAsync<T>(TestContext.Current.CancellationToken))!;
     }
 
-    public async Task<T> PostOkAsync<T>(string path, object? body)
+    public async Task<T> PostOkAsync<T>(string path, object? body, Guid? idempotencyKey = null)
     {
-        using var response = await PostAsync(path, body);
+        using var response = await PostAsync(path, body, idempotencyKey: idempotencyKey);
         Assert.True(response.IsSuccessStatusCode, $"{path}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
         return (await response.Content.ReadFromJsonAsync<T>(TestContext.Current.CancellationToken))!;
     }

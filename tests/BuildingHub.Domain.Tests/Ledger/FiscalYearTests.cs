@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Calendar;
+using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 
 namespace BuildingHub.Domain.Tests.Ledger;
@@ -55,6 +56,25 @@ public sealed class FiscalYearTests
     [Fact]
     public void The_last_year_of_the_official_table_has_its_end() =>
         Assert.Equal(SolarHijriCalendar.MaxDate, FiscalYear.Containing(SolarHijriCalendar.MaxDate, 1, 1).End);
+
+    [Fact]
+    public void A_changed_start_day_makes_a_gap_filler_period_up_to_the_first_new_start()
+    {
+        var gap = FiscalYear.OpenAfter(Jalali(1405, 12, 29), 7, 1);
+        var next = FiscalYear.OpenAfter(gap.EndDate, 7, 1);
+
+        Assert.Equal((Jalali(1406, 1, 1), Jalali(1406, 6, 31), "1406"), (gap.StartDate, gap.EndDate, gap.Label));
+        Assert.Equal((Jalali(1406, 7, 1), Jalali(1407, 6, 31), "1406-1407"), (next.StartDate, next.EndDate, next.Label));
+        Assert.True(FiscalYear.IsGap(new DateRange(gap.StartDate, gap.EndDate)));
+        Assert.False(FiscalYear.IsGap(new DateRange(next.StartDate, next.EndDate)));
+        Assert.False(FiscalYear.IsGap(new DateRange(Jalali(1403, 1, 1), Jalali(1403, 12, 30))));
+    }
+
+    [Fact]
+    public void Without_a_change_the_next_period_is_a_full_year() =>
+        Assert.Equal(
+            FiscalYear.Containing(Jalali(1404, 1, 1), 1, 1),
+            FiscalYear.PeriodAfter(Jalali(1403, 12, 30), 1, 1));
 
     private static DateOnly Jalali(int year, int month, int day) => SolarHijriCalendar.ToGregorian(SolarHijriDate.Create(year, month, day));
 }

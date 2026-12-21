@@ -54,6 +54,12 @@ public static class DependencyInjection
         services.AddScoped<Ledger.FiscalYears>();
         services.AddScoped<Ledger.LedgerPostingService>();
         services.AddScoped<Ledger.TrialBalances>();
+        services.AddScoped<Ledger.LedgerAccounts>();
+        services.AddScoped<Ledger.FiscalYearOperations>();
+        services.AddScoped<Ledger.Journal>();
+        services.AddScoped<Ledger.LedgerConsistency>();
+        services.AddScoped<Idempotency>();
+        services.AddScoped<TotpStepUp>();
         return services;
     }
 }

@@ -76,6 +76,30 @@ internal static class LedgerSql
             DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "Ledger"."RequireFundBalance"();
         """;
 
+    /// <summary>Of the migration IdempotencyRecords: the balance check finds an entry's lines through the index on the
+    /// building and the entry. Without the building it read the whole journal for every new line.</summary>
+    public const string BalanceWithinBuilding = """
+        CREATE OR REPLACE FUNCTION "Ledger"."RequireFundBalance"() RETURNS trigger LANGUAGE plpgsql AS $$
+        DECLARE
+            entry bigint;
+        BEGIN
+            IF TG_TABLE_NAME = 'JournalEntry' THEN
+                entry := NEW."Id";
+            ELSE
+                entry := NEW."JournalEntryId";
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM "Ledger"."JournalLine" WHERE "TenantId" = NEW."TenantId" AND "JournalEntryId" = entry)
+                OR EXISTS (
+                    SELECT 1 FROM "Ledger"."JournalLine" WHERE "TenantId" = NEW."TenantId" AND "JournalEntryId" = entry
+                    GROUP BY "FundId" HAVING sum("Debit") <> sum("Credit")) THEN
+                RAISE EXCEPTION 'The debits and credits of each fund of an entry must be equal.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'CK_JournalEntry_FundBalance';
+            END IF;
+            RETURN NULL;
+        END
+        $$;
+        """;
+
     /// <summary>Runs last on the way down: the triggers go with their tables, the functions stay behind.</summary>
     public const string Down = """
         DROP FUNCTION "Ledger"."RequireFundBalance"();

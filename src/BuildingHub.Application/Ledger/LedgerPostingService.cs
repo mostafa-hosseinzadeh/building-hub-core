@@ -25,27 +25,27 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
             return Result.Failure<JournalEntry>(invalid);
         }
 
-        var codes = draft.Lines.Select(l => l.AccountCode).Distinct().ToList();
-        var accounts = await db.Accounts.AsNoTracking().Where(a => codes.Contains(a.Code)).ToDictionaryAsync(a => a.Code, cancellationToken);
-        var refused = RefusedAccounts(draft, accounts);
-        if (refused.Count > 0)
-        {
-            return Result.Failure<JournalEntry>(refused);
-        }
-
         var year = await years.ForDateAsync(draft.Date, cancellationToken);
         if (!year.IsSuccess)
         {
             return Result.Failure<JournalEntry>(year.Errors);
         }
 
-        // The year may be closed while this waits for the number, so its status is read once the number is held:
-        // closing a year posts entries and needs the same lock.
+        // The year may be closed, or an account deactivated, while this waits for the number, so both are read once
+        // the number is held: closing and deactivating take the same lock.
         var yearId = year.Value.Id;
         var number = await locks.TakeEntryNumberAsync(yearId, cancellationToken);
         if (await db.FiscalYears.AsNoTracking().AnyAsync(y => y.Id == yearId && y.Status == FiscalYearStatus.Closed, cancellationToken))
         {
             return new DomainError(LedgerErrors.PeriodClosed);
+        }
+
+        var codes = draft.Lines.Select(l => l.AccountCode).Distinct().ToList();
+        var accounts = await db.Accounts.AsNoTracking().Where(a => codes.Contains(a.Code)).ToDictionaryAsync(a => a.Code, cancellationToken);
+        var refused = RefusedAccounts(draft, accounts);
+        if (refused.Count > 0)
+        {
+            return Result.Failure<JournalEntry>(refused);
         }
 
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Code, f => f.Id, cancellationToken);
@@ -63,7 +63,7 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
         for (var i = 0; i < draft.Lines.Count; i++)
         {
             var account = accounts.GetValueOrDefault(draft.Lines[i].AccountCode);
-            if (account is not { IsActive: true })
+            if (account is null || (!account.IsActive && !draft.AllowsInactiveAccounts))
             {
                 errors.Add(new DomainError(account is null ? PeopleErrors.UnknownReference : LedgerErrors.AccountInactive, $"lines[{i}].accountCode"));
             }

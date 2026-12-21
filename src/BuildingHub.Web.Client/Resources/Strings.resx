@@ -648,6 +648,22 @@
   <data name="Error.ledger.no_fiscal_year" xml:space="preserve"><value>No fiscal year covers this date.</value></data>
   <data name="Error.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>
   <data name="Field.ledger.account_inactive" xml:space="preserve"><value>This account is deactivated and takes no new entries.</value></data>
+  <data name="Error.ledger.account_code_taken" xml:space="preserve"><value>Another account has this code.</value></data>
+  <data name="Field.ledger.account_code_taken" xml:space="preserve"><value>Another account has this code.</value></data>
+  <data name="Error.ledger.account_is_system" xml:space="preserve"><value>The program posts to this account itself, so it cannot be deactivated.</value></data>
+  <data name="Error.ledger.account_has_balance" xml:space="preserve"><value>This account has a balance in an open fiscal year. Move the balance with an adjusting entry, or deactivate the account after closing the year.</value></data>
+  <data name="Error.ledger.account_not_allowed" xml:space="preserve"><value>This account cannot be used in an adjusting entry; its own forms post to it.</value></data>
+  <data name="Field.ledger.account_not_allowed" xml:space="preserve"><value>This account cannot be used in an adjusting entry; its own forms post to it.</value></data>
+  <data name="Error.ledger.entry_not_reversible" xml:space="preserve"><value>Only adjusting entries are reversed here. Undo a charge, payment or expense on its own page.</value></data>
+  <data name="Error.ledger.already_reversed" xml:space="preserve"><value>This entry was reversed already.</value></data>
+  <data name="Error.ledger.year_not_ended" xml:space="preserve"><value>A fiscal year can be closed only after it has ended.</value></data>
+  <data name="Error.ledger.year_order" xml:space="preserve"><value>Fiscal years close in order, and only the last closed year can be reopened.</value></data>
+  <data name="Error.ledger.year_not_closed" xml:space="preserve"><value>This fiscal year is open.</value></data>
+  <data name="Error.ledger.start_unchanged" xml:space="preserve"><value>Fiscal years start on this day already.</value></data>
+  <data name="Error.ledger.no_planned_change" xml:space="preserve"><value>There is no planned change to cancel, or its gap period has started.</value></data>
+  <data name="Error.idempotency.key_required" xml:space="preserve"><value>The request was incomplete. Reload the page and try again.</value></data>
+  <data name="Error.idempotency.key_reused" xml:space="preserve"><value>This request was sent before with other details. Reload the page and try again.</value></data>
+  <data name="Field.access.totp_invalid" xml:space="preserve"><value>The code is wrong or has expired. Use the current code of the app.</value></data>
   <data name="Error.billing.subscription_inactive" xml:space="preserve"><value>The building's subscription has ended, so it is read-only. The manager can still register a payment and open tickets.</value></data>
   <data name="Error.http.method_not_allowed" xml:space="preserve"><value>This action is not available here.</value></data>
   <data name="Error.http.payload_too_large" xml:space="preserve"><value>What was sent is too large.</value></data>

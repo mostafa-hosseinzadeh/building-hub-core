@@ -1,3 +1,4 @@
+using System.Globalization;
 using BuildingHub.Domain.Calendar;
 using BuildingHub.Domain.Common;
 
@@ -37,6 +38,66 @@ public sealed class FiscalYear : TrackedEntity, ITenantOwned
 
     /// <summary>The year's entry numbers, starting at 1.</summary>
     public EntryNumberCounter Numbers { get; private set; } = EntryNumberCounter.Start();
+
+    /// <summary>The year's name in the Solar Hijri calendar: <c>1405</c>, or <c>1406-1407</c> when it spans two.</summary>
+    public string Label => LabelOf(new DateRange(StartDate, EndDate));
+
+    public static string LabelOf(DateRange period)
+    {
+        var (first, last) = (SolarHijriCalendar.FromGregorian(period.Start).Year, SolarHijriCalendar.FromGregorian(period.End).Year);
+        return first == last ? first.ToString(CultureInfo.InvariantCulture) : string.Create(CultureInfo.InvariantCulture, $"{first}-{last}");
+    }
+
+    /// <summary>True for a gap-filler period (R-0007 FR-5): shorter than the year that starts on its first day.</summary>
+    public static bool IsGap(DateRange period)
+    {
+        var start = StartOf(period.Start);
+        return period.End < Containing(period.Start, start.Month, start.Day).End;
+    }
+
+    /// <summary>The month and day a year starts on when it starts on <paramref name="firstDay"/>.</summary>
+    public static (int Month, int Day) StartOf(DateOnly firstDay)
+    {
+        var day = SolarHijriCalendar.FromGregorian(firstDay);
+        return (day.Month, day.Day);
+    }
+
+    /// <summary>The period after one that ended on <paramref name="previousEnd"/>, when years start on the given
+    /// month and day: a full year, or the gap-filler period up to the next such day (R-0007 FR-5).</summary>
+    public static DateRange PeriodAfter(DateOnly previousEnd, int startMonth, int startDay)
+    {
+        var first = previousEnd.AddDays(1);
+        return new DateRange(first, Containing(first, startMonth, startDay).End);
+    }
+
+    /// <summary>Opens the period <see cref="PeriodAfter"/> gives.</summary>
+    public static FiscalYear OpenAfter(DateOnly previousEnd, int startMonth, int startDay)
+    {
+        var period = PeriodAfter(previousEnd, startMonth, startDay);
+        return new FiscalYear { StartDate = period.Start, EndDate = period.End };
+    }
+
+    /// <summary>Closes the year once its closing entries are posted (R-0007 FR-7).</summary>
+    public void Close(DateTimeOffset now, long userId)
+    {
+        if (Status == FiscalYearStatus.Closed)
+        {
+            throw new InvalidOperationException("The year is closed already.");
+        }
+
+        (Status, ClosedAt, ClosedByUserId) = (FiscalYearStatus.Closed, now, userId);
+    }
+
+    /// <summary>Opens a closed year again; its closing entries are reversed next.</summary>
+    public void Reopen()
+    {
+        if (Status == FiscalYearStatus.Open)
+        {
+            throw new InvalidOperationException("The year is open already.");
+        }
+
+        (Status, ClosedAt, ClosedByUserId) = (FiscalYearStatus.Open, null, null);
+    }
 
     /// <summary>Opens the year that contains <paramref name="date"/>, when years start on day
     /// <paramref name="startDay"/> of Solar Hijri month <paramref name="startMonth"/>.</summary>
