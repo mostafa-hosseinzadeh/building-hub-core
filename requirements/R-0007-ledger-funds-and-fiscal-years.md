@@ -14,13 +14,13 @@ A standard double-entry ledger where each fund always balances, nothing posted c
 
 ## Functional requirements
 
-- **FR-1:** The system must seed a fixed chart of accounts at setup; the administrator must be able to add accounts, rename them and deactivate unused ones, but not delete or change the type of a used account.
+- **FR-1:** The system must seed a fixed chart of accounts when a building is created; the building's manager must be able to add accounts, rename them and deactivate unused ones, but not delete or change the type of a used account.
 - **FR-2:** The system must have four funds: Owner, Resident operating, Reserve, Shortfall coverage reserve.
 - **FR-3:** Every journal entry must balance within each fund; entries must be immutable after posting; corrections must be reversing entries with a reason.
 - **FR-4:** Journal entries must be numbered without gaps within a fiscal year.
-- **FR-5:** Fiscal years must default to 1 Farvardin to the last day of Esfand (29 or 30 per the official calendar); the administrator must be able to change the start day for future years, creating a gap-filler period.
+- **FR-5:** Fiscal years must default to 1 Farvardin to the last day of Esfand (29 or 30 per the official calendar); the building's manager must be able to change the start day for future years, creating a gap-filler period.
 - **FR-6:** Months, seasons, fiscal years and gap-filler periods must be reporting boundaries only; the ledger is the single source of data.
-- **FR-7:** The administrator must be able to close a fiscal year (re-entering TOTP), which posts closing entries per fund and blocks further posting in it; reopening requires a reason and is audited.
+- **FR-7:** The building's manager must be able to close a fiscal year (re-entering TOTP), which posts closing entries per fund and blocks further posting in it; reopening requires a reason and is audited.
 - **FR-8:** Moving money between funds must require a decision record (R-0006).
 - **FR-9:** Users never type debits and credits for normal work; forms (charge, payment, expense, transfer) generate entries. A manual adjusting entry form exists for the manager with a required reason.
 
@@ -59,3 +59,4 @@ A standard double-entry ledger where each fund always balances, nothing posted c
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-21 | FR-1, FR-5, FR-7: the building's manager, not the administrator, edits the chart, changes the fiscal-year start and closes and reopens years; the chart is seeded when a building is created | The administrator only reads a building's data (R-0023 FR-5) | Project owner, 2026-12-21 |

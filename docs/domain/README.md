@@ -96,7 +96,7 @@ erDiagram
 
 ## Fixed chart of accounts (seeded at setup)
 
-Codes are stable; names are seeded in Persian and English. The administrator may add accounts under any group.
+Codes are stable; names are seeded in Persian and English. The building's manager may add accounts under any group (R-0007 FR-1).
 
 | Code | Account | Type |
 | --- | --- | --- |
