@@ -26,7 +26,7 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 
 ## Database tests
 
-Testcontainers starts PostgreSQL 17 in Docker for integration tests, or SQL Server 2022 when `BUILDINGHUB_TEST_DATABASE=SqlServer` (ADR 0017); each test class gets a fresh database from a migrated template (TEST-26, TEST-27).
+Testcontainers starts PostgreSQL 17 in Docker for integration tests, or SQL Server 2022 when `BUILDINGHUB_TEST_DATABASE=SqlServer` (ADR 0017); each test class gets a fresh database from a migrated template (TEST-26, TEST-27). The S3 file store is tested against a SeaweedFS container, which checks request signatures; each test host keeps its files in its own temporary folder.
 
 ## Gates
 

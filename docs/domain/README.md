@@ -44,7 +44,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
-| Files | `StoredFile`, owner link columns on claim, expense, decision, other income | Access through the owner record only. |
+| Files | `StoredFile`; owners: `TicketAttachment`, link columns on feedback and subscription claim, later on claim, expense, decision, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
 | Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Only before go-live; commit in one transaction. |
 | Audit and system | `AuditEvent`, `JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | Audit is append-only with a hash chain. |
 

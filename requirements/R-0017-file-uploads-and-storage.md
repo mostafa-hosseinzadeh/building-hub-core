@@ -53,3 +53,4 @@ Uploaded evidence is safe to store and serve, visible only to those allowed to s
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-21 | Proposed with step 2.3, for the owner's review: pictures over 25 megapixels are refused; a file is uploaded before its record and deleted after 24 hours when no record took it, with at most 20 such uploads per user; the ClamAV scan status joins with FR-6 in M7 | Choices made while building step 2.3 | — |

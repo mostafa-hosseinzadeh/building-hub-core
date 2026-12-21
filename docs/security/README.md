@@ -50,9 +50,11 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 ## Files
 
 - 5 MB limit (nginx 6 MB body limit, app 5 MB); allow-list by file signature: JPEG, PNG, WebP, PDF.
-- Images decoded and re-encoded with SkiaSharp (removes metadata and malformed payloads); PDFs stored as-is and always served as attachments.
-- Random storage keys; original names kept only as metadata.
-- Served only through `GET files/{id}` after checking access to the owning record; `X-Content-Type-Options: nosniff`.
+- Images decoded and re-encoded with SkiaSharp (removes metadata and malformed payloads), one at a time and at most 25 megapixels, checked before decoding, so a small file cannot exhaust the memory; PDFs stored as-is and always served as attachments.
+- Random storage keys (256 bits); original names kept only as metadata, without path, control characters or direction marks, and with the real type's extension.
+- An upload belongs to its uploader alone until a record takes it, in the record's own transaction; at most 20 such uploads per user, deleted after 24 hours. A record takes only uploads of the user who saves it.
+- Served only after checking access to the owning record: `GET buildings/{route}/files/{id}` for a building's records, `GET files/{id}` outside a building (the own upload, the own feedback, everything for the administrator). Anyone else gets the same 404 as for a file that does not exist. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`. The browser never gets an address of the storage itself.
+- A linked file cannot be deleted: the owner's foreign key refuses it in the database (R-0017 FR-5).
 - Optional ClamAV scan (off by default) before a file becomes visible.
 
 ## Secrets and configuration
