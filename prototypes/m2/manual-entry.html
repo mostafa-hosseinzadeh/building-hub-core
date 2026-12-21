@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="New adjusting entry — BuildingHub (prototype)">سند اصلاحی تازه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="m2.css">
+<script src="m2.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="manual-entry.html" data-role="manager" data-menu="journal.html">
+<div class="proto-bar" data-states="new filled unbalanced closed-year confirm" data-label-new="خالی" data-label-filled="پر شده" data-label-unbalanced="تراز نیست" data-label-closed-year="سال بسته" data-label-confirm="بازبینی"></div>
+<main>
+<div class="proto-note">R-0007 FR-3، FR-8، FR-9، AC-1، AC-4. تراز هر صندوق هنگام نوشتن نشان داده می‌شود و سرور دوباره بررسی می‌کند (<code class="ltr">ledger.fund_unbalanced</code>، <code class="ltr">ledger.period_closed</code>). بدهی و پیش‌پرداخت ساکنان و مالکان، طلب مدیر و ماندهٔ صندوق‌ها در فهرست حساب‌ها نیستند، چون فرم‌های خودشان آن‌ها را می‌گردانند (تصمیم 3). جابه‌جایی پول میان صندوق‌ها با تصمیم، در M3 می‌آید.</div>
+<p class="back"><a href="journal.html" data-en="← Journal">→ دفتر روزنامه</a></p>
+<h1 data-en="New adjusting entry">سند اصلاحی تازه</h1>
+<div class="message info" data-en="Use this only to correct the books. Record charges, payments and expenses in their own forms, which write the entry for you.">این فرم فقط برای اصلاح حساب‌هاست. شارژ، پرداخت و هزینه را در فرم خودشان ثبت کنید؛ سندش خودبه‌خود نوشته می‌شود.</div>
+<div class="message error" role="alert" data-state="unbalanced" data-en="The entry does not balance in every fund, so it was not posted. Money cannot move between funds here: each fund's debits and credits must be equal.">سند در همهٔ صندوق‌ها تراز نیست و ثبت نشد. اینجا پول میان صندوق‌ها جابه‌جا نمی‌شود: بدهکار و بستانکار هر صندوق باید برابر باشد.</div>
+<div class="message error" role="alert" data-state="closed-year"><span data-en="Fiscal year 1403 is closed, so nothing can be posted on 1403/11/10. Use a date in an open year, or reopen it in">سال مالی 1403 بسته است و سندی با تاریخ 1403/11/10 ثبت نمی‌شود. تاریخی در یک سال باز بنویسید یا آن سال را باز کنید در</span> <a href="fiscal-years.html" data-en="Fiscal years">سال‌های مالی</a>.</div>
+<div class="card">
+<div class="row">
+  <div class="field" style="flex: 0 1 14rem"><label for="m-date" data-en="Date">تاریخ</label><div data-state="new filled unbalanced confirm"><input id="m-date" value="1405/09/30"><div class="hint" data-en="Fiscal year 1405, open">سال مالی 1405، باز</div></div><div data-state="closed-year"><input value="1403/11/10" aria-label="تاریخ" data-en-aria-label="Date" aria-invalid="true" aria-describedby="m-date-e"><div class="error-text" id="m-date-e" data-en="This year is closed.">این سال بسته است.</div></div></div>
+  <div class="field"><label for="m-reason" data-en="Reason (required)">دلیل (لازم)</label><div data-state="new"><textarea rows="2" aria-label="دلیل" data-en-aria-label="Reason"></textarea></div><div data-state="filled unbalanced closed-year confirm"><textarea id="m-reason" rows="2" data-en="The Aban cleaning invoice was recorded as minor repairs by mistake.">فاکتور نظافت آبان به‌اشتباه در تعمیرهای جزئی ثبت شده بود.</textarea></div></div>
+</div>
+<h2 data-en="Lines">سطرها</h2>
+<div data-state="new"><ul class="entry-lines">
+    <li><div class="wide"><label for="l1-a" data-en="Account">حساب</label><select id="l1-a"><option selected data-en="5200 Cleaning">5200 نظافت</option><option data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l1-f" data-en="Fund">صندوق</label><select id="l1-f"><option data-en="Owner fund">صندوق مالکان</option><option selected data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l1-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l1-d" class="ltr" inputmode="numeric" value=""></div>
+      <div><label for="l1-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l1-c" class="ltr" inputmode="numeric" value=""></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+    <li><div class="wide"><label for="l2-a" data-en="Account">حساب</label><select id="l2-a"><option data-en="5200 Cleaning">5200 نظافت</option><option selected data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l2-f" data-en="Fund">صندوق</label><select id="l2-f"><option data-en="Owner fund">صندوق مالکان</option><option selected data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l2-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l2-d" class="ltr" inputmode="numeric" value=""></div>
+      <div><label for="l2-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l2-c" class="ltr" inputmode="numeric" value=""></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+</ul></div>
+<div data-state="filled closed-year confirm"><ul class="entry-lines">
+    <li><div class="wide"><label for="l3-a" data-en="Account">حساب</label><select id="l3-a"><option selected data-en="5200 Cleaning">5200 نظافت</option><option data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l3-f" data-en="Fund">صندوق</label><select id="l3-f"><option data-en="Owner fund">صندوق مالکان</option><option selected data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l3-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l3-d" class="ltr" inputmode="numeric" value="1,200,000"></div>
+      <div><label for="l3-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l3-c" class="ltr" inputmode="numeric" value=""></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+    <li><div class="wide"><label for="l4-a" data-en="Account">حساب</label><select id="l4-a"><option data-en="5200 Cleaning">5200 نظافت</option><option selected data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l4-f" data-en="Fund">صندوق</label><select id="l4-f"><option data-en="Owner fund">صندوق مالکان</option><option selected data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l4-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l4-d" class="ltr" inputmode="numeric" value=""></div>
+      <div><label for="l4-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l4-c" class="ltr" inputmode="numeric" value="1,200,000"></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+</ul></div>
+<div data-state="unbalanced"><ul class="entry-lines">
+    <li><div class="wide"><label for="l5-a" data-en="Account">حساب</label><select id="l5-a"><option selected data-en="5200 Cleaning">5200 نظافت</option><option data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l5-f" data-en="Fund">صندوق</label><select id="l5-f" aria-invalid="true"><option data-en="Owner fund">صندوق مالکان</option><option selected data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l5-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l5-d" class="ltr" inputmode="numeric" value="1,200,000"></div>
+      <div><label for="l5-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l5-c" class="ltr" inputmode="numeric" value=""></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+    <li><div class="wide"><label for="l6-a" data-en="Account">حساب</label><select id="l6-a"><option data-en="5200 Cleaning">5200 نظافت</option><option selected data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="1100 Bank account">1100 حساب بانکی</option></select></div>
+      <div class="wide"><label for="l6-f" data-en="Fund">صندوق</label><select id="l6-f" aria-invalid="true"><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option selected data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+      <div><label for="l6-d" data-en="Debit (IRR)">بدهکار (ریال)</label><input id="l6-d" class="ltr" inputmode="numeric" value=""></div>
+      <div><label for="l6-c" data-en="Credit (IRR)">بستانکار (ریال)</label><input id="l6-c" class="ltr" inputmode="numeric" value="1,200,000"></div>
+      <button type="button" aria-label="برداشتن سطر" data-en-aria-label="Remove line">✕</button></li>
+</ul></div>
+<p><button type="button" data-en="Add line">افزودن سطر</button></p>
+  <div class="balance" role="status" data-state="new"><span data-en="Each line has a debit or a credit; both sides must be equal in every fund.">هر سطر یا بدهکار دارد یا بستانکار؛ در هر صندوق دو سوی سند باید برابر باشد.</span></div>
+  <div class="balance" role="status" data-state="filled closed-year confirm"><span><span data-en="Resident operating fund">صندوق جاری ساکنان</span>: <span data-en="debit">بدهکار</span> 1,200,000 · <span data-en="credit">بستانکار</span> 1,200,000</span> <span class="badge ok" data-en="Balanced">تراز است</span></div>
+  <div class="balance" role="status" data-state="unbalanced"><span><span data-en="Resident operating fund">صندوق جاری ساکنان</span>: <span data-en="1,200,000 IRR more credit needed">1,200,000 ریال بستانکار کم است</span></span><span><span data-en="Reserve fund">صندوق ذخیره</span>: <span data-en="1,200,000 IRR more debit needed">1,200,000 ریال بدهکار کم است</span></span> <span class="badge off" data-en="Not balanced">تراز نیست</span></div>
+
+<div class="actions"><a class="button" href="journal.html" data-en="Cancel">انصراف</a><button class="primary" type="button" data-go="confirm" data-en="Review and post">بازبینی و ثبت</button></div>
+</div>
+<div class="dialog-backdrop" data-state="confirm">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cf-t">
+    <h2 id="cf-t" style="margin-block-start: 0" data-en="Post this entry?">ثبت این سند؟</h2>
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/30</dd><dt data-en="Fund">صندوق</dt><dd><span data-en="Resident operating fund">صندوق جاری ساکنان</span></dd><dt data-en="Debit">بدهکار</dt><dd><span data-en="5200 Cleaning, 1,200,000 IRR">5200 نظافت، 1,200,000 ریال</span></dd><dt data-en="Credit">بستانکار</dt><dd><span data-en="5400 Minor repairs, 1,200,000 IRR">5400 تعمیرهای جزئی، 1,200,000 ریال</span></dd></dl><p data-en="A posted entry cannot be edited or deleted; a mistake is corrected with a reversal.">سند ثبت‌شده ویرایش یا پاک نمی‌شود؛ اشتباه با سند برگشتی درست می‌شود.</p><div class="actions"><button type="button" data-go="filled" data-en="Back">بازگشت</button><a class="button primary" href="entry.html?state=posted" data-en="Post">ثبت</a></div>
+  </div>
+</div>
+</main>
+</body>
+</html>

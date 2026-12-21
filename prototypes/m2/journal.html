@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Journal — BuildingHub (prototype)">دفتر روزنامه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="m2.css">
+<script src="m2.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="journal.html" data-role="manager">
+<div class="proto-bar" data-states="list filtered empty loading failed reader" data-label-list="فهرست" data-label-filtered="بی‌نتیجه" data-label-empty="خالی" data-label-loading="بارگذاری" data-label-failed="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0007 FR-3، FR-4، FR-9، AC-2. تازه‌ترین سند بالاست و شماره‌ها در هر سال مالی بی‌جاافتادگی‌اند. دفتر را مدیر، حسابرس و مدیر سامانه می‌بینند؛ مدیر پیشین فقط سندهای دورهٔ خودش را (R-0004 AC-2)؛ مالک و ساکن آن را نمی‌بینند. سندهای شارژ، پرداخت و هزینه از M3 و M4 می‌آیند و برای نشان دادن شکل نهایی اینجا هستند. حالت‌های بارگذاری و خطا در صفحه‌های دیگر هم همین‌اند.</div>
+<div class="toolbar"><h1 class="grow" data-en="Journal">دفتر روزنامه</h1>
+  <span data-state="list filtered empty"><a class="button" href="manual-entry.html" data-en="New adjusting entry">سند اصلاحی تازه</a></span></div>
+<div class="toolbar">
+  <div><label for="j-year" data-en="Fiscal year">سال مالی</label><select id="j-year"><option>1405</option><option>1404</option><option>1403</option></select></div>
+  <div><label for="j-kind" data-en="Kind">نوع</label><select id="j-kind"><option selected data-en="All">همه</option><option data-en="Charge">شارژ</option><option data-en="Payment">پرداخت</option><option data-en="Expense">هزینه</option><option data-en="Adjusting">اصلاحی</option><option data-en="Reversal">برگشتی</option><option data-en="Cash deposit">واریز نقدی</option><option data-en="Year close">بستن سال</option></select></div>
+  <div><label for="j-fund" data-en="Fund">صندوق</label><select id="j-fund"><option selected data-en="All">همه</option><option data-en="Owner fund">صندوق مالکان</option><option data-en="Resident operating fund">صندوق جاری ساکنان</option><option data-en="Reserve fund">صندوق ذخیره</option><option data-en="Shortfall coverage reserve">ذخیرهٔ پوشش کسری</option></select></div>
+  <div><label for="j-acc" data-en="Account">حساب</label><select id="j-acc"><option selected data-en="All">همه</option><option data-en="1100 Bank account">1100 حساب بانکی</option><option data-en="1110 Cash box">1110 صندوق نقدی</option><option data-en="1200 Receivables from residents">1200 بدهی ساکنان</option><option data-en="1210 Receivables from owners">1210 بدهی مالکان</option><option data-en="2100 Advances from residents">2100 پیش‌پرداخت ساکنان</option><option data-en="2110 Advances from owners">2110 پیش‌پرداخت مالکان</option><option data-en="2200 Payable to manager">2200 طلب مدیر</option><option data-en="2900 Other payables">2900 پرداختنی‌های دیگر</option><option data-en="3100 Owner fund balance">3100 ماندهٔ صندوق مالکان</option><option data-en="3200 Resident operating fund balance">3200 ماندهٔ صندوق جاری ساکنان</option><option data-en="3300 Reserve fund balance">3300 ماندهٔ صندوق ذخیره</option><option data-en="3400 Shortfall coverage reserve balance">3400 ماندهٔ ذخیرهٔ پوشش کسری</option><option data-en="3900 Opening balances (import)">3900 ماندهٔ آغازین (ورود اطلاعات)</option><option data-en="4100 Fixed monthly charges">4100 شارژ ماهانهٔ ثابت</option><option data-en="4210 Water recovery">4210 سهم آب</option><option data-en="4220 Gas recovery">4220 سهم گاز</option><option data-en="4230 Electricity recovery">4230 سهم برق</option><option data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</option><option data-en="4300 Owner contributions for major works">4300 سهم مالکان در کارهای اساسی</option><option data-en="4400 Reserve contributions">4400 واریز به صندوق ذخیره</option><option data-en="4500 Collection buffer contributions">4500 افزودهٔ پوشش کسری</option><option data-en="4600 Other income">4600 درآمدهای دیگر</option><option data-en="4900 Rounding differences">4900 تفاوت گرد کردن</option><option data-en="5100 Water">5100 آب</option><option data-en="5110 Gas">5110 گاز</option><option data-en="5120 Electricity">5120 برق</option><option data-en="5200 Cleaning">5200 نظافت</option><option data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</option><option data-en="5400 Minor repairs">5400 تعمیرهای جزئی</option><option data-en="5410 Gardening">5410 باغبانی</option><option data-en="5500 Caretaker and staff">5500 سرایدار و کارکنان</option><option data-en="5600 Bank fees">5600 کارمزد بانکی</option><option data-en="5900 Other operational">5900 هزینه‌های جاری دیگر</option><option data-en="6100 Building improvements">6100 بهسازی ساختمان</option><option data-en="6200 Major repairs">6200 تعمیرهای اساسی</option><option data-en="6300 Equipment">6300 تجهیزات</option><option data-en="6900 Write-offs of uncollectable debts">6900 بدهی‌های بخشیده</option></select></div>
+  <div class="grow"><label for="j-q" data-en="Search">جست‌وجو</label><input id="j-q" type="search" placeholder="شماره یا شرح" data-en-placeholder="Number or description"></div>
+</div>
+<div data-state="list reader">
+<table class="responsive compact journal">
+<thead><tr><th scope="col" data-en="No.">شماره</th><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Description">شرح</th><th scope="col" data-en="Kind">نوع</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr></thead>
+  <tbody>
+    <tr><td>214</td><td class="nowrap">1405/09/30</td><td><a href="entry.html?state=posted" data-en="Cleaning invoice moved out of repairs">جابه‌جایی فاکتور نظافت که در تعمیرها ثبت شده بود</a></td><td><span class="badge" data-en="Adjusting">اصلاحی</span></td><td class="num">1,200,000</td></tr>
+    <tr><td>213</td><td class="nowrap">1405/09/28</td><td><a href="#" data-en="Payment, apartment 7">پرداخت واحد 7</a></td><td><span class="badge" data-en="Payment">پرداخت</span></td><td class="num">1,500,000</td></tr>
+    <tr><td>212</td><td class="nowrap">1405/09/25</td><td><a href="#" data-en="Cleaning, Azar">نظافت آذر</a></td><td><span class="badge" data-en="Expense">هزینه</span></td><td class="num">8,000,000</td></tr>
+    <tr><td>211</td><td class="nowrap">1405/09/20</td><td><a href="#" data-en="Common-area electricity bill">قبض برق مشاع</a></td><td><span class="badge" data-en="Expense">هزینه</span></td><td class="num">2,700,000</td></tr>
+    <tr><td>210</td><td class="nowrap">1405/09/18</td><td><a href="#" data-en="Parking door repair, paid by the manager">تعمیر در پارکینگ، پرداخت مدیر</a></td><td><span class="badge" data-en="Expense">هزینه</span></td><td class="num">2,800,000</td></tr>
+    <tr><td>209</td><td class="nowrap">1405/09/15</td><td><a href="entry.html?state=reversal" data-en="Reversal of entry 205">برگشت سند 205</a></td><td><span class="badge" data-en="Reversal">برگشتی</span></td><td class="num">6,500,000</td></tr>
+    <tr><td>208</td><td class="nowrap">1405/09/14</td><td><a href="#" data-en="Cash box deposited to the bank">واریز صندوق نقدی به بانک</a></td><td><span class="badge" data-en="Cash deposit">واریز نقدی</span></td><td class="num">3,000,000</td></tr>
+    <tr><td>205</td><td class="nowrap">1405/09/10</td><td><a href="entry.html?state=reversed" data-en="Elevator service">سرویس آسانسور</a></td><td><span class="badge" data-en="Adjusting">اصلاحی</span> <span class="badge off" data-en="Reversed">برگشت خورده</span></td><td class="num">6,500,000</td></tr>
+    <tr><td>201</td><td class="nowrap">1405/09/01</td><td><a href="entry.html?state=record" data-en="Charges of Azar, 24 apartments">شارژ آذر، 24 واحد</a></td><td><span class="badge" data-en="Charge">شارژ</span></td><td class="num">31,200,000</td></tr>
+  </tbody>
+</table>
+<div class="pager"><span class="muted small" data-en="1–9 of 214">1 تا 9 از 214</span><button type="button" disabled data-en="Previous">پیشین</button><button type="button" data-en="Next">بعدی</button></div>
+</div>
+<div class="card" data-state="empty"><p><strong data-en="No entries yet.">هنوز سندی ثبت نشده است.</strong></p><p class="muted" data-en="Entries are written by themselves when you issue charges, approve payments or record expenses. You rarely need to write one yourself.">سندها هنگام صدور شارژ، پذیرفتن پرداخت و ثبت هزینه خودبه‌خود نوشته می‌شوند. به‌ندرت لازم است خودتان سند بنویسید.</p></div>
+<div class="card" data-state="filtered"><p data-en="No entry matches these filters.">سندی با این فیلترها پیدا نشد.</p><button type="button" data-go="list" data-en="Clear filters">پاک کردن فیلترها</button></div>
+<div class="card loading" data-state="loading" role="status"><p class="muted" style="margin: 0" data-en="Loading…">در حال بارگذاری…</p><span></span><span></span><span></span></div>
+<div class="message error" role="alert" data-state="failed"><p style="margin: 0 0 0.5rem" data-en="The journal could not be loaded. Check your connection.">دفتر روزنامه بار نشد. اتصال خود را بررسی کنید.</p><button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+</main>
+</body>
+</html>

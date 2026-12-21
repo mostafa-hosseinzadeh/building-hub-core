@@ -98,40 +98,53 @@ erDiagram
 
 Codes are stable; names are seeded in Persian and English. The building's manager may add accounts under any group (R-0007 FR-1).
 
-| Code | Account | Type |
-| --- | --- | --- |
-| 1100 | Bank account | Asset |
-| 1110 | Cash box | Asset |
-| 1200 | Receivables from residents (sub-ledger by tenure) | Asset |
-| 1210 | Receivables from owners (sub-ledger by tenure) | Asset |
-| 2100 | Advances from residents (credit, by tenure) | Liability |
-| 2110 | Advances from owners (credit, by tenure) | Liability |
-| 2200 | Payable to manager (by term) | Liability |
-| 2900 | Other payables | Liability |
-| 3100 | Owner fund balance | Fund balance |
-| 3200 | Resident operating fund balance | Fund balance |
-| 3300 | Reserve fund balance | Fund balance |
-| 3400 | Shortfall coverage reserve balance | Fund balance |
-| 3900 | Opening balances (import) | Fund balance |
-| 4100 | Fixed monthly charges | Income |
-| 4210 / 4220 / 4230 | Water / gas / electricity recovery | Income |
-| 4290 | Other shared-cost recovery | Income |
-| 4300 | Owner contributions for major works | Income |
-| 4400 | Reserve contributions | Income |
-| 4500 | Collection buffer contributions | Income |
-| 4600 | Other income | Income |
-| 4900 | Rounding differences | Income |
-| 5100 / 5110 / 5120 | Water / gas / electricity | Operational expense |
-| 5200 | Cleaning | Operational expense |
-| 5300 | Elevator maintenance | Operational expense |
-| 5400 | Minor repairs | Operational expense |
-| 5500 | Caretaker and staff | Operational expense |
-| 5600 | Bank fees | Operational expense |
-| 5900 | Other operational | Operational expense |
-| 6100 | Building improvements | Capital expense |
-| 6200 | Major repairs | Capital expense |
-| 6300 | Equipment | Capital expense |
-| 6900 | Write-offs of uncollectable debts | Exceptional expense |
+| Code | Account | Persian name | Type | Posted by the system |
+| --- | --- | --- | --- | --- |
+| 1100 | Bank account | حساب بانکی | Asset | yes |
+| 1110 | Cash box | صندوق نقدی | Asset | yes |
+| 1200 | Receivables from residents (sub-ledger by tenure) | بدهی ساکنان | Asset | yes |
+| 1210 | Receivables from owners (sub-ledger by tenure) | بدهی مالکان | Asset | yes |
+| 2100 | Advances from residents (credit, by tenure) | پیش‌پرداخت ساکنان | Liability | yes |
+| 2110 | Advances from owners (credit, by tenure) | پیش‌پرداخت مالکان | Liability | yes |
+| 2200 | Payable to manager (by term) | طلب مدیر | Liability | yes |
+| 2900 | Other payables | پرداختنی‌های دیگر | Liability |  |
+| 3100 | Owner fund balance | ماندهٔ صندوق مالکان | Fund balance | yes |
+| 3200 | Resident operating fund balance | ماندهٔ صندوق جاری ساکنان | Fund balance | yes |
+| 3300 | Reserve fund balance | ماندهٔ صندوق ذخیره | Fund balance | yes |
+| 3400 | Shortfall coverage reserve balance | ماندهٔ ذخیرهٔ پوشش کسری | Fund balance | yes |
+| 3900 | Opening balances (import) | ماندهٔ آغازین (ورود اطلاعات) | Fund balance | yes |
+| 4100 | Fixed monthly charges | شارژ ماهانهٔ ثابت | Income | yes |
+| 4210 | Water recovery | سهم آب | Income | yes |
+| 4220 | Gas recovery | سهم گاز | Income | yes |
+| 4230 | Electricity recovery | سهم برق | Income | yes |
+| 4290 | Other shared-cost recovery | سهم هزینه‌های مشترک دیگر | Income | yes |
+| 4300 | Owner contributions for major works | سهم مالکان در کارهای اساسی | Income | yes |
+| 4400 | Reserve contributions | واریز به صندوق ذخیره | Income | yes |
+| 4500 | Collection buffer contributions | افزودهٔ پوشش کسری | Income | yes |
+| 4600 | Other income | درآمدهای دیگر | Income |  |
+| 4900 | Rounding differences | تفاوت گرد کردن | Income | yes |
+| 5100 | Water | آب | Operational expense |  |
+| 5110 | Gas | گاز | Operational expense |  |
+| 5120 | Electricity | برق | Operational expense |  |
+| 5200 | Cleaning | نظافت | Operational expense |  |
+| 5300 | Elevator maintenance | نگه‌داری آسانسور | Operational expense |  |
+| 5400 | Minor repairs | تعمیرهای جزئی | Operational expense |  |
+| 5500 | Caretaker and staff | سرایدار و کارکنان | Operational expense |  |
+| 5600 | Bank fees | کارمزد بانکی | Operational expense | yes |
+| 5900 | Other operational | هزینه‌های جاری دیگر | Operational expense |  |
+| 6100 | Building improvements | بهسازی ساختمان | Capital expense |  |
+| 6200 | Major repairs | تعمیرهای اساسی | Capital expense |  |
+| 6300 | Equipment | تجهیزات | Capital expense |  |
+| 6900 | Write-offs of uncollectable debts | بدهی‌های بخشیده | Exceptional expense | yes |
+
+Accounts posted by the system can be renamed but not deactivated (R-0007 FR-1).
+
+| Fund | Persian name |
+| --- | --- |
+| Owner | صندوق مالکان |
+| Resident operating | صندوق جاری ساکنان |
+| Reserve | صندوق ذخیره |
+| Shortfall coverage reserve | ذخیرهٔ پوشش کسری |
 
 ## Standard journal entries
 
