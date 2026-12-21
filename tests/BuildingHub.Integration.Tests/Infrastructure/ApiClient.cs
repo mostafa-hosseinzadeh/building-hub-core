@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using BuildingHub.Contracts.Access;
+using BuildingHub.Contracts.Files;
 
 namespace BuildingHub.Integration.Tests.Infrastructure;
 
@@ -40,6 +41,31 @@ public sealed class ApiClient(HttpClient http) : IDisposable
 
         var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
         return response;
+    }
+
+    /// <summary>Uploads <paramref name="content"/> as a form's <c>file</c>, as a browser does.</summary>
+    public async Task<HttpResponseMessage> UploadAsync(byte[] content, string name, bool withAntiforgery = true)
+    {
+        if (_antiforgeryToken is null)
+        {
+            await GetSessionAsync();
+        }
+
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
+        using var request = new HttpRequestMessage(HttpMethod.Post, Prefix + "files") { Content = form };
+        if (withAntiforgery)
+        {
+            request.Headers.Add("X-CSRF", _antiforgeryToken);
+        }
+
+        return await http.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    public async Task<FileItem> UploadOkAsync(byte[] content, string name)
+    {
+        using var response = await UploadAsync(content, name);
+        Assert.True(response.IsSuccessStatusCode, $"files: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+        return (await response.Content.ReadFromJsonAsync<FileItem>(TestContext.Current.CancellationToken))!;
     }
 
     public Task<HttpResponseMessage> GetAsync(string path) =>

@@ -1,4 +1,5 @@
 # Development overrides: builds the image and starts PostgreSQL and Mailpit in containers.
+# Files go to a volume; for S3 storage add `--profile s3` and set FILE_STORAGE_PROVIDER=S3.
 # Usage (from the repository root):
 #   docker compose --env-file deploy/dev.env -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
 services:
@@ -16,6 +17,11 @@ services:
       ConnectionStrings__BuildingHub: Host=postgres;Database=buildinghub_dev;Username=buildinghub;Password=buildinghub-dev-only
       App__PublicBaseUrl: http://localhost:8085
       Messaging__Polling: "true"
+      FileStorage__Provider: ${FILE_STORAGE_PROVIDER:-Local}
+      FileStorage__S3__ServiceUrl: http://s3:8333
+      FileStorage__S3__Bucket: files
+      FileStorage__S3__AccessKey: buildinghub-dev
+      FileStorage__S3__SecretKey: buildinghub-dev-only
       Email__From: BuildingHub <noreply@buildinghub.test>
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"
@@ -49,7 +55,19 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
 
+  # S3-compatible storage (R-0017 FR-3), only with --profile s3.
+  s3:
+    profiles: [s3]
+    image: chrislusf/seaweedfs:4.59
+    command: mini -dir=/data -bucket=files
+    environment:
+      AWS_ACCESS_KEY_ID: buildinghub-dev
+      AWS_SECRET_ACCESS_KEY: buildinghub-dev-only
+    volumes:
+      - dev-s3:/data
+
 volumes:
   dev-files:
+  dev-s3:
   dev-logs:
   dev-postgres:

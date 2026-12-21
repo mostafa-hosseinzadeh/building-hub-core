@@ -12,4 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/BuildingHub.Api/BuildingHub.Api.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/SampleImages.cs" Link="SampleImages.cs" />
+  </ItemGroup>
 </Project>

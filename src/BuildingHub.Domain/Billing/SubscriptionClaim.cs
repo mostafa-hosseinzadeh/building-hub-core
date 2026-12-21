@@ -20,8 +20,8 @@ public enum ClaimState
 /// A manager's subscription payment claim (<c>Billing.SubscriptionClaim</c>, R-0026 FR-4): the period kind, the
 /// amount paid, the payment date and reference, and a note. The fee is fixed when the claim is registered, from the
 /// price in effect on the day the period would start and the building's active apartments that day (FR-1). The claim
-/// is linked to a ticket of the category <c>Subscription</c> (R-0024), where it is discussed. The receipt image waits
-/// for the upload pipeline of milestone M2 (owner's decision at the start of step T.5). Building-owned.
+/// is linked to a ticket of the category <c>Subscription</c> (R-0024), where it is discussed. It may carry the payment's
+/// receipt as a file, which is evidence of the operator's money and never deleted (R-0017 FR-5). Building-owned.
 /// </summary>
 public sealed class SubscriptionClaim : TrackedEntity, ITenantOwned
 {
@@ -55,6 +55,9 @@ public sealed class SubscriptionClaim : TrackedEntity, ITenantOwned
     public string Reference { get; private set; }
 
     public string? Note { get; private set; }
+
+    /// <summary>The payment's receipt; null when the reference and note stand for it.</summary>
+    public long? ReceiptFileId { get; private set; }
 
     /// <summary>The claim's start (FR-5): the platform day it was registered.</summary>
     public DateOnly RegisteredOn { get; private set; }
@@ -105,7 +108,8 @@ public sealed class SubscriptionClaim : TrackedEntity, ITenantOwned
         long ticketId,
         long userId,
         DateOnly today,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        long? receiptFileId = null)
     {
         ArgumentNullException.ThrowIfNull(price);
         var errors = Check(amount, paidOn, reference, note, today);
@@ -128,6 +132,7 @@ public sealed class SubscriptionClaim : TrackedEntity, ITenantOwned
                 PaidOn = paidOn,
                 Reference = text,
                 Note = noteText,
+                ReceiptFileId = receiptFileId,
                 RegisteredOn = today,
                 RegisteredAt = now,
                 RegisteredByUserId = userId,

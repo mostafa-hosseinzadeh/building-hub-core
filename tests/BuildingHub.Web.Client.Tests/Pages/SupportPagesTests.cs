@@ -28,8 +28,8 @@ public sealed class SupportPagesTests() : ClientTestContext("en")
     private static TicketDetails Details(TicketSummary ticket, bool canReopen = false, RouteChangeData? route = null, ManualVerificationData? manual = null, TicketDecision? decision = null) =>
         new(ticket, "Maryam Sample", ticket.State is TicketState.Resolved or TicketState.Closed ? Now : null, canReopen, decision, decision is null ? null : Now, route, manual,
         [
-            new TicketMessageItem(1, false, "Maryam Sample", "The December bill of unit 7 shows the lift twice.", Now),
-            new TicketMessageItem(2, true, "Sample Operator", "Which month exactly?", Now),
+            new TicketMessageItem(1, false, "Maryam Sample", "The December bill of unit 7 shows the lift twice.", Now, []),
+            new TicketMessageItem(2, true, "Sample Operator", "Which month exactly?", Now, []),
         ]);
 
     private static Task TypeAreaAsync(IRenderedComponent<IComponent> cut, string label, string value)

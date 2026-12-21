@@ -18,6 +18,9 @@ public sealed class ApiFactory(
     /// <summary>A database address that refuses connections at once.</summary>
     public const string UnreachableDatabase = "Host=127.0.0.1;Port=1;Database=None;Username=none;Password=none;Timeout=2";
 
+    /// <summary>The host's own file storage, deleted with it.</summary>
+    public string FilesPath { get; } = Path.Combine(Path.GetTempPath(), "buildinghub-tests", Guid.NewGuid().ToString("N"));
+
     public static class TestOnlyPaths
     {
         public const string Throw = "/api/buildinghub/v1/test-only/throw";
@@ -31,6 +34,7 @@ public sealed class ApiFactory(
         // Tests send the bot's outbox themselves (Outbox.SendDueAsync).
         builder.UseSetting("Messaging:OutboxIntervalSeconds", "0");
         builder.UseSetting("Jobs:Mode", "Manual");
+        builder.UseSetting("FileStorage:LocalPath", FilesPath);
         builder.UseSetting("Jobs:CatchUpSeconds", "0");
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
@@ -42,6 +46,15 @@ public sealed class ApiFactory(
             collection.AddTransient<IStartupFilter, TestOnlyEndpointsFilter>();
             services?.Invoke(collection);
         });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (Directory.Exists(FilesPath))
+        {
+            Directory.Delete(FilesPath, recursive: true);
+        }
     }
 
     private sealed class TestOnlyEndpointsFilter : IStartupFilter

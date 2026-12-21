@@ -43,6 +43,7 @@ public sealed class TenancyTests
         [typeof(BuildingHub.Domain.Support.Feedback)] = "feedback goes from a user to the administrator, with no building data (R-0024 FR-5)",
         [typeof(BuildingHub.Domain.Billing.BillingSettings)] = "the installation's own subscription settings (R-0026)",
         [typeof(BuildingHub.Domain.Billing.SubscriptionPrice)] = "the operator's prices apply to every building (R-0026 FR-1)",
+        [typeof(BuildingHub.Domain.Files.StoredFile)] = "an upload belongs to no building until a record takes it, and feedback never has one (R-0017)",
         [typeof(AuditEvent)] = "one chain per building and one for the platform, which has no building",
     };
 

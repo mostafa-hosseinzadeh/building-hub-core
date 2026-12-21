@@ -21,6 +21,7 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and W
 | `appsettings.json` | Defaults; do not edit, it is replaced on every upgrade |
 | `appsettings.Production.json.example` | The settings you fill in, as `appsettings.Production.json` |
 | `migrations-sqlserver.sql`, `migrations-postgresql.sql` | Idempotent scripts that bring a database up to this version; safe to run again |
+| `App_Data/files/` | Uploaded files (`FileStorage:Provider` `Local`); part of every backup |
 | `App_Data/logs/` | Log files (14 days); IIS never serves `App_Data` |
 | `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` | Licences (AGPL-3.0 and the libraries') |
 
@@ -81,7 +82,7 @@ Rollback: deploy the previous package with the same command. Migrations only add
 
 ## Backups
 
-Use the host panel's database backups and file backups (ADR 0011); `App_Data` holds only logs for now. Restore into a scratch database now and then, and check that the site opens on it.
+Use the host panel's database backups and file backups (ADR 0011); `App_Data/files` holds the uploaded files unless they are in S3 storage, so back it up together with the database; `App_Data/logs` holds only logs. Restore into a scratch database now and then, and check that the site opens on it.
 
 ## Troubleshooting
 

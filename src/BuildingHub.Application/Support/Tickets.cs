@@ -1,6 +1,7 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Files;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Support;
@@ -34,6 +35,7 @@ public sealed class Tickets(
     BuildingRoutes routes,
     ManualVerification verification,
     SupportNotices notices,
+    StoredFiles files,
     TimeProvider clock)
 {
     /// <summary>The <c>state</c> filter meaning open or waiting for the administrator.</summary>
@@ -120,21 +122,35 @@ public sealed class Tickets(
             return Result.Failure<TicketDetails>(errors);
         }
 
-        var opened = await db.InTransactionAsync<TicketDetails>(
+        Task<Result<TicketDetails>> OpenInTransactionAsync() => db.InTransactionAsync<TicketDetails>(
             async token =>
             {
                 notices.Reset();
                 var ticket = Ticket.Open(category, input.Subject, userId, now, route, partyId, mobile).Value;
                 db.Tickets.Add(ticket);
                 await db.SaveAsync(token);
-                db.TicketMessages.Add(TicketMessage.Write(ticket.Id, userId, false, input.Message, now).Value);
-                audit.Record("support.ticket_opened", nameof(Ticket), ticket.Id, new { Category = ticket.Category.ToString(), Route = ticket.RequestedRoute, ticket.PartyId });
+                var attached = await AddMessageAsync(TicketMessage.Write(ticket.Id, userId, false, input.Message, now).Value, input.FileIds, token);
+                if (!attached.IsSuccess)
+                {
+                    return Result.Failure<TicketDetails>(attached.Errors);
+                }
+
+                audit.Record("support.ticket_opened", nameof(Ticket), ticket.Id, new { Category = ticket.Category.ToString(), Route = ticket.RequestedRoute, ticket.PartyId, FileIds = attached.Value });
                 await NotifyAsync(ticket, byAdministrator: false, "TicketOpened", token);
                 await db.SaveAsync(token);
                 return await DetailsAsync(ticket, administrator: false, token);
             },
             cancellationToken);
-        return await AfterAsync(opened, cancellationToken);
+        try
+        {
+            return await AfterAsync(await OpenInTransactionAsync(), cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another record took one of the files at the same moment.
+            notices.Reset();
+            return new DomainError(Contracts.Errors.ErrorCodes.Conflict);
+        }
     }
 
     /// <summary>A ticket of the building, which the manager has now read.</summary>
@@ -155,13 +171,13 @@ public sealed class Tickets(
     }
 
     public Task<Result<TicketDetails>> ReplyAsync(long id, TicketMessageRequest input, CancellationToken cancellationToken) =>
-        ActAsync(id, false, (t, now) => t.Reply(false, now), input?.Message, true, "support.ticket_replied", "TicketRepliedByManager", cancellationToken);
+        ActAsync(id, false, (t, now) => t.Reply(false, now), input, true, "support.ticket_replied", "TicketRepliedByManager", cancellationToken);
 
     public Task<Result<TicketDetails>> CloseAsync(long id, CancellationToken cancellationToken) =>
         ActAsync(id, false, (t, now) => t.Close(now), null, false, "support.ticket_closed", "TicketClosed", cancellationToken);
 
     public Task<Result<TicketDetails>> ReopenAsync(long id, TicketMessageRequest? input, CancellationToken cancellationToken) =>
-        ActAsync(id, false, (t, now) => t.Reopen(now), input?.Message, false, "support.ticket_reopened", "TicketReopened", cancellationToken);
+        ActAsync(id, false, (t, now) => t.Reopen(now), input, false, "support.ticket_reopened", "TicketReopened", cancellationToken);
 
     // The administrator's side, outside any building.
 
@@ -231,10 +247,10 @@ public sealed class Tickets(
     }
 
     public Task<Result<TicketDetails>> AnswerAsync(long id, TicketMessageRequest input, CancellationToken cancellationToken) =>
-        ActAsync(id, true, (t, now) => t.Reply(true, now), input?.Message, true, "support.ticket_replied", "TicketRepliedByAdministrator", cancellationToken);
+        ActAsync(id, true, (t, now) => t.Reply(true, now), input, true, "support.ticket_replied", "TicketRepliedByAdministrator", cancellationToken);
 
     public Task<Result<TicketDetails>> ResolveAsync(long id, TicketMessageRequest? input, CancellationToken cancellationToken) =>
-        ActAsync(id, true, (t, now) => t.Resolve(now), input?.Message, false, "support.ticket_resolved", "TicketResolved", cancellationToken);
+        ActAsync(id, true, (t, now) => t.Resolve(now), input, false, "support.ticket_resolved", "TicketResolved", cancellationToken);
 
     /// <summary>Approves or refuses a typed ticket's action (R-0024 FR-3, AC-1). An approved route change changes the
     /// route, keeps the old one redirecting and resolves the ticket in one transaction; an approved manual verification
@@ -381,7 +397,7 @@ public sealed class Tickets(
         long id,
         bool byAdministrator,
         Func<Ticket, DateTimeOffset, Result<bool>> change,
-        string? message,
+        TicketMessageRequest? input,
         bool messageRequired,
         string action,
         string notice,
@@ -391,7 +407,7 @@ public sealed class Tickets(
         Result<TicketDetails> result;
         try
         {
-            result = await db.InTransactionAsync<TicketDetails>(token => ActInTransactionAsync(id, byAdministrator, userId, change, message, messageRequired, action, notice, token), cancellationToken);
+            result = await db.InTransactionAsync<TicketDetails>(token => ActInTransactionAsync(id, byAdministrator, userId, change, input, messageRequired, action, notice, token), cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -408,7 +424,7 @@ public sealed class Tickets(
         bool byAdministrator,
         long userId,
         Func<Ticket, DateTimeOffset, Result<bool>> change,
-        string? message,
+        TicketMessageRequest? input,
         bool messageRequired,
         string action,
         string notice,
@@ -425,9 +441,9 @@ public sealed class Tickets(
         using var visit = byAdministrator ? scope.Visit(ticket.TenantId) : null;
         var now = clock.GetUtcNow();
         TicketMessage? written = null;
-        if (messageRequired || !string.IsNullOrWhiteSpace(message))
+        if (messageRequired || !string.IsNullOrWhiteSpace(input?.Message) || input?.FileIds is { Count: > 0 })
         {
-            var write = TicketMessage.Write(ticket.Id, userId, byAdministrator, message, now);
+            var write = TicketMessage.Write(ticket.Id, userId, byAdministrator, input?.Message, now);
             if (!write.IsSuccess)
             {
                 return Result.Failure<TicketDetails>(write.Errors);
@@ -442,16 +458,43 @@ public sealed class Tickets(
             return Result.Failure<TicketDetails>(changed.Errors);
         }
 
+        IReadOnlyList<long> fileIds = [];
         if (written is not null)
         {
-            db.TicketMessages.Add(written);
+            var attached = await AddMessageAsync(written, input?.FileIds, token);
+            if (!attached.IsSuccess)
+            {
+                return Result.Failure<TicketDetails>(attached.Errors);
+            }
+
+            fileIds = attached.Value;
         }
 
         ticket.MarkRead(byAdministrator);
-        audit.Record(action, nameof(Ticket), ticket.Id, new { State = ticket.State.ToString() });
+        audit.Record(action, nameof(Ticket), ticket.Id, new { State = ticket.State.ToString(), FileIds = fileIds });
         await NotifyAsync(ticket, byAdministrator, notice, token);
         await db.SaveAsync(token);
         return await DetailsAsync(ticket, byAdministrator, token);
+    }
+
+    /// <summary>Adds a message with the author's uploads as its attachments (R-0024 FR-1), in the ticket's building and
+    /// the caller's transaction, and returns the files' ids.</summary>
+    private async Task<Result<IReadOnlyList<long>>> AddMessageAsync(TicketMessage message, IReadOnlyList<long>? fileIds, CancellationToken token)
+    {
+        var linked = await files.LinkAsync(fileIds, "fileIds", TicketAttachment.MaxPerMessage, imagesOnly: false, token);
+        if (!linked.IsSuccess)
+        {
+            return Result.Failure<IReadOnlyList<long>>(linked.Errors);
+        }
+
+        db.TicketMessages.Add(message);
+        if (linked.Value.Count > 0)
+        {
+            await db.SaveAsync(token);
+            db.TicketAttachments.AddRange(linked.Value.Select(f => TicketAttachment.Of(message.Id, f.Id)));
+        }
+
+        return Result.Success<IReadOnlyList<long>>([.. linked.Value.Select(f => f.Id)]);
     }
 
     /// <summary>Tells the other side: the building's managers for the administrator's steps, the administrators for the
@@ -485,6 +528,14 @@ public sealed class Tickets(
             .Where(m => m.TenantId == ticket.TenantId && m.TicketId == ticket.Id)
             .OrderBy(m => m.SentAt).ThenBy(m => m.Id)
             .ToListAsync(token);
+        var messageIds = messages.Select(m => m.Id).ToList();
+        var attachments = await db.TicketAttachments.IgnoreQueryFilters().AsNoTracking()
+            .Where(a => a.TenantId == ticket.TenantId && messageIds.Contains(a.TicketMessageId))
+            .OrderBy(a => a.FileId)
+            .Select(a => new { a.TicketMessageId, a.FileId })
+            .ToListAsync(token);
+        var attached = await files.ItemsAsync(attachments.Select(a => (long?)a.FileId), token);
+        var filesOf = attachments.ToLookup(a => a.TicketMessageId, a => attached[a.FileId]);
         var authors = await users.FindManyAsync([.. messages.Select(m => m.AuthorUserId).Append(ticket.OpenedByUserId).Distinct()], token);
         string Name(long userId) => authors.TryGetValue(userId, out var account) ? account.DisplayName : "";
         var buildings = await BuildingsAsync([ticket.TenantId], token);
@@ -520,7 +571,8 @@ public sealed class Tickets(
                 var periodId = await db.SubscriptionPeriods.IgnoreQueryFilters().AsNoTracking()
                     .Where(p => p.TenantId == ticket.TenantId && p.ClaimId == claim.Id).Select(p => (long?)p.Id).SingleOrDefaultAsync(token);
                 var (claimRoute, claimName) = buildings.TryGetValue(ticket.TenantId, out var named) ? named : (null, "");
-                claimItem = Billing.Subscriptions.Item(claim, claimRoute, claimName, periodId);
+                var receipts = await files.ItemsAsync([claim.ReceiptFileId], token);
+                claimItem = Billing.Subscriptions.Item(claim, claimRoute, claimName, periodId, receipts);
             }
         }
 
@@ -533,7 +585,7 @@ public sealed class Tickets(
             ticket.DecidedAt,
             routeChange,
             manual,
-            [.. messages.Select(m => new TicketMessageItem(m.Id, m.ByAdministrator, Name(m.AuthorUserId), m.Body, m.SentAt))],
+            [.. messages.Select(m => new TicketMessageItem(m.Id, m.ByAdministrator, Name(m.AuthorUserId), m.Body, m.SentAt, [.. filesOf[m.Id]]))],
             claimItem);
     }
 

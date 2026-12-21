@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using BuildingHub.Contracts.Files;
 
 namespace BuildingHub.Contracts.Support;
 
@@ -42,10 +43,12 @@ public enum FeedbackKind
 }
 
 /// <summary>A new ticket. <c>Route</c> is required for a route change, <c>PartyId</c> (a Real building record with a
-/// mobile, not linked to a verified person) for a manual verification; both are ignored for other categories.</summary>
-public sealed record OpenTicketRequest(TicketCategory Category, string? Subject, string? Message, string? Route, long? PartyId);
+/// mobile, not linked to a verified person) for a manual verification; both are ignored for other categories. <c>FileIds</c>
+/// are up to 5 uploads of the sender (<c>POST files</c>), attached to the message.</summary>
+public sealed record OpenTicketRequest(TicketCategory Category, string? Subject, string? Message, string? Route, long? PartyId, IReadOnlyList<long>? FileIds = null);
 
-public sealed record TicketMessageRequest(string? Message);
+/// <summary>A message with up to 5 uploads of the sender (<c>POST files</c>); files need a message.</summary>
+public sealed record TicketMessageRequest(string? Message, IReadOnlyList<long>? FileIds = null);
 
 /// <summary>The administrator's decision on a typed ticket. A refusal needs a message; an approval may carry one. For a
 /// manual verification, <c>Message</c> says how the number was checked, and it is the audited reason.</summary>
@@ -70,7 +73,7 @@ public sealed record TicketSummary(
 /// building has waited, whatever the filters.</summary>
 public sealed record TicketList(IReadOnlyList<TicketSummary> Items, int Page, int PageSize, int Total, DateTimeOffset? OldestUnansweredSince);
 
-public sealed record TicketMessageItem(long Id, bool ByAdministrator, string Author, string Body, DateTimeOffset SentAt);
+public sealed record TicketMessageItem(long Id, bool ByAdministrator, string Author, string Body, DateTimeOffset SentAt, IReadOnlyList<FileItem> Attachments);
 
 /// <summary>A route-change ticket's data (R-0024 FR-3): the building's route now, the one asked for, and whether it is
 /// still free and valid (R-0023 FR-3); <c>Problem</c> gives the error code when it is not.</summary>
@@ -92,15 +95,16 @@ public sealed record TicketDetails(
     IReadOnlyList<TicketMessageItem> Messages,
     Billing.SubscriptionClaimItem? SubscriptionClaim = null);
 
-public sealed record SendFeedbackRequest(FeedbackKind Kind, string? Message, string? Page);
+/// <summary>New feedback; <c>ScreenshotFileId</c> is an image the sender uploaded (<c>POST files</c>).</summary>
+public sealed record SendFeedbackRequest(FeedbackKind Kind, string? Message, string? Page, long? ScreenshotFileId = null);
 
 public sealed record FeedbackReplyRequest(string? Reply);
 
 /// <summary>Feedback as its sender sees it.</summary>
-public sealed record FeedbackItem(long Id, FeedbackKind Kind, string Message, string? Page, DateTimeOffset SentAt, string? Reply, DateTimeOffset? RepliedAt, bool ReplyUnread);
+public sealed record FeedbackItem(long Id, FeedbackKind Kind, string Message, string? Page, DateTimeOffset SentAt, string? Reply, DateTimeOffset? RepliedAt, bool ReplyUnread, FileItem? Screenshot = null);
 
 /// <summary>Feedback as the administrator sees it, with the sender's name; no building data (R-0024 FR-5).</summary>
-public sealed record FeedbackAdminItem(long Id, FeedbackKind Kind, string Message, string? Page, DateTimeOffset SentAt, long UserId, string Sender, string? Reply, DateTimeOffset? RepliedAt);
+public sealed record FeedbackAdminItem(long Id, FeedbackKind Kind, string Message, string? Page, DateTimeOffset SentAt, long UserId, string Sender, string? Reply, DateTimeOffset? RepliedAt, FileItem? Screenshot = null);
 
 /// <summary>What waits for the signed-in user (R-0024 FR-7): tickets of the buildings they manage with something
 /// unread, and feedback replies they have not seen; for the administrator also tickets with something unread and

@@ -535,6 +535,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<long?>("ReceiptFileId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Reference")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -572,6 +575,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasName("AK_SubscriptionClaim_TenantId_Id");
 
                     b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("ReceiptFileId")
+                        .IsUnique()
+                        .HasFilter("\"ReceiptFileId\" IS NOT NULL");
 
                     b.HasIndex("RegisteredAt");
 
@@ -939,6 +946,92 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                             t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 29");
 
                             t.HasCheckConstraint("CK_Building_FiscalYearStartMonth", "\"FiscalYearStartMonth\" BETWEEN 1 AND 12");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Files.StoredFile", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("LinkedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<long?>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UploadedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UploadedByUserId", "UploadedAt")
+                        .HasDatabaseName("IX_StoredFile_Unused")
+                        .HasFilter("\"LinkedAt\" IS NULL");
+
+                    b.ToTable("StoredFile", "Files", t =>
+                        {
+                            t.HasCheckConstraint("CK_StoredFile_Linked", "\"TenantId\" IS NULL OR \"LinkedAt\" IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_StoredFile_Size", "\"Size\" > 0");
+
+                            t.HasCheckConstraint("CK_StoredFile_Type", "\"Type\" IN ('Jpeg', 'Png', 'WebP', 'Pdf')");
                         });
                 });
 
@@ -2275,6 +2368,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<bool>("ReplyUnread")
                         .HasColumnType("boolean");
 
+                    b.Property<long?>("ScreenshotFileId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset>("SentAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2290,6 +2386,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RepliedByUserId");
+
+                    b.HasIndex("ScreenshotFileId")
+                        .IsUnique()
+                        .HasFilter("\"ScreenshotFileId\" IS NOT NULL");
 
                     b.HasIndex("SentAt");
 
@@ -2418,6 +2518,54 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                             t.HasCheckConstraint("CK_Ticket_Waiting", "\"WaitingSince\" IS NULL OR \"State\" IN ('Open', 'WaitingForAdministrator')");
                         });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.TicketAttachment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("FileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TicketMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_TicketAttachment_TenantId_Id");
+
+                    b.HasIndex("FileId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "TicketMessageId");
+
+                    b.ToTable("TicketAttachment", "Support");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Support.TicketMessage", b =>
@@ -2930,6 +3078,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("DecidedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("BuildingHub.Domain.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiptFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("RegisteredByUserId")
@@ -3011,6 +3164,20 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Files.StoredFile", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -3313,6 +3480,11 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("RepliedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("BuildingHub.Domain.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ScreenshotFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -3336,6 +3508,28 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Support.TicketAttachment", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Support.TicketMessage", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TicketMessageId")
+                        .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

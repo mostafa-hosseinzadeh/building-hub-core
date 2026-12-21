@@ -27,7 +27,7 @@ public sealed record RouteRequest(string Route);
 public sealed record RouteResponse(long BuildingId, string Route);
 
 /// <summary>A building in the administrator's list (R-0023 FR-9). <c>Route</c> is null until the manager sets it;
-/// <c>StorageBytes</c> counts files and backups, which join in milestones 2 and 6.</summary>
+/// <c>StorageBytes</c> counts the files of the building's records; backups join in milestone 6.</summary>
 public sealed record PlatformBuildingSummary(
     long Id,
     string? Route,

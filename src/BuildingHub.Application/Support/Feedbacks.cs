@@ -1,7 +1,9 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Files;
 using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Files;
 using BuildingHub.Contracts.Support;
 using BuildingHub.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +17,7 @@ namespace BuildingHub.Application.Support;
 /// own feedback and its reply; the administrator sees all of it with the sender's name, never building data. Audited in
 /// the platform's chain without the text.
 /// </summary>
-public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IRequestContext request, SupportNotices notices, TimeProvider clock)
+public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IRequestContext request, SupportNotices notices, StoredFiles files, TimeProvider clock)
 {
     /// <summary>The most of their own feedback a user is shown, newest first.</summary>
     public const int OwnListLimit = 200;
@@ -35,20 +37,47 @@ public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IR
             return Result.Failure<FeedbackItem>(sent.Errors);
         }
 
-        var saved = await db.InTransactionAsync<FeedbackItem>(
+        Task<Result<FeedbackItem>> SaveInTransactionAsync() => db.InTransactionAsync<FeedbackItem>(
             async token =>
             {
                 notices.Reset();
-                var feedback = Feedback.Send(userId, (Kind)(int)input.Kind, input.Message, input.Page, clock.GetUtcNow()).Value;
+                var linked = await files.LinkAsync(input.ScreenshotFileId is { } id ? [id] : null, "screenshotFileId", 1, imagesOnly: true, token);
+                if (!linked.IsSuccess)
+                {
+                    return Result.Failure<FeedbackItem>(linked.Errors);
+                }
+
+                var screenshot = linked.Value.SingleOrDefault();
+                var feedback = Feedback.Send(userId, (Kind)(int)input.Kind, input.Message, input.Page, clock.GetUtcNow(), screenshot?.Id).Value;
                 db.Feedback.Add(feedback);
                 await db.SaveAsync(token);
-                audit.Record("support.feedback_sent", nameof(Feedback), feedback.Id, new { Kind = feedback.Kind.ToString() });
+                audit.Record("support.feedback_sent", nameof(Feedback), feedback.Id, new { Kind = feedback.Kind.ToString(), feedback.ScreenshotFileId });
                 await notices.NotifyAsync(await notices.AdministratorsAsync(userId, token), "FeedbackSubject", [], "FeedbackSent", [feedback.Kind], token);
                 await db.SaveAsync(token);
-                return Own(feedback, feedback.ReplyUnread);
+                return Own(feedback, feedback.ReplyUnread, screenshot is null ? null : StoredFiles.Item(screenshot));
             },
             cancellationToken);
-        await notices.SendEmailsAsync(cancellationToken);
+        Result<FeedbackItem> saved;
+        try
+        {
+            saved = await SaveInTransactionAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another record took the screenshot at the same moment.
+            notices.Reset();
+            return new DomainError(Contracts.Errors.ErrorCodes.Conflict);
+        }
+
+        if (saved.IsSuccess)
+        {
+            await notices.SendEmailsAsync(cancellationToken);
+        }
+        else
+        {
+            notices.Reset();
+        }
+
         return saved;
     }
 
@@ -62,7 +91,8 @@ public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IR
             .ToListAsync(cancellationToken);
 
         // The list shows which replies are new before they count as seen.
-        var items = mine.Select(f => Own(f, f.ReplyUnread)).ToList();
+        var screenshots = await files.ItemsAsync(mine.Select(f => f.ScreenshotFileId), cancellationToken);
+        var items = mine.Select(f => Own(f, f.ReplyUnread, Screenshot(f, screenshots))).ToList();
         if (mine.Where(f => f.MarkReplyRead()).ToList().Count > 0)
         {
             await db.SaveAsync(cancellationToken);
@@ -109,7 +139,8 @@ public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IR
         var items = await all.OrderByDescending(f => f.SentAt).ThenByDescending(f => f.Id)
             .Skip(query.Value.Skip).Take(query.Value.PageSize).ToListAsync(cancellationToken);
         var senders = await users.FindManyAsync([.. items.Select(f => f.UserId).Distinct()], cancellationToken);
-        return new PagedList<FeedbackAdminItem>([.. items.Select(f => Admin(f, senders))], query.Value.Page, query.Value.PageSize, total);
+        var screenshots = await files.ItemsAsync(items.Select(f => f.ScreenshotFileId), cancellationToken);
+        return new PagedList<FeedbackAdminItem>([.. items.Select(f => Admin(f, senders, Screenshot(f, screenshots)))], query.Value.Page, query.Value.PageSize, total);
     }
 
     public async Task<Result<FeedbackAdminItem>> ReplyAsync(long id, FeedbackReplyRequest input, CancellationToken cancellationToken)
@@ -142,13 +173,17 @@ public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IR
         }
 
         await notices.SendEmailsAsync(cancellationToken);
-        return Admin(feedback, await users.FindManyAsync([feedback.UserId], cancellationToken));
+        var screenshots = await files.ItemsAsync([feedback.ScreenshotFileId], cancellationToken);
+        return Admin(feedback, await users.FindManyAsync([feedback.UserId], cancellationToken), Screenshot(feedback, screenshots));
     }
 
-    private static FeedbackItem Own(Feedback f, bool replyUnread) =>
-        new(f.Id, (FeedbackKind)(int)f.Kind, f.Message, f.Page, f.SentAt, f.Reply, f.RepliedAt, replyUnread);
+    private static FileItem? Screenshot(Feedback f, IReadOnlyDictionary<long, FileItem> screenshots) =>
+        f.ScreenshotFileId is { } id ? screenshots[id] : null;
 
-    private static FeedbackAdminItem Admin(Feedback f, IReadOnlyDictionary<long, AccountInfo> senders) =>
+    private static FeedbackItem Own(Feedback f, bool replyUnread, FileItem? screenshot) =>
+        new(f.Id, (FeedbackKind)(int)f.Kind, f.Message, f.Page, f.SentAt, f.Reply, f.RepliedAt, replyUnread, screenshot);
+
+    private static FeedbackAdminItem Admin(Feedback f, IReadOnlyDictionary<long, AccountInfo> senders, FileItem? screenshot) =>
         new(
             f.Id,
             (FeedbackKind)(int)f.Kind,
@@ -158,5 +193,6 @@ public sealed class Feedbacks(IAppDb db, IUserAccounts users, AuditLog audit, IR
             f.UserId,
             senders.TryGetValue(f.UserId, out var sender) ? sender.DisplayName : "",
             f.Reply,
-            f.RepliedAt);
+            f.RepliedAt,
+            screenshot);
 }

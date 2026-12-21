@@ -1,5 +1,6 @@
 using BuildingHub.Domain.Billing;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Files;
 using BuildingHub.Domain.Support;
 using BuildingHub.Infrastructure.Access;
 using Microsoft.EntityFrameworkCore;
@@ -97,6 +98,10 @@ internal sealed class SubscriptionClaimConfiguration : IEntityTypeConfiguration<
             .HasFilter("\"State\" IN ('Submitted', 'NeedsInformation')");
         entity.HasIndex(c => new { c.TenantId, c.TicketId }).IsUnique();
         entity.HasIndex(c => c.RegisteredAt);
+
+        // The receipt is evidence: its foreign key keeps the file from being deleted (R-0017 FR-5).
+        entity.HasOne<StoredFile>().WithMany().HasForeignKey(c => c.ReceiptFileId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(c => c.ReceiptFileId).IsUnique().HasFilter("\"ReceiptFileId\" IS NOT NULL");
     }
 }
 

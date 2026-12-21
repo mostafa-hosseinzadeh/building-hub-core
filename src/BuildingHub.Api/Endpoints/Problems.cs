@@ -74,6 +74,10 @@ internal static class Problems
         [ErrorCodes.StartUnchanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.NoPlannedChange] = StatusCodes.Status409Conflict,
         [ErrorCodes.IdempotencyKeyReused] = StatusCodes.Status422UnprocessableEntity,
+        [ErrorCodes.UnsupportedMediaType] = StatusCodes.Status415UnsupportedMediaType,
+        [ErrorCodes.FileTooLarge] = StatusCodes.Status413PayloadTooLarge,
+        [ErrorCodes.FileTypeNotAllowed] = StatusCodes.Status415UnsupportedMediaType,
+        [ErrorCodes.TooManyUnusedFiles] = StatusCodes.Status409Conflict,
         [ErrorCodes.JobBusy] = StatusCodes.Status409Conflict,
     };
 
