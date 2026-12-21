@@ -1,0 +1,72 @@
+/* Additions for the M2 prototypes only (UX-03); the base styles are ../m1/proto.css and ../m1t/m1t.css. */
+h1 .badge { vertical-align: middle; }
+.back { margin-block: 0 0.5rem; }
+.nowrap { white-space: nowrap; }
+/* A range of dates or numbers reads left to right in English and right to left in Persian, each date intact. */
+.date { white-space: nowrap; unicode-bidi: isolate; }
+tr.group th { background: var(--bg2); color: var(--fg1); font-size: 13px; }
+tr.total td, tr.total th { font-weight: 600; color: var(--fg1); font-size: 14px; border-block-start: 1px solid var(--fg2); }
+tr.inactive td { color: var(--fg2); }
+td.actions-cell { text-align: end; white-space: nowrap; }
+td.actions-cell button { padding: 0.1rem 0.6rem; }
+/* Without this, the debit and credit columns of two funds in one entry do not line up. */
+table.lines { table-layout: fixed; }
+table.lines th:first-child { inline-size: 55%; }
+.fund-head { display: flex; gap: 0.75rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-block: 1.25rem 0.25rem; }
+.fund-head h2 { margin: 0; font-size: 14px; }
+details > summary { cursor: pointer; }
+details.history { margin-block-start: 0.5rem; }
+.files { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.files li { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.rule-text { margin-block: 0.25rem 0.5rem; }
+.loading { display: grid; gap: 0.6rem; }
+.loading span { block-size: 1rem; border-radius: var(--radius); background: var(--bg3); }
+fieldset { border: 0; padding: 0; margin: 0 0 0.9rem; min-inline-size: 0; }
+legend { font-weight: 600; padding: 0; margin-block-end: 0.2rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; }
+.choices label { font-weight: 400; display: flex; gap: 0.4rem; align-items: center; margin: 0; }
+.choices input { inline-size: auto; }
+
+/* The lines of a manual entry: a grid with one heading row on a wide screen, a card per line on a phone. */
+.entry-lines { list-style: none; padding: 0; margin: 0; }
+.entry-lines li { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr auto; gap: 0.5rem; align-items: end; margin-block-end: 0.5rem; }
+.balance { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0.5rem 0.75rem; background: var(--bg2); border-radius: var(--radius); }
+.dialog.wide { inline-size: min(46rem, 92vw); }
+
+@media (min-width: 721px) {
+  .entry-lines li:not(:first-child) label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 720px) {
+  .entry-lines li { grid-template-columns: 1fr 1fr; border: 1px solid var(--stroke); border-radius: 6px; padding: 0.6rem; }
+  .entry-lines li > .wide, .entry-lines li > button { grid-column: 1 / -1; }
+  table.responsive tr.group th { display: block; }
+  table.responsive td { gap: 1rem; text-align: end; }
+  table.responsive td::before { text-align: start; flex: none; }
+  table.responsive td:empty { display: none; }
+  table.lines th:first-child { inline-size: auto; }
+}
+
+.toolbar h1 { margin: 0; }
+.avatar { flex: none; }
+
+@media (max-width: 720px) {
+  tr.total td, tr.total th { border-block-start: none; }
+  tr.total { border-block-start: 1px solid var(--fg2); }
+  /* Long lists: two lines per row instead of one line per column. */
+  table.compact tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0.75rem; }
+  table.compact tr.group { display: block; padding: 0; }
+  table.compact td { display: block; padding: 0; text-align: start; }
+  table.compact td::before { content: none; }
+  table.compact td.num { text-align: end; white-space: nowrap; }
+  table.journal td:nth-child(3) { grid-area: 1 / 1 / 2 / 3; }
+  table.journal td:nth-child(5) { grid-area: 1 / 3; }
+  table.journal td:nth-child(1), table.journal td:nth-child(2) { color: var(--fg2); font-size: 12px; }
+  table.journal td:nth-child(4) { grid-column: 3; grid-row: 2; }
+  table.journal td:nth-child(1) { grid-area: 2 / 1; }
+  table.journal td:nth-child(2) { grid-area: 2 / 2; }
+  table.accounts td:nth-child(1) { grid-area: 1 / 1; }
+  table.accounts td:nth-child(2) { grid-area: 1 / 2; }
+  table.accounts td:nth-child(3) { grid-area: 1 / 3; }
+  table.accounts td:nth-child(4) { grid-area: 2 / 2; }
+  table.accounts td:nth-child(5) { grid-area: 2 / 3; }
+}

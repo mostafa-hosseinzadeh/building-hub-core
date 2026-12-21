@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Decisions — BuildingHub (prototype)">تصمیم‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="m2.css">
+<script src="m2.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="decisions.html" data-role="manager">
+<div class="proto-bar" data-states="list empty new bad-file fresh decision reader" data-label-list="فهرست" data-label-empty="خالی" data-label-new="ثبت" data-label-bad-file="پروندهٔ نادرست" data-label-fresh="تصمیم تازه" data-label-decision="تصمیم به‌کاررفته" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0006 FR-1، FR-3؛ R-0017 FR-1، FR-2، AC-1. پرونده‌ها را مدیر، حسابرس و مدیر سامانه می‌بینند، نه همهٔ اعضا، چون برگهٔ امضا نام و امضای همسایه‌ها را دارد (پرسش 5). تصمیم تا وقتی شارژی از آن پیروی نکرده ویرایش می‌شود (پرسش 6).</div>
+<div data-state="list empty new bad-file reader">
+<div class="toolbar"><h1 class="grow" data-en="Decisions">تصمیم‌ها</h1><span data-state="list empty new bad-file"><button class="primary" type="button" data-go="new" data-en="Record decision">ثبت تصمیم</button></span></div>
+<div data-state="list new bad-file reader">
+<table class="responsive">
+<thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Title">عنوان</th><th scope="col" data-en="Decided by">تصمیم‌گیرنده</th><th scope="col" class="num" data-en="Files">پرونده‌ها</th><th scope="col" data-en="Rules">قاعده‌ها</th></tr></thead>
+<tbody><tr><td class="nowrap">1405/09/25</td><td><a href="#" data-go="fresh" data-en="Autumn 1405 meeting">جلسهٔ پاییز 1405</a></td><td><span data-en="Building meeting">جلسهٔ ساختمان</span></td><td class="num">2</td><td data-en="None yet">هنوز هیچ</td></tr><tr><td class="nowrap">1404/12/20</td><td><a href="#" data-go="decision" data-en="Year-end meeting 1404">جلسهٔ پایان سال 1404</a></td><td><span data-en="Building meeting">جلسهٔ ساختمان</span></td><td class="num">3</td><td data-en="3 rules">3 قاعده</td></tr><tr><td class="nowrap">1404/05/12</td><td><a href="#" data-go="decision" data-en="Guest parking">پارکینگ مهمان</a></td><td><span data-en="Manager">مدیر</span></td><td class="num">0</td><td data-en="1 rule">1 قاعده</td></tr><tr><td class="nowrap">1403/12/15</td><td><a href="#" data-go="decision" data-en="First rules meeting">جلسهٔ تعیین قواعد</a></td><td><span data-en="Building meeting">جلسهٔ ساختمان</span></td><td class="num">2</td><td data-en="2 rules">2 قاعده</td></tr></tbody></table></div>
+<div class="card" data-state="empty"><p><strong data-en="No decisions recorded.">تصمیمی ثبت نشده است.</strong></p><p class="muted" data-en="Record what the building meeting or you as manager decided, with the minutes. Every rule then points to the decision behind it.">آنچه را جلسهٔ ساختمان یا خودتان به‌عنوان مدیر تصمیم گرفته‌اید، همراه صورت‌جلسه ثبت کنید. هر قاعده به تصمیم پشتش اشاره می‌کند.</p></div>
+</div>
+
+<div data-state="fresh decision">
+<p class="back"><a href="#" data-go="list" data-en="← Decisions">→ تصمیم‌ها</a></p>
+<div data-state="fresh">
+<h1 data-en="Autumn 1405 meeting">جلسهٔ پاییز 1405</h1>
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/25</dd><dt data-en="Decided by">تصمیم‌گیرنده</dt><dd><span data-en="Building meeting">جلسهٔ ساختمان</span></dd><dt data-en="Notes">شرح</dt><dd><span data-en="17 of 24 apartments attended. From Dey the water bill is split by residents with no share for vacant apartments, and the 5% buffer is dropped.">17 واحد از 24 واحد حاضر بودند. از دی قبض آب بر پایهٔ ساکنان و بی سهم برای واحدهای خالی تقسیم شود و 5٪ افزودهٔ پوشش کسری برداشته شود.</span></dd><dt data-en="Recorded by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · 1405/09/26</dd></dl>
+<h2 data-en="Files">پرونده‌ها</h2><ul class="files"><li><a href="#"><bdi><span data-en="minutes.pdf">صورت‌جلسه.pdf</span></bdi></a> <span class="muted small" data-en="820 KB">820 کیلوبایت</span></li><li><a href="#"><bdi><span data-en="signatures.jpg">برگهٔ امضا.jpg</span></bdi></a> <span class="muted small" data-en="1.4 MB">1.4 مگابایت</span></li></ul>
+<h2 data-en="Rules from this decision">قاعده‌های این تصمیم</h2><p class="muted" data-en="None yet. Until a rule follows it, you can still edit this decision.">هنوز هیچ. تا قاعده‌ای از آن نیامده، می‌توانید این تصمیم را ویرایش کنید.</p>
+<div class="actions" style="justify-content: start; flex-wrap: wrap"><a class="button primary" href="rules.html?state=new-version" data-en="Make or change a rule">ساختن یا تغییر قاعده</a><button type="button" data-go="new" data-en="Edit">ویرایش</button></div></div>
+</div>
+<div data-state="decision">
+<h1 data-en="Year-end meeting 1404">جلسهٔ پایان سال 1404</h1>
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1404/12/20</dd><dt data-en="Decided by">تصمیم‌گیرنده</dt><dd><span data-en="Building meeting">جلسهٔ ساختمان</span></dd><dt data-en="Notes">شرح</dt><dd><span data-en="How the water and gas bills are split and what vacant apartments pay in 1405.">شیوهٔ تقسیم قبض آب و گاز و شارژ واحدهای خالی برای سال 1405.</span></dd><dt data-en="Recorded by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · 1404/12/21</dd></dl>
+<h2 data-en="Files">پرونده‌ها</h2><ul class="files"><li><a href="#"><bdi><span data-en="minutes.pdf">صورت‌جلسه.pdf</span></bdi></a> <span class="muted small" data-en="820 KB">820 کیلوبایت</span></li><li><a href="#"><bdi><span data-en="signatures.jpg">برگهٔ امضا.jpg</span></bdi></a> <span class="muted small" data-en="1.4 MB">1.4 مگابایت</span></li><li><a href="#"><bdi><span data-en="notice-board.jpg">تصویر تابلو.jpg</span></bdi></a> <span class="muted small" data-en="640 KB">640 کیلوبایت</span></li></ul>
+<h2 data-en="Rules from this decision">قاعده‌های این تصمیم</h2>
+<ul><li><a href="rules.html?state=rule" data-en="Water bill, version 2">قبض آب، نسخهٔ 2</a></li><li><a href="rules.html" data-en="Gas bill, version 1">قبض گاز، نسخهٔ 1</a></li><li><a href="rules.html" data-en="Monthly charge, version 2">شارژ ماهانه، نسخهٔ 2</a></li></ul>
+<p class="small muted" data-en="Issued charges follow this decision, so it no longer changes. You can still add files.">شارژهای صادرشده از این تصمیم پیروی می‌کنند، پس دیگر عوض نمی‌شود. هنوز می‌توانید پرونده بیفزایید.</p>
+<button type="button" data-en="Add file">افزودن پرونده</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="new">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="nd-t">
+    <h2 id="nd-t" style="margin-block-start: 0" data-en="Record decision">ثبت تصمیم</h2>
+<div class="row"><div class="field"><label for="nd-date" data-en="Decision date">تاریخ تصمیم</label><input id="nd-date" value="1405/09/25"></div><fieldset><legend data-en="Decided by">تصمیم‌گیرنده</legend><div class="choices"><label><input type="radio" name="nd-s" checked> <span data-en="Building meeting">جلسهٔ ساختمان</span></label><label><input type="radio" name="nd-s"> <span data-en="Manager">مدیر</span></label></div></fieldset></div><div class="field"><label for="nd-title" data-en="Title">عنوان</label><input id="nd-title" value="جلسهٔ پاییز 1405" data-en-value="Autumn 1405 meeting"></div><div class="field"><label for="nd-notes" data-en="Notes">شرح</label><textarea id="nd-notes" rows="3" data-en="17 of 24 apartments attended. From Dey the water bill is split by residents with no share for vacant apartments, and the 5% buffer is dropped.">17 واحد از 24 واحد حاضر بودند. از دی قبض آب بر پایهٔ ساکنان و بی سهم برای واحدهای خالی تقسیم شود و 5٪ افزودهٔ پوشش کسری برداشته شود.</textarea></div><div class="field"><label for="nd-files" data-en="Files (minutes, signature sheet)">پرونده‌ها (صورت‌جلسه، برگهٔ امضا)</label><input id="nd-files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="nd-files-h"><div class="hint" id="nd-files-h" data-en="JPEG, PNG, WebP or PDF, up to 5 MB each. Location and other hidden data are removed from photos.">JPEG، PNG، WebP یا PDF، هرکدام تا 5 مگابایت. مکان و داده‌های پنهان عکس‌ها برداشته می‌شود.</div></div>    <div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button class="primary" type="button" data-go="fresh" data-en="Save">ثبت</button></div>
+  </div>
+</div>
+<div class="dialog-backdrop" data-state="bad-file">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bf-t">
+    <h2 id="bf-t" style="margin-block-start: 0" data-en="Record decision">ثبت تصمیم</h2>
+<div class="row"><div class="field"><label for="bf-date" data-en="Decision date">تاریخ تصمیم</label><input id="bf-date" value="1405/09/25"></div><fieldset><legend data-en="Decided by">تصمیم‌گیرنده</legend><div class="choices"><label><input type="radio" name="bf-s" checked> <span data-en="Building meeting">جلسهٔ ساختمان</span></label><label><input type="radio" name="bf-s"> <span data-en="Manager">مدیر</span></label></div></fieldset></div><div class="field"><label for="bf-title" data-en="Title">عنوان</label><input id="bf-title" value="جلسهٔ پاییز 1405" data-en-value="Autumn 1405 meeting"></div><div class="field"><label for="bf-notes" data-en="Notes">شرح</label><textarea id="bf-notes" rows="3" data-en="17 of 24 apartments attended. From Dey the water bill is split by residents with no share for vacant apartments, and the 5% buffer is dropped.">17 واحد از 24 واحد حاضر بودند. از دی قبض آب بر پایهٔ ساکنان و بی سهم برای واحدهای خالی تقسیم شود و 5٪ افزودهٔ پوشش کسری برداشته شود.</textarea></div><div class="field"><label for="bf-files" data-en="Files (minutes, signature sheet)">پرونده‌ها (صورت‌جلسه، برگهٔ امضا)</label><input id="bf-files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" aria-invalid="true" aria-describedby="bf-files-h"><div class="hint" id="bf-files-h" data-en="JPEG, PNG, WebP or PDF, up to 5 MB each. Location and other hidden data are removed from photos.">JPEG، PNG، WebP یا PDF، هرکدام تا 5 مگابایت. مکان و داده‌های پنهان عکس‌ها برداشته می‌شود.</div><div class="error-text" role="alert" data-en="minutes.docx was not added: only JPEG, PNG, WebP and PDF are accepted.">پروندهٔ minutes.docx افزوده نشد: فقط JPEG، PNG، WebP و PDF پذیرفته می‌شود.</div></div>    <div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button class="primary" type="button" data-go="fresh" data-en="Save">ثبت</button></div>
+  </div>
+</div>
+</main>
+</body>
+</html>

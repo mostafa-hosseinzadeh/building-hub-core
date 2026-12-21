@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Entry — BuildingHub (prototype)">سند — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="m2.css">
+<script src="m2.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="entry.html" data-role="manager" data-menu="journal.html">
+<div class="proto-bar" data-states="posted reverse reversed reversal record closing reader" data-label-posted="سند اصلاحی" data-label-reverse="برگشت زدن" data-label-reversed="برگشت‌خورده" data-label-reversal="سند برگشتی" data-label-record="سند یک شارژ" data-label-closing="سند بستن سال" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0007 FR-3، FR-9، AC-2. سطرها زیر صندوقشان آمده‌اند، چون هر صندوق جدا تراز می‌شود. دکمهٔ برگشت فقط در سند اصلاحی هست: سند شارژ، پرداخت و هزینه از صفحهٔ خودش برمی‌گردد تا رکورد و دفتر یکی بمانند (پرسش 2). سند برگشتی و سند برگشت‌خورده دوباره برگشت نمی‌خورند.</div>
+<p class="back"><a href="journal.html" data-en="← Journal">→ دفتر روزنامه</a></p>
+
+<section data-state="posted reverse reader">
+<div class="message success" role="status" data-state="posted" data-en="Entry 214 was posted.">سند 214 ثبت شد.</div>
+<h1><span data-en="Entry 214">سند 214</span> <span class="badge" data-en="Adjusting">اصلاحی</span></h1>
+<div class="card">
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/30</dd><dt data-en="Fiscal year">سال مالی</dt><dd>1405</dd><dt data-en="Reason">دلیل</dt><dd><span data-en="The Aban cleaning invoice was recorded as minor repairs by mistake.">فاکتور نظافت آبان به‌اشتباه در تعمیرهای جزئی ثبت شده بود.</span></dd><dt data-en="Posted by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · <span data-en="1405/09/30, 10:42">1405/09/30، 10:42</span></dd></dl>
+<div class="fund-head"><h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>5200 <span data-en="Cleaning">نظافت</span></td><td class="num">1,200,000</td><td class="num"></td></tr><tr><td>5400 <span data-en="Minor repairs">تعمیرهای جزئی</span></td><td class="num"></td><td class="num">1,200,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">1,200,000</td><td class="num">1,200,000</td></tr></tbody>
+</table>
+</div>
+<div data-state="posted reverse"><p class="small muted" data-en="A posted entry never changes. If it is wrong, reverse it and post a correct one.">سند ثبت‌شده هرگز عوض نمی‌شود. اگر نادرست است، برگشتش بزنید و سند درست را ثبت کنید.</p>
+<button type="button" data-go="reverse" data-en="Reverse entry">برگشت زدن سند</button></div>
+</section>
+
+<section data-state="reversed">
+<h1><span data-en="Entry 205">سند 205</span> <span class="badge" data-en="Adjusting">اصلاحی</span> <span class="badge off" data-en="Reversed">برگشت خورده</span></h1>
+<div class="message warning"><span data-en="This entry was reversed on 1405/09/15 by">این سند در 1405/09/15 برگشت خورد با</span> <a href="#" data-go="reversal" data-en="entry 209">سند 209</a>. <span data-en="Reason: the amount was wrong.">دلیل: مبلغ نادرست بود.</span></div>
+<div class="card">
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/10</dd><dt data-en="Fiscal year">سال مالی</dt><dd>1405</dd><dt data-en="Reason">دلیل</dt><dd><span data-en="Elevator service">سرویس آسانسور</span></dd><dt data-en="Posted by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · <span data-en="1405/09/10, 18:05">1405/09/10، 18:05</span></dd></dl>
+<div class="fund-head"><h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>5300 <span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num">6,500,000</td><td class="num"></td></tr><tr><td>1100 <span data-en="Bank account">حساب بانکی</span></td><td class="num"></td><td class="num">6,500,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">6,500,000</td><td class="num">6,500,000</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section data-state="reversal">
+<h1><span data-en="Entry 209">سند 209</span> <span class="badge" data-en="Reversal">برگشتی</span></h1>
+<div class="message info"><span data-en="This entry reverses">این سند برگشتِ</span> <a href="#" data-go="reversed" data-en="entry 205">سند 205</a> <span data-en="of 1405/09/10.">در 1405/09/10 است.</span></div>
+<div class="card">
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/15</dd><dt data-en="Fiscal year">سال مالی</dt><dd>1405</dd><dt data-en="Reason">دلیل</dt><dd><span data-en="The amount was wrong.">مبلغ نادرست بود.</span></dd><dt data-en="Posted by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · <span data-en="1405/09/15, 09:20">1405/09/15، 09:20</span></dd></dl>
+<div class="fund-head"><h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>1100 <span data-en="Bank account">حساب بانکی</span></td><td class="num">6,500,000</td><td class="num"></td></tr><tr><td>5300 <span data-en="Elevator maintenance">نگه‌داری آسانسور</span></td><td class="num"></td><td class="num">6,500,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">6,500,000</td><td class="num">6,500,000</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section data-state="record">
+<h1><span data-en="Entry 201">سند 201</span> <span class="badge" data-en="Charge">شارژ</span></h1>
+<div class="card">
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/01</dd><dt data-en="Fiscal year">سال مالی</dt><dd>1405</dd><dt data-en="Description">شرح</dt><dd><span data-en="Charges of Azar, 24 apartments">شارژ آذر، 24 واحد</span></dd><dt data-en="Comes from">از</dt><dd><a href="#" data-en="Charge batch of Azar 1405">شارژ آذر 1405</a></dd><dt data-en="Posted by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · <span data-en="1405/09/01, 08:15">1405/09/01، 08:15</span></dd></dl>
+<div class="fund-head"><h2 data-en="Resident operating fund">صندوق جاری ساکنان</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>1200 <span data-en="Receivables from residents">بدهی ساکنان</span><details><summary class="small" data-en="By apartment (24)">به تفکیک واحد (24)</summary><ul class="small"><li><span data-en="Apartment 1: 1,200,000 IRR">واحد 1: 1,200,000 ریال</span></li><li><span data-en="Apartment 2: 1,200,000 IRR">واحد 2: 1,200,000 ریال</span></li><li><span data-en="Apartment 3: 1,200,000 IRR">واحد 3: 1,200,000 ریال</span></li><li data-en="and 21 more apartments">و 21 واحد دیگر</li></ul></details></td><td class="num">28,800,000</td><td class="num"></td></tr><tr><td>4100 <span data-en="Fixed monthly charges">شارژ ماهانهٔ ثابت</span></td><td class="num"></td><td class="num">28,800,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">28,800,000</td><td class="num">28,800,000</td></tr></tbody>
+</table>
+<div class="fund-head"><h2 data-en="Reserve fund">صندوق ذخیره</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>1200 <span data-en="Receivables from residents">بدهی ساکنان</span><details><summary class="small" data-en="By apartment (24)">به تفکیک واحد (24)</summary><ul class="small"><li><span data-en="Apartment 1: 100,000 IRR">واحد 1: 100,000 ریال</span></li><li><span data-en="Apartment 2: 100,000 IRR">واحد 2: 100,000 ریال</span></li><li><span data-en="Apartment 3: 100,000 IRR">واحد 3: 100,000 ریال</span></li><li data-en="and 21 more apartments">و 21 واحد دیگر</li></ul></details></td><td class="num">2,400,000</td><td class="num"></td></tr><tr><td>4400 <span data-en="Reserve contributions">واریز به صندوق ذخیره</span></td><td class="num"></td><td class="num">2,400,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">2,400,000</td><td class="num">2,400,000</td></tr></tbody>
+</table>
+</div>
+<p class="small muted"><span data-en="This entry belongs to a charge batch. To undo it, reverse the batch on its own page, so the apartments' debts are corrected with it:">این سند مال یک شارژ است. برای برگرداندنش، خود شارژ را در صفحه‌اش برگشت بزنید تا بدهی واحدها هم درست شود:</span> <a href="#" data-en="Charge batch of Azar 1405">شارژ آذر 1405</a></p>
+</section>
+
+<section data-state="closing">
+<h1><span data-en="Entry 274">سند 274</span> <span class="badge" data-en="Year close">بستن سال</span></h1>
+<div class="card">
+<dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1404/12/29</dd><dt data-en="Fiscal year">سال مالی</dt><dd>1404</dd><dt data-en="Description">شرح</dt><dd><span data-en="Close of fiscal year 1404, reserve fund">بستن سال مالی 1404، صندوق ذخیره</span></dd><dt data-en="Posted by">ثبت‌کننده</dt><dd><span data-en="Maryam Sample">مریم نمونه</span> · <span data-en="1405/09/30, 11:05">1405/09/30، 11:05</span></dd></dl>
+<div class="fund-head"><h2 data-en="Reserve fund">صندوق ذخیره</h2></div>
+<table class="responsive lines">
+<thead><tr><th scope="col" data-en="Account">حساب</th><th scope="col" class="num" data-en="Debit (IRR)">بدهکار (ریال)</th><th scope="col" class="num" data-en="Credit (IRR)">بستانکار (ریال)</th></tr></thead>
+<tbody><tr><td>4400 <span data-en="Reserve contributions">واریز به صندوق ذخیره</span></td><td class="num">25,200,000</td><td class="num"></td></tr><tr><td>6200 <span data-en="Major repairs">تعمیرهای اساسی</span></td><td class="num"></td><td class="num">12,000,000</td></tr><tr><td>3300 <span data-en="Reserve fund balance">ماندهٔ صندوق ذخیره</span></td><td class="num"></td><td class="num">13,200,000</td></tr><tr class="total"><td data-en="Total">جمع</td><td class="num">25,200,000</td><td class="num">25,200,000</td></tr></tbody>
+</table>
+</div>
+<p class="small muted"><span data-en="Closing the year wrote this entry; reopening the year reverses it.">این سند را بستن سال نوشته است؛ بازگشودن سال آن را برمی‌گرداند.</span> <a href="fiscal-years.html" data-en="Fiscal years">سال‌های مالی</a></p>
+</section>
+
+<div class="dialog-backdrop" data-state="reverse">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rv-t">
+    <h2 id="rv-t" style="margin-block-start: 0" data-en="Reverse entry 214">برگشت زدن سند 214</h2>
+<p data-en="A new entry with debits and credits swapped is posted. Both entries stay in the journal and link to each other. This cannot be undone.">سندی تازه با جای بدهکار و بستانکارِ وارونه ثبت می‌شود. هر دو سند در دفتر می‌مانند و به هم پیوند دارند. این کار بازگشت ندارد.</p><div class="field"><label for="rv-date" data-en="Reversal date">تاریخ برگشت</label><input id="rv-date" aria-describedby="rv-date-hint" value="1405/09/30"><div class="hint" id="rv-date-hint" data-en="On or after the entry's date, in an open fiscal year.">از تاریخ سند به بعد، در یک سال مالی باز.</div></div><div class="field"><label for="rv-reason" data-en="Reason (required)">دلیل (لازم)</label><textarea id="rv-reason" rows="2" required></textarea></div>    <div class="actions"><button type="button" data-go="posted" data-en="Cancel">انصراف</button><button class="primary danger" type="button" data-go="reversal" data-en="Reverse">برگشت زدن</button></div>
+  </div>
+</div>
+</main>
+</body>
+</html>
