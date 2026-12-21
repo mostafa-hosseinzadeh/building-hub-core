@@ -113,6 +113,14 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
+    public DbSet<Domain.Rules.Decision> Decisions => Set<Domain.Rules.Decision>();
+
+    public DbSet<Domain.Rules.DecisionFile> DecisionFiles => Set<Domain.Rules.DecisionFile>();
+
+    public DbSet<Domain.Rules.Rule> Rules => Set<Domain.Rules.Rule>();
+
+    public DbSet<Domain.Rules.RuleVersion> RuleVersions => Set<Domain.Rules.RuleVersion>();
+
     public DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords => Set<Domain.Idempotency.IdempotencyRecord>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
@@ -315,6 +323,7 @@ public sealed class BuildingHubDbContext(
         builder.Entity<VacancyPeriod>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.VacancyPeriodNoOverlapTrigger));
         builder.Entity<RoleAssignment>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.RoleAssignmentNoOverlapTrigger));
         builder.Entity<FiscalYear>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.FiscalYearNoOverlapTrigger));
+        builder.Entity<Domain.Rules.RuleVersion>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.RuleVersionNoOverlapTrigger));
         builder.Entity<JournalEntry>().ToTable(t =>
         {
             t.HasTrigger(SqlServerSafetyNets.JournalEntryNoChangeTrigger);

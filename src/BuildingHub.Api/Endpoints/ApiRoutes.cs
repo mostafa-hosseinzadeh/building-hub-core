@@ -27,6 +27,7 @@ internal static class ApiRoutes
         building.MapBuildingSupportEndpoints();
         building.MapBuildingBillingEndpoints();
         building.MapLedgerEndpoints();
+        building.MapRuleEndpoints();
         building.MapBuildingFileEndpoints();
         return app;
     }

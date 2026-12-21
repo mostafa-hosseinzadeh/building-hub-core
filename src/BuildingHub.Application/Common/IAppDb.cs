@@ -114,6 +114,15 @@ public interface IAppDb
 
     DbSet<JournalLine> JournalLines { get; }
 
+    /// <summary>Decisions of the building meeting and the manager (R-0006); building-owned, like the rules.</summary>
+    DbSet<Domain.Rules.Decision> Decisions { get; }
+
+    DbSet<Domain.Rules.DecisionFile> DecisionFiles { get; }
+
+    DbSet<Domain.Rules.Rule> Rules { get; }
+
+    DbSet<Domain.Rules.RuleVersion> RuleVersions { get; }
+
     /// <summary>Finished financial POSTs by <c>Idempotency-Key</c>; building-owned.</summary>
     DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
 

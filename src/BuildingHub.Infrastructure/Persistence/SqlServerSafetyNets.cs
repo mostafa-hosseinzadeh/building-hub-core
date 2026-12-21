@@ -26,6 +26,7 @@ public static class SqlServerSafetyNets
     public const string VacancyPeriodNoOverlapTrigger = "TR_VacancyPeriod_NoOverlap";
     public const string RoleAssignmentNoOverlapTrigger = "TR_RoleAssignment_NoOverlap";
     public const string FiscalYearNoOverlapTrigger = "TR_FiscalYear_NoOverlap";
+    public const string RuleVersionNoOverlapTrigger = "TR_RuleVersion_NoOverlap";
     public const string JournalEntryNoChangeTrigger = "TR_JournalEntry_NoChange";
     public const string JournalEntryOpenYearTrigger = "TR_JournalEntry_OpenYear";
     public const string JournalLineNoChangeTrigger = "TR_JournalLine_NoChange";

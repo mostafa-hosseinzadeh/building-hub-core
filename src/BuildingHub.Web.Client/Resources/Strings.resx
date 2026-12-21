@@ -1016,4 +1016,8 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>Shown to managers on their subscription page. Leave both fields empty to show no account.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>The administrator has not set an account yet; ask them where to pay.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>The job is running now; try again when it ends.</value></data>
+  <data name="Error.rules.version_in_use" xml:space="preserve"><value>An issued charge follows this version, so it cannot be changed. Add a new version instead.</value></data>
+  <data name="Error.rules.decision_in_use" xml:space="preserve"><value>Issued charges follow this decision, so it no longer changes. You can still add files.</value></data>
+  <data name="Field.rules.start_too_early" xml:space="preserve"><value>The version must start after the one before it and after the charges that already follow that one.</value></data>
+  <data name="Field.rules.end_too_early" xml:space="preserve"><value>Issued charges follow this rule after that day.</value></data>
 </root>

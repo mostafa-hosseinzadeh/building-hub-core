@@ -229,6 +229,21 @@ public static class ErrorCodes
     /// <summary>The user has too many uploads that no record uses yet (409).</summary>
     public const string TooManyUnusedFiles = "files.too_many_unused";
 
+    // Rules and decisions (R-0006)
+
+    /// <summary>An issued charge follows the version, so it no longer changes (FR-5, AC-1; 409): add a new version.</summary>
+    public const string RuleVersionInUse = "rules.version_in_use";
+
+    /// <summary>An issued charge follows a rule version of the decision, which then only takes files (FR-1; 409).</summary>
+    public const string DecisionInUse = "rules.decision_in_use";
+
+    /// <summary>A version starts after the one before it and after the days of the charges that follow that one; a field
+    /// error.</summary>
+    public const string RuleStartTooEarly = "rules.start_too_early";
+
+    /// <summary>Issued charges follow the rule after the wanted last day; a field error.</summary>
+    public const string RuleEndTooEarly = "rules.end_too_early";
+
     // Idempotency of financial POSTs (ADR 0010)
 
     /// <summary>The <c>Idempotency-Key</c> header is missing or not a UUID.</summary>
