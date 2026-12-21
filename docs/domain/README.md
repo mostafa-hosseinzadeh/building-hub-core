@@ -96,7 +96,7 @@ erDiagram
 
 ## Fixed chart of accounts (seeded with each building)
 
-Codes are stable; names are seeded in Persian and English from `src/BuildingHub.Domain/Ledger/ChartOfAccounts.csv` and `Funds.csv`, which hold the same rows as these tables. The groups are the account types; the building's manager may add accounts under any group (R-0007 FR-1).
+Codes are stable; names are seeded in Persian and English from `src/BuildingHub.Domain/Ledger/ChartOfAccounts.csv` and `Funds.csv`, which hold the same rows as these tables. The groups are the account types; the building's manager may add accounts under any group but the fund balances, which belong to the four funds (R-0007 FR-1).
 
 | Code | Account | Persian name | Type | Posted by the system |
 | --- | --- | --- | --- | --- |
@@ -154,6 +154,10 @@ A building starts with the fiscal year of its go-live date. The next years open 
 - backward, to the year of the go-live date, when the manager moves that date earlier before the building is live.
 
 A date outside these years is refused with `ledger.no_fiscal_year`, a date in a closed year with `ledger.period_closed`. Years before the go-live date come with the historical import (M6).
+
+**Start day.** The building keeps the start day of the years that are not open yet (R-0007 FR-5). When it differs from the day after the last open year, the next period is the gap-filler: from that day to the eve of the first new start, shorter than a year. The change can be cancelled until then; earlier years keep their own start.
+
+**Closing** (FR-7). Years close in order, after their last day. Each fund with income or expenses gets one entry on that day, which brings those accounts to zero and moves the difference to the fund's balance account (3100 to 3400). Reopening goes backwards from the last closed year and reverses the entries on the same day; closing again posts new ones. Both also use accounts that were deactivated since.
 
 ## Standard journal entries
 

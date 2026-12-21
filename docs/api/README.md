@@ -125,7 +125,27 @@ Building subscriptions (R-0026; step T.5). Amounts are whole rials. A price is p
 | `GET platform/billing/claims?state=&buildingId=` | administrator | Every building's claims, newest first; `state` is a state name or `open` |
 | `POST platform/billing/claims/{id}/accept`, `.../reject`, `.../request-information` | administrator | Accepts (optional `message`): the period starts on the later of the claim's day and the day after the current trial or period (FR-5, AC-3); rejects with the `message` as the reason; or asks for more, keeping the claim open. Each writes the message into the claim's ticket, resolves it (or passes the turn to the manager when asking), is audited in the building's chain and tells its managers; 409 `billing.claim_not_open` once decided |
 
-Managers are reminded 14, 7 and 1 days before the end of the trial or the last period, each once, through the platform bot and by email (FR-6); the `SubscriptionCheck` job runs every hour (see Jobs). It also starts the trial of a building that reached the free limit, as does adding or reactivating an apartment. Subscription money is the operator's: nothing here writes to the building's ledger (FR-9, AC-4). A claim needs no `Idempotency-Key` yet: the one-open-claim rule makes a repeat harmless until the idempotency store arrives with the financial POSTs of M4.
+Managers are reminded 14, 7 and 1 days before the end of the trial or the last period, each once, through the platform bot and by email (FR-6); the `SubscriptionCheck` job runs every hour (see Jobs). It also starts the trial of a building that reached the free limit, as does adding or reactivating an apartment. Subscription money is the operator's: nothing here writes to the building's ledger (FR-9, AC-4). A claim needs no `Idempotency-Key`: the one-open-claim rule makes a repeat harmless.
+
+## Ledger
+
+The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amounts are whole rials, dates Gregorian. "Readers" are the manager, the auditor, the administrator and past managers; a past manager gets only the entries dated within their terms, no account balances, and no trace of a reversal dated after the term (R-0004 AC-2). Owners and residents do not read the ledger.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET accounts?fiscalYearId=` | readers | The chart by code, inactive accounts included, with balances on each account's normal side, all funds together, at the end of the year or today. Income and expenses count from the start of the year, before its closing entries |
+| `POST accounts`, `accounts/{id}/rename`, `.../deactivate`, `.../activate` | manager | Adds an account (four digits starting with the group's digit; no fund balance accounts), renames any account, takes one out of use or back (FR-1). 409 `ledger.account_is_system` or `ledger.account_has_balance` (any fund, in an open year for income and expenses) |
+| `GET fiscal-years` | readers | The years, newest first, with `canClose` and `canReopen`, the start day, and a planned change of it with its gap-filler period. A period up to today that nothing was posted to has no `id` |
+| `POST fiscal-years/{id}/close` | manager, TOTP, key | Closes the oldest open year after it ended (FR-7): one entry per fund moves income and expenses to the fund's balance. 409 `ledger.year_not_ended`, `ledger.year_order`, `ledger.period_closed` |
+| `POST fiscal-years/{id}/reopen` | manager, TOTP, key | Reopens the last closed year with a reason and reverses its closing entries. 409 `ledger.year_not_closed`, `ledger.year_order` |
+| `POST fiscal-years/start`, `.../start/cancel` | manager | Changes the day later years start on (FR-5), or takes the change back before its gap-filler period starts. 409 `ledger.start_unchanged`, `ledger.no_planned_change` |
+| `GET entries?fiscalYearId=&kind=&fund=&account=&search=` | readers | The journal, last posted first; sorts by `number` or `date`. Fund and account are matched on the same line; `search` is an entry number or a part of the description |
+| `GET entries/{id}` | readers | An entry with its lines and the entries it is linked to |
+| `POST entries` | manager, key | An adjusting entry with a reason (FR-9). Receivables, advances, the payable to the manager and fund balances are refused by line (`ledger.account_not_allowed`), because their own forms keep them equal to the records behind them |
+| `POST entries/{id}/reverse` | manager, key | Reverses an adjusting entry once, with a reason and a date on or after the entry's (FR-3, AC-2). 409 `ledger.already_reversed`, `ledger.entry_not_reversible` for the other kinds, whose own forms take them back |
+| `GET trial-balance?from=&to=` | manager, auditor, administrator | Debits and credits per account and fund of any period (FR-6) |
+
+"TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
 
 ## Jobs
 
@@ -154,7 +174,7 @@ The `type` base URL is configurable. Codes are stable; the client shows localize
 
 ## Idempotency
 
-Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt). The server claims the key atomically in `System.IdempotencyRecord`, stores the final status and body, and replays it for 24 hours; the same key with a different body returns 422 `idempotency.key_reused` (REL-01 to REL-03).
+Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen.
 
 ## Lists
 

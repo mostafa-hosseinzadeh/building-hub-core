@@ -9,7 +9,7 @@ Shapes (TEST-02): backend **pyramid**, frontend **trophy**. Requirements: every 
 | `BuildingHub.Domain.Tests` | Unit (most tests) | xUnit | Allocation engine (including property tests over random inputs, written with plain xUnit theories and a seeded random generator), ledger posting rules, rule versions, calendar, money formatting |
 | `BuildingHub.Application.Tests` | Unit with fakes | xUnit | Use case flows, authorization decisions, error codes (added with the first use case) |
 | `BuildingHub.Infrastructure.Tests` | Unit, no Docker | xUnit | Statement rendering (golden images, PDF), bidi line layout, parsers |
-| `BuildingHub.Integration.Tests` | API + real PostgreSQL or SQL Server | xUnit, `WebApplicationFactory`, Testcontainers | Endpoints per role, transactions, triggers, idempotency, concurrency, migrations up and down, trial balance zero after each test |
+| `BuildingHub.Integration.Tests` | API + real PostgreSQL or SQL Server | xUnit, `WebApplicationFactory`, Testcontainers | Endpoints per role, transactions, triggers, idempotency, concurrency, migrations up and down, the ledger's nightly consistency checks after each test (R-0007 NFR-1) |
 | `BuildingHub.Architecture.Tests` | Rules | ArchUnitNET | Layer directions, endpoint metadata, route prefix, no `PersianCalendar`, no `DateTime.Now` |
 | `BuildingHub.Web.Client.Tests` | Component and integration (most frontend tests) | bUnit | Forms, validation, RTL layout classes, Jalali date picker, number input with Persian digits, screens with a fake API |
 | `BuildingHub.E2E.Tests` | End to end (few) | Playwright for .NET, Deque.AxeCore.Playwright | Main journeys in fa and en, axe checks per page, PNG and PDF statement smoke tests |
