@@ -69,7 +69,10 @@ internal static class FileEndpoints
 
         try
         {
-            var form = await request.ReadFormAsync(new FormOptions { MultipartBodyLengthLimit = MaxRequestSize, ValueCountLimit = 8 }, cancellationToken);
+            // Kept in memory, which the request limit bounds: nothing of an upload reaches a temporary folder, and an
+            // IOException below can only come from the request.
+            var options = new FormOptions { MultipartBodyLengthLimit = MaxRequestSize, MemoryBufferThreshold = (int)MaxRequestSize, ValueCountLimit = 8 };
+            var form = await request.ReadFormAsync(options, cancellationToken);
             if (form.Files.GetFile("file") is not { Length: > 0 } file)
             {
                 return new DomainError(TextRules.Required, "file");
@@ -89,9 +92,9 @@ internal static class FileEndpoints
         {
             return new DomainError(FileErrors.TooLarge);
         }
-        catch (InvalidDataException)
+        catch (Exception e) when (e is InvalidDataException or IOException)
         {
-            // Not a well-formed form, or one part over the limit.
+            // Not a well-formed form, one that ends early, or one part over the limit.
             return new DomainError(request.ContentLength > MaxRequestSize ? FileErrors.TooLarge : ErrorCodes.InvalidRequest);
         }
     }

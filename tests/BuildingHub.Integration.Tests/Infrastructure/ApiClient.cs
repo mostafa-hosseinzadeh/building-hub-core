@@ -46,12 +46,18 @@ public sealed class ApiClient(HttpClient http) : IDisposable
     /// <summary>Uploads <paramref name="content"/> as a form's <c>file</c>, as a browser does.</summary>
     public async Task<HttpResponseMessage> UploadAsync(byte[] content, string name, bool withAntiforgery = true)
     {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
+        return await UploadFormAsync(form, withAntiforgery);
+    }
+
+    /// <summary>Posts a form as it is, for one that is not well formed.</summary>
+    public async Task<HttpResponseMessage> UploadFormAsync(HttpContent form, bool withAntiforgery = true)
+    {
         if (_antiforgeryToken is null)
         {
             await GetSessionAsync();
         }
 
-        using var form = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
         using var request = new HttpRequestMessage(HttpMethod.Post, Prefix + "files") { Content = form };
         if (withAntiforgery)
         {

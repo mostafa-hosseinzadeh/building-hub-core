@@ -75,6 +75,20 @@ public sealed class FileTests(DatabaseFixture database) : IAsyncLifetime
             await ApiClient.AssertProblemAsync(empty, HttpStatusCode.BadRequest, "validation.invalid_request");
         }
 
+        // A form that ends early, as after a lost connection, and one without a boundary.
+        foreach (var (body, type) in new[]
+        {
+            ("--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.pdf\"\r\n\r\n%PDF-", "multipart/form-data; boundary=b"),
+            ("garbage", "multipart/form-data; boundary=b"),
+            ("garbage", "multipart/form-data"),
+        })
+        {
+            using var form = new StringContent(body);
+            form.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(type);
+            using var broken = await _manager.UploadFormAsync(form);
+            await ApiClient.AssertProblemAsync(broken, HttpStatusCode.BadRequest, "validation.invalid_request");
+        }
+
         using (var json = await _manager.PostAsync("files", new { file = "x" }))
         {
             await ApiClient.AssertProblemAsync(json, HttpStatusCode.UnsupportedMediaType, "http.unsupported_media_type");
