@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Building settings — BuildingHub (prototype)">تنظیمات ساختمان — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="settings.html" data-role="manager">
+<div class="proto-bar" data-states="settings divide divided" data-label-settings="تنظیمات" data-label-divide="تقسیم به بلوک‌ها" data-label-divided="تقسیم شد"></div>
+<main>
+<div class="proto-note">R-0028 FR-2، AC-1؛ R-0012 FR-5؛ R-0008 (فرض سررسید). فقط بخش‌های تازهٔ این صفحه نشان داده شده‌اند. ساختمانِ یک‌بلوکی هیچ‌جای دیگر واژهٔ بلوک را نمی‌بیند؛ این یک خط تنها راه افزودن بلوک دوم است (پرسش 1). برای دیدن نتیجه «چند بلوک» را در نوار زرد بزنید.</div>
+<h1 data-en="Building settings">تنظیمات ساختمان</h1>
+<div data-state="divided"><div class="message success" role="status"><span data-en="The building now has two blocks. Records made before today stay records of the whole building.">ساختمان اکنون دو بلوک دارد. رکوردهای پیش از امروز رکورد کل ساختمان می‌مانند.</span> <a href="blocks.html?blocks=many" data-en="Blocks">بلوک‌ها</a></div>
+</div>
+<div class="card"><h2 style="margin-block-start: 0" data-en="Charges and spending">شارژ و هزینه</h2>
+<div class="field" style="max-inline-size: 18rem"><label for="f1" data-en="Days to pay a charge">مهلت پرداخت شارژ (روز)</label><input id="f1" class="ltr" value="10" aria-describedby="f1h" inputmode="numeric"><div class="hint" id="f1h" data-en="A charge is due this many days after it is issued; you can change the date when issuing.">سررسید هر شارژ این تعداد روز پس از صدور است و هنگام صدور عوض می‌شود.</div>
+</div>
+<label class="checkbox"><input type="checkbox" checked> <span data-en="Warn when an expense has no attachment">اگر هزینه‌ای پیوست ندارد هشدار بده</span></label><div class="actions"><button type="button" class="primary" data-en="Save">ذخیره</button></div>
+</div>
+<div data-blocks="one"><div class="card"><h2 style="margin-block-start: 0" data-en="Blocks">بلوک‌ها</h2>
+<p data-en="If the building has several blocks and some costs belong to one of them only, divide it. The bank account and the funds stay shared.">اگر ساختمان چند بلوک دارد و بعضی هزینه‌ها فقط مال یکی از آن‌هاست، آن را تقسیم کنید. حساب بانکی و صندوق‌ها مشترک می‌مانند.</p>
+<button type="button" data-go="divide" data-en="Divide into blocks">تقسیم به بلوک‌ها</button></div>
+</div>
+<div data-blocks="many"><div class="card"><h2 style="margin-block-start: 0" data-en="Blocks">بلوک‌ها</h2>
+<p data-en="The building has 2 blocks.">ساختمان 2 بلوک دارد.</p>
+<a href="blocks.html" data-en="Manage blocks">مدیریت بلوک‌ها</a></div>
+</div>
+<div data-blocks="one"><div class="dialog-backdrop" data-state="divide"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d4"><h2 id="d4" style="margin-block-start: 0" data-en="Divide into blocks">تقسیم به بلوک‌ها</h2>
+<div class="row"><div class="field"><label for="f2" data-en="Name of the first block">نام بلوک نخست</label><input id="f2" value="الف" data-en-value="A"></div>
+<div class="field"><label for="f3" data-en="Name of the second block">نام بلوک دوم</label><input id="f3" value="ب" data-en-value="B"></div>
+</div>
+<fieldset><legend data-en="Which apartments are in the second block?">کدام واحدها در بلوک دوم‌اند؟</legend><div class="checks"><label class="checkbox"><input type="checkbox"> <span data-en="Apartment 1">واحد 1</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Apartment 2">واحد 2</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Apartment 3">واحد 3</span></label><label class="checkbox"><input type="checkbox" checked> <span data-en="Apartment 4">واحد 4</span></label><label class="checkbox"><input type="checkbox" checked> <span data-en="Apartment 5">واحد 5</span></label><label class="checkbox"><input type="checkbox" checked> <span data-en="Apartment 6">واحد 6</span></label></div>
+</fieldset><p class="muted small" data-en="The others stay in the first block. Apartment numbers do not change, and you can move an apartment later. The block’s name appears with the number, such as “A-1”.">بقیه در بلوک نخست می‌مانند. شمارهٔ واحدها عوض نمی‌شود و هر واحد را بعداً هم می‌توانید جابه‌جا کنید. نام بلوک کنار شماره می‌آید، مانند «الف-1».</p>
+<div class="actions"><button type="button" data-go="settings" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="divided" data-en="Divide">تقسیم</button></div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>

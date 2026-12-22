@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Expenses — BuildingHub (prototype)">هزینه‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="expenses.html" data-role="manager">
+<div class="proto-bar" data-states="list empty new filled no-attachment block-short fund-short personal no-details saved detail personal-detail reverse reversed loading error reader" data-label-list="فهرست" data-label-empty="خالی" data-label-new="هزینهٔ تازه" data-label-filled="پر شده" data-label-no-attachment="بی پیوست" data-label-block-short="کسری بلوک" data-label-fund-short="کسری صندوق" data-label-personal="پرداخت مدیر" data-label-no-details="رد: بی مشخصات مدیر" data-label-saved="ثبت شد" data-label-detail="یک هزینه" data-label-personal-detail="هزینهٔ شخصی مدیر" data-label-reverse="برگشت زدن" data-label-reversed="برگشت‌خورده" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0012 FR-1، FR-2، FR-5، AC-1؛ R-0027 FR-5، FR-6، AC-4، AC-5؛ R-0028 FR-6، FR-7، AC-4. نوع هزینه (جاری یا سرمایه‌ای) از دسته می‌آید و پرسیده نمی‌شود (پرسش 5). کسری بلوک یا صندوق هشدار است، نه رد؛ هشدار کسری صندوق پیشنهاد تازه است (پرسش 6). هزینه ویرایش نمی‌شود؛ برگشت می‌خورد و دوباره ثبت می‌شود. هزینه از پیامک بانک در M5.</div>
+<div data-state="list empty loading error reader"><div class="toolbar"><h1 class="grow" data-en="Expenses">هزینه‌ها</h1>
+<span data-state="list empty"><button type="button" class="primary" data-go="new" data-en="New expense">هزینهٔ تازه</button></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong data-en="No expenses yet.">هنوز هزینه‌ای ثبت نشده است.</strong></p>
+<p class="muted small" data-en="Record everything the building spends here, even if you paid it yourself.">هر پولی که ساختمان خرج می‌کند اینجا ثبت می‌شود، حتی اگر خودتان پرداخته باشید.</p>
+</div>
+</div>
+<div data-state="list reader"><div class="toolbar"><div><div ><label for="f121" data-en="From">از</label><input id="f121" value="1405/09/01"></div>
+</div>
+<div><div ><label for="f122" data-en="To">تا</label><input id="f122" value="1405/09/30"></div>
+</div>
+<div><div ><label for="f123" data-en="Category">دسته</label><select id="f123"><option selected data-en="All">همه</option><option data-en="Water">آب</option><option data-en="Gas">گاز</option><option data-en="Electricity">برق</option><option data-en="Cleaning">نظافت</option><option data-en="Elevator maintenance">نگه‌داری آسانسور</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option data-en="Caretaker and staff">سرایدار و کارکنان</option><option data-en="Other operational">هزینه‌های جاری دیگر</option><option data-en="Bank fees">کارمزد بانکی</option><option data-en="Building improvements">بهسازی ساختمان</option><option data-en="Major repairs">تعمیرهای اساسی</option><option data-en="Equipment">تجهیزات</option></select></div>
+</div>
+<div><div ><label for="f124" data-en="Fund">صندوق</label><select id="f124"><option selected data-en="All">همه</option><option data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Reserve">صندوق ذخیره</option></select></div>
+</div>
+<div><div data-blocks="many"><div ><label for="f125" data-en="Block">بلوک</label><select id="f125"><option selected data-en="All">همه</option><option data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+</div>
+</div>
+<div><div ><label for="f126" data-en="Show">نمایش</label><select id="f126"><option selected data-en="All">همه</option><option data-en="Without attachment">بی پیوست</option><option data-en="Paid by the manager">پرداخت مدیر</option></select></div>
+</div>
+</div>
+<table class="responsive"><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Description">شرح</th><th scope="col" data-en="Category">دسته</th><th scope="col" data-blocks="many" data-en="For">برای</th><th scope="col" data-en="Payee">گیرنده</th><th scope="col" data-en="Paid from">پرداخت از</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td>1405/09/28</td><td><a href="#" data-go="detail" data-en="Water bill, Azar">قبض آب، آذر</a></td><td data-en="Water">آب</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Sample Water Co.">شرکت آب نمونه</td><td data-en="Bank">بانک</td><td class="num">7,400,000</td></tr>
+<tr><td>1405/09/27</td><td><a href="#" data-go="detail" data-en="Gas bill, Azar">قبض گاز، آذر</a></td><td data-en="Gas">گاز</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Sample Gas Co.">شرکت گاز نمونه</td><td data-en="Bank">بانک</td><td class="num">18,500,000</td></tr>
+<tr><td>1405/09/25</td><td><a href="#" data-go="detail" data-en="Elevator service, Azar">سرویس آسانسور، آذر</a></td><td data-en="Elevator maintenance">نگه‌داری آسانسور</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Sample Elevator Co.">شرکت آسانسور نمونه</td><td data-en="Bank">بانک</td><td class="num">6,000,000</td></tr>
+<tr><td>1405/09/20</td><td><a href="#" data-go="personal-detail" data-en="Garage pipe repair">ترمیم لولهٔ پارکینگ</a> <span class="badge" data-en="No attachment">بی پیوست</span></td><td data-en="Minor repairs">تعمیرهای جزئی</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Plumber">لوله‌کش</td><td data-en="Manager">مدیر</td><td class="num">2,000,000</td></tr>
+<tr><td>1405/09/15</td><td><a href="#" data-go="detail" data-en="Stair cleaning, Azar">نظافت راه‌پله، آذر</a></td><td data-en="Cleaning">نظافت</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Karim Azmayeshi">کریم آزمایشی</td><td data-en="Cash">نقد</td><td class="num">4,500,000</td></tr>
+<tr><td>1405/09/10</td><td><a href="#" data-go="detail" data-en="Corridor lamps">لامپ راهرو</a></td><td data-en="Minor repairs">تعمیرهای جزئی</td><td data-blocks="many" data-en="Block B">بلوک ب</td><td data-en="Sample Store">فروشگاه نمونه</td><td data-en="Cash">نقد</td><td class="num">1,350,000</td></tr>
+<tr><td>1405/09/08</td><td><a href="#" data-go="reversed" data-en="Corridor lamps">لامپ راهرو</a> <span class="badge off" data-en="Reversed">برگشت خورده</span></td><td data-en="Minor repairs">تعمیرهای جزئی</td><td data-blocks="many" data-en="Block B">بلوک ب</td><td data-en="Sample Store">فروشگاه نمونه</td><td data-en="Cash">نقد</td><td class="num">1,530,000</td></tr>
+<tr class="total"><td data-en="Total, without reversed ones">جمع، بی برگشت‌خورده‌ها</td><td></td><td></td><td data-blocks="many"></td><td></td><td></td><td class="num">39,750,000</td></tr>
+</tbody></table>
+</div>
+</div>
+<div data-state="new filled no-attachment block-short fund-short personal no-details"><p class="back"><a href="#" data-go="list" data-en="← Expenses">→ هزینه‌ها</a></p>
+<h1 data-en="New expense">هزینهٔ تازه</h1>
+<div class="message error" role="alert" data-state="no-details"><p style="margin: 0 0 0.5rem" data-en="The expense was not recorded: you paid it yourself, and your own payment details are not recorded in this building yet.">هزینه ثبت نشد: خودتان آن را پرداخته‌اید و هنوز مشخصات پرداخت شما در این ساختمان ثبت نشده است.</p>
+<a href="manager-account.html?state=own-details" data-en="Record my details">ثبت مشخصات من</a></div>
+<div class="card"><div class="row"><div class="field"><label for="f96" data-en="Date">تاریخ</label><input id="f96" value="1405/10/01"></div>
+<div class="field" data-state="new"><label for="f97" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f97" class="ltr" value="" inputmode="numeric"></div>
+<div class="field" data-state="filled no-attachment block-short"><label for="f98" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f98" class="ltr" value="12,000,000" inputmode="numeric"></div>
+<div class="field" data-state="fund-short"><label for="f99" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f99" class="ltr" value="162,000,000" inputmode="numeric"></div>
+<div class="field" data-state="personal no-details"><label for="f100" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f100" class="ltr" value="2,000,000" inputmode="numeric"></div>
+</div>
+<div class="row"><div class="field" data-state="new"><label for="f101" data-en="Category">دسته</label><select id="f101"><option selected data-en="Choose one">انتخاب کنید</option><option data-en="Water">آب</option><option data-en="Cleaning">نظافت</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option data-en="Major repairs">تعمیرهای اساسی</option><option data-en="Equipment">تجهیزات</option></select></div>
+<div class="field" data-state="filled no-attachment block-short fund-short"><label for="f102" data-en="Category">دسته</label><select id="f102" aria-describedby="f102h"><option data-en="Water">آب</option><option data-en="Cleaning">نظافت</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option selected data-en="Major repairs">تعمیرهای اساسی</option><option data-en="Equipment">تجهیزات</option></select><div class="hint" id="f102h" data-en="Capital; reported apart from operational costs.">سرمایه‌ای؛ جدا از هزینه‌های جاری گزارش می‌شود.</div>
+</div>
+<div class="field" data-state="personal no-details"><label for="f103" data-en="Category">دسته</label><select id="f103" aria-describedby="f103h"><option data-en="Water">آب</option><option selected data-en="Minor repairs">تعمیرهای جزئی</option></select><div class="hint" id="f103h" data-en="Operational">جاری</div>
+</div>
+<div class="field" data-state="filled no-attachment block-short"><label for="f104" data-en="From fund">از صندوق</label><select id="f104" aria-describedby="f104h"><option selected data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Reserve">صندوق ذخیره</option></select><div class="hint" id="f104h" data-en="Suggested by the category; you can change it.">پیشنهاد دسته است و عوض می‌شود.</div>
+</div>
+<div class="field" data-state="fund-short"><label for="f105" data-en="From fund">از صندوق</label><select id="f105"><option data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option><option selected data-en="Reserve">صندوق ذخیره</option></select></div>
+<div class="field" data-state="new personal no-details"><label for="f106" data-en="From fund">از صندوق</label><select id="f106" aria-describedby="f106h"><option data-en="Owner">صندوق مالکان</option><option selected data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Reserve">صندوق ذخیره</option></select><div class="hint" id="f106h" data-en="Suggested by the category; you can change it.">پیشنهاد دسته است و عوض می‌شود.</div>
+</div>
+</div>
+<div data-state="new personal no-details"><div class="field" data-blocks="many"><label for="f107" data-en="For">برای</label><select id="f107" aria-describedby="f107h"><option selected data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select><div class="hint" id="f107h" data-en="The whole building, or one block only.">کل ساختمان، یا فقط یک بلوک.</div>
+</div>
+</div>
+<div data-state="filled no-attachment block-short fund-short"><div class="field" data-blocks="many"><label for="f108" data-en="For">برای</label><select id="f108"><option data-en="Whole building">کل ساختمان</option><option selected data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+</div>
+<div class="field" data-state="new"><label for="f109" data-en="Description">شرح</label><input id="f109" value=""></div>
+<div class="field" data-state="filled no-attachment block-short fund-short"><label for="f110" data-en="Description">شرح</label><input id="f110" value="عایق‌کاری بام" data-en-value="Roof insulation"></div>
+<div class="field" data-state="personal no-details"><label for="f111" data-en="Description">شرح</label><input id="f111" value="ترمیم لولهٔ پارکینگ" data-en-value="Garage pipe repair"></div>
+<fieldset data-state="new filled no-attachment block-short fund-short"><legend data-en="Paid from">پرداخت از</legend><div class="choices"><label><input type="radio" name="r112" checked> <span data-en="Bank">بانک</span></label><label><input type="radio" name="r112"> <span data-en="Cash box">صندوق نقدی</span></label><label><input type="radio" name="r112"> <span data-en="Manager’s own pocket">جیب مدیر</span></label></div>
+</fieldset><div data-state="personal no-details"><fieldset><legend data-en="Paid from">پرداخت از</legend><div class="choices"><label><input type="radio" name="r113"> <span data-en="Bank">بانک</span></label><label><input type="radio" name="r113"> <span data-en="Cash box">صندوق نقدی</span></label><label><input type="radio" name="r113" checked> <span data-en="Manager’s own pocket">جیب مدیر</span></label></div>
+</fieldset>
+<p class="muted small" data-en="It is added to what the resident operating fund owes you; the bank does not change.">به طلب شما از صندوق جاری ساکنان افزوده می‌شود؛ بانک عوض نمی‌شود.</p>
+</div>
+<div data-state="new"><fieldset><legend data-en="Payee">گیرنده</legend><div class="choices"><label><input type="radio" name="r114" checked> <span data-en="A provider">از طرف‌های پرداخت</span></label><label><input type="radio" name="r114"> <span data-en="One-off">یک‌باره</span></label></div>
+</fieldset>
+<div class="row"><div class="field"><label for="f115" data-en="Provider">طرف پرداخت</label><select id="f115"><option selected data-en="Choose one">انتخاب کنید</option><option data-en="Sample Elevator Co.">شرکت آسانسور نمونه</option><option data-en="Karim Azmayeshi">کریم آزمایشی</option></select></div>
+</div>
+</div>
+<div data-state="filled no-attachment block-short fund-short"><fieldset><legend data-en="Payee">گیرنده</legend><div class="choices"><label><input type="radio" name="r116" checked> <span data-en="A provider">از طرف‌های پرداخت</span></label><label><input type="radio" name="r116"> <span data-en="One-off">یک‌باره</span></label></div>
+</fieldset>
+<div class="row"><div class="field"><label for="f117" data-en="Provider">طرف پرداخت</label><select id="f117"><option selected data-en="Karim Azmayeshi">کریم آزمایشی</option></select></div>
+<div class="field"><label for="f118" data-en="Paid to">پرداخت به</label><select id="f118" aria-describedby="f118h" class="ltr"><option>IBAN IR48 0990 0000 0000 0100 2004 02</option></select><div class="hint" id="f118h" data-en="This number stays on the expense even if it changes later.">همین شماره در هزینه می‌ماند، حتی اگر بعداً عوض شود.</div>
+</div>
+</div>
+</div>
+<div data-state="personal no-details"><fieldset><legend data-en="Payee">گیرنده</legend><div class="choices"><label><input type="radio" name="r119"> <span data-en="A provider">از طرف‌های پرداخت</span></label><label><input type="radio" name="r119" checked> <span data-en="One-off">یک‌باره</span></label></div>
+</fieldset>
+<div class="field"><label for="f120" data-en="Payee’s name">نام گیرنده</label><input id="f120" value="لوله‌کش" data-en-value="Plumber"></div>
+</div>
+<div class="field"><span style="font-weight: 600" data-en="Attachments">پیوست‌ها</span><div data-state="filled block-short fund-short"><ul class="files"><li><span class="ltr">invoice-1405-10.pdf</span> <span class="muted small">184 KB</span> <button type="button" data-go="no-attachment" data-en="Remove">برداشتن</button></li>
+</ul>
+</div>
+<div style="margin-block-start: 0.35rem"><button type="button" data-en="Add file">افزودن پرونده</button> <span class="hint" data-en="A picture or PDF, up to 512 KB each">عکس یا PDF، هر کدام تا 512 کیلوبایت</span></div>
+</div>
+<div class="message warning" role="alert" data-state="no-attachment personal no-details"><span data-en="This expense has no attachment. You can save it and add one later.">این هزینه پیوست ندارد. می‌توانید ذخیره کنید و بعداً بیفزایید.</span> <a href="settings.html" data-en="Turn this warning off in the settings">خاموش کردن این هشدار در تنظیمات</a></div>
+<div data-blocks="many"><div class="message warning" role="alert" data-state="block-short" data-en="Block A has 10,000,000 IRR in the owner fund; this expense leaves it 2,000,000 IRR short, paid from the shared money. You can still save it.">بلوک الف در صندوق مالکان 10,000,000 ریال دارد؛ با این هزینه 2,000,000 ریال کم می‌آورد و از پول مشترک پرداخت می‌شود. می‌توانید ذخیره کنید.</div>
+</div>
+<div data-blocks="one"><div data-state="block-short"><div class="proto-note">این هشدار فقط در ساختمان چندبلوکی هست؛ «چند بلوک» را در نوار زرد بزنید.</div>
+</div>
+</div>
+<div class="message warning" role="alert" data-state="fund-short" data-en="The reserve fund has 150,000,000 IRR; this expense leaves it 12,000,000 IRR short, paid from the other funds’ money. You can still save it.">صندوق ذخیره 150,000,000 ریال دارد؛ با این هزینه 12,000,000 ریال کم می‌آورد و از پول صندوق‌های دیگر پرداخت می‌شود. می‌توانید ذخیره کنید.</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><span data-state="new filled no-attachment block-short fund-short"><button type="button" class="primary" data-go="saved" data-en="Record expense">ثبت هزینه</button></span><span data-state="personal no-details"><button type="button" class="primary" data-go="no-details" data-en="Record expense">ثبت هزینه</button></span></div>
+</div>
+</div>
+<div data-state="saved"><p class="back"><a href="#" data-go="list" data-en="← Expenses">→ هزینه‌ها</a></p>
+<h1><span data-en="Roof insulation">عایق‌کاری بام</span> </h1>
+<div class="message success" role="status" data-en="The expense was recorded.">هزینه ثبت شد.</div>
+<p><a href="charge.html?state=line-own" data-en="Charge this expense to the apartments">شارژ کردن این هزینه به واحدها</a></p>
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/10/01</dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="12,000,000 IRR">12,000,000 ریال</span></dd><dt data-en="Category">دسته</dt><dd data-en="Major repairs">تعمیرهای اساسی</dd><dt data-en="Kind">نوع</dt><dd data-en="Capital">سرمایه‌ای</dd><dt data-en="Fund">صندوق</dt><dd data-en="Owner">صندوق مالکان</dd><dt data-blocks="many" data-en="For">برای</dt><dd data-blocks="many" data-en="Block A">بلوک الف</dd><dt data-en="Paid from">پرداخت از</dt><dd data-en="Bank">بانک</dd><dt data-en="Payee">گیرنده</dt><dd data-en="Karim Azmayeshi">کریم آزمایشی</dd><dt data-en="Paid to">پرداخت به</dt><dd><span class="iban">IR48 0990 0000 0000 0100 2004 02</span></dd><dt data-en="Attachments">پیوست‌ها</dt><dd><a href="#" class="ltr">invoice-1405-10.pdf</a></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html">232</a></dd></dl>
+</div>
+<div class="actions start" data-state="saved"><button type="button" data-en="Add file">افزودن پرونده</button>
+<button type="button" data-go="reverse" data-en="Reverse expense">برگشت زدن هزینه</button></div>
+</div>
+<div data-state="detail reverse reader"><p class="back"><a href="#" data-go="list" data-en="← Expenses">→ هزینه‌ها</a></p>
+<h1><span data-en="Elevator service, Azar">سرویس آسانسور، آذر</span> </h1>
+<p><span data-en="Charged to the apartments in">به واحدها شارژ شده در</span> <a href="charge.html?state=preview" data-en="Costs of Azar 1405">هزینه‌های آذر 1405</a></p>
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/25</dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="6,000,000 IRR">6,000,000 ریال</span></dd><dt data-en="Category">دسته</dt><dd data-en="Elevator maintenance">نگه‌داری آسانسور</dd><dt data-en="Kind">نوع</dt><dd data-en="Operational">جاری</dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd><dt data-blocks="many" data-en="For">برای</dt><dd data-blocks="many" data-en="Whole building">کل ساختمان</dd><dt data-en="Paid from">پرداخت از</dt><dd data-en="Bank">بانک</dd><dt data-en="Payee">گیرنده</dt><dd><a href="providers.html?state=company" data-en="Sample Elevator Co.">شرکت آسانسور نمونه</a></dd><dt data-en="Paid to">پرداخت به</dt><dd><span class="iban">IR59 0990 0000 0000 0100 2003 01</span> <span class="muted small" data-en="as it was that day">همان‌گونه که آن روز بود</span></dd><dt data-en="Attachments">پیوست‌ها</dt><dd><a href="#" class="ltr">invoice-1405-09.pdf</a></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html">221</a></dd></dl>
+</div>
+<div class="actions start" data-state="detail reverse"><button type="button" data-en="Add file">افزودن پرونده</button>
+<button type="button" data-go="reverse" data-en="Reverse expense">برگشت زدن هزینه</button></div>
+</div>
+<div data-state="personal-detail"><p class="back"><a href="#" data-go="list" data-en="← Expenses">→ هزینه‌ها</a></p>
+<h1><span data-en="Garage pipe repair">ترمیم لولهٔ پارکینگ</span> </h1>
+
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/20</dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="2,000,000 IRR">2,000,000 ریال</span></dd><dt data-en="Category">دسته</dt><dd data-en="Minor repairs">تعمیرهای جزئی</dd><dt data-en="Kind">نوع</dt><dd data-en="Operational">جاری</dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd><dt data-blocks="many" data-en="For">برای</dt><dd data-blocks="many" data-en="Whole building">کل ساختمان</dd><dt data-en="Paid from">پرداخت از</dt><dd><span data-en="Manager’s own pocket (Maryam Sample)">جیب مدیر (مریم نمونه)</span> · <a href="manager-account.html" data-en="Manager’s account">حساب مدیر</a></dd><dt data-en="Payee">گیرنده</dt><dd data-en="Plumber">لوله‌کش</dd><dt data-en="Attachments">پیوست‌ها</dt><dd data-en="None">ندارد</dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html">219</a></dd></dl>
+</div>
+<div class="actions start" data-state="personal-detail"><button type="button" data-en="Add file">افزودن پرونده</button>
+<button type="button" data-go="reverse" data-en="Reverse expense">برگشت زدن هزینه</button></div>
+</div>
+<div data-state="reversed"><p class="back"><a href="#" data-go="list" data-en="← Expenses">→ هزینه‌ها</a></p>
+<h1><span data-en="Corridor lamps">لامپ راهرو</span> <span class="badge off" data-en="Reversed">برگشت خورده</span></h1>
+<div class="message warning" role="alert"><span data-en="Reversed on 1405/09/10: the amount was typed wrongly. Entry">در 1405/09/10 برگشت خورد: مبلغ اشتباه نوشته شده بود. سند</span> <a href="../m2/entry.html?state=reversal">215</a>.</div>
+<div class="card"><dl class="facts"><dt data-en="Date">تاریخ</dt><dd>1405/09/08</dd><dt data-en="Amount">مبلغ</dt><dd><span data-en="1,530,000 IRR">1,530,000 ریال</span></dd><dt data-en="Category">دسته</dt><dd data-en="Minor repairs">تعمیرهای جزئی</dd><dt data-en="Kind">نوع</dt><dd data-en="Operational">جاری</dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd><dt data-blocks="many" data-en="For">برای</dt><dd data-blocks="many" data-en="Block B">بلوک ب</dd><dt data-en="Paid from">پرداخت از</dt><dd data-en="Cash">نقد</dd><dt data-en="Payee">گیرنده</dt><dd data-en="Sample Store">فروشگاه نمونه</dd><dt data-en="Attachments">پیوست‌ها</dt><dd><a href="#" class="ltr">invoice-1405-09.pdf</a></dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html">214</a></dd></dl>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="reverse"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d129"><h2 id="d129" style="margin-block-start: 0" data-en="Reverse this expense">برگشت زدن این هزینه</h2>
+<p data-en="6,000,000 IRR goes back to the bank. The expense stays, marked as reversed. A charge issued from it does not change; reverse it separately.">6,000,000 ریال به بانک برمی‌گردد. هزینه با نشان «برگشت خورده» می‌ماند. شارژ صادرشده از روی آن عوض نمی‌شود و جدا برگشت می‌خورد.</p>
+<div class="field"><label for="f127" data-en="Reversal date">تاریخ برگشت</label><input id="f127" value="1405/10/01"></div>
+<div class="field"><label for="f128" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f128" rows="2"></textarea></div>
+<div class="actions"><button type="button" data-go="detail" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="reversed" data-en="Reverse">برگشت زدن</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

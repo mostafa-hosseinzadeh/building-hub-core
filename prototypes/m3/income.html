@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Other income — BuildingHub (prototype)">درآمدهای دیگر — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="income.html" data-role="manager">
+<div class="proto-bar" data-states="list empty new saved reverse loading error reader" data-label-list="فهرست" data-label-empty="خالی" data-label-new="درآمد تازه" data-label-saved="ثبت شد" data-label-reverse="برگشت زدن" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0012 FR-3؛ R-0028 FR-6. درآمدی که از شارژ نیست، مانند اجارهٔ جای آنتن. دستهٔ درآمد همان حساب‌های گروه درآمد است که مدیر در «حساب‌ها» می‌افزاید (پرسش 4). پرداخت ساکنان اینجا ثبت نمی‌شود و در M4 می‌آید.</div>
+<div class="toolbar"><h1 class="grow" data-en="Other income">درآمدهای دیگر</h1>
+<span data-state="list empty saved new"><button type="button" class="primary" data-go="new" data-en="New income">درآمد تازه</button></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong data-en="No other income yet.">هنوز درآمد دیگری ثبت نشده است.</strong></p>
+<p class="muted small" data-en="Apartment charges are not other income; issue them under Charges.">شارژ واحدها درآمد دیگر نیست؛ آن را در شارژها صادر کنید.</p>
+</div>
+</div>
+<div data-state="list new saved reverse reader"><div class="message success" role="status" data-state="saved"><span data-en="The income was recorded. Entry">درآمد ثبت شد. سند</span> <a href="../m2/entry.html">233</a>.</div>
+<div class="toolbar"><div><div ><label for="f130" data-en="Fiscal year">سال مالی</label><select id="f130"><option selected>1405</option><option>1404</option></select></div>
+</div>
+<div><div data-blocks="many"><div ><label for="f131" data-en="Block">بلوک</label><select id="f131"><option selected data-en="All">همه</option><option data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+</div>
+</div>
+</div>
+<table class="responsive"><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Description">شرح</th><th scope="col" data-en="Category">دسته</th><th scope="col" data-blocks="many" data-en="For">برای</th><th scope="col" data-en="Fund">صندوق</th><th scope="col" data-en="Into">به</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr>
+</thead>
+<tbody><tr data-state="saved"><td>1405/10/01</td><td data-en="Antenna rent, Dey">اجارهٔ جای آنتن، دی</td><td data-en="Other income">درآمدهای دیگر</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Owner">صندوق مالکان</td><td data-en="Bank">بانک</td><td class="num">15,000,000</td><td><button type="button" data-go="reverse" data-en="Reverse">برگشت</button></td></tr>
+<tr><td>1405/09/02</td><td data-en="Antenna rent, Azar">اجارهٔ جای آنتن، آذر</td><td data-en="Other income">درآمدهای دیگر</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Owner">صندوق مالکان</td><td data-en="Bank">بانک</td><td class="num">15,000,000</td><td><span data-state="list new saved reverse"><button type="button" data-go="reverse" data-en="Reverse">برگشت</button></span></td></tr>
+<tr><td>1405/08/14</td><td data-en="Sale of scrap">فروش ضایعات</td><td data-en="Other income">درآمدهای دیگر</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="Cash">نقد</td><td class="num">3,800,000</td><td><span data-state="list new saved reverse"><button type="button" data-go="reverse" data-en="Reverse">برگشت</button></span></td></tr>
+</tbody></table>
+</div>
+<div class="dialog-backdrop" data-state="new"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d139"><h2 id="d139" style="margin-block-start: 0" data-en="New income">درآمد تازه</h2>
+<div class="row"><div class="field"><label for="f132" data-en="Date">تاریخ</label><input id="f132" value="1405/10/01"></div>
+<div class="field"><label for="f133" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f133" class="ltr" value="15,000,000" inputmode="numeric"></div>
+</div>
+<div class="row"><div class="field"><label for="f134" data-en="Category">دسته</label><select id="f134"><option selected data-en="4600 Other income">4600 درآمدهای دیگر</option></select></div>
+<div class="field"><label for="f135" data-en="Fund">صندوق</label><select id="f135"><option selected data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Reserve">صندوق ذخیره</option></select></div>
+</div>
+<div class="field" data-blocks="many"><label for="f136" data-en="For">برای</label><select id="f136"><option selected data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+<div class="field"><label for="f137" data-en="Description">شرح</label><input id="f137" value="اجارهٔ جای آنتن، دی" data-en-value="Antenna rent, Dey"></div>
+<fieldset><legend data-en="Received in">دریافت در</legend><div class="choices"><label><input type="radio" name="r138" checked> <span data-en="Bank">بانک</span></label><label><input type="radio" name="r138"> <span data-en="Cash box">صندوق نقدی</span></label></div>
+</fieldset><div class="field"><span style="font-weight: 600" data-en="Attachment (optional)">پیوست (دلخواه)</span><div><button type="button" data-en="Add file">افزودن پرونده</button></div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="saved" data-en="Record">ثبت</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="reverse"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d142"><h2 id="d142" style="margin-block-start: 0" data-en="Reverse this income">برگشت زدن این درآمد</h2>
+<p data-en="15,000,000 IRR is taken off the bank and the owner fund. Both entries stay in the journal.">15,000,000 ریال از بانک و صندوق مالکان کم می‌شود. هر دو سند در دفتر می‌مانند.</p>
+<div class="field"><label for="f140" data-en="Reversal date">تاریخ برگشت</label><input id="f140" value="1405/10/01"></div>
+<div class="field"><label for="f141" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f141" rows="2"></textarea></div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="list" data-en="Reverse">برگشت زدن</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

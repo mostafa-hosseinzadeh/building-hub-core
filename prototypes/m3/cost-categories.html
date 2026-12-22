@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Cost categories — BuildingHub (prototype)">دسته‌های هزینه — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="cost-categories.html" data-role="manager">
+<div class="proto-bar" data-states="list add edit loading error reader" data-label-list="فهرست" data-label-add="دستهٔ تازه" data-label-edit="ویرایش دستهٔ به‌کاررفته" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0008 FR-2، FR-4؛ R-0012 FR-1. دسته می‌گوید چه کسی می‌پردازد، از کدام صندوق، در کدام حساب‌ها و واحد خالی چه می‌کند، تا در شارژ و هزینه دوباره پرسیده نشود. این فهرستِ آغازینِ هر ساختمان است (پرسش 4).</div>
+<div class="toolbar"><h1 class="grow" data-en="Cost categories">دسته‌های هزینه</h1>
+<span data-state="list add edit"><button type="button" class="primary" data-go="add" data-en="New category">دستهٔ تازه</button></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="list add edit reader"><table class="responsive"><thead><tr><th scope="col" data-en="Category">دسته</th><th scope="col" data-en="Paid by">پرداخت با</th><th scope="col" data-en="Fund">صندوق</th><th scope="col" data-en="Income account">حساب درآمد</th><th scope="col" data-en="Expense account">حساب هزینه</th><th scope="col" data-en="Vacant">واحد خالی</th></tr>
+</thead>
+<tbody><tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Monthly charge">شارژ ماهانه</a></span><span data-state="reader"><span data-en="Monthly charge">شارژ ماهانه</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4100 Fixed monthly charges">4100 شارژ ماهانهٔ ثابت</td><td>—</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Water">آب</a></span><span data-state="reader"><span data-en="Water">آب</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4210 Water recovery">4210 سهم آب</td><td data-en="5100 Water">5100 آب</td><td data-en="Nothing">سهمی ندارد</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Gas">گاز</a></span><span data-state="reader"><span data-en="Gas">گاز</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4220 Gas recovery">4220 سهم گاز</td><td data-en="5110 Gas">5110 گاز</td><td data-en="Nothing">سهمی ندارد</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Electricity">برق</a></span><span data-state="reader"><span data-en="Electricity">برق</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4230 Electricity recovery">4230 سهم برق</td><td data-en="5120 Electricity">5120 برق</td><td data-en="Nothing">سهمی ندارد</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Cleaning">نظافت</a></span><span data-state="reader"><span data-en="Cleaning">نظافت</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</td><td data-en="5200 Cleaning">5200 نظافت</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Elevator maintenance">نگه‌داری آسانسور</a></span><span data-state="reader"><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</td><td data-en="5300 Elevator maintenance">5300 نگه‌داری آسانسور</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Minor repairs">تعمیرهای جزئی</a></span><span data-state="reader"><span data-en="Minor repairs">تعمیرهای جزئی</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</td><td data-en="5400 Minor repairs">5400 تعمیرهای جزئی</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Caretaker and staff">سرایدار و کارکنان</a></span><span data-state="reader"><span data-en="Caretaker and staff">سرایدار و کارکنان</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</td><td data-en="5500 Caretaker and staff">5500 سرایدار و کارکنان</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Other operational">هزینه‌های جاری دیگر</a></span><span data-state="reader"><span data-en="Other operational">هزینه‌های جاری دیگر</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</td><td data-en="5900 Other operational">5900 هزینه‌های جاری دیگر</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Bank fees">کارمزد بانکی</a></span><span data-state="reader"><span data-en="Bank fees">کارمزد بانکی</span></span></td><td data-en="Resident">ساکن</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td>—</td><td data-en="5600 Bank fees">5600 کارمزد بانکی</td><td>—</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Building improvements">بهسازی ساختمان</a></span><span data-state="reader"><span data-en="Building improvements">بهسازی ساختمان</span></span></td><td data-en="Owner">مالک</td><td data-en="Owner">صندوق مالکان</td><td data-en="4300 Owner contributions for major works">4300 سهم مالکان در کارهای اساسی</td><td data-en="6100 Building improvements">6100 بهسازی ساختمان</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Major repairs">تعمیرهای اساسی</a></span><span data-state="reader"><span data-en="Major repairs">تعمیرهای اساسی</span></span></td><td data-en="Owner">مالک</td><td data-en="Owner">صندوق مالکان</td><td data-en="4300 Owner contributions for major works">4300 سهم مالکان در کارهای اساسی</td><td data-en="6200 Major repairs">6200 تعمیرهای اساسی</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Equipment">تجهیزات</a></span><span data-state="reader"><span data-en="Equipment">تجهیزات</span></span></td><td data-en="Owner">مالک</td><td data-en="Owner">صندوق مالکان</td><td data-en="4300 Owner contributions for major works">4300 سهم مالکان در کارهای اساسی</td><td data-en="6300 Equipment">6300 تجهیزات</td><td data-en="In full">کامل</td></tr>
+<tr><td><span data-state="list add edit"><a href="#" data-go="edit" data-en="Reserve contribution">واریز به صندوق ذخیره</a></span><span data-state="reader"><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></span></td><td data-en="Resident">ساکن</td><td data-en="Reserve">صندوق ذخیره</td><td data-en="4400 Reserve contributions">4400 واریز به صندوق ذخیره</td><td>—</td><td data-en="In full">کامل</td></tr>
+</tbody></table>
+<p class="muted small" data-en="A category without an income account is not offered in charges; one without an expense account is not offered in expenses.">دسته‌ای که حساب درآمد ندارد در شارژ نمی‌آید و دسته‌ای که حساب هزینه ندارد در هزینه.</p>
+</div>
+<div class="dialog-backdrop" data-state="add"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d60"><h2 id="d60" style="margin-block-start: 0" data-en="New category">دستهٔ تازه</h2>
+<div class="row"><div class="field"><label for="f52" data-en="Persian name">نام فارسی</label><input id="f52" value="باغبانی"></div>
+<div class="field"><label for="f53" data-en="English name">نام انگلیسی</label><input id="f53" class="ltr" value="Gardening"></div>
+</div>
+<div class="row"><div class="field"><label for="f54" data-en="Who pays">چه کسی می‌پردازد</label><select id="f54"><option selected data-en="Resident">ساکن</option><option data-en="Owner">مالک</option></select></div>
+<div class="field"><label for="f55" data-en="Fund">صندوق</label><select id="f55"><option selected data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Owner">صندوق مالکان</option><option data-en="Reserve">صندوق ذخیره</option></select></div>
+</div>
+<div class="row"><div class="field"><label for="f56" data-en="Income account">حساب درآمد</label><select id="f56" aria-describedby="f56h"><option selected data-en="4290 Other shared-cost recovery">4290 سهم هزینه‌های مشترک دیگر</option><option data-en="4300 Owner contributions for major works">4300 سهم مالکان در کارهای اساسی</option><option data-en="None; not charged">هیچ؛ شارژ نمی‌شود</option></select><div class="hint" id="f56h" data-en="Used when it is charged">هنگام صدور شارژ</div>
+</div>
+<div class="field"><label for="f57" data-en="Expense account">حساب هزینه</label><select id="f57" aria-describedby="f57h"><option selected data-en="5900 Other operational">5900 هزینه‌های جاری دیگر</option><option data-en="6200 Major repairs">6200 تعمیرهای اساسی</option><option data-en="None; not spent">هیچ؛ هزینه نمی‌شود</option></select><div class="hint" id="f57h" data-en="It decides whether the expense is operational or capital.">نوع هزینه، جاری یا سرمایه‌ای، از همین حساب می‌آید.</div>
+</div>
+</div>
+<div class="row"><div class="field"><label for="f58" data-en="Vacant apartments">واحد خالی</label><select id="f58" aria-describedby="f58h"><option selected data-en="Pays in full">کامل می‌پردازد</option><option data-en="Pays a percentage">درصدی می‌پردازد</option><option data-en="Pays nothing">سهمی ندارد</option></select><div class="hint" id="f58h" data-en="Suggested on each charge line, where you can change it. A rule takes precedence.">پیشنهاد هر سطر شارژ است و در سطر عوض می‌شود. قاعده بر آن مقدم است.</div>
+</div>
+<div class="field"><label for="f59" data-en="Percentage">درصد</label><input id="f59" class="ltr" value="50" inputmode="numeric"></div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="edit"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d64"><h2 id="d64" style="margin-block-start: 0" data-en="Edit “Water”">ویرایش «آب»</h2>
+<div class="row"><div class="field"><label for="f61" data-en="Persian name">نام فارسی</label><input id="f61" value="آب"></div>
+<div class="field"><label for="f62" data-en="English name">نام انگلیسی</label><input id="f62" class="ltr" value="Water"></div>
+</div>
+<dl class="facts"><dt data-en="Paid by">پرداخت با</dt><dd data-en="Resident">ساکن</dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd><dt data-en="Income account">حساب درآمد</dt><dd data-en="4210 Water recovery">4210 سهم آب</dd><dt data-en="Expense account">حساب هزینه</dt><dd data-en="5100 Water">5100 آب</dd></dl>
+<p class="muted small" data-en="Charges or expenses use this category, so its payer, fund and accounts cannot change. For other values, add a new category.">این دسته در شارژ یا هزینه به کار رفته است، پس پرداخت‌کننده، صندوق و حساب‌هایش عوض نمی‌شوند. برای مقدارهای دیگر دستهٔ تازه بسازید.</p>
+<div class="row"><div class="field"><label for="f63" data-en="Vacant apartments">واحد خالی</label><select id="f63" aria-describedby="f63h"><option data-en="Pays in full">کامل می‌پردازد</option><option data-en="Pays a percentage">درصدی می‌پردازد</option><option selected data-en="Pays nothing">سهمی ندارد</option></select><div class="hint" id="f63h" data-en="For later charges">برای شارژهای بعدی</div>
+</div>
+</div>
+<div class="actions"><button type="button" class="danger" data-go="list" data-en="Deactivate">غیرفعال کردن</button><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>
