@@ -14,11 +14,11 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 
 ## Functional requirements
 
-- **FR-1:** The manager must be able to create a charge batch for a period (month or custom dates) with one or more lines.
+- **FR-1:** The manager must be able to create a charge batch for a period (month or custom dates) with one or more lines. Each line is for the whole building or for one block (R-0028).
 - **FR-2:** Each line must have a cost category (which sets the payer role, owner or resident, the fund and the account), an amount (total or per apartment), a split method, and optionally a linked expense it recovers.
 - **FR-3:** Split methods must be: equal, by area, by resident count (resident-days when day-based proration is used), by custom ratio per apartment, fixed per apartment, and manual list (amount per apartment).
-- **FR-4:** Each line must support exemptions (apartments that do not pay) and a vacancy treatment (full, percentage, none) for vacant apartments.
-- **FR-5:** Proration must be either day-based or period-end, taken from the rule version in force (R-0006).
+- **FR-4:** Each line must support exemptions (apartments that do not pay) and a vacancy treatment (full, percentage, none) for vacant apartments. Each cost category must hold a default vacancy treatment, which the manager may change on the line: full for base charges, where the manager may set a percentage instead, and none for water, gas and electricity. A rule the line follows takes precedence over the default.
+- **FR-5:** A line must either follow a rule version in force (R-0006), whose settings it takes unchanged, or have settings of its own, including day-based or period-end proration; the preview marks such a line "no rule".
 - **FR-6:** Allocation must use the largest-remainder method so that shares add up exactly to the line total in whole rials; optional rounding up to a unit (for example 10,000 IRR) posts the difference to a rounding account.
 - **FR-7:** An optional collection buffer of 0–10% must create a separate obligation per apartment credited to the shortfall coverage reserve and shown as its own statement line.
 - **FR-8:** Preview must show each apartment's share and the inputs used (area, headcount, days, ratio, exemption, vacancy).
@@ -26,6 +26,7 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 - **FR-10:** Recurring charge templates must let the manager issue the monthly fixed charge with one action per period; no charge is issued automatically by a timer.
 - **FR-11:** Owner contributions for major expenses must be charged to ownership tenures in the Owner fund; the regular reserve contribution goes to the Reserve fund.
 - **FR-12:** A line that spans a tenure change must split the share between the tenures by days (day-based) or assign it to the tenure at period end (period-end).
+- **FR-13:** A resident cost must be owed by the residency running on each day (day-based) or at period end (period-end), also while the apartment is marked vacant. Where no residency runs, the ownership tenure owes it, and the cost keeps its own fund. Where neither runs, issuing is refused with `charges.no_payer`, naming the apartments.
 
 ## Acceptance criteria
 
@@ -35,6 +36,8 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 - **AC-4 (FR-7):** Given a 5% buffer on a 1,000,000 IRR line for one apartment, when issued, then the statement shows 1,000,000 for the cost and 50,000 for the buffer, credited to the shortfall reserve.
 - **AC-5 (FR-12):** Given day-based proration and a resident change on day 11 of a 30-day month, when issued, then the outgoing tenure gets 10/30 and the incoming 20/30 of the apartment's share.
 - **AC-6 (FR-9, error):** Given an issued batch with a payment allocated to one of its obligations, when the manager reverses the batch, then it is refused with `charges.batch_has_payments` until those allocations are reversed.
+- **AC-7 (FR-4, FR-13):** Given apartment 3 without a residency all month, a base charge of 1,000,000 IRR with vacancy 50% and a water line with vacancy "none", when issued, then its owner owes 500,000 for the base charge and nothing for water.
+- **AC-8 (FR-13):** Given a running residency and a vacancy period covering the month, when the base charge is issued, then the resident owes it, not the owner.
 
 ## Non-functional requirements
 
@@ -63,3 +66,4 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-22 | FR-1: lines for one block; FR-4: vacancy defaults per cost category; FR-5: lines without a rule; FR-13, AC-7, AC-8: who owes the costs of a vacant apartment | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |

@@ -8,6 +8,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | --- | --- |
 | Building | The single building or community of this installation. |
 | Apartment | A unit with number, floor, area, parking spaces, storage. Attribute values have effective dates. |
+| Block | A part of the building with its own apartments. Every building has at least one; with only one, it is never shown (R-0028). |
 | Person | Someone known to the system (owner, resident, contractor, company); name required, contact optional. |
 | Bank identifier | A card number, account number, IBAN or name alias a person uses in bank transactions; used to suggest who a transaction belongs to. |
 | Tenure | One ownership or residency of one apartment for a date range. Debts and credit belong to tenures. |
@@ -34,7 +35,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 
 | Area | Records | Invariants |
 | --- | --- | --- |
-| Building | `Building` (single row), `Apartment`, `ApartmentAttributeValue` | One building; unique apartment numbers; area > 0. |
+| Building | `Building` (single row), `Block`, `Apartment`, `ApartmentAttributeValue` | One building; at least one block; apartment numbers unique per block; area > 0. |
 | People | `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
@@ -164,6 +165,9 @@ A date outside these years is refused with `ledger.no_fiscal_year`, a date in a 
 | Event | Fund | Debit | Credit |
 | --- | --- | --- | --- |
 | Charge issued (resident cost) | Resident operating | 1200 (tenure) | 41xx/42xx |
+| Resident cost of an apartment without a residency | the cost's fund | 1210 (ownership tenure) | 41xx/42xx |
+| Former resident's debt moved (M4) | same fund | 1200/1210 (receiving tenure) | 1200 (ended tenure) |
+| Money moved between funds (with a decision) | each fund | giving fund: 3x00; receiving fund: 1100 or 1110 | giving fund: 1100 or 1110; receiving fund: 3x00 |
 | Collection buffer | Shortfall reserve | 1200 (tenure) | 4500 |
 | Owner contribution | Owner | 1210 (tenure) | 4300 |
 | Payment settling obligations | obligation's fund | 1100 or 1110 | 1200/1210 (tenure) |
@@ -178,6 +182,8 @@ A date outside these years is refused with `ledger.no_fiscal_year`, a date in a 
 | Fiscal-year close | each fund | income accounts / fund balance | fund balance / expense accounts |
 
 A write-off is two balanced fund parts in one entry: in the obligation's fund, debit 3200 transfer-in, credit 1200 (tenure); in the shortfall fund, debit 6900, credit 3400 transfer-out. The exact transfer accounts are finalised in milestone 2 with tests.
+
+Lines carry the block of the record behind them, or none for the whole building; a block's balance is its labelled income less its labelled expenses, without closing entries (ADR 0023).
 
 Money is held per fund on paper; the bank and cash box are shared. The fund report shows each fund's share of 1100 and 1110.
 
@@ -229,9 +235,9 @@ stateDiagram-v2
 
 ## Allocation algorithm
 
-1. For each apartment, compute the weight for the line's method over the period: equal 1; area (value valid on each day); resident-days (headcount × days); custom ratio; fixed amounts bypass weights.
+1. For each apartment of the line's block, or of the building, compute the weight for the line's method over the period: equal 1; area (value valid on each day); resident-days (headcount × days); custom ratio; fixed amounts bypass weights.
 2. Apply exemptions (weight 0) and vacancy treatment (full, percentage of weight, or 0) per day.
-3. Split each apartment's weight among tenures by days (day-based) or give it to the tenure at period end.
+3. Split each apartment's weight among tenures by days (day-based) or give it to the tenure at period end. A resident cost goes to the ownership tenure where no residency runs (R-0008 FR-13).
 4. Share = total × weight / total weight, floored to whole rials; distribute the remaining rials one by one to the largest fractional remainders, ties broken by apartment number (deterministic).
 5. Optional rounding up to the unit; the total difference goes to 4900.
 6. Optional buffer: separate share = round(share × buffer%) per tenure, to the shortfall fund.

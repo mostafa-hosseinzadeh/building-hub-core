@@ -33,3 +33,4 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0025](R-0025-building-backup-and-restore.md) | Building backup and restore by the manager | agreed | M6 |
 | [R-0026](R-0026-subscriptions-and-trials.md) | Building subscriptions, trials and access when unpaid | agreed | M1T |
 | [R-0027](R-0027-service-providers-and-payment-details.md) | Service providers and their payment details | agreed | M3 |
+| [R-0028](R-0028-building-blocks.md) | Building blocks | agreed | M3 (reports in M5, import in M6) |

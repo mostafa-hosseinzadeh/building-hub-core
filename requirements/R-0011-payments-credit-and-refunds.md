@@ -21,12 +21,15 @@ Every rial received is either settling an obligation or held as credit on a tenu
 - **FR-5:** The manager must be able to transfer credit to another tenure of the same person (for example when moving to another apartment).
 - **FR-6:** The manager must be able to record a cash deposit from the cash box to the bank as a transfer.
 - **FR-7:** An unpaid obligation of an ended tenure must be settleable by write-off against the shortfall coverage reserve, with a reason.
+- **FR-8:** After a residency has ended, the manager must be able to move its whole unpaid debt to the ownership tenure or to the running residency of the same apartment, with a reason. Only the unpaid part moves; the original debts keep their history and are marked as moved, and the receiver sees where the debt came from. It is audited, refused while a claim on the debt is pending, and can be taken back until something is paid on it.
 
 ## Acceptance criteria
 
 - **AC-1 (FR-3):** Given credit of 500,000 and an open obligation of 800,000, when the manager applies credit, then the obligation has 300,000 outstanding and credit is 0.
 - **AC-2 (FR-4, error):** Given credit of 500,000, when a refund of 600,000 is entered, then it is refused with `payments.refund_exceeds_credit`.
 - **AC-3 (FR-6):** Given 3,000,000 in the cash box, when 3,000,000 is deposited, then the cash box is 0 and the bank is 3,000,000 higher; fund balances are unchanged.
+- **AC-4 (FR-8):** Given a resident who left owing 2,000,000 IRR of a 3,000,000 debt, when the manager moves the debt to the owner, then the owner owes 2,000,000 marked with its origin, the former resident owes 0, and the fund's receivables are unchanged in total.
+- **AC-5 (FR-8, error):** Given a running residency, when the manager moves its debt, then it is refused with `payments.residency_not_ended`.
 
 ## Non-functional requirements
 
@@ -54,3 +57,4 @@ Every rial received is either settling an obligation or held as credit on a tenu
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-22 | FR-8, AC-4, AC-5: moving a former resident's debt | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |

@@ -14,17 +14,17 @@ Every expense and income item is categorised, linked to its evidence when availa
 
 ## Functional requirements
 
-- **FR-1:** The manager must be able to record an expense with date, cost category, fund, kind (operational or capital/exceptional), amount, payee, description, paid from (bank, cash box, manager personally) and optional attachments.
+- **FR-1:** The manager must be able to record an expense with date, cost category, fund, kind (operational or capital/exceptional), amount, payee, description, paid from (bank, cash box, manager personally) and optional attachments. The expense is for the whole building or for one block (R-0028).
 - **FR-2:** An expense paid by the manager personally must be credited to "payable to manager" for the current term; the manager must be able to record reimbursement.
 - **FR-3:** The manager must be able to record other income with category, fund, amount and money account.
-- **FR-4:** The system must have exactly one active bank account at a time; the administrator may replace it, keeping the old one in history and moving its balance with a transfer.
-- **FR-5:** A warning must be shown when an expense has no attachment; the administrator must be able to turn the warning off.
+- **FR-4:** The system must have exactly one active bank account at a time; the building's manager may replace it, keeping the old one in history and moving its balance with a transfer.
+- **FR-5:** A warning must be shown when an expense has no attachment; the building's manager must be able to turn the warning off.
 - **FR-6:** An expense must be creatable from a parsed bank SMS (R-0013); the raw SMS text is kept with the expense as evidence.
 
 ## Acceptance criteria
 
 - **AC-1 (FR-2):** Given the manager paid a 2,000,000 IRR plumber personally, when recorded, then "payable to manager" is 2,000,000 and the bank is unchanged.
-- **AC-2 (FR-4, error):** Given an active bank account, when the administrator adds a second active one, then it is refused with `treasury.one_active_bank_account`.
+- **AC-2 (FR-4, error):** Given an active bank account, when the manager adds a second active one, then it is refused with `treasury.one_active_bank_account`.
 - **AC-3 (FR-1):** Given capital and operational expenses in 1404, when the income statement is viewed, then they appear in separate sections.
 
 ## Non-functional requirements
@@ -41,7 +41,7 @@ Every expense and income item is categorised, linked to its evidence when availa
 
 ## Out of scope
 
-- Purchase orders, vendor management.
+- Purchase orders. Service providers: R-0027.
 
 ## Open questions
 
@@ -53,3 +53,4 @@ Every expense and income item is categorised, linked to its evidence when availa
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-22 | FR-4, FR-5, AC-2: the building's manager, not the administrator; FR-1: expenses of one block | Owner's decisions on the steps of M3; the administrator only reads a building's data (R-0023 FR-5) | Project owner, 2026-12-22 |
