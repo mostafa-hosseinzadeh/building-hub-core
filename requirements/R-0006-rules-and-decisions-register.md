@@ -15,7 +15,7 @@ Every rule in force is visible to users, and every financial calculation can poi
 ## Functional requirements
 
 - **FR-1:** The manager must be able to record decisions with date, source (building meeting or manager), title, notes and attached files (minutes, signature sheets). A decision may be edited until an issued charge follows one of its rule versions; after that only files may be added. The files are visible to the manager, the auditor and the administrator only; other members see the decision's source and date.
-- **FR-2:** The manager must be able to create rules and rule versions with an effective date range, a category (financial or non-financial), Persian text (required) and English text (optional; the Persian text is shown where it is missing), and for financial rules structured settings (split method, vacancy treatment, day-based or period-end proration, rounding unit, buffer percentage).
+- **FR-2:** The manager must be able to create rules and rule versions with an effective date range, a category (financial or non-financial), Persian text (required) and English text (optional; the Persian text is shown where it is missing), and for financial rules structured settings (split method, vacancy treatment, day-based or period-end proration, rounding unit, buffer percentage). A rule is for the whole building or for one block (R-0028).
 - **FR-3:** Each rule version must reference the decision that enacted it.
 - **FR-4:** Versions of one rule must not overlap in time. A rule may end without a replacement, with a last day in force and the decision that ended it.
 - **FR-5:** A rule version used by an issued charge must not be edited; a new decision and version must replace it.
@@ -56,3 +56,4 @@ Every rule in force is visible to users, and every financial calculation can poi
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-21 | FR-1: when a decision may be edited and who sees its files; FR-2: English text optional; FR-4: a rule may end without a replacement | Review of the M2 prototypes (`prototypes/m2/`, UX-04) | Project owner, 2026-12-21 |
 | 2026-12-21 | Proposed with step 2.4, for the owner's review: a new version starts after the latest one; removing a version no charge follows lets the one before it run on, and a rule goes with its only version; a rule's name does not change; a decision is not dated in the future, takes up to 20 files and none is removed; members do not see a rule before its first day, but they see the next version of a rule in force | Choices made while building step 2.4 | — |
+| 2026-12-22 | FR-2: rules of one block | R-0028 | Project owner, 2026-12-22 |

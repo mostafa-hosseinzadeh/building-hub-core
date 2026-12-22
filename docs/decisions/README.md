@@ -26,3 +26,4 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0020](0020-multi-tenant-from-day-one.md) | Multi-tenant from day one, one building per tenant | accepted |
 | [0021](0021-central-accounts-and-phone-changes.md) | Parties, central accounts, building memberships and phone-number changes | accepted |
 | [0022](0022-building-backup-and-restore.md) | Building backups made and restored by the manager | accepted |
+| [0023](0023-blocks-as-a-label.md) | Blocks as a label on records, with shared funds | accepted |

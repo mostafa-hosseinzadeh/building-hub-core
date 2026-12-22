@@ -15,7 +15,7 @@ Managers keep the contact and payment details of the parties their building pays
 ## Functional requirements
 
 - **FR-1:** A service provider must be a party linked to the building (ADR 0021) and marked with one or more service categories. The categories are: cleaning, elevator servicing, water services, electricity services, gas services, plumbing, heating and cooling, gardening, security, waste collection, repairs and construction, and other. The administrator can add categories, and categories have fa and en names.
-- **FR-2:** An individual provider must be a Real party, identified by their mobile number, with an optional national code, and shared between buildings like every other person (ADR 0021). A provider may also be an owner, resident, manager or auditor; it is one party with several roles. The manager finds an individual by exact mobile number only.
+- **FR-2:** An individual provider must be a Real party of the building, with an optional mobile and national code (ADR 0021): each building keeps its own record, linked to a verified person only when that person accepts. A provider may also be an owner, resident, manager or auditor; it is one party with several roles. The mobile lookup of R-0023 FR-6 applies when the manager enters a mobile.
 - **FR-3:** A company provider must be a Legal party kept in the building: name, optional national ID (شناسه ملی), phone, address and contact people. The manager finds companies by name within their building; Persian and Arabic letter forms and spacing are ignored, as in R-0020 FR-8. Duplicates are accepted, and the manager can merge them.
 - **FR-4:** The manager must be able to keep payment details for each provider: IBAN, card number, account number with bank, and the account holder's name. Details are normalised and checked as in R-0020 FR-2 and FR-3, and one is marked as default. Payment details belong to the building's link to the party: a change by one building never changes what another building pays.
 - **FR-5:** An expense (R-0012 FR-1) must be able to name a provider and the payment detail used. The detail is copied onto the expense when it is recorded, so later edits do not change past payments. Free-text payees remain possible for one-off payments.
@@ -26,7 +26,7 @@ Managers keep the contact and payment details of the parties their building pays
 
 ## Acceptance criteria
 
-- **AC-1 (FR-2):** Given a Real party with mobile `+989120000001` known in building A, when the manager of building B adds a provider with that mobile, then B links to the same party and sees its name, and none of A's payment details, notes or roles.
+- **AC-1 (FR-2):** Given an individual provider recorded in building A, when the manager of building B adds a provider with the same mobile, then B gets its own record, and none of A's payment details, notes or roles are shown.
 - **AC-2 (FR-3):** Given a company recorded in building A, when the manager of building B searches its name, then nothing is found.
 - **AC-3 (FR-4, security):** Given buildings A and B both pay the same individual, when A changes the IBAN it keeps for them, then B's IBAN is unchanged.
 - **AC-4 (FR-6):** Given a new manager without payment details, when they record an expense paid personally, then it is refused with `treasury.manager_payment_details_required`.
@@ -46,3 +46,4 @@ Managers keep the contact and payment details of the parties their building pays
 | --- | --- | --- | --- |
 | 2026-12-14 | Created as draft | Owner's decision: keep providers' contact and payment data | — |
 | 2026-12-14 | Individuals shared as Real parties identified by mobile (national code optional); companies kept per building; payment details per building; status agreed | Owner's answers | Project owner, 2026-12-14 |
+| 2026-12-22 | FR-2, AC-1: individuals are the building's own records, not shared | Revised ADR 0021; owner's decisions on the steps of M3 | Project owner, 2026-12-22 |
