@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.Files;
 
 namespace BuildingHub.Domain.Tenancy;
 
@@ -32,6 +33,10 @@ public sealed partial class Tenant : TrackedEntity
     public const int DefaultReadOnlyDays = 30;
 
     public const int MaxReadOnlyDays = 365;
+
+    /// <summary>The bounds of a building's own file limit, in kilobytes (R-0017 FR-1).</summary>
+    public const int MinFileKilobytes = 100;
+    public const int MaxFileKilobytesLimit = StoredFile.MaxSize / 1024;
 
     /// <summary>The retention periods the administrator chooses from when archiving (R-0023 FR-10); 1 year by default.</summary>
     public static readonly IReadOnlyList<int> RetentionYears = [1, 2, 5];
@@ -69,6 +74,13 @@ public sealed partial class Tenant : TrackedEntity
 
     /// <summary>When an archived building is deleted (R-0023 FR-10); null unless archived.</summary>
     public DateTimeOffset? DeleteAfter { get; private set; }
+
+    /// <summary>The building's own limit on the size of a file, set by the administrator; null for the default (R-0017
+    /// FR-1).</summary>
+    public int? MaxFileKilobytes { get; private set; }
+
+    /// <summary>The largest stored file of a building with this limit, in bytes.</summary>
+    public static long MaxFileSizeOf(int? maxFileKilobytes) => maxFileKilobytes is { } own ? own * 1024L : StoredFile.DefaultMaxSize;
 
     /// <summary>Members may read but not change anything (R-0023 FR-10): archived, or suspended and still in its
     /// read-only period.</summary>
@@ -170,6 +182,19 @@ public sealed partial class Tenant : TrackedEntity
         }
 
         ReadOnlyUntil = since.AddDays(readOnlyDays);
+        return Status;
+    }
+
+    /// <summary>Sets the building's own file limit, or the default again when null (R-0017 FR-1). Files its records have
+    /// already stay as they are.</summary>
+    public Result<TenantStatus> ChangeFileLimit(int? maxFileKilobytes)
+    {
+        if (maxFileKilobytes is < MinFileKilobytes or > MaxFileKilobytesLimit)
+        {
+            return new DomainError(TextRules.InvalidFormat, "maxFileKilobytes");
+        }
+
+        MaxFileKilobytes = maxFileKilobytes;
         return Status;
     }
 

@@ -151,7 +151,7 @@
           <TextField Label="@L["PaymentReference"]" @bind-Value="_reference" Required="true" MaxLength="100" Id="claim-reference" Hint="@L["PaymentReferenceHint"]"
                      Error="@(ProblemText.Required(_tried, _reference, L) ?? ProblemText.ForField(_problem, "reference", L))" />
           <TextAreaField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="1000" Id="claim-note" Error="@ProblemText.ForField(_problem, "note", L)" />
-          <FileField Label="@L["PaymentReceiptOptional"]" Id="claim-receipt" Selection="_files" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptFileId", L)" />
+          <FileField Label="@L["PaymentReceiptOptional"]" Id="claim-receipt" Selection="_files" MaxSize="Session.MaxFileSize" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "receiptFileId", L)" />
         </ChildContent>
         <Actions>
           <FluentButton OnClick="() => _claimOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>

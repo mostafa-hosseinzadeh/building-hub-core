@@ -49,7 +49,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 ## Files
 
-- 5 MB limit (nginx 6 MB body limit, app 5 MB); allow-list by file signature: JPEG, PNG, WebP, PDF.
+- An upload is read up to 5 MB (nginx 6 MB body limit, app 5 MB); a record takes files up to 512 KB, or up to its building's own limit (100 KB to 5 MB, set by the administrator and audited in the building's chain); allow-list by file signature: JPEG, PNG, WebP, PDF.
 - Images decoded and re-encoded with SkiaSharp (removes metadata and malformed payloads), one at a time and at most 25 megapixels, checked before decoding, so a small file cannot exhaust the memory; PDFs stored as-is and always served as attachments.
 - Random storage keys (256 bits); original names kept only as metadata, without path, control characters or direction marks, and with the real type's extension.
 - An upload belongs to its uploader alone until a record takes it, in the record's own transaction; at most 20 such uploads per user, deleted after 24 hours. A record takes only uploads of the user who saves it.

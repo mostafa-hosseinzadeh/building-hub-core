@@ -43,7 +43,7 @@
           {
             <TextAreaField Label="@(Active ? L["TicketMessage"] : L["TicketReopenMessage"])" @bind-Value="_message" MaxLength="4000" Id="ticket-reply"
                            Error="@((Active ? ProblemText.Required(_tried, _message, L) : null) ?? ProblemText.ForField(_problem, "message", L))" />
-            <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+            <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
           }
           else
           {

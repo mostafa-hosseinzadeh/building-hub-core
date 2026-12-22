@@ -59,7 +59,7 @@
                Error="@(ProblemText.Required(_tried, _subject, L) ?? ProblemText.ForField(_problem, "subject", L))" />
     <TextAreaField Label="@L["TicketMessage"]" @bind-Value="_message" Required="true" MaxLength="4000" Id="ticket-message"
                    Error="@(ProblemText.Required(_tried, _message, L) ?? ProblemText.ForField(_problem, "message", L))" />
-    <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+    <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
     <div class="actions">
       <FluentAnchorButton Href="@Session.Href("support")">@L["Cancel"]</FluentAnchorButton>
       <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading || !CanSend)">@L["SendTicket"]</FluentButton>

@@ -1,5 +1,6 @@
 using BuildingHub.Api.Access;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Files;
 using BuildingHub.Contracts.Access;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ internal static class BuildingAccessEndpoints
     {
         var access = building.MapGroup("/access").WithTags("Access");
 
-        access.MapGet("/session", async (HttpContext context, IRequestContext request, ITenantContext tenant, IAppDb db, CancellationToken cancellationToken) =>
+        access.MapGet("/session", async (HttpContext context, IRequestContext request, ITenantContext tenant, IAppDb db, StoredFiles files, CancellationToken cancellationToken) =>
             {
                 var place = BuildingAccess.Of(context)!;
                 var name = await db.Buildings.AsNoTracking().Select(b => b.Name).SingleOrDefaultAsync(cancellationToken) ?? "";
@@ -32,7 +33,8 @@ internal static class BuildingAccessEndpoints
                     place.ReadOnly,
                     notice,
                     place.StatusReason,
-                    place.ReadOnlyUntil));
+                    place.ReadOnlyUntil,
+                    await files.MaxSizeAsync(tenant.TenantId, cancellationToken)));
             })
             // Like the platform session, readable before TOTP enrolment: the client needs the roles to lead there.
             .RequireAuthorization(Policies.SignedIn)

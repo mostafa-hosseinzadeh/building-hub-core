@@ -671,7 +671,7 @@
   <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>The messenger refused the bot or could not be reached. Check the token and proxy, then connect again.</value></data>
   <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>Share your own contact, not someone else's.</value></data>
   <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>This bot address is not known.</value></data>
-  <data name="Error.files.too_large" xml:space="preserve"><value>The file is larger than 5 MB.</value></data>
+  <data name="Error.files.too_large" xml:space="preserve"><value>The file is too large.</value></data>
   <data name="Error.files.type_not_allowed" xml:space="preserve"><value>Only JPEG, PNG and WebP images and PDF files are accepted. Renaming a file does not change its type.</value></data>
   <data name="Error.files.image_unreadable" xml:space="preserve"><value>The image is damaged or incomplete. Try another copy.</value></data>
   <data name="Error.files.image_too_large" xml:space="preserve"><value>The picture has more than 25 megapixels. Send a smaller one.</value></data>
@@ -1281,11 +1281,21 @@
   <data name="ScreenshotOptional" xml:space="preserve"><value>Screenshot (optional)</value></data>
   <data name="PaymentReceipt" xml:space="preserve"><value>Receipt</value></data>
   <data name="PaymentReceiptOptional" xml:space="preserve"><value>Payment receipt (optional)</value></data>
-  <data name="FilesHint" xml:space="preserve"><value>JPEG, PNG, WebP or PDF, up to 5 MB each; {0} at most. Large photos are made smaller first. Location and other hidden data are removed from photos.</value></data>
-  <data name="ImageHint" xml:space="preserve"><value>JPEG, PNG or WebP, up to 5 MB. A large picture is made smaller first. Location and other hidden data are removed.</value></data>
+  <data name="FilesHint" xml:space="preserve"><value>JPEG, PNG, WebP or PDF, up to {1} each; {0} at most. Larger photos are made smaller first. Location and other hidden data are removed from photos.</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>JPEG, PNG or WebP, up to {0}. A larger picture is made smaller first. Location and other hidden data are removed.</value></data>
   <data name="ImageTypes" xml:space="preserve"><value>Only JPEG, PNG and WebP images are accepted here.</value></data>
   <data name="Uploading" xml:space="preserve"><value>Uploading…</value></data>
   <data name="FileNotAdded" xml:space="preserve"><value>Not added:</value></data>
   <data name="FileUnreadable" xml:space="preserve"><value>The file could not be read. Try another copy.</value></data>
   <data name="RemoveFileN" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="FileOverLimit" xml:space="preserve"><value>The file is larger than {0}.</value></data>
+  <data name="Field.files.too_large" xml:space="preserve"><value>A file is larger than this building allows. Remove it and add a smaller one.</value></data>
+  <data name="FileLimit" xml:space="preserve"><value>Largest file</value></data>
+  <data name="FileLimitDefault" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="ChangeFileLimit" xml:space="preserve"><value>Change file size limit</value></data>
+  <data name="ChangeFileLimitTitle" xml:space="preserve"><value>File size limit of {0}</value></data>
+  <data name="ChangeFileLimitIntro" xml:space="preserve"><value>The largest file or picture the building's records take. Files stored before stay as they are.</value></data>
+  <data name="FileLimitKilobytes" xml:space="preserve"><value>Largest file (KB)</value></data>
+  <data name="FileLimitHint" xml:space="preserve"><value>{0} to {1} KB; 1 MB is 1024 KB. Leave it empty for the default, {2} KB.</value></data>
+  <data name="FileLimitChanged" xml:space="preserve"><value>The file size limit is changed.</value></data>
 </root>

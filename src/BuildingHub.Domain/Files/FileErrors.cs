@@ -2,7 +2,7 @@ namespace BuildingHub.Domain.Files;
 
 public static class FileErrors
 {
-    /// <summary>The file is over 5 MB (R-0017 FR-1).</summary>
+    /// <summary>The upload is over 5 MB, or the stored file is over the building's limit (R-0017 FR-1).</summary>
     public const string TooLarge = "files.too_large";
 
     /// <summary>The content is not a JPEG, PNG, WebP or PDF, whatever its name says (R-0017 FR-1, AC-1), or the record

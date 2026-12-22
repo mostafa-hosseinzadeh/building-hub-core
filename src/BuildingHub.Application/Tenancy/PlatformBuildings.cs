@@ -94,7 +94,8 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             tenant.DeleteAfter,
             [.. routes.Select(r => new BuildingRouteItem(r.Route, r.Route == tenant.Route && r.RedirectRemovedAt == null, r.CreatedAt, r.RedirectRemovedAt))],
             tenant.SuspendedAt,
-            tenant.ReadOnlyUntil);
+            tenant.ReadOnlyUntil,
+            tenant.MaxFileKilobytes);
     }
 
     /// <summary>Makes the building read-only for its members for the read-only period, then closes it to them until it
@@ -120,6 +121,18 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             "tenancy.building_suspension_changed",
             t => t.ChangeReadOnlyPeriod(input.ReadOnlyDays),
             t => new { input.ReadOnlyDays, t.ReadOnlyUntil },
+            cancellationToken);
+    }
+
+    /// <summary>Sets the largest file the building's records take, or the default again (R-0017 FR-1).</summary>
+    public Task<Result<PlatformBuildingDetails>> ChangeFileLimitAsync(long tenantId, FileLimitRequest input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return ChangeStatusAsync(
+            tenantId,
+            "tenancy.building_file_limit_changed",
+            t => t.ChangeFileLimit(input.MaxFileKilobytes),
+            t => new { t.MaxFileKilobytes },
             cancellationToken);
     }
 

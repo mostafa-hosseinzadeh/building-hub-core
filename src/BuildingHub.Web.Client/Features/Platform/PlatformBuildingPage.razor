@@ -1,6 +1,7 @@
 @page "/platform/buildings/{Id:long}"
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Files
 @using BuildingHub.Contracts.Tenancy
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
@@ -67,6 +68,17 @@
             <dt>@L["BuildingManager"]</dt><dd>@(building.ManagerName ?? DateText.Missing)</dd>
             <dt>@L["ApartmentsAndMembers"]</dt><dd>@L["ApartmentsAndMembersCount", building.Apartments, building.Members]</dd>
             <dt>@L["Storage"]</dt><dd><span class="ltr">@SizeText.Format(building.StorageBytes)</span></dd>
+            <dt>@L["FileLimit"]</dt>
+            <dd>
+              @if (details.MaxFileKilobytes is { } own)
+              {
+                <span class="ltr">@SizeText.Format(own * 1024L)</span>
+              }
+              else
+              {
+                @L["FileLimitDefault", SizeText.Format(FileLimits.DefaultMaxSize)]
+              }
+            </dd>
             <dt>@L["ManagerLastSignIn"]</dt><dd>@(building.ManagerLastSignInAt is { } at ? DateText.Format(at, null) : DateText.Missing)</dd>
           </dl>
         </section>
@@ -91,6 +103,7 @@
             {
               <FluentButton OnClick="OpenArchive" Disabled="_busy">@L["Archive"]</FluentButton>
             }
+            <FluentButton OnClick="OpenFileLimit" Disabled="_busy">@L["ChangeFileLimit"]</FluentButton>
           </div>
           <p class="small muted">@L["PlatformBuildingActionsNote"]</p>
           <p><a href="@($"platform/tickets?building={building.Id}")">@L["BuildingTickets"]</a></p>
@@ -178,6 +191,19 @@
         </Actions>
       </ModalDialog>
 
+      <ModalDialog Open="_fileLimitOpen" Title="@L["ChangeFileLimitTitle", building.Name]" OnClose="() => _fileLimitOpen = false" Busy="_busy">
+        <ChildContent>
+          <p>@L["ChangeFileLimitIntro"]</p>
+          <ProblemBar Problem="_dialogProblem" />
+          <TextField Label="@L["FileLimitKilobytes"]" @bind-Value="_fileLimit" Id="file-limit" Ltr="true" InputMode="TextInputMode.Numeric"
+                     Hint="@L["FileLimitHint", MinFileKilobytes, MaxFileKilobytes, FileLimits.DefaultMaxSize / 1024]" Error="@ProblemText.ForField(_dialogProblem, "maxFileKilobytes", L)" />
+        </ChildContent>
+        <Actions>
+          <FluentButton OnClick="() => _fileLimitOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangeFileLimitAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+        </Actions>
+      </ModalDialog>
+
       <ModalDialog Open="_archiveOpen" Title="@L["ArchiveTitle", building.Name]" OnClose="() => _archiveOpen = false" Busy="_busy">
         <ChildContent>
           <p>@L["ArchiveIntro"]</p>
@@ -197,6 +223,10 @@
 @code {
     private const int DefaultReadOnlyDays = 30;
 
+    /// <summary>The server's bounds of a building's own file limit (<c>Tenant.MinFileKilobytes</c>).</summary>
+    private const int MinFileKilobytes = 100;
+    private const int MaxFileKilobytes = 5120;
+
     private static readonly int[] RetentionYears = [1, 2, 5];
 
     private PlatformBuildingDetails? _details;
@@ -210,6 +240,8 @@
     private bool _suspendOpen;
     private bool _periodOpen;
     private bool _archiveOpen;
+    private bool _fileLimitOpen;
+    private string? _fileLimit;
     private ApiProblem? _loadProblem;
     private ApiProblem? _actionProblem;
     private ApiProblem? _dialogProblem;
@@ -272,6 +304,32 @@
 
         await RunAsync(() => Api.ChangeSuspensionPeriodAsync(Id, new SuspensionPeriodRequest(days)), L["ReadOnlyPeriodChanged"], dialog: true);
         _periodOpen &= _dialogProblem is not null;
+    }
+
+    private void OpenFileLimit() =>
+        (_fileLimit, _dialogProblem, _message, _fileLimitOpen) = (_details?.MaxFileKilobytes is { } own ? NumberText.Format(own) : null, null, null, true);
+
+    private async Task ChangeFileLimitAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        int? limit = null;
+        if (!string.IsNullOrWhiteSpace(_fileLimit))
+        {
+            if (!NumberText.TryParseInt(_fileLimit, out var typed) || typed is < MinFileKilobytes or > MaxFileKilobytes)
+            {
+                _dialogProblem = new ApiProblem(0, ErrorCodes.InvalidRequest, [new FieldError("maxFileKilobytes", ErrorCodes.InvalidFormat)], null);
+                return;
+            }
+
+            limit = typed;
+        }
+
+        await RunAsync(() => Api.ChangeFileLimitAsync(Id, new FileLimitRequest(limit)), L["FileLimitChanged"], dialog: true);
+        _fileLimitOpen &= _dialogProblem is not null;
     }
 
     private async Task ArchiveAsync()

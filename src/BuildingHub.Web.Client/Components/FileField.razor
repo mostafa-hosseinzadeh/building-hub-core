@@ -1,4 +1,5 @@
 @using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Files
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
@@ -6,13 +7,13 @@
 @inject ApiClient Api
 
 @* Files of a form (R-0017), from prototypes/m2/decisions.html: each is checked and uploaded when it is chosen, so a
-   refused one is named here at once; the form then sends their ids. Large photos are made smaller in the browser
-   first. Taking a file off the list only forgets it: the server deletes uploads no record took. *@
+   refused one is named here at once; the form then sends their ids. Photos over the limit are made smaller in the
+   browser first. Taking a file off the list only forgets it: the server deletes uploads no record took. *@
 <div class="file-field">
   <label for="@Id">@Label</label>
   <InputFile id="@Id" OnChange="OnChosenAsync" accept="@UploadRules.Accept(ImagesOnly)" multiple="@(Max > 1)" disabled="@(Disabled || Selection.Uploading || Selection.Files.Count >= Max)"
              aria-describedby="@DescriptionIds" aria-invalid="@(HasError ? "true" : null)" />
-  <p class="small muted" id="@(Id + "-hint")">@(Hint ?? (ImagesOnly ? L["ImageHint"].Value : L["FilesHint", Max].Value))</p>
+  <p class="small muted" id="@(Id + "-hint")">@(Hint ?? (ImagesOnly ? L["ImageHint", SizeText.Format(MaxSize)].Value : L["FilesHint", Max, SizeText.Format(MaxSize)].Value))</p>
   <div role="status">
     @if (Selection.Uploading)
     {
@@ -57,6 +58,9 @@
 
     /// <summary>The most files the record takes.</summary>
     [Parameter] public int Max { get; set; } = 1;
+
+    /// <summary>The largest file the record takes, in bytes: the building's limit, or the default outside one.</summary>
+    [Parameter] public long MaxSize { get; set; } = FileLimits.DefaultMaxSize;
 
     [Parameter] public bool ImagesOnly { get; set; }
 
@@ -107,34 +111,33 @@
             return ImagesOnly ? L["ImageTypes"] : L["Error." + ErrorCodes.FileTypeNotAllowed];
         }
 
-        byte[] content;
         try
         {
-            if (UploadRules.ShrinkTo(type, file.Size) is { } format && file.Size <= UploadRules.MaxOriginalSize)
+            // The limit is on what the server stores. It encodes a picture again, which can make a small one larger, so
+            // its answer is checked too.
+            foreach (var attempt in Attempts(file, type))
             {
-                // A picture full of detail may still be too large at the first size.
-                var original = file;
-                foreach (var side in UploadRules.ShrunkSides)
+                var (candidate, sent) = await attempt();
+                if (candidate.Size > MaxSize)
                 {
-                    file = await original.RequestImageFileAsync(format, side, side);
-                    if (file.Size <= UploadRules.MaxSize)
-                    {
-                        break;
-                    }
+                    continue;
                 }
 
-                type = format;
-            }
+                using var buffer = new MemoryStream((int)candidate.Size);
+                await using var stream = candidate.OpenReadStream(MaxSize);
+                await stream.CopyToAsync(buffer);
+                var result = await Api.UploadFileAsync(candidate.Name, sent, buffer.ToArray());
+                if (result.Value is not { } uploaded)
+                {
+                    return ProblemText.For(result.Problem!, L);
+                }
 
-            if (file.Size > UploadRules.MaxSize)
-            {
-                return L["Error." + ErrorCodes.FileTooLarge];
+                if (uploaded.Size <= MaxSize)
+                {
+                    selection.Add(uploaded);
+                    return null;
+                }
             }
-
-            using var buffer = new MemoryStream((int)file.Size);
-            await using var stream = file.OpenReadStream(UploadRules.MaxSize);
-            await stream.CopyToAsync(buffer);
-            content = buffer.ToArray();
         }
         catch (Exception e) when (e is Microsoft.JSInterop.JSException or IOException)
         {
@@ -142,17 +145,23 @@
             return L["FileUnreadable"];
         }
 
-        var result = await Api.UploadFileAsync(file.Name, type, content);
-        if (result.Value is not { } uploaded)
-        {
-            return ProblemText.For(result.Problem!, L);
-        }
-
-        selection.Add(uploaded);
-        return null;
+        return L["FileOverLimit", SizeText.Format(MaxSize)];
     }
 
-    private async Task RemoveAsync(BuildingHub.Contracts.Files.FileItem file)
+    /// <summary>The file as it is, then a picture in smaller and smaller sizes.</summary>
+    private static IEnumerable<Func<ValueTask<(IBrowserFile File, string Type)>>> Attempts(IBrowserFile file, string type)
+    {
+        yield return () => ValueTask.FromResult((file, type));
+        if (UploadRules.ShrunkType(type) is { } format && file.Size <= UploadRules.MaxOriginalSize)
+        {
+            foreach (var side in UploadRules.ShrunkSides)
+            {
+                yield return async () => (await file.RequestImageFileAsync(format, side, side), format);
+            }
+        }
+    }
+
+    private async Task RemoveAsync(FileItem file)
     {
         Selection.Remove(file);
         _refused.Clear();

@@ -54,13 +54,13 @@ public sealed class FileFieldTests() : ClientTestContext("en")
     }
 
     [Fact]
-    public void A_document_over_five_megabytes_is_not_sent()
+    public void A_document_over_the_limit_is_not_sent()
     {
         var field = Field();
 
-        field.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[UploadRules.MaxSize + 1], "scan.pdf"));
+        field.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[FileLimits.DefaultMaxSize + 1], "scan.pdf"));
 
-        field.WaitForAssertion(() => Assert.Contains("larger than 5 MB", field.Markup, StringComparison.Ordinal));
+        field.WaitForAssertion(() => Assert.Contains("The file is larger than 512 KB.", field.Markup, StringComparison.Ordinal));
         Assert.Empty(Api.Posts("files"));
     }
 
@@ -89,13 +89,24 @@ public sealed class FileFieldTests() : ClientTestContext("en")
         field.WaitForAssertion(() => Assert.Contains("screen.pdf: Only JPEG, PNG and WebP images are accepted here.", field.Find("[role=alert]").TextContent, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void A_building_with_a_higher_limit_takes_a_larger_document()
+    {
+        Api.Json("POST files", new FileItem(41, "scan.pdf", "application/pdf", 900_000));
+        var field = Render<FileField>(p => p.Add(f => f.Label, "Files").Add(f => f.Id, "files").Add(f => f.Selection, _files).Add(f => f.MaxSize, 1024 * 1024));
+        Assert.Contains("up to 1 MB each", field.Markup, StringComparison.Ordinal);
+
+        field.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[900_000], "scan.pdf"));
+
+        field.WaitForAssertion(() => Assert.Equal([41], _files.Ids));
+    }
+
     [Theory]
-    [InlineData("image/jpeg", 8_000_000, "image/jpeg")]
-    [InlineData("image/webp", 8_000_000, "image/jpeg")]
-    [InlineData("image/png", 8_000_000, "image/png")]
-    [InlineData("image/jpeg", 300_000, null)]
-    [InlineData("application/pdf", 8_000_000, null)]
-    public void Large_pictures_are_made_smaller_first(string type, long size, string? expected) => Assert.Equal(expected, UploadRules.ShrinkTo(type, size));
+    [InlineData("image/jpeg", "image/jpeg")]
+    [InlineData("image/webp", "image/jpeg")]
+    [InlineData("image/png", "image/png")]
+    [InlineData("application/pdf", null)]
+    public void Only_pictures_are_made_smaller(string type, string? expected) => Assert.Equal(expected, UploadRules.ShrunkType(type));
 
     [Fact]
     public void An_image_opens_and_a_pdf_downloads()

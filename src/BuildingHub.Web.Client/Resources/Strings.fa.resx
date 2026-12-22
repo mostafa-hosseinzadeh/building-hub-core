@@ -671,7 +671,7 @@
   <data name="Error.messaging.bot_unreachable" xml:space="preserve"><value>پیام‌رسان ربات را نپذیرفت یا در دسترس نبود. توکن و پراکسی را بررسی کنید و دوباره وصل کنید.</value></data>
   <data name="Error.messaging.contact_not_own" xml:space="preserve"><value>شمارهٔ خودتان را بفرستید، نه شمارهٔ کس دیگری را.</value></data>
   <data name="Error.messaging.unknown_webhook" xml:space="preserve"><value>این نشانی ربات شناخته نیست.</value></data>
-  <data name="Error.files.too_large" xml:space="preserve"><value>پرونده از 5 مگابایت بزرگ‌تر است.</value></data>
+  <data name="Error.files.too_large" xml:space="preserve"><value>پرونده بیش از اندازه بزرگ است.</value></data>
   <data name="Error.files.type_not_allowed" xml:space="preserve"><value>تنها تصویر JPEG، PNG و WebP و پروندهٔ PDF پذیرفته می‌شود. تغییر نام، نوع پرونده را تغییر نمی‌دهد.</value></data>
   <data name="Error.files.image_unreadable" xml:space="preserve"><value>تصویر آسیب دیده یا ناقص است. نسخهٔ دیگری را امتحان کنید.</value></data>
   <data name="Error.files.image_too_large" xml:space="preserve"><value>تصویر بیش از 25 مگاپیکسل است. تصویر کوچک‌تری بفرستید.</value></data>
@@ -1281,11 +1281,21 @@
   <data name="ScreenshotOptional" xml:space="preserve"><value>تصویر صفحه (اختیاری)</value></data>
   <data name="PaymentReceipt" xml:space="preserve"><value>رسید</value></data>
   <data name="PaymentReceiptOptional" xml:space="preserve"><value>رسید پرداخت (اختیاری)</value></data>
-  <data name="FilesHint" xml:space="preserve"><value>تصویر JPEG، PNG و WebP یا PDF، هر کدام تا 5 مگابایت؛ دست بالا {0} پرونده. تصویرهای بزرگ نخست کوچک می‌شوند. مکان و داده‌های پنهان دیگر از تصویرها پاک می‌شود.</value></data>
-  <data name="ImageHint" xml:space="preserve"><value>تصویر JPEG، PNG یا WebP تا 5 مگابایت. تصویر بزرگ نخست کوچک می‌شود. مکان و داده‌های پنهان دیگر پاک می‌شود.</value></data>
+  <data name="FilesHint" xml:space="preserve"><value>تصویر JPEG، PNG و WebP یا PDF، هر کدام تا ⁦{1}⁩؛ دست بالا {0} پرونده. تصویرهای بزرگ‌تر نخست کوچک می‌شوند. مکان و داده‌های پنهان دیگر از تصویرها پاک می‌شود.</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>تصویر JPEG، PNG یا WebP تا ⁦{0}⁩. تصویر بزرگ‌تر نخست کوچک می‌شود. مکان و داده‌های پنهان دیگر پاک می‌شود.</value></data>
   <data name="ImageTypes" xml:space="preserve"><value>اینجا فقط تصویر JPEG، PNG و WebP پذیرفته می‌شود.</value></data>
   <data name="Uploading" xml:space="preserve"><value>در حال بارگذاری…</value></data>
   <data name="FileNotAdded" xml:space="preserve"><value>افزوده نشد:</value></data>
   <data name="FileUnreadable" xml:space="preserve"><value>پرونده خوانده نشد. نسخهٔ دیگری را امتحان کنید.</value></data>
   <data name="RemoveFileN" xml:space="preserve"><value>حذف {0}</value></data>
+  <data name="FileOverLimit" xml:space="preserve"><value>پرونده از ⁦{0}⁩ بزرگ‌تر است.</value></data>
+  <data name="Field.files.too_large" xml:space="preserve"><value>پرونده‌ای از اندازهٔ مجاز این ساختمان بزرگ‌تر است. آن را حذف کنید و پروندهٔ کوچک‌تری بیفزایید.</value></data>
+  <data name="FileLimit" xml:space="preserve"><value>بزرگ‌ترین پرونده</value></data>
+  <data name="FileLimitDefault" xml:space="preserve"><value>⁦{0}⁩ (پیش‌فرض)</value></data>
+  <data name="ChangeFileLimit" xml:space="preserve"><value>تغییر اندازهٔ مجاز پرونده</value></data>
+  <data name="ChangeFileLimitTitle" xml:space="preserve"><value>اندازهٔ مجاز پرونده در {0}</value></data>
+  <data name="ChangeFileLimitIntro" xml:space="preserve"><value>بزرگ‌ترین پرونده یا تصویری که در این ساختمان پذیرفته می‌شود. پرونده‌های پیشین همان‌گونه می‌مانند.</value></data>
+  <data name="FileLimitKilobytes" xml:space="preserve"><value>بزرگ‌ترین پرونده (کیلوبایت)</value></data>
+  <data name="FileLimitHint" xml:space="preserve"><value>{0} تا {1} کیلوبایت؛ هر مگابایت 1024 کیلوبایت است. برای پیش‌فرض، {2} کیلوبایت، خالی بگذارید.</value></data>
+  <data name="FileLimitChanged" xml:space="preserve"><value>اندازهٔ مجاز پرونده تغییر کرد.</value></data>
 </root>

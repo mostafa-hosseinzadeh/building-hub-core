@@ -107,6 +107,31 @@ public sealed class PlatformPagesTests() : ClientTestContext("en")
     }
 
     [Fact]
+    public async Task The_file_limit_of_a_building_is_changed_and_set_back_to_the_default_r0017_fr1()
+    {
+        await SignInAsync(1, Role.Administrator);
+        Api.Json("GET platform/buildings/1", Details(Tower))
+           .Json("POST platform/buildings/1/file-limit", Details(Tower) with { MaxFileKilobytes = 2048 });
+        var page = Render<PlatformBuildingPage>(p => p.Add(x => x.Id, 1L));
+        page.WaitForAssertion(() => Assert.Contains("512 KB (default)", page.Markup, StringComparison.Ordinal));
+
+        await ClickAsync(page, "Change file size limit");
+        await TypeAsync(page, "Largest file (KB)", "99");
+        await ClickAsync(page, "Save");
+        Assert.Empty(Api.Posts("platform/buildings/1/file-limit"));
+        await TypeAsync(page, "Largest file (KB)", "2048");
+        await ClickAsync(page, "Save");
+
+        Assert.Equal("{\"maxFileKilobytes\":2048}", Api.Posts("platform/buildings/1/file-limit").Single().Body);
+        page.WaitForAssertion(() => Assert.Contains(">2 MB<", page.Markup, StringComparison.Ordinal));
+
+        await ClickAsync(page, "Change file size limit");
+        await TypeAsync(page, "Largest file (KB)", "");
+        await ClickAsync(page, "Save");
+        Assert.Equal("{\"maxFileKilobytes\":null}", Api.Posts("platform/buildings/1/file-limit").Last().Body);
+    }
+
+    [Fact]
     public async Task Archiving_sends_the_retention_chosen_after_confirmation()
     {
         await SignInAsync(1, Role.Administrator);

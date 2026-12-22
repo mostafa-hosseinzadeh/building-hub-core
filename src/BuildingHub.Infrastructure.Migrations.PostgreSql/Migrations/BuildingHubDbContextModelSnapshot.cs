@@ -3000,6 +3000,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<DateTimeOffset?>("DeleteAfter")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("MaxFileKilobytes")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -3040,6 +3043,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("Tenant", "Tenancy", t =>
                         {
+                            t.HasCheckConstraint("CK_Tenant_MaxFileKilobytes", "\"MaxFileKilobytes\" BETWEEN 100 AND 5120");
+
                             t.HasCheckConstraint("CK_Tenant_Route", "\"Route\" = LOWER(\"Route\")");
 
                             t.HasCheckConstraint("CK_Tenant_Status", "\"Status\" IN ('Active', 'Suspended', 'Archived')");

@@ -20,6 +20,9 @@ public sealed class SessionState(ApiClient api)
     /// <summary>The user in the building entered: its route, name and the user's roles there.</summary>
     public BuildingSessionResponse? BuildingSession { get; private set; }
 
+    /// <summary>The largest file the entered building's records take, in bytes (R-0017 FR-1).</summary>
+    public long MaxFileSize => BuildingSession?.MaxFileSize ?? BuildingHub.Contracts.Files.FileLimits.DefaultMaxSize;
+
     /// <summary>Why the session could not be read, or null.</summary>
     public ApiProblem? LoadProblem { get; private set; }
 

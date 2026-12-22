@@ -62,7 +62,7 @@
         <ProblemBar Problem="_problem" />
       }
       <DecisionFields Draft="_draft" Tried="_tried" Problem="_problem" />
-      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" Max="MaxFiles" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="MaxFiles" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
     </ChildContent>
     <Actions>
       <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>

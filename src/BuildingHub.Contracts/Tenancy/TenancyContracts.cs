@@ -45,7 +45,8 @@ public sealed record BuildingRouteItem(string Route, bool Current, DateTimeOffse
 
 /// <summary>One building for the administrator: the list's columns, the suspension reason and dates, the archive dates
 /// and the route history, newest first. A suspended building is read-only for its members until
-/// <c>ReadOnlyUntil</c>, then closed to them (R-0023 FR-10).</summary>
+/// <c>ReadOnlyUntil</c>, then closed to them (R-0023 FR-10). <c>MaxFileKilobytes</c> is the building's own limit on the
+/// size of a file, or null for the default of 512 KB (R-0017 FR-1).</summary>
 public sealed record PlatformBuildingDetails(
     PlatformBuildingSummary Building,
     string? StatusReason,
@@ -53,7 +54,12 @@ public sealed record PlatformBuildingDetails(
     DateTimeOffset? DeleteAfter,
     IReadOnlyList<BuildingRouteItem> Routes,
     DateTimeOffset? SuspendedAt = null,
-    DateTimeOffset? ReadOnlyUntil = null);
+    DateTimeOffset? ReadOnlyUntil = null,
+    int? MaxFileKilobytes = null);
+
+/// <summary>Sets the largest file the building's records take, 100 to 5120 KB, or null for the default of 512 KB (R-0017
+/// FR-1). Files stored before stay as they are.</summary>
+public sealed record FileLimitRequest(int? MaxFileKilobytes);
 
 /// <summary>Suspends a building (R-0023 FR-10); the reason is shown to its members. The building stays read-only for
 /// its members for <c>ReadOnlyDays</c> days, 0 to 365 (30 when null; 0 closes it at once), then is closed to them.</summary>

@@ -102,7 +102,7 @@
         <ProblemBar Problem="_problem" />
       }
       <p>@L["FilesStay"]</p>
-      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" Max="@(DecisionsPage.MaxFiles - (_decision?.Files.Count ?? 0))" Changed="StateHasChanged" Disabled="_busy"
+      <FileField Label="@L["DecisionFiles"]" Id="decision-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="@(DecisionsPage.MaxFiles - (_decision?.Files.Count ?? 0))" Changed="StateHasChanged" Disabled="_busy"
                  Error="@(_tried && _files.Files.Count == 0 ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "fileIds", L))" />
     </ChildContent>
     <Actions>
