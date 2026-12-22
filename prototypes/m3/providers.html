@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Providers — BuildingHub (prototype)">طرف‌های پرداخت — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="providers.html" data-role="manager">
+<div class="proto-bar" data-states="list empty add-person add-company company detail-add detail-checksum detail-member added merge loading error reader masked" data-label-list="فهرست" data-label-empty="خالی" data-label-add-person="شخص تازه" data-label-add-company="شرکت تازه" data-label-company="یک شرکت" data-label-detail-add="مشخصات پرداخت تازه" data-label-detail-checksum="رقم کنترل نادرست" data-label-detail-member="شمارهٔ یک عضو" data-label-added="افزوده شد" data-label-merge="یکی کردن" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس" data-label-masked="مدیر سامانه"></div>
+<main>
+<div class="proto-note">R-0027 FR-1 تا FR-5، FR-7 تا FR-9، AC-1، AC-2؛ R-0020 FR-2، FR-3. افزودن و تغییر مشخصات پرداخت کد دومرحله‌ای می‌خواهد. شمارهٔ کامل را فقط مدیر جاری و حسابرس می‌بینند؛ مدیر سامانه و مدیر پیشین چهار رقم آخر را می‌بینند. شماره‌ها ساختگی‌اند و بانک 099 وجود ندارد.</div>
+<div data-state="list empty add-person add-company loading error"><div class="toolbar"><h1 class="grow" data-en="Providers">طرف‌های پرداخت</h1>
+<button type="button" data-go="add-company" data-en="New company">شرکت تازه</button><button type="button" class="primary" data-go="add-person" data-en="New person">شخص تازه</button></div>
+<p class="muted small" data-en="The people and companies the building pays, with their contact and payment details.">کسانی که ساختمان به آن‌ها پول می‌دهد، با راه تماس و مشخصات پرداختشان.</p>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong data-en="No providers yet.">هنوز کسی ثبت نشده است.</strong></p>
+<p class="muted small" data-en="Not needed for one-off payments; write the payee’s name on the expense itself.">برای پرداخت‌های یک‌باره لازم نیست؛ نام گیرنده را در خود هزینه بنویسید.</p>
+</div>
+</div>
+<div data-state="list add-person add-company"><div class="toolbar"><div><div ><label for="f26" data-en="Search by name">جست‌وجوی نام</label><input id="f26" value=""></div>
+</div>
+<div><div ><label for="f27" data-en="Service">خدمت</label><select id="f27"><option selected data-en="All">همه</option><option data-en="Cleaning">نظافت</option><option data-en="Elevator servicing">سرویس آسانسور</option><option data-en="Water services">خدمات آب</option><option data-en="Electricity services">خدمات برق</option><option data-en="Gas services">خدمات گاز</option><option data-en="Plumbing">لوله‌کشی</option><option data-en="Heating and cooling">گرمایش و سرمایش</option><option data-en="Gardening">باغبانی</option><option data-en="Security">نگهبانی</option><option data-en="Waste collection">گردآوری پسماند</option><option data-en="Repairs and construction">تعمیر و ساخت‌وساز</option><option data-en="Other">دیگر</option></select></div>
+</div>
+</div>
+<table class="responsive"><thead><tr><th scope="col" data-en="Name">نام</th><th scope="col" data-en="Services">خدمات</th><th scope="col" data-en="Contact">تماس</th><th scope="col" data-en="Default payment detail">مشخصات پیش‌فرض</th><th scope="col" class="num" data-en="Paid this year (IRR)">پرداخت امسال (ریال)</th></tr>
+</thead>
+<tbody><tr><td><a href="#" data-go="company" data-en="Sample Elevator Co.">شرکت آسانسور نمونه</a></td><td data-en="Elevator servicing">سرویس آسانسور</td><td><span class="ltr">+98 21 0000 0101</span></td><td><span class="iban">IR59 0990 0000 0000 0100 2003 01</span></td><td class="num">54,000,000</td></tr>
+<tr><td><a href="#" data-go="company" data-en="Karim Azmayeshi">کریم آزمایشی</a></td><td data-en="Cleaning">نظافت</td><td><span class="ltr">+98 912 000 0121</span></td><td><span class="iban">IR48 0990 0000 0000 0100 2004 02</span></td><td class="num">40,500,000</td></tr>
+<tr><td><a href="#" data-go="company" data-en="Sample Water Co.">شرکت آب نمونه</a></td><td data-en="Water services">خدمات آب</td><td>—</td><td>—</td><td class="num">61,200,000</td></tr>
+</tbody></table>
+</div>
+</div>
+<div data-state="company added detail-add detail-checksum detail-member merge masked reader"><p class="back"><a href="#" data-go="list" data-en="← Providers">→ طرف‌های پرداخت</a></p>
+<h1><span data-en="Sample Elevator Co.">شرکت آسانسور نمونه</span> <span class="badge" data-en="Company">شرکت</span></h1>
+<div class="message success" role="status" data-state="added" data-en="The IBAN was added. The auditor sees a notice about it for 30 days.">شبا افزوده شد و تا 30 روز به حسابرس یادآوری می‌شود.</div>
+<div class="message info" role="status" data-state="reader"><span data-en="Payment details changed on 1405/09/25 by Maryam Sample: IBAN">مشخصات پرداخت را مریم نمونه در 1405/09/25 تغییر داد: شبا از</span> <span class="iban">•••• 0705</span> <span data-en="to">به</span> <span class="iban">•••• 0301</span><span data-en=". This notice stays until 1405/10/25.">. این یادآوری تا 1405/10/25 می‌ماند.</span></div>
+<div class="card"><dl class="facts"><dt data-en="Services">خدمات</dt><dd data-en="Elevator servicing">سرویس آسانسور</dd><dt data-en="National ID">شناسهٔ ملی</dt><dd><span class="ltr">00000000101</span></dd><dt data-en="Phone">تلفن</dt><dd><span class="ltr">+98 21 0000 0101</span></dd><dt data-en="Address">نشانی</dt><dd data-en="1 Sample St., Tehran">تهران، خیابان نمونه، پلاک 1</dd><dt data-en="Contact people">افراد تماس</dt><dd><span data-en="Bahman Farzi, technician">بهمن فرضی، سرویس‌کار</span> <span class="ltr">+98 912 000 0122</span></dd></dl>
+<div class="actions start" data-state="company added detail-add detail-checksum detail-member merge"><button type="button" data-go="add-company" data-en="Edit">ویرایش</button>
+<button type="button" data-go="merge" data-en="Merge with another company">یکی کردن با شرکت دیگر</button></div>
+</div>
+<h2 data-en="Payment details">مشخصات پرداخت</h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="Kind">نوع</th><th scope="col" data-en="Number">شماره</th><th scope="col" data-en="Holder">به نام</th><th scope="col" data-en="State">وضعیت</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr>
+</thead>
+<tbody><tr><td data-en="IBAN">شبا</td><td><span data-state="company added detail-add detail-checksum detail-member merge reader"><span class="iban">IR59 0990 0000 0000 0100 2003 01</span></span><span data-state="masked"><span class="iban">•••• 0301</span></span></td><td data-en="Sample Elevator Co.">شرکت آسانسور نمونه</td><td><span class="badge brand" data-en="Default">پیش‌فرض</span></td><td><span data-state="company added detail-add detail-checksum detail-member merge"><button type="button" data-go="detail-add" data-en="Edit">ویرایش</button></span></td></tr>
+<tr><td data-en="Card">کارت</td><td><span data-state="company added detail-add detail-checksum detail-member merge reader"><span class="iban">9999 0000 0000 1234</span></span><span data-state="masked"><span class="iban">•••• 1234</span></span></td><td data-en="Bahman Farzi">بهمن فرضی</td><td></td><td><span data-state="company added detail-add detail-checksum detail-member merge"><button type="button" data-en="Make default">پیش‌فرض شود</button> <button type="button" class="danger" data-en="Remove">حذف</button></span></td></tr>
+</tbody></table>
+<p data-state="company added detail-add detail-checksum detail-member merge"><button type="button" data-go="detail-add" data-en="Add payment details">افزودن مشخصات پرداخت</button></p>
+<h2 data-en="Payments">پرداخت‌ها</h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Expense">هزینه</th><th scope="col" data-en="Paid to">پرداخت به</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td>1405/09/25</td><td><a href="expenses.html?state=detail" data-en="Elevator service, Azar">سرویس آسانسور، آذر</a></td><td><span class="iban">•••• 0301</span></td><td class="num">6,000,000</td></tr>
+<tr><td>1405/08/25</td><td><a href="expenses.html?state=detail" data-en="Elevator service, Aban">سرویس آسانسور، آبان</a></td><td><span class="iban">•••• 0705</span></td><td class="num">6,000,000</td></tr>
+<tr class="total"><td data-en="This year, 9 payments">جمع امسال، 9 پرداخت</td><td></td><td></td><td class="num">54,000,000</td></tr>
+</tbody></table>
+<p class="muted small" data-en="Each payment shows the number used that day, even if it changed later.">هر پرداخت شماره‌ای را نشان می‌دهد که آن روز به کار رفته است، حتی اگر بعداً عوض شده باشد.</p>
+</div>
+<div class="dialog-backdrop" data-state="add-person"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d33"><h2 id="d33" style="margin-block-start: 0" data-en="New person">شخص تازه</h2>
+<fieldset><legend data-en="This person">این شخص</legend><div class="choices"><label><input type="radio" name="r28" checked> <span data-en="is new">تازه است</span></label><label><input type="radio" name="r28"> <span data-en="is already a person of this building">از اشخاص همین ساختمان است</span></label></div>
+</fieldset><div class="row"><div class="field"><label for="f29" data-en="First name">نام</label><input id="f29" value="کریم" data-en-value="Karim"></div>
+<div class="field"><label for="f30" data-en="Last name">نام خانوادگی</label><input id="f30" value="آزمایشی" data-en-value="Azmayeshi"></div>
+</div>
+<div class="row"><div class="field"><label for="f31" data-en="Mobile (optional)">شمارهٔ همراه (دلخواه)</label><input id="f31" class="ltr" value="0912 000 0121" inputmode="tel"></div>
+<div class="field"><label for="f32" data-en="National code (optional)">کد ملی (دلخواه)</label><input id="f32" class="ltr" value="" inputmode="numeric"></div>
+</div>
+<fieldset><legend data-en="Services">خدمات</legend><div class="checks"><label class="checkbox"><input type="checkbox" checked> <span data-en="Cleaning">نظافت</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Elevator servicing">سرویس آسانسور</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Water services">خدمات آب</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Electricity services">خدمات برق</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Gas services">خدمات گاز</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Plumbing">لوله‌کشی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Heating and cooling">گرمایش و سرمایش</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Gardening">باغبانی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Security">نگهبانی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Waste collection">گردآوری پسماند</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Repairs and construction">تعمیر و ساخت‌وساز</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Other">دیگر</span></label></div>
+</fieldset><div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="add-company"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d41"><h2 id="d41" style="margin-block-start: 0" data-en="New company">شرکت تازه</h2>
+<div class="field"><label for="f34" data-en="Name">نام</label><input id="f34" value="شرکت آسانسور نمونه" data-en-value="Sample Elevator Co." aria-describedby="f34h"><div class="hint" id="f34h" data-en="You already have a company with this name. If it is the same one, edit it; otherwise save this one.">شرکتی با همین نام دارید. اگر همان است، آن را ویرایش کنید؛ وگرنه ذخیره کنید.</div>
+</div>
+<div class="row"><div class="field"><label for="f35" data-en="National ID (optional)">شناسهٔ ملی (دلخواه)</label><input id="f35" class="ltr" value="" inputmode="numeric"></div>
+<div class="field"><label for="f36" data-en="Phone">تلفن</label><input id="f36" class="ltr" value="021 0000 0101" inputmode="tel"></div>
+</div>
+<div class="field"><label for="f37" data-en="Address">نشانی</label><input id="f37" value="تهران، خیابان نمونه، پلاک 1" data-en-value="1 Sample St., Tehran"></div>
+<div class="row"><div class="field"><label for="f38" data-en="Contact person">فرد تماس</label><input id="f38" value="بهمن فرضی" data-en-value="Bahman Farzi"></div>
+<div class="field"><label for="f39" data-en="Role">سمت</label><input id="f39" value="سرویس‌کار" data-en-value="Technician"></div>
+<div class="field"><label for="f40" data-en="Mobile">شمارهٔ همراه</label><input id="f40" class="ltr" value="0912 000 0122"></div>
+</div>
+<fieldset><legend data-en="Services">خدمات</legend><div class="checks"><label class="checkbox"><input type="checkbox"> <span data-en="Cleaning">نظافت</span></label><label class="checkbox"><input type="checkbox" checked> <span data-en="Elevator servicing">سرویس آسانسور</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Water services">خدمات آب</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Electricity services">خدمات برق</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Gas services">خدمات گاز</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Plumbing">لوله‌کشی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Heating and cooling">گرمایش و سرمایش</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Gardening">باغبانی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Security">نگهبانی</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Waste collection">گردآوری پسماند</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Repairs and construction">تعمیر و ساخت‌وساز</span></label><label class="checkbox"><input type="checkbox"> <span data-en="Other">دیگر</span></label></div>
+</fieldset><div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="company" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="detail-add detail-checksum detail-member"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d48"><h2 id="d48" style="margin-block-start: 0" data-en="Payment details of Sample Elevator Co.">مشخصات پرداخت شرکت آسانسور نمونه</h2>
+<fieldset><legend data-en="Kind">نوع</legend><div class="choices"><label><input type="radio" name="r42" checked> <span data-en="IBAN">شبا</span></label><label><input type="radio" name="r42"> <span data-en="Card number">شمارهٔ کارت</span></label><label><input type="radio" name="r42"> <span data-en="Account number and bank">شمارهٔ حساب و بانک</span></label></div>
+</fieldset><div class="field" data-state="detail-add"><label for="f43" data-en="IBAN">شبا</label><input id="f43" class="ltr" value="IR59 0990 0000 0000 0100 2003 01"></div>
+<div class="field" data-state="detail-checksum"><label for="f44" data-en="IBAN">شبا</label><input id="f44" class="ltr" value="IR59 0990 0000 0000 0100 2003 09" aria-describedby="f44h"><div class="hint" id="f44h" data-en="The check digits of this IBAN are wrong; a digit may be mistyped. You can still save it.">رقم‌های کنترل این شبا درست نیست؛ شاید رقمی اشتباه باشد. با این حال می‌توانید ذخیره‌اش کنید.</div>
+</div>
+<div class="field" data-state="detail-member"><label for="f45" data-en="IBAN">شبا</label><input id="f45" class="ltr" value="IR37 0990 0000 0000 0100 2005 03"></div>
+<div class="message warning" role="alert" data-state="detail-member" data-en="This IBAN is your own (the manager’s) in this building. Save it if that is right; the auditor will see it.">این شبا همان شبای خود شما (مدیر) در این ساختمان است. اگر درست است ذخیره کنید؛ حسابرس آن را می‌بیند.</div>
+<div class="field"><label for="f46" data-en="Account holder">به نام</label><input id="f46" value="شرکت آسانسور نمونه" data-en-value="Sample Elevator Co."></div>
+<label class="checkbox"><input type="checkbox" checked> <span data-en="Default for this company">پیش‌فرض این شرکت</span></label><div class="field"><label for="f47" data-en="Two-step code">کد تأیید دومرحله‌ای</label><input id="f47" class="ltr" value="" aria-describedby="f47h" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="hint" id="f47h" data-en="The six-digit code from your authenticator app">کد شش‌رقمی برنامهٔ رمزساز شما</div>
+</div>
+<div class="actions"><button type="button" data-go="company" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="added" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="merge"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d51"><h2 id="d51" style="margin-block-start: 0" data-en="Merge two companies">یکی کردن دو شرکت</h2>
+<div class="field"><label for="f49" data-en="The other company">شرکت دیگر</label><select id="f49"><option selected data-en="Sample Elevator (2 payments)">آسانسور نمونه (2 پرداخت)</option></select></div>
+<p data-en="Its payments, contact people and payment details move to “Sample Elevator Co.” and it leaves the list. This cannot be undone.">پرداخت‌ها، افراد تماس و مشخصات پرداختِ آن به «شرکت آسانسور نمونه» می‌آید و خودش از فهرست می‌رود. این کار بازگشت ندارد.</p>
+<div class="field"><label for="f50" data-en="Two-step code">کد تأیید دومرحله‌ای</label><input id="f50" class="ltr" value="" aria-describedby="f50h" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="hint" id="f50h" data-en="The six-digit code from your authenticator app">کد شش‌رقمی برنامهٔ رمزساز شما</div>
+</div>
+<div class="actions"><button type="button" data-go="company" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="company" data-en="Merge">یکی کردن</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

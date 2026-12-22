@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="A charge — BuildingHub (prototype)">یک شارژ — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="charge.html" data-role="manager" data-menu="charges.html">
+<div class="proto-bar" data-states="draft line-rule line-own line-manual zero no-payer preview lines changed issue issued reverse refused reversed reader" data-label-draft="پیش‌نویس" data-label-line-rule="سطر پیرو قاعده" data-label-line-own="سطر بی قاعده" data-label-line-manual="فهرست دستی" data-label-zero="همه معاف" data-label-no-payer="رد: بی پرداخت‌کننده" data-label-preview="پیش‌نمایش هر واحد" data-label-lines="پیش‌نمایش هر سطر" data-label-changed="داده‌ها عوض شد" data-label-issue="صدور" data-label-issued="صادر شد" data-label-reverse="برگشت زدن" data-label-refused="رد برگشت" data-label-reversed="برگشت‌خورده" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0008 FR-1 تا FR-9، FR-11 تا FR-13، AC-4 تا AC-8؛ R-0006 FR-5، FR-7؛ R-0028 FR-6، AC-3. همهٔ سهم‌ها با الگوریتم سند دامنه حساب شده‌اند. واحد 3 ساکن ندارد و مالکش نصف شارژ ماهانه را می‌دهد؛ واحد 5 ساکن دارد ولی خالی اعلام شده و همان ساکن می‌پردازد؛ ساکن واحد 4 در 1405/09/11 عوض شده؛ واحد 1 از آسانسور معاف است. این شارژ از «شارژ ماهانه»ی تکراری ساخته شده و قبض‌ها به آن افزوده شده‌اند. در ساختمان چندبلوکی سطر بام فقط برای بلوک الف و نظافت راه‌پله فقط برای بلوک ب است.</div>
+<p class="back"><a href="charges.html" data-en="← Charges">→ شارژها</a></p>
+<div data-state="draft line-rule line-own line-manual zero no-payer"><h1><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span> <span class="badge" data-en="Draft">پیش‌نویس</span></h1>
+<div class="message error" role="alert" data-state="no-payer"><span data-en="The charge cannot be previewed or issued: on some days of the period nobody owes the share of apartment">پیش‌نمایش و صدور ممکن نیست: در بعضی روزهای دوره کسی نیست که سهم این واحد را بدهد: واحد</span> <span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span>. <span data-en="It has neither a resident nor an owner from 1405/09/01 to 1405/09/05.">از 1405/09/01 تا 1405/09/05 نه ساکن دارد نه مالک.</span> <a href="../m1/apartment.html" data-en="Occupancy and ownership">سکونت و مالکیت</a></div>
+<div class="card"><div class="row"><div class="field"><label for="f143" data-en="Name">نام</label><input id="f143" value="هزینه‌های آذر 1405" data-en-value="Costs of Azar 1405"></div>
+<div class="field"><label for="f144" data-en="Period">دوره</label><select id="f144" aria-describedby="f144h"><option selected data-en="Azar 1405">آذر 1405</option><option data-en="Dey 1405">دی 1405</option><option data-en="Custom dates">تاریخ‌های دلخواه</option></select><div class="hint" id="f144h" data-en="1405/09/01 to 1405/09/30, 30 days">1405/09/01 تا 1405/09/30، 30 روز</div>
+</div>
+</div>
+</div>
+<div class="card"><div class="toolbar"><h2 class="grow" style="margin: 0" data-en="Lines">سطرها</h2>
+<button type="button" data-go="line-own" data-en="Add line">افزودن سطر</button></div>
+<div data-blocks="one"><section class="batch-line"><div class="line-head"><h3><span data-en="Monthly charge">شارژ ماهانه</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant 50%">واحد خالی 50٪</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Monthly charge, version 2">شارژ ماهانه، نسخهٔ 2</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-rule" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Reserve contribution">واریز به صندوق ذخیره</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Water">آب</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="7,400,000 IRR">7,400,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By residents">تعداد ساکنان</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span> · <span data-en="rounded to 10,000 IRR">گرد تا 10,000 ریال</span> · <span data-en="5% buffer">افزودهٔ 5٪</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Water bill, version 2">قبض آب، نسخهٔ 2</a> · <a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-rule" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Gas">گاز</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="18,500,000 IRR">18,500,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By area">متراژ</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Elevator maintenance">نگه‌داری آسانسور</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="6,000,000 IRR">6,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a> · <span data-en="Exempt: apartment">معاف: واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span></div>
+<div class="small"><span data-en="Paid by owners">سهم مالکان</span></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+</div>
+<div data-blocks="many"><section class="batch-line"><div class="line-head"><h3><span data-en="Monthly charge">شارژ ماهانه</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant 50%">واحد خالی 50٪</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Monthly charge, version 2">شارژ ماهانه، نسخهٔ 2</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-rule" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Reserve contribution">واریز به صندوق ذخیره</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Stair cleaning">نظافت راه‌پله</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="1,200,000 IRR">1,200,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Block B">بلوک ب</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Water">آب</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="7,400,000 IRR">7,400,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By residents">تعداد ساکنان</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span> · <span data-en="rounded to 10,000 IRR">گرد تا 10,000 ریال</span> · <span data-en="5% buffer">افزودهٔ 5٪</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Water bill, version 2">قبض آب، نسخهٔ 2</a> · <a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-rule" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Gas">گاز</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="18,500,000 IRR">18,500,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By area">متراژ</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Elevator maintenance">نگه‌داری آسانسور</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="6,000,000 IRR">6,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a> · <span data-en="Exempt: apartment">معاف: واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Block A">بلوک الف</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span></div>
+<div class="small"><span data-en="Paid by owners">سهم مالکان</span></div>
+<div class="actions start" data-state="draft line-rule line-own line-manual zero no-payer"><button type="button" data-go="line-own" data-en="Edit">ویرایش</button>
+<button type="button" class="danger" data-en="Remove">حذف</button></div>
+</section>
+</div>
+</div>
+<div class="actions"><button type="button" class="danger" data-en="Delete draft">حذف پیش‌نویس</button><button type="button" class="primary" data-go="preview" data-en="Preview">پیش‌نمایش</button></div>
+</div>
+<div data-state="preview lines changed issue"><h1><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span> <span class="badge brand" data-en="Preview">پیش‌نمایش</span></h1>
+<div class="message warning" role="alert" data-state="changed"><p style="margin: 0 0 0.5rem"><span data-en="Not issued: since you opened this preview, the number of residents changed in apartment">صادر نشد: پس از باز شدن این پیش‌نمایش، تعداد ساکنان عوض شد در واحد</span> <span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span>. <span data-en="Check the new shares.">سهم‌های تازه را ببینید.</span></p>
+<button type="button" data-go="preview" data-en="New preview">پیش‌نمایش تازه</button></div>
+<div data-blocks="one"><div class="sum"><div><span class="muted" data-en="Total">جمع</span><strong><span data-en="60,280,500 IRR">60,280,500 ریال</span></strong><span class="muted" data-en="12 payers">12 پرداخت‌کننده</span></div>
+<div><span class="muted" data-en="Resident operating">صندوق جاری ساکنان</span><strong><span data-en="46,910,000 IRR">46,910,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Reserve">صندوق ذخیره</span><strong><span data-en="3,000,000 IRR">3,000,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</span><strong><span data-en="370,500 IRR">370,500 ریال</span></strong></div>
+<div><span class="muted" data-en="Owner">صندوق مالکان</span><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+</div>
+</div>
+<div data-blocks="many"><div class="sum"><div><span class="muted" data-en="Total">جمع</span><strong><span data-en="61,480,500 IRR">61,480,500 ریال</span></strong><span class="muted" data-en="9 payers">9 پرداخت‌کننده</span></div>
+<div><span class="muted" data-en="Resident operating">صندوق جاری ساکنان</span><strong><span data-en="48,110,000 IRR">48,110,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Reserve">صندوق ذخیره</span><strong><span data-en="3,000,000 IRR">3,000,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</span><strong><span data-en="370,500 IRR">370,500 ریال</span></strong></div>
+<div><span class="muted" data-en="Owner">صندوق مالکان</span><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+</div>
+</div>
+<div class="tabs" data-state="preview changed issue"><button type="button" aria-pressed="true" data-go="preview" data-en="By apartment">هر واحد</button><button type="button" aria-pressed="false" data-go="lines" data-en="By line">هر سطر</button></div><div class="tabs" data-state="lines"><button type="button" aria-pressed="false" data-go="preview" data-en="By apartment">هر واحد</button><button type="button" aria-pressed="true" data-go="lines" data-en="By line">هر سطر</button></div>
+<div data-state="preview changed issue"><div data-blocks="one"><table class="responsive payer-table"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="How it was worked out">چگونه حساب شد</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Sara Sample">سارا نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details open><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,670,000</span><span class="why" data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">83,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">3,746,836</span><span class="why" data-en="80 of 395 m²">80 از 395 متر مربع</span></li>
+</ul>
+</details></td><td class="num">9,000,336</td></tr>
+<tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Reza Azmayeshi">رضا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Amir Farzi">امیر فرضی</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,110,000</span><span class="why" data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">55,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">4,449,367</span><span class="why" data-en="95 of 395 m²">95 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">10,314,867</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td><span data-en="Naser Sample">ناصر نمونه</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+<li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">4,866,667</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Nima Azmayeshi">نیما آزمایشی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="until 1405/09/10">تا 1405/09/10</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">166,667</span><span class="why" data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">370,000</span><span class="why" data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">18,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">1,248,945</span><span class="why" data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">3,204,112</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Zahra Sample">زهرا نمونه</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="from 1405/09/11">از 1405/09/11</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">2,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">333,333</span><span class="why" data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,480,000</span><span class="why" data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">74,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">2,497,890</span><span class="why" data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">800,000</span><span class="why" data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">7,185,223</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Leila Azmayeshi">لیلا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Hassan Farzi">حسن فرضی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="3 lines">3 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">3,200,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,666</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,666</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Pari Sample">پری نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">2,780,000</span><span class="why" data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">139,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">6,556,962</span><span class="why" data-en="140 of 395 m²">140 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">14,175,962</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Bahram Farzi">بهرام فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,666</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,666</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">60,280,500</td></tr>
+</tbody></table>
+</div>
+<div data-blocks="many"><table class="responsive payer-table"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="How it was worked out">چگونه حساب شد</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Sara Sample">سارا نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details open><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,670,000</span><span class="why" data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">83,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">3,746,836</span><span class="why" data-en="80 of 395 m²">80 از 395 متر مربع</span></li>
+</ul>
+</details></td><td class="num">9,000,336</td></tr>
+<tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Reza Azmayeshi">رضا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,334</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">3,333,334</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Amir Farzi">امیر فرضی</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,110,000</span><span class="why" data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">55,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">4,449,367</span><span class="why" data-en="95 of 395 m²">95 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">10,314,867</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,333</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">3,333,333</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td><span data-en="Naser Sample">ناصر نمونه</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+<li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,333</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">6,533,333</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Nima Azmayeshi">نیما آزمایشی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="until 1405/09/10">تا 1405/09/10</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">166,667</span><span class="why" data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">133,333</span><span class="why" data-en="Equal share, 1 of 3; 10 of 30 days">سهم برابر، 1 از 3؛ 10 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">370,000</span><span class="why" data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">18,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">1,248,945</span><span class="why" data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">3,337,445</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Zahra Sample">زهرا نمونه</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="from 1405/09/11">از 1405/09/11</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">2,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">333,333</span><span class="why" data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">266,667</span><span class="why" data-en="Equal share, 1 of 3; 20 of 30 days">سهم برابر، 1 از 3؛ 20 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,480,000</span><span class="why" data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">74,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">2,497,890</span><span class="why" data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">800,000</span><span class="why" data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">7,451,890</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Hassan Farzi">حسن فرضی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">3,600,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Pari Sample">پری نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">2,780,000</span><span class="why" data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">139,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">6,556,962</span><span class="why" data-en="140 of 395 m²">140 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">14,575,962</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">61,480,500</td></tr>
+</tbody></table>
+</div>
+</div>
+<div data-state="lines"><div data-blocks="one"><details class="history"><summary><strong><span data-en="Monthly charge">شارژ ماهانه</span></strong> · <span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="15,000,000 IRR">15,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</td><td class="num">1,500,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</td><td class="num">1,000,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</td><td class="num">2,000,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</td><td class="num">1,500,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">15,000,000</td></tr>
+</tbody></table>
+</details><details class="history"><summary><strong><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></strong> · <span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="3,000,000 IRR">3,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</td><td class="num">166,667</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</td><td class="num">333,333</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">3,000,000</td></tr>
+</tbody></table>
+</details><details class="history" open><summary><strong><span data-en="Water">آب</span></strong> · <span data-en="By residents">تعداد ساکنان</span> · <span data-en="7,400,000 IRR">7,400,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th><th scope="col" class="num" data-en="Rounding">گرد کردن</th><th scope="col" class="num" data-en="Buffer 5%">افزوده 5٪</th><th scope="col" class="num" data-en="Total">جمع</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</td><td class="num">1,665,000</td><td class="num">5,000</td><td class="num">83,500</td><td class="num">1,753,500</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</td><td class="num">1,110,000</td><td class="num">0</td><td class="num">55,500</td><td class="num">1,165,500</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</td><td class="num">370,000</td><td class="num">0</td><td class="num">18,500</td><td class="num">388,500</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</td><td class="num">1,480,000</td><td class="num">0</td><td class="num">74,000</td><td class="num">1,554,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</td><td class="num">2,775,000</td><td class="num">5,000</td><td class="num">139,000</td><td class="num">2,919,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">7,400,000</td><td class="num">10,000</td><td class="num">370,500</td><td class="num">7,780,500</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span> <span data-en="(vacant)">(خالی)</span>, <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span> <span data-en="(vacant)">(خالی)</span></p>
+</details><details class="history"><summary><strong><span data-en="Gas">گاز</span></strong> · <span data-en="By area">متراژ</span> · <span data-en="18,500,000 IRR">18,500,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="80 of 395 m²">80 از 395 متر مربع</td><td class="num">3,746,836</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="95 of 395 m²">95 از 395 متر مربع</td><td class="num">4,449,367</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</td><td class="num">1,248,945</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</td><td class="num">2,497,890</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="140 of 395 m²">140 از 395 متر مربع</td><td class="num">6,556,962</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">18,500,000</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span> <span data-en="(vacant)">(خالی)</span>, <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span> <span data-en="(vacant)">(خالی)</span></p>
+</details><details class="history"><summary><strong><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></strong> · <span data-en="Equal">برابر</span> · <span data-en="6,000,000 IRR">6,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</td><td class="num">400,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</td><td class="num">800,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">6,000,000</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span> <span data-en="(exempt)">(معاف)</span></p>
+</details><details class="history"><summary><strong><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span></strong> · <span data-en="Equal">برابر</span> · <span data-en="10,000,000 IRR">10,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Reza Azmayeshi">رضا آزمایشی</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Mina Farzi">مینا فرضی</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Leila Azmayeshi">لیلا آزمایشی</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Mina Farzi">مینا فرضی</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,666</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Bahram Farzi">بهرام فرضی</td><td data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</td><td class="num">1,666,666</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">10,000,000</td></tr>
+</tbody></table>
+</details></div>
+<div data-blocks="many"><details class="history"><summary><strong><span data-en="Monthly charge">شارژ ماهانه</span></strong> · <span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="15,000,000 IRR">15,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</td><td class="num">1,500,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</td><td class="num">1,000,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</td><td class="num">2,000,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</td><td class="num">1,500,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td class="num">3,000,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">15,000,000</td></tr>
+</tbody></table>
+</details><details class="history"><summary><strong><span data-en="Reserve contribution">واریز به صندوق ذخیره</span></strong> · <span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="3,000,000 IRR">3,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</td><td class="num">166,667</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</td><td class="num">333,333</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td class="num">500,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">3,000,000</td></tr>
+</tbody></table>
+</details><details class="history"><summary><strong><span data-en="Stair cleaning">نظافت راه‌پله</span></strong> · <span data-en="Equal">برابر</span> · <span data-en="1,200,000 IRR">1,200,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="Equal share, 1 of 3; 10 of 30 days">سهم برابر، 1 از 3؛ 10 از 30 روز</td><td class="num">133,333</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="Equal share, 1 of 3; 20 of 30 days">سهم برابر، 1 از 3؛ 20 از 30 روز</td><td class="num">266,667</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</td><td class="num">400,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</td><td class="num">400,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">1,200,000</td></tr>
+</tbody></table>
+</details><details class="history" open><summary><strong><span data-en="Water">آب</span></strong> · <span data-en="By residents">تعداد ساکنان</span> · <span data-en="7,400,000 IRR">7,400,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th><th scope="col" class="num" data-en="Rounding">گرد کردن</th><th scope="col" class="num" data-en="Buffer 5%">افزوده 5٪</th><th scope="col" class="num" data-en="Total">جمع</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</td><td class="num">1,665,000</td><td class="num">5,000</td><td class="num">83,500</td><td class="num">1,753,500</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</td><td class="num">1,110,000</td><td class="num">0</td><td class="num">55,500</td><td class="num">1,165,500</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</td><td class="num">370,000</td><td class="num">0</td><td class="num">18,500</td><td class="num">388,500</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</td><td class="num">1,480,000</td><td class="num">0</td><td class="num">74,000</td><td class="num">1,554,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</td><td class="num">2,775,000</td><td class="num">5,000</td><td class="num">139,000</td><td class="num">2,919,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">7,400,000</td><td class="num">10,000</td><td class="num">370,500</td><td class="num">7,780,500</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span> <span data-en="(vacant)">(خالی)</span>, <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span> <span data-en="(vacant)">(خالی)</span></p>
+</details><details class="history"><summary><strong><span data-en="Gas">گاز</span></strong> · <span data-en="By area">متراژ</span> · <span data-en="18,500,000 IRR">18,500,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Sara Sample">سارا نمونه</td><td data-en="80 of 395 m²">80 از 395 متر مربع</td><td class="num">3,746,836</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="95 of 395 m²">95 از 395 متر مربع</td><td class="num">4,449,367</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</td><td class="num">1,248,945</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</td><td class="num">2,497,890</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="140 of 395 m²">140 از 395 متر مربع</td><td class="num">6,556,962</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">18,500,000</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span> <span data-en="(vacant)">(خالی)</span>, <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span> <span data-en="(vacant)">(خالی)</span></p>
+</details><details class="history"><summary><strong><span data-en="Elevator maintenance">نگه‌داری آسانسور</span></strong> · <span data-en="Equal">برابر</span> · <span data-en="6,000,000 IRR">6,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Amir Farzi">امیر فرضی</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Nima Azmayeshi">نیما آزمایشی</td><td data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</td><td class="num">400,000</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td data-en="Zahra Sample">زهرا نمونه</td><td data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</td><td class="num">800,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td data-en="Hassan Farzi">حسن فرضی</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td data-en="Pari Sample">پری نمونه</td><td data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</td><td class="num">1,200,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">6,000,000</td></tr>
+</tbody></table>
+<p class="muted small"><span data-en="No share:">بی سهم:</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span> <span data-en="(exempt)">(معاف)</span></p>
+</details><details class="history"><summary><strong><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span></strong> · <span data-en="Equal">برابر</span> · <span data-en="10,000,000 IRR">10,000,000 ریال</span></summary><table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="Based on">مبنا</th><th scope="col" class="num" data-en="Share">سهم</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td data-en="Reza Azmayeshi">رضا آزمایشی</td><td data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</td><td class="num">3,333,334</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td data-en="Mina Farzi">مینا فرضی</td><td data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</td><td class="num">3,333,333</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td data-en="Naser Sample">ناصر نمونه</td><td data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</td><td class="num">3,333,333</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">10,000,000</td></tr>
+</tbody></table>
+</details></div>
+</div>
+<div class="actions"><button type="button" data-go="draft" data-en="Edit lines">ویرایش سطرها</button><span data-state="preview lines issue"><button type="button" class="primary" data-go="issue" data-en="Issue…">صدور…</button></span></div>
+</div>
+<div data-state="issued reverse refused reader reversed"><h1><span data-en="Costs of Azar 1405">هزینه‌های آذر 1405</span> <span data-state="issued reverse refused reader"><span class="badge ok" data-en="Issued">صادر شده</span></span><span data-state="reversed"><span class="badge off" data-en="Reversed">برگشت خورده</span></span></h1>
+<div class="message success" role="status" data-state="issued" data-en="The charge was issued and the apartments’ debts were recorded.">شارژ صادر شد و بدهی واحدها ثبت شد.</div>
+<div class="message error" role="alert" data-state="refused"><span data-en="Not reversed: payments were allocated to this charge, by apartments">برگشت نخورد: پرداخت‌هایی به این شارژ تخصیص یافته است، از واحدهای</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span>, <span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span>. <span data-en="Reverse those allocations first.">نخست آن تخصیص‌ها را برگردانید.</span></div>
+<div class="message warning" role="alert" data-state="reversed"><span data-en="Reversed on 1405/10/03 by Maryam Sample: the gas bill was wrong. The debts were cancelled. Entry">در 1405/10/03 برگشت خورد (مریم نمونه): مبلغ قبض گاز اشتباه بود. بدهی‌ها برداشته شد. سند</span> <a href="../m2/entry.html?state=reversal">236</a>.</div>
+<div class="card"><dl class="facts"><dt data-en="Period">دوره</dt><dd data-en="1405/09/01 to 1405/09/30">1405/09/01 تا 1405/09/30</dd><dt data-en="Issued on">تاریخ صدور</dt><dd>1405/10/01</dd><dt data-en="Due">سررسید</dt><dd>1405/10/11</dd><dt data-en="Issued by">صادرکننده</dt><dd data-en="Maryam Sample">مریم نمونه</dd><dt data-en="Journal entry">سند</dt><dd><a href="../m2/entry.html?state=record">231</a></dd></dl>
+</div>
+<div data-blocks="one"><div class="sum"><div><span class="muted" data-en="Total">جمع</span><strong><span data-en="60,280,500 IRR">60,280,500 ریال</span></strong><span class="muted" data-en="12 payers">12 پرداخت‌کننده</span></div>
+<div><span class="muted" data-en="Resident operating">صندوق جاری ساکنان</span><strong><span data-en="46,910,000 IRR">46,910,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Reserve">صندوق ذخیره</span><strong><span data-en="3,000,000 IRR">3,000,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</span><strong><span data-en="370,500 IRR">370,500 ریال</span></strong></div>
+<div><span class="muted" data-en="Owner">صندوق مالکان</span><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+</div>
+</div>
+<div data-blocks="many"><div class="sum"><div><span class="muted" data-en="Total">جمع</span><strong><span data-en="61,480,500 IRR">61,480,500 ریال</span></strong><span class="muted" data-en="9 payers">9 پرداخت‌کننده</span></div>
+<div><span class="muted" data-en="Resident operating">صندوق جاری ساکنان</span><strong><span data-en="48,110,000 IRR">48,110,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Reserve">صندوق ذخیره</span><strong><span data-en="3,000,000 IRR">3,000,000 ریال</span></strong></div>
+<div><span class="muted" data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</span><strong><span data-en="370,500 IRR">370,500 ریال</span></strong></div>
+<div><span class="muted" data-en="Owner">صندوق مالکان</span><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+</div>
+</div>
+<details class="history"><summary data-en="Lines">سطرها</summary><div data-blocks="one"><section class="batch-line"><div class="line-head"><h3><span data-en="Monthly charge">شارژ ماهانه</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant 50%">واحد خالی 50٪</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Monthly charge, version 2">شارژ ماهانه، نسخهٔ 2</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Reserve contribution">واریز به صندوق ذخیره</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Water">آب</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="7,400,000 IRR">7,400,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By residents">تعداد ساکنان</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span> · <span data-en="rounded to 10,000 IRR">گرد تا 10,000 ریال</span> · <span data-en="5% buffer">افزودهٔ 5٪</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Water bill, version 2">قبض آب، نسخهٔ 2</a> · <a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Gas">گاز</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="18,500,000 IRR">18,500,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By area">متراژ</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Elevator maintenance">نگه‌داری آسانسور</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="6,000,000 IRR">6,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a> · <span data-en="Exempt: apartment">معاف: واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span></div>
+<div class="small"><span data-en="Paid by owners">سهم مالکان</span></div>
+</section>
+</div>
+<div data-blocks="many"><section class="batch-line"><div class="line-head"><h3><span data-en="Monthly charge">شارژ ماهانه</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant 50%">واحد خالی 50٪</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Monthly charge, version 2">شارژ ماهانه، نسخهٔ 2</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Reserve contribution">واریز به صندوق ذخیره</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Fixed per apartment">مبلغ ثابت هر واحد</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Stair cleaning">نظافت راه‌پله</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="1,200,000 IRR">1,200,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Block B">بلوک ب</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Water">آب</span> <span class="badge ok" data-en="Rule">قاعده</span></h3><strong><span data-en="7,400,000 IRR">7,400,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By residents">تعداد ساکنان</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span> · <span data-en="rounded to 10,000 IRR">گرد تا 10,000 ریال</span> · <span data-en="5% buffer">افزودهٔ 5٪</span></div>
+<div class="small"><span data-en="Follows">پیرو</span> <a href="../m2/rules.html?state=rule" data-en="Water bill, version 2">قبض آب، نسخهٔ 2</a> · <a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Gas">گاز</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="18,500,000 IRR">18,500,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="By area">متراژ</span> · <span data-en="vacant pays nothing">واحد خالی سهمی ندارد</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Elevator maintenance">نگه‌داری آسانسور</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="6,000,000 IRR">6,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Whole building">کل ساختمان</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span> · <span data-en="by days">به نسبت روزها</span></div>
+<div class="small"><a href="expenses.html?state=detail" data-en="Recovers an expense">جبران یک هزینه</a> · <span data-en="Exempt: apartment">معاف: واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></div>
+</section>
+<section class="batch-line"><div class="line-head"><h3><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span> <span class="badge" data-en="No rule">بی قاعده</span></h3><strong><span data-en="10,000,000 IRR">10,000,000 ریال</span></strong></div>
+<div class="small muted"><span data-blocks="many"><span data-en="Block A">بلوک الف</span> · </span><span data-en="Equal">برابر</span> · <span data-en="vacant in full">واحد خالی کامل</span></div>
+<div class="small"><span data-en="Paid by owners">سهم مالکان</span></div>
+</section>
+</div>
+</details>
+<h2 data-en="Each apartment’s debt">بدهی هر واحد</h2>
+<div data-blocks="one"><table class="responsive payer-table"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="How it was worked out">چگونه حساب شد</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Sara Sample">سارا نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details open><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,670,000</span><span class="why" data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">83,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">3,746,836</span><span class="why" data-en="80 of 395 m²">80 از 395 متر مربع</span></li>
+</ul>
+</details></td><td class="num">9,000,336</td></tr>
+<tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Reza Azmayeshi">رضا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Amir Farzi">امیر فرضی</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,110,000</span><span class="why" data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">55,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">4,449,367</span><span class="why" data-en="95 of 395 m²">95 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">10,314,867</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td><span data-en="Naser Sample">ناصر نمونه</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+<li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">4,866,667</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Nima Azmayeshi">نیما آزمایشی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="until 1405/09/10">تا 1405/09/10</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">166,667</span><span class="why" data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">370,000</span><span class="why" data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">18,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">1,248,945</span><span class="why" data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">3,204,112</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Zahra Sample">زهرا نمونه</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="from 1405/09/11">از 1405/09/11</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">2,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">333,333</span><span class="why" data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,480,000</span><span class="why" data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">74,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">2,497,890</span><span class="why" data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">800,000</span><span class="why" data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">7,185,223</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Leila Azmayeshi">لیلا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,667</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,667</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Hassan Farzi">حسن فرضی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="3 lines">3 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">3,200,000</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,666</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,666</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Pari Sample">پری نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">2,780,000</span><span class="why" data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">139,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">6,556,962</span><span class="why" data-en="140 of 395 m²">140 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">14,175,962</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Bahram Farzi">بهرام فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">1,666,666</span><span class="why" data-en="Equal share, 1 of 6">سهم برابر، 1 از 6</span></li>
+</ul>
+</details></td><td class="num">1,666,666</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">60,280,500</td></tr>
+</tbody></table>
+</div>
+<div data-blocks="many"><table class="responsive payer-table"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" data-en="Payer">پرداخت‌کننده</th><th scope="col" data-en="How it was worked out">چگونه حساب شد</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th></tr>
+</thead>
+<tbody><tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Sara Sample">سارا نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details open><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,670,000</span><span class="why" data-en="3 residents × 30 days = 90 of 400 resident-days; rounded up by 5,000 IRR">3 نفر × 30 روز = 90 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">83,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">3,746,836</span><span class="why" data-en="80 of 395 m²">80 از 395 متر مربع</span></li>
+</ul>
+</details></td><td class="num">9,000,336</td></tr>
+<tr><td><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></td><td><span data-en="Reza Azmayeshi">رضا آزمایشی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,334</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">3,333,334</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Amir Farzi">امیر فرضی</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="5 lines">5 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,110,000</span><span class="why" data-en="2 residents × 30 days = 60 of 400 resident-days">2 نفر × 30 روز = 60 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">55,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">4,449,367</span><span class="why" data-en="95 of 395 m²">95 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">10,314,867</td></tr>
+<tr><td><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></td><td><span data-en="Mina Farzi">مینا فرضی</span> <span class="badge brand" data-en="Owner">مالک</span></td><td><details><summary data-en="1 line">1 سطر</summary><ul class="how"><li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,333</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">3,333,333</td></tr>
+<tr><td><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></td><td><span data-en="Naser Sample">ناصر نمونه</span> <span class="badge brand" data-en="Owner">مالک</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+<li><span data-en="Major repairs, second stage of the roof">تعمیرهای اساسی، مرحلهٔ دوم عایق بام</span><span class="nowrap">3,333,333</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+</ul>
+</details></td><td class="num">6,533,333</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Nima Azmayeshi">نیما آزمایشی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="until 1405/09/10">تا 1405/09/10</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 10 of 30 days">3,000,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">166,667</span><span class="why" data-en="500,000 IRR per apartment; 10 of 30 days">500,000 ریال برای هر واحد؛ 10 از 30 روز</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">133,333</span><span class="why" data-en="Equal share, 1 of 3; 10 of 30 days">سهم برابر، 1 از 3؛ 10 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">370,000</span><span class="why" data-en="2 residents × 10 days = 20 of 400 resident-days">2 نفر × 10 روز = 20 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">18,500</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">1,248,945</span><span class="why" data-en="80 of 395 m²; 10 of 30 days">80 از 395 متر مربع؛ 10 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 5; 10 of 30 days">سهم برابر، 1 از 5؛ 10 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">3,337,445</td></tr>
+<tr><td><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></td><td><span data-en="Zahra Sample">زهرا نمونه</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="from 1405/09/11">از 1405/09/11</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">2,000,000</span><span class="why" data-en="3,000,000 IRR per apartment; 20 of 30 days">3,000,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">333,333</span><span class="why" data-en="500,000 IRR per apartment; 20 of 30 days">500,000 ریال برای هر واحد؛ 20 از 30 روز</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">266,667</span><span class="why" data-en="Equal share, 1 of 3; 20 of 30 days">سهم برابر، 1 از 3؛ 20 از 30 روز</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">1,480,000</span><span class="why" data-en="4 residents × 20 days = 80 of 400 resident-days">4 نفر × 20 روز = 80 از 400 نفرروز</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">74,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">2,497,890</span><span class="why" data-en="80 of 395 m²; 20 of 30 days">80 از 395 متر مربع؛ 20 از 30 روز</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">800,000</span><span class="why" data-en="Equal share, 1 of 5; 20 of 30 days">سهم برابر، 1 از 5؛ 20 از 30 روز</span></li>
+</ul>
+</details></td><td class="num">7,451,890</td></tr>
+<tr><td><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></td><td><span data-en="Hassan Farzi">حسن فرضی</span> <span class="badge" data-en="Resident">ساکن</span> <span class="badge" data-en="Vacant">خالی</span></td><td><details><summary data-en="4 lines">4 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">1,500,000</span><span class="why" data-en="3,000,000 IRR per apartment; vacant, 50%">3,000,000 ریال برای هر واحد؛ واحد خالی، 50٪</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">3,600,000</td></tr>
+<tr><td><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></td><td><span data-en="Pari Sample">پری نمونه</span> <span class="badge" data-en="Resident">ساکن</span></td><td><details><summary data-en="6 lines">6 سطر</summary><ul class="how"><li><span data-en="Monthly charge">شارژ ماهانه</span><span class="nowrap">3,000,000</span><span class="why" data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</span></li>
+<li><span data-en="Reserve contribution">واریز به صندوق ذخیره</span><span class="nowrap">500,000</span><span class="why" data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</span></li>
+<li><span data-en="Stair cleaning">نظافت راه‌پله</span><span class="nowrap">400,000</span><span class="why" data-en="Equal share, 1 of 3">سهم برابر، 1 از 3</span></li>
+<li><span data-en="Water">آب</span><span class="nowrap">2,780,000</span><span class="why" data-en="5 residents × 30 days = 150 of 400 resident-days; rounded up by 5,000 IRR">5 نفر × 30 روز = 150 از 400 نفرروز؛ 5,000 ریال گرد شد</span></li>
+<li><span data-en="Collection buffer, water">افزودهٔ پوشش کسری، آب</span><span class="nowrap">139,000</span><span class="why" data-en="5% of the water share, to the shortfall reserve">5٪ سهم آب، به ذخیرهٔ پوشش کسری</span></li>
+<li><span data-en="Gas">گاز</span><span class="nowrap">6,556,962</span><span class="why" data-en="140 of 395 m²">140 از 395 متر مربع</span></li>
+<li><span data-en="Elevator maintenance">نگه‌داری آسانسور</span><span class="nowrap">1,200,000</span><span class="why" data-en="Equal share, 1 of 5">سهم برابر، 1 از 5</span></li>
+</ul>
+</details></td><td class="num">14,575,962</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td></td><td></td><td class="num">61,480,500</td></tr>
+</tbody></table>
+</div>
+<div data-state="issued reverse refused"><p class="small muted" data-en="An issued charge is not edited. If it is wrong, reverse all of it and issue a correct one.">شارژ صادرشده ویرایش نمی‌شود. اگر نادرست است، همه‌اش را برگشت بزنید و درستش را صادر کنید.</p>
+<button type="button" data-go="reverse" data-en="Reverse charge">برگشت زدن شارژ</button></div>
+<div data-state="reversed"><button type="button" class="primary" data-go="draft" data-en="New draft from this one">پیش‌نویس تازه از روی این</button></div>
+</div>
+<div class="dialog-backdrop" data-state="line-rule line-own line-manual zero"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d164"><h2 id="d164" style="margin-block-start: 0" data-en="Charge line">سطر شارژ</h2>
+<div class="field" data-state="line-rule"><label for="f145" data-en="Category">دسته</label><select id="f145" aria-describedby="f145h"><option data-en="Monthly charge">شارژ ماهانه</option><option selected data-en="Water">آب</option><option data-en="Gas">گاز</option><option data-en="Electricity">برق</option><option data-en="Cleaning">نظافت</option><option data-en="Elevator maintenance">نگه‌داری آسانسور</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option data-en="Caretaker and staff">سرایدار و کارکنان</option><option data-en="Other operational">هزینه‌های جاری دیگر</option><option data-en="Building improvements">بهسازی ساختمان</option><option data-en="Major repairs">تعمیرهای اساسی</option><option data-en="Equipment">تجهیزات</option><option data-en="Reserve contribution">واریز به صندوق ذخیره</option></select><div class="hint" id="f145h" data-en="Residents pay; resident operating fund">ساکنان می‌پردازند؛ صندوق جاری ساکنان</div>
+</div>
+<div class="field" data-state="line-own zero"><label for="f146" data-en="Category">دسته</label><select id="f146" aria-describedby="f146h"><option data-en="Monthly charge">شارژ ماهانه</option><option data-en="Water">آب</option><option data-en="Gas">گاز</option><option data-en="Electricity">برق</option><option data-en="Cleaning">نظافت</option><option selected data-en="Elevator maintenance">نگه‌داری آسانسور</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option data-en="Caretaker and staff">سرایدار و کارکنان</option><option data-en="Other operational">هزینه‌های جاری دیگر</option><option data-en="Building improvements">بهسازی ساختمان</option><option data-en="Major repairs">تعمیرهای اساسی</option><option data-en="Equipment">تجهیزات</option><option data-en="Reserve contribution">واریز به صندوق ذخیره</option></select><div class="hint" id="f146h" data-en="Residents pay; resident operating fund">ساکنان می‌پردازند؛ صندوق جاری ساکنان</div>
+</div>
+<div class="field" data-state="line-manual"><label for="f147" data-en="Category">دسته</label><select id="f147" aria-describedby="f147h"><option data-en="Monthly charge">شارژ ماهانه</option><option data-en="Water">آب</option><option data-en="Gas">گاز</option><option data-en="Electricity">برق</option><option data-en="Cleaning">نظافت</option><option data-en="Elevator maintenance">نگه‌داری آسانسور</option><option data-en="Minor repairs">تعمیرهای جزئی</option><option data-en="Caretaker and staff">سرایدار و کارکنان</option><option data-en="Other operational">هزینه‌های جاری دیگر</option><option data-en="Building improvements">بهسازی ساختمان</option><option data-en="Major repairs">تعمیرهای اساسی</option><option selected data-en="Equipment">تجهیزات</option><option data-en="Reserve contribution">واریز به صندوق ذخیره</option></select><div class="hint" id="f147h" data-en="Owners pay; owner fund">مالکان می‌پردازند؛ صندوق مالکان</div>
+</div>
+<div class="field" data-blocks="many"><label for="f148" data-en="For">برای</label><select id="f148" aria-describedby="f148h"><option selected data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select><div class="hint" id="f148h" data-en="A block’s cost is split among that block’s apartments only.">هزینهٔ یک بلوک فقط میان واحدهای همان بلوک تقسیم می‌شود.</div>
+</div>
+<div data-state="line-rule line-own zero"><div class="field" data-state="line-rule"><label for="f149" data-en="Recovers an expense (optional)">جبران هزینه (دلخواه)</label><select id="f149"><option selected data-en="1405/09/28, water bill, 7,400,000 IRR">1405/09/28، قبض آب، 7,400,000 ریال</option><option data-en="None">هیچ</option></select></div>
+<div class="field" data-state="line-own zero"><label for="f150" data-en="Recovers an expense (optional)">جبران هزینه (دلخواه)</label><select id="f150"><option selected data-en="1405/09/25, elevator service, 6,000,000 IRR">1405/09/25، سرویس آسانسور، 6,000,000 ریال</option><option data-en="None">هیچ</option></select></div>
+</div>
+<div data-state="line-rule"><fieldset><legend data-en="How it is worked out">شیوهٔ حساب</legend><div class="choices"><label><input type="radio" name="r151" checked> <span data-en="Follow a rule">پیرو قاعده</span></label><label><input type="radio" name="r151"> <span data-en="Settings of this line">تنظیم همین سطر</span></label></div>
+</fieldset>
+<div class="field"><label for="f152" data-en="Rule">قاعده</label><select id="f152" aria-describedby="f152h"><option selected data-en="Water bill, version 2, in force since 1405/01/01">قبض آب، نسخهٔ 2، جاری از 1405/01/01</option></select><div class="hint" id="f152h" data-en="The settings come from the rule and cannot change here. Issuing this charge locks version 2 against editing.">تنظیم‌ها از قاعده می‌آیند و اینجا عوض نمی‌شوند. با صدور این شارژ، نسخهٔ 2 دیگر ویرایش نمی‌شود.</div>
+</div>
+<dl class="facts"><dt data-en="Split">شیوهٔ تقسیم</dt><dd data-en="By residents">تعداد ساکنان</dd><dt data-en="Vacant apartments">واحد خالی</dt><dd data-en="Pays nothing">سهمی ندارد</dd><dt data-en="Resident changes mid-period">تغییر ساکن در میانهٔ دوره</dt><dd data-en="Shared by days">به نسبت روزهای هر کدام</dd><dt data-en="Rounding">گرد کردن</dt><dd data-en="Up to the next 10,000 IRR">رو به بالا، تا 10,000 ریال</dd><dt data-en="Collection buffer">افزودهٔ پوشش کسری</dt><dd data-en="5%">5٪</dd></dl>
+<br>
+<div class="field"><label for="f153" data-en="Total amount (IRR)">مبلغ کل (ریال)</label><input id="f153" class="ltr" value="7,400,000" inputmode="numeric"></div>
+</div>
+<div data-state="line-own zero"><fieldset><legend data-en="How it is worked out">شیوهٔ حساب</legend><div class="choices"><label><input type="radio" name="r154"> <span data-en="Follow a rule">پیرو قاعده</span></label><label><input type="radio" name="r154" checked> <span data-en="Settings of this line">تنظیم همین سطر</span></label></div>
+</fieldset>
+<div class="row"><div class="field"><label for="f155" data-en="Split">شیوهٔ تقسیم</label><select id="f155"><option selected data-en="Equal">برابر</option><option data-en="By area">متراژ</option><option data-en="By residents">تعداد ساکنان</option><option data-en="Custom ratio">نسبت دلخواه</option><option data-en="Fixed per apartment">مبلغ ثابت هر واحد</option><option data-en="Manual list">فهرست دستی</option></select></div>
+<div class="field"><label for="f156" data-en="Total amount (IRR)">مبلغ کل (ریال)</label><input id="f156" class="ltr" value="6,000,000" inputmode="numeric"></div>
+</div>
+<div class="row"><div class="field"><label for="f157" data-en="Vacant apartments">واحد خالی</label><select id="f157" aria-describedby="f157h"><option selected data-en="Pays in full">کامل می‌پردازد</option><option data-en="Pays a percentage">درصدی می‌پردازد</option><option data-en="Pays nothing">سهمی ندارد</option></select><div class="hint" id="f157h" data-en="What a vacant apartment does not pay is shared by the others.">سهمی که واحد خالی ندهد میان بقیه پخش می‌شود.</div>
+</div>
+<div class="field"><label for="f158" data-en="Resident changes mid-period">تغییر ساکن در میانهٔ دوره</label><select id="f158"><option selected data-en="Shared by days">به نسبت روزهای هر کدام</option><option data-en="All to the one at the period’s end">همه با ساکنِ پایان دوره</option></select></div>
+</div>
+<div class="row"><div class="field"><label for="f159" data-en="Round up to">گرد کردن رو به بالا</label><select id="f159"><option selected data-en="No rounding">بی گرد کردن</option><option data-en="1,000 IRR">1,000 ریال</option><option data-en="10,000 IRR">10,000 ریال</option></select></div>
+<div class="field"><label for="f160" data-en="Collection buffer (%)">افزودهٔ پوشش کسری (٪)</label><input id="f160" class="ltr" value="0" aria-describedby="f160h" inputmode="numeric"><div class="hint" id="f160h" data-en="0 to 10">0 تا 10</div>
+</div>
+</div>
+</div>
+<div data-state="line-rule line-own"><fieldset><legend data-en="Exempt apartments">واحدهای معاف</legend><div class="checks"><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></span></label><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></span></label><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></span></label><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></span></label><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></span></label><label><input type="checkbox"> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></span></label></div>
+</fieldset></div>
+<div data-state="zero"><fieldset><legend data-en="Exempt apartments">واحدهای معاف</legend><div class="checks"><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></span></label><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></span></label><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></span></label><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></span></label><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></span></label><label><input type="checkbox" checked> <span><span data-en="Apartment">واحد</span> <span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></span></label></div>
+</fieldset>
+<div class="message error" role="alert" data-en="No apartment is left to pay a share. Take at least one off the exempt list.">واحدی نمی‌ماند که سهم بدهد. دست‌کم یکی را از معافیت بردارید.</div>
+</div>
+<div data-state="line-manual"><fieldset><legend data-en="How it is worked out">شیوهٔ حساب</legend><div class="choices"><label><input type="radio" name="r161"> <span data-en="Follow a rule">پیرو قاعده</span></label><label><input type="radio" name="r161" checked> <span data-en="Settings of this line">تنظیم همین سطر</span></label></div>
+</fieldset>
+<div class="field"><label for="f162" data-en="Split">شیوهٔ تقسیم</label><select id="f162"><option selected data-en="Manual list">فهرست دستی</option></select></div>
+<div class="manual" role="group" aria-label="مبلغ هر واحد" data-en-aria-label="Amount per apartment"><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></span><input class="ltr" inputmode="numeric" value="1,200,000"></label><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></span><input class="ltr" inputmode="numeric" value="1,200,000"></label><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></span><input class="ltr" inputmode="numeric" value=""></label><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></span><input class="ltr" inputmode="numeric" value="800,000"></label><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></span><input class="ltr" inputmode="numeric" value=""></label><label><span class="small"><span data-en="Apartment">واحد</span> <span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></span><input class="ltr" inputmode="numeric" value="2,000,000"></label></div>
+<p><strong data-en="Total: 5,200,000 IRR">جمع: 5,200,000 ریال</strong></p>
+<p class="muted small" data-en="An empty box means no share.">خانهٔ خالی یعنی بی سهم.</p>
+</div>
+<div class="field"><label for="f163" data-en="Text on the statement (optional)">شرح در صورت‌حساب (دلخواه)</label><input id="f163" value=""></div>
+<div class="actions"><button type="button" data-go="draft" data-en="Cancel">انصراف</button><span data-state="line-rule line-own line-manual"><button type="button" class="primary" data-go="draft" data-en="Save line">افزودن سطر</button></span><span data-state="zero"><button type="button" class="primary" data-go="zero" data-en="Save line">افزودن سطر</button></span></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="issue"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d167"><h2 id="d167" style="margin-block-start: 0" data-en="Issue the costs of Azar 1405?">صدور هزینه‌های آذر 1405؟</h2>
+<div class="row"><div class="field"><label for="f165" data-en="Issue date">تاریخ صدور</label><input id="f165" value="1405/10/01"></div>
+<div class="field"><label for="f166" data-en="Due date">سررسید</label><input id="f166" value="1405/10/11" aria-describedby="f166h"><div class="hint" id="f166h" data-en="10 days after issuing">10 روز پس از صدور</div>
+</div>
+</div>
+<div data-blocks="one"><p data-en="12 payers will owe 60,280,500 IRR.">60,280,500 ریال به 12 پرداخت‌کننده بدهکار می‌شود.</p>
+</div>
+<div data-blocks="many"><p data-en="9 payers will owe 61,480,500 IRR.">61,480,500 ریال به 9 پرداخت‌کننده بدهکار می‌شود.</p>
+<p class="muted small" data-en="Two lines are for one block only, so the block of all 6 apartments can no longer change.">دو سطر فقط برای یک بلوک‌اند، پس بلوک هر 6 واحد دیگر عوض نمی‌شود.</p>
+</div>
+<p class="muted small" data-en="After issuing, the lines cannot be edited and the rule versions they follow are locked.">پس از صدور، سطرها ویرایش نمی‌شوند و نسخه‌های قاعدهٔ به‌کاررفته قفل می‌شوند.</p>
+<div class="actions"><button type="button" data-go="preview" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="issued" data-en="Issue">صدور</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="reverse"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d170"><h2 id="d170" style="margin-block-start: 0" data-en="Reverse the costs of Azar 1405">برگشت زدن هزینه‌های آذر 1405</h2>
+<p data-en="Every line and debt of this charge is cancelled at once. Part of it cannot be reversed.">همهٔ سطرها و بدهی‌های این شارژ یک‌جا برداشته می‌شود. بخشی از آن جدا برگشت نمی‌خورد.</p>
+<div class="field"><label for="f168" data-en="Reversal date">تاریخ برگشت</label><input id="f168" value="1405/10/03"></div>
+<div class="field"><label for="f169" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f169" rows="2" data-en="The gas bill was wrong.">مبلغ قبض گاز اشتباه بود.</textarea></div>
+<div class="actions"><button type="button" data-go="issued" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="reversed" data-en="Reverse">برگشت زدن</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

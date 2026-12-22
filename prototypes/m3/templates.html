@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Recurring charges — BuildingHub (prototype)">شارژهای تکراری — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="templates.html" data-role="manager">
+<div class="proto-bar" data-states="list empty edit issue already stopped loading error reader" data-label-list="فهرست" data-label-empty="خالی" data-label-edit="ویرایش" data-label-issue="صدور یک دوره" data-label-already="این دوره صادر شده" data-label-stopped="متوقف" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0008 FR-10؛ R-0028 FR-6. هیچ شارژی خودبه‌خود صادر نمی‌شود؛ مدیر هر دوره یک بار «صدور» را می‌زند. هر دوره از یک شارژ تکراری یک بار صادر می‌شود، مگر آنکه شارژ آن دوره برگشت خورده باشد (پرسش 9). دورهٔ ناتمام: پرسش 8.</div>
+<div class="toolbar"><h1 class="grow" data-en="Recurring charges">شارژهای تکراری</h1>
+<span data-state="list empty edit issue already stopped"><button type="button" class="primary" data-go="edit" data-en="New recurring charge">شارژ تکراری تازه</button></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong data-en="No recurring charges yet.">هنوز شارژ تکراری نیست.</strong></p>
+<p class="muted small" data-en="Write the lines that are the same each month once, and issue them each month in one action.">سطرهایی را که هر ماه یکسان‌اند یک بار بنویسید و هر ماه با یک کلیک صادر کنید.</p>
+</div>
+</div>
+<div data-state="list edit issue already stopped reader"><div class="card"><h2 style="margin-block-start: 0"><span data-en="Monthly charge">شارژ ماهانه</span> <span data-state="list edit issue already reader"><span class="badge ok" data-en="Active">فعال</span></span><span data-state="stopped"><span class="badge off" data-en="Stopped">متوقف</span></span></h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="Line">سطر</th><th scope="col" data-blocks="many" data-en="For">برای</th><th scope="col" data-en="Amount">مبلغ</th><th scope="col" data-en="How">شیوه</th></tr>
+</thead>
+<tbody><tr><td data-en="Monthly charge">شارژ ماهانه</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="3,000,000 IRR per apartment">3,000,000 ریال برای هر واحد</td><td><span data-en="Rule “Monthly charge”, the version in force in the period">قاعدهٔ «شارژ ماهانه»، نسخهٔ جاری در همان دوره</span></td></tr>
+<tr><td data-en="Reserve contribution">واریز به صندوق ذخیره</td><td data-blocks="many" data-en="Whole building">کل ساختمان</td><td data-en="500,000 IRR per apartment">500,000 ریال برای هر واحد</td><td data-en="No rule; vacant in full">بی قاعده؛ واحد خالی کامل</td></tr>
+<tr data-blocks="many"><td data-en="Stair cleaning">نظافت راه‌پله</td><td data-blocks="many" data-en="Block B">بلوک ب</td><td data-en="1,200,000 IRR">1,200,000 ریال</td><td data-en="No rule; equal">بی قاعده؛ برابر</td></tr>
+</tbody></table>
+<p><span data-en="Last issued:">آخرین صدور:</span> <a href="charge.html?state=issued" data-en="Aban 1405">آبان 1405</a> · <span data-en="Draft:">پیش‌نویس:</span> <a href="charge.html" data-en="Azar 1405">آذر 1405</a> · <span data-en="Next: Dey 1405">بعدی: دی 1405</span></p>
+<div class="actions start" data-state="list edit issue already"><button type="button" class="primary" data-go="issue" data-en="Issue Dey 1405">صدور دی 1405</button>
+<button type="button" data-go="edit" data-en="Edit">ویرایش</button>
+<button type="button" data-go="stopped" data-en="Stop">متوقف کردن</button></div>
+<div class="actions start" data-state="stopped"><button type="button" data-go="list" data-en="Resume">از سر گرفتن</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="edit"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d178"><h2 id="d178" style="margin-block-start: 0" data-en="Edit recurring charge">ویرایش شارژ تکراری</h2>
+<div class="field"><label for="f174" data-en="Name">نام</label><input id="f174" value="شارژ ماهانه" data-en-value="Monthly charge"></div>
+<h3 data-en="Reserve contribution">واریز به صندوق ذخیره</h3><div class="row"><div class="field"><label for="f175" data-en="Amount per apartment (IRR)">مبلغ هر واحد (ریال)</label><input id="f175" class="ltr" value="500,000" inputmode="numeric"></div>
+<div class="field"><label for="f176" data-en="Vacant apartments">واحد خالی</label><select id="f176"><option selected data-en="Pays in full">کامل می‌پردازد</option><option data-en="Pays nothing">سهمی ندارد</option></select></div>
+</div>
+<div class="field" data-blocks="many"><label for="f177" data-en="For">برای</label><select id="f177"><option selected data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+<button type="button" data-en="Add line">افزودن سطر</button><p class="muted small" data-en="Each line uses the same form as a charge line. A change affects later periods only.">فرم هر سطر همان فرم سطر شارژ است. تغییر فقط بر دوره‌های بعدی اثر دارد.</p>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="issue already"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d182"><h2 id="d182" style="margin-block-start: 0" data-en="Issue the monthly charge">صدور شارژ ماهانه</h2>
+<div class="row"><div class="field" data-state="issue"><label for="f179" data-en="Period">دوره</label><select id="f179"><option selected data-en="Dey 1405">دی 1405</option><option data-en="Bahman 1405">بهمن 1405</option></select></div>
+<div class="field" data-state="already"><label for="f180" data-en="Period">دوره</label><select id="f180" aria-describedby="f180e" aria-invalid="true"><option selected data-en="Aban 1405">آبان 1405</option><option data-en="Dey 1405">دی 1405</option></select><div class="error-text" id="f180e" data-en="Aban 1405 is already issued. To issue it again, reverse that charge first.">آبان 1405 پیش از این صادر شده است. برای صدور دوباره، نخست آن شارژ را برگشت بزنید.</div>
+</div>
+<div class="field"><label for="f181" data-en="Due date">سررسید</label><input id="f181" value="1405/10/11"></div>
+</div>
+<div data-state="issue"><div class="sum"><div data-blocks="one"><span class="muted" data-en="Total, 6 payers">جمع، 6 پرداخت‌کننده</span><strong><span data-en="18,000,000 IRR">18,000,000 ریال</span></strong></div>
+<div data-blocks="many"><span class="muted" data-en="Total, 6 payers">جمع، 6 پرداخت‌کننده</span><strong><span data-en="19,200,000 IRR">19,200,000 ریال</span></strong></div>
+</div>
+<div class="message info" role="status" data-en="Dey is not over yet. Shares are worked out with today’s residents; if someone moves during the month, this charge does not change.">دی هنوز تمام نشده است. سهم‌ها با ساکنان امروز حساب می‌شود؛ اگر کسی در میانهٔ ماه جابه‌جا شود، این شارژ عوض نمی‌شود.</div>
+<p><a href="charge.html?state=preview" data-en="See each apartment’s share">دیدن سهم هر واحد</a></p>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><span data-state="issue"><a href="charge.html" class="button" data-en="Draft, to add lines">پیش‌نویس، برای افزودن سطر</a></span><span data-state="issue"><a href="charge.html?state=issued" class="button primary" data-en="Issue">صدور</a></span></div>
+</div>
+</div>
+</main>
+</body>
+</html>

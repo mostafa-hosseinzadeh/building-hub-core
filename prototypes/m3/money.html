@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Bank and cash — BuildingHub (prototype)">بانک و صندوق نقدی — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="money.html" data-role="manager">
+<div class="proto-bar" data-states="list first transfer transferred funds no-decision replace second replaced reverse loading error reader" data-label-list="نمای کلی" data-label-first="بی حساب بانکی" data-label-transfer="واریز نقد به بانک" data-label-transferred="واریز ثبت شد" data-label-funds="میان صندوق‌ها" data-label-no-decision="بی تصمیم" data-label-replace="حساب بانکی تازه" data-label-second="رد حساب دوم" data-label-replaced="حساب عوض شد" data-label-reverse="برگشت انتقال" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0012 FR-4، AC-2؛ R-0011 FR-6، AC-3؛ R-0007 FR-8؛ R-0028 FR-7. واریز نقد به بانک صندوق‌ها را عوض نمی‌کند؛ جابه‌جایی میان صندوق‌ها تصمیم می‌خواهد. حالت «رد حساب دوم» (<code class="ltr">treasury.one_active_bank_account</code>) وقتی رخ می‌دهد که حساب هم‌زمان در جای دیگری عوض شده باشد. ماندهٔ هر بلوک: پرسش 3.</div>
+<h1 data-en="Bank and cash">بانک و صندوق نقدی</h1>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="first"><div class="card"><p><strong data-en="The building has no bank account yet.">ساختمان هنوز حساب بانکی ندارد.</strong></p>
+<p class="muted small" data-en="You can already record cash. To record payments from the bank, add the building’s account.">پول نقد را از همین حالا می‌توانید ثبت کنید. برای پرداخت از بانک، حساب ساختمان را بیفزایید.</p>
+<button type="button" class="primary" data-go="replace" data-en="Add bank account">افزودن حساب بانکی</button></div>
+</div>
+<div data-state="list transfer transferred funds no-decision replace second replaced reverse reader"><div class="message success" role="status" data-state="transferred"><span data-en="6,500,000 IRR was deposited. Entry">6,500,000 ریال به بانک واریز شد. سند</span> <a href="../m2/entry.html">229</a>.</div>
+<div class="message success" role="status" data-state="replaced" data-en="The bank account was replaced and 412,600,000 IRR moved to the new one. The old account stays in the history.">حساب بانکی عوض شد و 412,600,000 ریال به حساب تازه رفت. حساب پیشین در تاریخچه می‌ماند.</div>
+<div class="message error" role="alert" data-state="second" data-en="The building already has an active bank account, recorded at the same time; a second one was not added. Reload the page and replace it if needed.">ساختمان اکنون یک حساب بانکی فعال دارد که هم‌زمان ثبت شده است؛ حساب دوم افزوده نشد. صفحه را تازه کنید و اگر لازم است آن را عوض کنید.</div>
+<div class="sum"><div><span class="muted" data-en="Bank">بانک</span><strong><span data-en="412,600,000 IRR">412,600,000 ریال</span></strong><span class="muted"><span data-en="Sample Bank, building account">بانک نمونه، حساب ساختمان</span> <span class="iban">•••• 0604</span></span></div>
+<div><span class="muted" data-en="Cash box">صندوق نقدی</span><strong><span data-en="6,500,000 IRR">6,500,000 ریال</span></strong><span class="muted" data-en="Kept by the manager">نزد مدیر</span></div>
+<div><span class="muted" data-en="Owed to the manager">طلب مدیر</span><strong><span data-en="2,000,000 IRR">2,000,000 ریال</span></strong><a class="small" href="manager-account.html" data-en="Manager’s account">حساب مدیر</a></div>
+</div>
+<div class="actions start" data-state="list transferred replaced second"><button type="button" data-go="transfer" data-en="Deposit cash">واریز نقد به بانک</button>
+<button type="button" data-go="funds" data-en="Move between funds">جابه‌جایی میان صندوق‌ها</button>
+<button type="button" data-go="replace" data-en="Replace bank account">تغییر حساب بانکی</button></div>
+<h2 data-en="Share of each fund">سهم هر صندوق</h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="Fund">صندوق</th><th scope="col" class="num" data-en="Bank">بانک</th><th scope="col" class="num" data-en="Cash">نقد</th><th scope="col" class="num" data-en="Total (IRR)">جمع (ریال)</th></tr>
+</thead>
+<tbody><tr><td data-en="Owner">صندوق مالکان</td><td class="num">96,000,000</td><td class="num">0</td><td class="num">96,000,000</td></tr>
+<tr><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num">148,300,000</td><td class="num">6,500,000</td><td class="num">154,800,000</td></tr>
+<tr><td data-en="Reserve">صندوق ذخیره</td><td class="num">150,000,000</td><td class="num">0</td><td class="num">150,000,000</td></tr>
+<tr><td data-en="Shortfall reserve">ذخیرهٔ پوشش کسری</td><td class="num">18,300,000</td><td class="num">0</td><td class="num">18,300,000</td></tr>
+<tr class="total"><td data-en="Total">جمع</td><td class="num">412,600,000</td><td class="num">6,500,000</td><td class="num">419,100,000</td></tr>
+</tbody></table>
+<div data-blocks="many"><h2 data-en="Share of each block">سهم هر بلوک</h2>
+<p class="muted small" data-en="The blocks share one bank account. This table counts only records made for one block, over all years. “Left” is charged less spent, whether collected or not.">پول بلوک‌ها در یک حساب است. این جدول فقط رکوردهای مخصوص هر بلوک را می‌شمارد، از همهٔ سال‌ها. «مانده» شارژ منهای هزینه است، چه وصول شده باشد چه نه.</p>
+<table class="responsive"><thead><tr><th scope="col" data-en="Block and fund">بلوک و صندوق</th><th scope="col" class="num" data-en="Charged">شارژ شده</th><th scope="col" class="num" data-en="Collected">وصول شده</th><th scope="col" class="num" data-en="Spent">هزینه شده</th><th scope="col" class="num" data-en="Left (IRR)">مانده (ریال)</th></tr>
+</thead>
+<tbody><tr class="group"><th scope="colgroup" colspan="5" data-en="Block A">بلوک الف</th></tr>
+<tr><td data-en="Owner">صندوق مالکان</td><td class="num">10,000,000</td><td class="num">10,000,000</td><td class="num">0</td><td class="num">10,000,000</td></tr>
+<tr class="group"><th scope="colgroup" colspan="5" data-en="Block B">بلوک ب</th></tr>
+<tr><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num">3,600,000</td><td class="num">2,400,000</td><td class="num">1,350,000</td><td class="num">2,250,000</td></tr>
+</tbody></table>
+</div>
+<h2 data-en="Transfers">انتقال‌ها</h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Description">شرح</th><th scope="col" data-en="Fund">صندوق</th><th scope="col" class="num" data-en="Amount (IRR)">مبلغ (ریال)</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr>
+</thead>
+<tbody><tr><td>1405/09/12</td><td data-en="Cash to bank">نقد به بانک</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num">8,200,000</td><td><span data-state="list transferred replaced second"><button type="button" data-go="reverse" data-en="Reverse">برگشت</button></span></td></tr>
+<tr><td>1405/07/02</td><td><span data-en="From the reserve fund to the owner fund, by decision">از صندوق ذخیره به صندوق مالکان، با تصمیمِ</span> <a href="../m2/decisions.html?state=decision" data-en="Summer 1405 meeting">جلسهٔ تابستان 1405</a></td><td data-en="Reserve">صندوق ذخیره</td><td class="num">40,000,000</td><td><span data-state="list transferred replaced second"><button type="button" data-go="reverse" data-en="Reverse">برگشت</button></span></td></tr>
+</tbody></table>
+<details class="history"><summary data-en="Earlier bank accounts (1)">حساب‌های بانکی پیشین (1)</summary><p><span data-en="Former Sample Bank">بانک پیشین نمونه</span> <span class="iban">•••• 0705</span> <span data-en="from 1404/01/01 to 1405/03/31">از 1404/01/01 تا 1405/03/31</span></p>
+</details></div>
+<div class="dialog-backdrop" data-state="transfer"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d68"><h2 id="d68" style="margin-block-start: 0" data-en="Deposit cash">واریز نقد به بانک</h2>
+<div class="row"><div class="field"><label for="f65" data-en="Date">تاریخ</label><input id="f65" value="1405/10/01"></div>
+<div class="field"><label for="f66" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f66" class="ltr" value="6,500,000" aria-describedby="f66h" inputmode="numeric"><div class="hint" id="f66h" data-en="In the cash box: 6,500,000 IRR, all of the resident operating fund">در صندوق نقدی: 6,500,000 ریال، همه از صندوق جاری ساکنان</div>
+</div>
+</div>
+<p class="muted small" data-en="If the cash belongs to several funds, the amount of each is asked for. Fund balances do not change.">اگر پول نقد از چند صندوق باشد، مبلغ هر کدام جدا پرسیده می‌شود. ماندهٔ صندوق‌ها عوض نمی‌شود.</p>
+<div class="field"><label for="f67" data-en="Note (optional)">یادداشت (دلخواه)</label><input id="f67" value=""></div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="transferred" data-en="Record">ثبت</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="funds no-decision"><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="d76"><h2 id="d76" style="margin-block-start: 0" data-en="Move between funds">جابه‌جایی میان صندوق‌ها</h2>
+<div class="field" data-state="funds"><label for="f69" data-en="Decision">تصمیم</label><select id="f69"><option selected data-en="1405/09/25, Autumn 1405 meeting">1405/09/25، جلسهٔ پاییز 1405</option></select></div>
+<div class="field" data-state="no-decision"><label for="f70" data-en="Decision">تصمیم</label><select id="f70" aria-describedby="f70e" aria-invalid="true"><option selected data-en="Choose one">انتخاب کنید</option></select><div class="error-text" id="f70e" data-en="Money cannot move between funds without a decision. Record the decision first.">جابه‌جایی پول میان صندوق‌ها بی تصمیم ثبت نمی‌شود. نخست تصمیم را ثبت کنید.</div>
+</div>
+<div class="row"><div class="field"><label for="f71" data-en="From">از</label><select id="f71"><option selected data-en="Reserve (150,000,000 IRR in the bank)">صندوق ذخیره (150,000,000 ریال در بانک)</option><option data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option></select></div>
+<div class="field"><label for="f72" data-en="To">به</label><select id="f72"><option selected data-en="Owner">صندوق مالکان</option><option data-en="Resident operating">صندوق جاری ساکنان</option><option data-en="Reserve">صندوق ذخیره</option></select></div>
+</div>
+<div class="row"><div class="field"><label for="f73" data-en="Date">تاریخ</label><input id="f73" value="1405/10/01"></div>
+<div class="field"><label for="f74" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f74" class="ltr" value="30,000,000" inputmode="numeric"></div>
+<div class="field"><label for="f75" data-en="Money held in">پول در</label><select id="f75"><option selected data-en="Bank">بانک</option><option data-en="Cash box">صندوق نقدی</option></select></div>
+</div>
+<p class="muted small" data-en="No money leaves the bank; only the funds’ shares of it change.">پول از بانک بیرون نمی‌رود؛ فقط سهم صندوق‌ها از آن عوض می‌شود.</p>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="no-decision" data-en="Record">ثبت</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="replace"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d82"><h2 id="d82" style="margin-block-start: 0" data-en="New bank account">حساب بانکی تازه</h2>
+<div class="row"><div class="field"><label for="f77" data-en="Bank and account name">بانک و نام حساب</label><input id="f77" value="بانک تازهٔ نمونه" data-en-value="New Sample Bank"></div>
+<div class="field"><label for="f78" data-en="From">از تاریخ</label><input id="f78" value="1405/10/01"></div>
+</div>
+<div class="field"><label for="f79" data-en="IBAN">شبا</label><input id="f79" class="ltr" value="IR15 0990 0000 0000 0100 2007 05"></div>
+<div class="field"><label for="f80" data-en="Account holder">به نام</label><input id="f80" value="ساختمان نمونه" data-en-value="Sample Building"></div>
+<div class="message info" role="status" data-en="The current balance of 412,600,000 IRR moves to the new account on this date, with each fund’s share. The current account is closed and stays in the history.">412,600,000 ریال ماندهٔ حساب کنونی، با سهم هر صندوق، در همین تاریخ به حساب تازه می‌رود. حساب کنونی بسته می‌شود و در تاریخچه می‌ماند.</div>
+<div class="field"><label for="f81" data-en="Two-step code">کد تأیید دومرحله‌ای</label><input id="f81" class="ltr" value="" aria-describedby="f81h" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="hint" id="f81h" data-en="The six-digit code from your authenticator app">کد شش‌رقمی برنامهٔ رمزساز شما</div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="replaced" data-en="Replace">تغییر حساب</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="reverse"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d85"><h2 id="d85" style="margin-block-start: 0" data-en="Reverse the deposit of 1405/09/12">برگشت زدن واریز 1405/09/12</h2>
+<p data-en="8,200,000 IRR goes back from the bank to the cash box. Both entries stay in the journal.">8,200,000 ریال از بانک به صندوق نقدی برمی‌گردد. هر دو سند در دفتر می‌مانند.</p>
+<div class="field"><label for="f83" data-en="Reversal date">تاریخ برگشت</label><input id="f83" value="1405/10/01"></div>
+<div class="field"><label for="f84" data-en="Reason (required)">دلیل (لازم)</label><textarea id="f84" rows="2"></textarea></div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="list" data-en="Reverse">برگشت زدن</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

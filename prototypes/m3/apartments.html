@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Apartments — BuildingHub (prototype)">واحدها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="apartments.html" data-role="manager">
+<div class="proto-bar" data-states="list empty create duplicate detail move move-refused loading error reader" data-label-list="فهرست" data-label-empty="خالی" data-label-create="واحد تازه" data-label-duplicate="شمارهٔ تکراری" data-label-detail="یک واحد" data-label-move="جابه‌جایی به بلوک دیگر" data-label-move-refused="رد جابه‌جایی" data-label-loading="بارگیری" data-label-error="خطا" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0028 FR-1، FR-4، FR-5، AC-1، AC-2، AC-5؛ R-0008 FR-3 (نسبت دلخواه). در ساختمان یک‌بلوکی واژهٔ بلوک هیچ‌جا نیست و شماره تنها نشان داده می‌شود. نسبت دلخواه مانند متراژ از تاریخی معین معتبر است.</div>
+<div data-state="list empty create duplicate loading error reader"><div class="toolbar"><h1 class="grow" data-en="Apartments">واحدها</h1>
+<span data-state="list create duplicate"><button type="button" class="primary" data-go="create" data-en="Add apartment">افزودن واحد</button></span></div>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The list could not be loaded. Nothing was changed.">فهرست بارگیری نشد. چیزی تغییر نکرده است.</p>
+<button type="button" data-go="list" data-en="Try again">تلاش دوباره</button></div>
+<div data-state="empty"><div class="card"><p><strong data-en="No apartments yet.">هنوز واحدی نیست.</strong></p>
+<button type="button" class="primary" data-go="create" data-en="Add the first apartment">افزودن نخستین واحد</button></div>
+</div>
+<div data-state="list create duplicate reader"><div class="toolbar"><div><div ><label for="f10" data-en="Search by number">جست‌وجوی شماره</label><input id="f10" value=""></div>
+</div>
+<div><div data-blocks="many"><div ><label for="f11" data-en="Block">بلوک</label><select id="f11"><option selected data-en="All">همه</option><option data-en="Whole building">کل ساختمان</option><option data-en="Block A">بلوک الف</option><option data-en="Block B">بلوک ب</option></select></div>
+</div>
+</div>
+<div><div ><label for="f12" data-en="State">وضعیت</label><select id="f12"><option selected data-en="Active">فعال</option><option data-en="Inactive">غیرفعال</option><option data-en="All">همه</option></select></div>
+</div>
+</div>
+<table class="responsive"><thead><tr><th scope="col" data-en="Apartment">واحد</th><th scope="col" class="num" data-en="Floor">طبقه</th><th scope="col" class="num" data-en="Area">متراژ</th><th scope="col" class="num" data-en="Custom ratio">نسبت دلخواه</th><th scope="col" class="num" data-en="Parking">پارکینگ</th><th scope="col" class="num" data-en="Storage">انباری</th><th scope="col" data-en="State">وضعیت</th></tr>
+</thead>
+<tbody><tr class="group" data-blocks="many"><th scope="colgroup" colspan="7" data-en="Block A">بلوک الف</th></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">1</span><span data-blocks="many" class="nowrap" data-en="A-1">الف-1</span></a></td><td class="num">1</td><td class="num">80.00</td><td class="num">1.00</td><td class="num">1</td><td class="num">1</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">2</span><span data-blocks="many" class="nowrap" data-en="A-2">الف-2</span></a></td><td class="num">1</td><td class="num">95.00</td><td class="num">1.00</td><td class="num">1</td><td class="num">0</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">3</span><span data-blocks="many" class="nowrap" data-en="A-3">الف-3</span></a></td><td class="num">2</td><td class="num">110.00</td><td class="num">1.50</td><td class="num">1</td><td class="num">1</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+<tr class="group" data-blocks="many"><th scope="colgroup" colspan="7" data-en="Block B">بلوک ب</th></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">4</span><span data-blocks="many" class="nowrap" data-en="B-1">ب-1</span></a></td><td class="num">1</td><td class="num">80.00</td><td class="num">1.00</td><td class="num">1</td><td class="num">1</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span></a></td><td class="num">2</td><td class="num">95.00</td><td class="num">1.00</td><td class="num">2</td><td class="num">1</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+<tr><td><a href="#" data-go="detail"><span data-blocks="one">6</span><span data-blocks="many" class="nowrap" data-en="B-3">ب-3</span></a></td><td class="num">3</td><td class="num">140.00</td><td class="num">2.00</td><td class="num">2</td><td class="num">1</td><td><span class="badge ok" data-en="Active">فعال</span></td></tr>
+</tbody></table>
+<p class="muted small" data-en="6 apartments, 600 m²">6 واحد، 600 متر مربع</p>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="create duplicate"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d22"><h2 id="d22" style="margin-block-start: 0" data-en="Add apartment">افزودن واحد</h2>
+<div class="row"><div data-blocks="many"><div class="field"><label for="f13" data-en="Block">بلوک</label><select id="f13"><option selected data-en="A">الف</option><option data-en="B">ب</option></select></div>
+</div>
+<div class="field" data-state="create"><label for="f14" data-en="Apartment number">شمارهٔ واحد</label><input id="f14" class="ltr" value="7"></div>
+<div class="field" data-state="duplicate"><label for="f15" data-en="Apartment number">شمارهٔ واحد</label><input id="f15" class="ltr" value="1" aria-describedby="f15e" aria-invalid="true"><div class="error-text" id="f15e" data-en="This number is already used here.">این شماره در این ساختمان هست.</div>
+</div>
+<div class="field"><label for="f16" data-en="Floor (optional)">طبقه (دلخواه)</label><input id="f16" class="ltr" value="4" inputmode="numeric"></div>
+</div>
+<div class="row"><div class="field"><label for="f17" data-en="Area (m²)">متراژ (متر مربع)</label><input id="f17" class="ltr" value="90" inputmode="numeric"></div>
+<div class="field"><label for="f18" data-en="Parking">پارکینگ</label><input id="f18" class="ltr" value="1" inputmode="numeric"></div>
+<div class="field"><label for="f19" data-en="Storage">انباری</label><input id="f19" class="ltr" value="1" inputmode="numeric"></div>
+</div>
+<div class="row"><div class="field"><label for="f20" data-en="Custom ratio">نسبت دلخواه</label><input id="f20" class="ltr" value="1.00" aria-describedby="f20h" inputmode="numeric"><div class="hint" id="f20h" data-en="Only for costs split by custom ratio.">فقط برای هزینه‌هایی که «به نسبت دلخواه» تقسیم می‌شوند.</div>
+</div>
+<div class="field"><label for="f21" data-en="These values apply from">این مقدارها از</label><input id="f21" value="1405/10/01"></div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="duplicate" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div data-state="detail move move-refused"><p class="back"><a href="#" data-go="list" data-en="← Apartments">→ واحدها</a></p>
+<h1><span data-en="Apartment">واحد</span> <span data-blocks="one">5</span><span data-blocks="many" class="nowrap" data-en="B-2">ب-2</span> <span class="badge ok" data-en="Active">فعال</span></h1>
+<div data-blocks="many"><div class="message error" role="alert" data-state="move-refused" data-en="The apartment was not moved: while you were working, a charge for block B alone was issued and this apartment has a share in it. Its block can no longer change.">واحد جابه‌جا نشد: هنگام کار شما شارژی فقط برای بلوک ب صادر شد و این واحد در آن سهم دارد. بلوک واحد دیگر عوض نمی‌شود.</div>
+</div>
+<div data-blocks="one"><div data-state="move move-refused"><div class="proto-note">این حالت فقط در ساختمان چندبلوکی هست.</div>
+</div>
+</div>
+<div class="card"><dl class="facts"><dt data-blocks="many" data-en="Block">بلوک</dt><dd data-blocks="many"><span data-en="B">ب</span> <button type="button" class="link" data-state="detail move" data-go="move" data-en="Move to another block">جابه‌جایی به بلوک دیگر</button></dd><dt data-en="Floor">طبقه</dt><dd>2</dd><dt data-en="Note">یادداشت</dt><dd data-en="Faces the yard">رو به حیاط</dd></dl>
+<div data-blocks="many"><p class="muted small" data-state="detail move" data-en="It can be moved until a charge for this block alone is issued to it.">تا وقتی شارژی فقط برای این بلوک صادر نشده، جابه‌جایی ممکن است.</p>
+</div>
+</div>
+<h2 data-en="Area, ratio, parking and storage">متراژ، نسبت، پارکینگ و انباری</h2>
+<table class="responsive"><thead><tr><th scope="col" data-en="From">از</th><th scope="col" data-en="Until">تا</th><th scope="col" class="num" data-en="Area">متراژ</th><th scope="col" class="num" data-en="Custom ratio">نسبت دلخواه</th><th scope="col" class="num" data-en="Parking">پارکینگ</th><th scope="col" class="num" data-en="Storage">انباری</th></tr>
+</thead>
+<tbody><tr><td>1405/01/01</td><td>—</td><td class="num">95.00</td><td class="num">1.00</td><td class="num">2</td><td class="num">1</td></tr>
+<tr><td>1404/01/01</td><td>1404/12/29</td><td class="num">95.00</td><td class="num">1.00</td><td class="num">1</td><td class="num">1</td></tr>
+</tbody></table>
+<p class="actions start"><button type="button" data-en="Record new values">ثبت مقدار تازه</button></p>
+</div>
+<div data-blocks="many"><div class="dialog-backdrop" data-state="move"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d25"><h2 id="d25" style="margin-block-start: 0" data-en="Move apartment B-2">جابه‌جایی واحد ب-2</h2>
+<div class="field"><label for="f23" data-en="To block">به بلوک</label><select id="f23"><option selected data-en="A">الف</option></select></div>
+<div class="field"><label for="f24" data-en="Number in the new block">شماره در بلوک تازه</label><input id="f24" class="ltr" value="4" aria-describedby="f24h"><div class="hint" id="f24h" data-en="Block A already has an apartment 2, so choose another number.">بلوک الف واحد 2 دارد؛ شمارهٔ دیگری بنویسید.</div>
+</div>
+<p class="muted small" data-en="The apartment keeps its debts and history.">بدهی‌ها و تاریخچهٔ واحد با آن می‌آیند.</p>
+<div class="actions"><button type="button" data-go="detail" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="move-refused" data-en="Move">جابه‌جایی</button></div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>

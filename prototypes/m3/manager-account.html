@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Manager’s account — BuildingHub (prototype)">حساب مدیر — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="manager-account.html" data-role="manager">
+<div class="proto-bar" data-states="list missing own-details reimburse too-much saved reader" data-label-list="طلب مدیر" data-label-missing="بی مشخصات پرداخت" data-label-own-details="مشخصات من" data-label-reimburse="بازپرداخت" data-label-too-much="بیش از طلب" data-label-saved="ثبت شد" data-label-reader="حسابرس"></div>
+<main>
+<div class="proto-note">R-0012 FR-2، AC-1؛ R-0027 FR-6، AC-4. هزینه‌هایی که مدیر از جیب خود داده و بازپرداختشان، در دورهٔ همین مدیر. تا مدیر مشخصات پرداخت خود را ثبت نکند هزینهٔ شخصی و بازپرداخت رد می‌شود (<code class="ltr">treasury.manager_payment_details_required</code>). بازپرداخت بیش از طلب ثبت نمی‌شود (پرسش 7).</div>
+<h1 data-en="Manager’s account">حساب مدیر</h1>
+<div data-state="missing own-details"><div class="message warning" role="alert"><p style="margin: 0 0 0.5rem" data-en="Record your own payment details first. Until then, expenses you pay yourself and reimbursements cannot be recorded. The details of earlier managers are never used for you.">نخست مشخصات پرداخت خودتان را ثبت کنید. تا آن زمان هزینه‌ای که خودتان پرداخته‌اید و بازپرداخت آن ثبت نمی‌شود. مشخصات مدیران پیشین هرگز برای شما به کار نمی‌رود.</p>
+<button type="button" class="primary" data-go="own-details" data-en="Record my details">ثبت مشخصات من</button></div>
+</div>
+<div data-state="list reimburse too-much saved reader"><div class="message success" role="status" data-state="saved"><span data-en="The reimbursement of 2,000,000 IRR was recorded. Nothing is owed to you now. Entry">بازپرداخت 2,000,000 ریال ثبت شد و دیگر طلبی ندارید. سند</span> <a href="../m2/entry.html">230</a>.</div>
+<div class="sum"><div><span class="muted" data-en="Owed to the manager">طلب مدیر</span><strong data-state="list reimburse too-much reader"><span data-en="2,000,000 IRR">2,000,000 ریال</span></strong><strong data-state="saved"><span data-en="0 IRR">0 ریال</span></strong><span class="muted" data-en="Term of Maryam Sample, from 1404/01/01">دورهٔ مریم نمونه، از 1404/01/01</span></div>
+<div><span class="muted" data-en="Reimbursed to">بازپرداخت به</span><strong><span class="iban">IR37 0990 0000 0000 0100 2005 03</span></strong><button type="button" class="link" data-state="list saved" data-go="own-details" data-en="Change">تغییر</button></div>
+</div>
+<p data-state="list"><button type="button" class="primary" data-go="reimburse" data-en="Record reimbursement">ثبت بازپرداخت</button></p>
+<table class="responsive"><thead><tr><th scope="col" data-en="Date">تاریخ</th><th scope="col" data-en="Description">شرح</th><th scope="col" data-en="Fund">صندوق</th><th scope="col" class="num" data-en="Paid by manager">پرداخت مدیر</th><th scope="col" class="num" data-en="Reimbursed">بازپرداخت</th><th scope="col" class="num" data-en="Owed (IRR)">طلب (ریال)</th></tr>
+</thead>
+<tbody><tr data-state="saved"><td>1405/10/01</td><td data-en="Reimbursed from the bank">بازپرداخت از بانک</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num"></td><td class="num">2,000,000</td><td class="num">0</td></tr>
+<tr><td>1405/09/20</td><td><a href="expenses.html?state=personal-detail" data-en="Garage pipe repair">ترمیم لولهٔ پارکینگ</a></td><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num">2,000,000</td><td class="num"></td><td class="num">2,000,000</td></tr>
+<tr><td>1405/08/05</td><td data-en="Reimbursed from the cash box">بازپرداخت از صندوق نقدی</td><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num"></td><td class="num">3,200,000</td><td class="num">0</td></tr>
+<tr><td>1405/08/02</td><td><a href="expenses.html?state=personal-detail" data-en="Lamps and switches">خرید لامپ و کلید</a></td><td data-en="Resident operating">صندوق جاری ساکنان</td><td class="num">3,200,000</td><td class="num"></td><td class="num">3,200,000</td></tr>
+</tbody></table>
+</div>
+<div class="dialog-backdrop" data-state="own-details"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d90"><h2 id="d90" style="margin-block-start: 0" data-en="My payment details">مشخصات پرداخت من</h2>
+<fieldset><legend data-en="Kind">نوع</legend><div class="choices"><label><input type="radio" name="r86" checked> <span data-en="IBAN">شبا</span></label><label><input type="radio" name="r86"> <span data-en="Card number">شمارهٔ کارت</span></label><label><input type="radio" name="r86"> <span data-en="Account number and bank">شمارهٔ حساب و بانک</span></label></div>
+</fieldset><div class="field"><label for="f87" data-en="IBAN">شبا</label><input id="f87" class="ltr" value="IR37 0990 0000 0000 0100 2005 03"></div>
+<div class="field"><label for="f88" data-en="Account holder">به نام</label><input id="f88" value="مریم نمونه" data-en-value="Maryam Sample"></div>
+<p class="muted small" data-en="Only you and the auditor see the full number. It does not pass to the next manager when your term ends.">فقط شما و حسابرس شمارهٔ کامل را می‌بینید. پس از پایان دورهٔ شما به مدیر بعدی نمی‌رسد.</p>
+<div class="field"><label for="f89" data-en="Two-step code">کد تأیید دومرحله‌ای</label><input id="f89" class="ltr" value="" aria-describedby="f89h" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="hint" id="f89h" data-en="The six-digit code from your authenticator app">کد شش‌رقمی برنامهٔ رمزساز شما</div>
+</div>
+<div class="actions"><button type="button" data-go="missing" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="reimburse too-much"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d95"><h2 id="d95" style="margin-block-start: 0" data-en="Reimburse the manager">بازپرداخت به مدیر</h2>
+<div class="row"><div class="field"><label for="f91" data-en="Date">تاریخ</label><input id="f91" value="1405/10/01"></div>
+<div class="field" data-state="reimburse"><label for="f92" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f92" class="ltr" value="2,000,000" aria-describedby="f92h" inputmode="numeric"><div class="hint" id="f92h" data-en="Owed from the resident operating fund: 2,000,000 IRR">طلب از صندوق جاری ساکنان: 2,000,000 ریال</div>
+</div>
+<div class="field" data-state="too-much"><label for="f93" data-en="Amount (IRR)">مبلغ (ریال)</label><input id="f93" class="ltr" value="2,500,000" aria-describedby="f93e" aria-invalid="true" inputmode="numeric"><div class="error-text" id="f93e" data-en="More than you are owed (2,000,000 IRR).">بیش از طلب شما (2,000,000 ریال) است.</div>
+</div>
+</div>
+<fieldset><legend data-en="From">از</legend><div class="choices"><label><input type="radio" name="r94" checked> <span data-en="Bank">بانک</span></label><label><input type="radio" name="r94"> <span data-en="Cash box">صندوق نقدی</span></label></div>
+</fieldset><dl class="facts"><dt data-en="To">به</dt><dd><span class="iban">IR37 0990 0000 0000 0100 2005 03</span></dd></dl>
+<p class="muted small" data-en="If several funds owe you, the amount from each is asked for.">اگر از چند صندوق طلب دارید، مبلغ هر صندوق جدا پرسیده می‌شود.</p>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="saved" data-en="Record">ثبت</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>

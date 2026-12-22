@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Blocks — BuildingHub (prototype)">بلوک‌ها — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="blocks.html" data-role="manager">
+<div class="proto-bar" data-states="list add added edit remove remove-refused reader" data-label-list="فهرست" data-label-add="بلوک تازه" data-label-added="افزوده شد" data-label-edit="تغییر نام" data-label-remove="حذف بلوک خالی" data-label-remove-refused="رد حذف" data-label-reader="حسابرس" data-only-blocks="many"></div>
+<main>
+<div class="proto-note">R-0028 FR-3، FR-5. این صفحه فقط در ساختمان چندبلوکی در منو هست. ترتیب بلوک‌ها ترتیب همهٔ فهرست‌هاست. «واحدهای ثابت» واحدهایی‌اند که شارژ یک بلوک برایشان صادر شده و دیگر جابه‌جا نمی‌شوند.</div>
+<div class="toolbar"><h1 class="grow" data-en="Blocks">بلوک‌ها</h1>
+<span data-state="list added edit remove remove-refused add"><button type="button" class="primary" data-go="add" data-en="New block">بلوک تازه</button></span></div>
+<div class="message success" role="status" data-state="added" data-en="Block C was added. Add its apartments, or move them, on the Apartments page.">بلوک پ افزوده شد. واحدهایش را در صفحهٔ واحدها بیفزایید یا جابه‌جا کنید.</div>
+<div class="message error" role="alert" data-state="remove-refused" data-en="Block A was not removed: it has 3 apartments. Only a block without apartments, charges, expenses or rules can be removed.">بلوک الف حذف نشد: 3 واحد دارد. فقط بلوکی حذف می‌شود که نه واحد دارد نه شارژ، هزینه یا قاعده.</div>
+<table class="responsive"><thead><tr><th scope="col" data-en="Block">بلوک</th><th scope="col" class="num" data-en="Apartments">واحدها</th><th scope="col" class="num" data-en="Total area (m²)">جمع متراژ (متر مربع)</th><th scope="col" class="num" data-en="Fixed apartments">واحدهای ثابت</th><th scope="col"><span class="sr-only" data-en="Actions">کارها</span></th></tr>
+</thead>
+<tbody><tr><td><span data-en="A">الف</span></td><td class="num">3</td><td class="num">285</td><td class="num">3</td><td><span data-state="list added edit remove-refused remove"><button type="button" data-go="edit" data-en="Rename">تغییر نام</button> <button type="button" disabled aria-label="بالاتر بردن بلوک الف" data-en-aria-label="Move block A up">↑</button> <button type="button"  aria-label="پایین‌تر بردن بلوک الف" data-en-aria-label="Move block A down">↓</button> <button type="button" class="danger" data-go="remove-refused" aria-label="حذف بلوک الف" data-en-aria-label="Remove block A">✕</button></span></td></tr>
+<tr><td><span data-en="B">ب</span></td><td class="num">3</td><td class="num">315</td><td class="num">0</td><td><span data-state="list added edit remove-refused remove"><button type="button" data-go="edit" data-en="Rename">تغییر نام</button> <button type="button"  aria-label="بالاتر بردن بلوک ب" data-en-aria-label="Move block B up">↑</button> <button type="button" disabled aria-label="پایین‌تر بردن بلوک ب" data-en-aria-label="Move block B down">↓</button> <button type="button" class="danger" data-go="remove-refused" aria-label="حذف بلوک ب" data-en-aria-label="Remove block B">✕</button></span></td></tr>
+<tr data-state="added remove"><td><span data-en="C">پ</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><button type="button" data-go="remove" data-en="Remove">حذف</button></td></tr>
+</tbody></table>
+<div class="dialog-backdrop" data-state="add"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d6"><h2 id="d6" style="margin-block-start: 0" data-en="New block">بلوک تازه</h2>
+<div class="field"><label for="f5" data-en="Name">نام</label><input id="f5" value="پ" data-en-value="C" aria-describedby="f5h"><div class="hint" id="f5h" data-en="Keep it short; it comes before the apartment number.">کوتاه باشد؛ پیش از شمارهٔ واحد می‌آید.</div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="added" data-en="Add">افزودن</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="edit"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d8"><h2 id="d8" style="margin-block-start: 0" data-en="Rename block A">تغییر نام بلوک الف</h2>
+<div class="field"><label for="f7" data-en="Name">نام</label><input id="f7" value="الف" data-en-value="A" aria-describedby="f7h"><div class="hint" id="f7h" data-en="The new name is shown on earlier records too.">نام تازه در همهٔ رکوردهای پیشین هم دیده می‌شود.</div>
+</div>
+<div class="actions"><button type="button" data-go="list" data-en="Cancel">انصراف</button><button type="button" class="primary" data-go="list" data-en="Save">ذخیره</button></div>
+</div>
+</div>
+<div class="dialog-backdrop" data-state="remove"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d9"><h2 id="d9" style="margin-block-start: 0" data-en="Remove block C?">حذف بلوک پ؟</h2>
+<p data-en="This block has no apartment and no record. If only one block is left, blocks are no longer shown anywhere.">این بلوک واحد و رکوردی ندارد. اگر فقط یک بلوک بماند، نام بلوک دیگر هیچ‌جا نشان داده نمی‌شود.</p>
+<div class="actions"><button type="button" data-go="added" data-en="Cancel">انصراف</button><button type="button" class="primary danger" data-go="list" data-en="Remove">حذف</button></div>
+</div>
+</div>
+</main>
+</body>
+</html>
