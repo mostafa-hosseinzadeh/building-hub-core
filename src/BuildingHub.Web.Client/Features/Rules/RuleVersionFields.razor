@@ -1,0 +1,69 @@
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The fields of a rule version (R-0006 FR-2, FR-3), in the dialogs of a new rule and of a version. *@
+<ChoiceField TValue="DecisionItem" Label="@L["Decision"]" @bind-Value="Draft.Decision" Items="Decisions" Text="@(d => RulesText.Option(d, L))" Required="true" Id="version-decision"
+             Error="@(Tried && Draft.Decision is null ? L["Field.validation.required"].Value : FieldError("decisionId"))" />
+<p class="small muted">@L["DecisionNotRecorded"] <a href="@Session.Href("decisions")">@L["NavDecisions"]</a></p>
+<div class="row">
+  <DateField Label="@L["InForceFrom"]" Value="Draft.From" ValueChanged="FromChangedAsync" Required="true" Today="Today" InputId="version-from" Hint="@(FromHint ?? L["InForceFromHint"].Value)"
+             Error="@(ProblemText.Required(Tried, Draft.From, L) ?? FromError ?? FieldError("effectiveFrom"))" />
+  <DateField Label="@L["UntilOptional"]" @bind-Value="Draft.To" Today="Today" InputId="version-to" Error="@FieldError("effectiveTo")" />
+</div>
+@if (Financial)
+{
+  <div class="row">
+    <ChoiceField TValue="SplitMethod" Label="@L["Split"]" @bind-Value="Draft.Split" Items="Enum.GetValues<SplitMethod>()" Text="@(s => L["Split." + s].Value)" Id="version-split" Error="@FieldError("settings.splitMethod")" />
+    <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" @bind-Value="Draft.Vacancy" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v].Value)" Id="version-vacancy" Error="@FieldError("settings.vacancy")" />
+    @if (Draft.Vacancy == VacancyTreatment.Percentage)
+    {
+      <TextField Label="@L["VacancyPercentLabel"]" @bind-Value="Draft.VacancyPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-vacancy-percent" Hint="@L["VacancyPercentHint"]"
+                 Error="@(Tried && !Draft.HasVacancyPercent ? L["VacancyPercentHint"].Value : FieldError("settings.vacancyPercent"))" />
+    }
+  </div>
+  <RadioField TValue="Proration" Label="@L["ProrationLabel"]" @bind-Value="Draft.Proration" Items="Enum.GetValues<Proration>()" Text="@(p => L["Proration." + p].Value)" Error="@FieldError("settings.proration")" />
+  <div class="row">
+    <ChoiceField TValue="long" Label="@L["RoundUpTo"]" @bind-Value="Draft.RoundingUnit" Items="RuleVersionDraft.RoundingUnits" Text="@(u => RulesText.Rounding(u, L))" Id="version-rounding" Error="@FieldError("settings.roundingUnit")" />
+    <TextField Label="@L["BufferPercentLabel"]" @bind-Value="Draft.BufferPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-buffer" Hint="@L["BufferPercentHint"]"
+               Error="@(Tried && !Draft.HasBuffer ? L["BufferPercentHint"].Value : FieldError("settings.bufferPercent"))" />
+  </div>
+}
+<div class="text-rtl"><TextAreaField Label="@L["RuleTextFa"]" @bind-Value="Draft.TextFa" Required="true" MaxLength="2000" Id="version-text-fa" Error="@(ProblemText.Required(Tried, Draft.TextFa, L) ?? FieldError("textFa"))" /></div>
+<div class="text-ltr"><TextAreaField Label="@L["RuleTextEn"]" @bind-Value="Draft.TextEn" MaxLength="2000" Id="version-text-en" Hint="@L["RuleTextEnHint"]" Error="@FieldError("textEn")" /></div>
+
+@code {
+    [Parameter, EditorRequired] public RuleVersionDraft Draft { get; set; } = new();
+
+    [Parameter, EditorRequired] public IReadOnlyList<DecisionItem> Decisions { get; set; } = [];
+
+    [Parameter] public bool Financial { get; set; }
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>Where the version is in the request: <c>version.</c> in a new rule's.</summary>
+    [Parameter] public string Prefix { get; set; } = string.Empty;
+
+    [Parameter] public string? FromHint { get; set; }
+
+    [Parameter] public string? FromError { get; set; }
+
+    /// <summary>The first day changed, which the hint of the page may follow.</summary>
+    [Parameter] public EventCallback FromChanged { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private string? FieldError(string field) => ProblemText.ForField(Problem, Prefix + field, L);
+
+    private Task FromChangedAsync(DateOnly? from)
+    {
+        Draft.From = from;
+        return FromChanged.InvokeAsync();
+    }
+}

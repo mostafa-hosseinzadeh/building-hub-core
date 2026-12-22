@@ -154,6 +154,14 @@ internal static class TenancyEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        buildings.MapPost("/{id:long}/file-limit", async (long id, FileLimitRequest request, PlatformBuildings service, CancellationToken cancellationToken) =>
+                Problems.From(await service.ChangeFileLimitAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.Administration)
+            .WithName("ChangeBuildingFileLimit")
+            .Produces<PlatformBuildingDetails>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         buildings.MapPost("/{id:long}/reactivate", async (long id, PlatformBuildings service, CancellationToken cancellationToken) =>
                 Problems.From(await service.ReactivateAsync(id, cancellationToken)))
             .RequirePolicy(Policies.Administration)

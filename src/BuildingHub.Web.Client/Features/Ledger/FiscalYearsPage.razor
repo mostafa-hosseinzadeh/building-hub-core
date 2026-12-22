@@ -1,0 +1,372 @@
+@page "/{Building}/fiscal-years"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The fiscal years (R-0007 FR-5 to FR-7, AC-3), from prototypes/m2/fiscal-years.html: the manager closes the oldest
+   ended year and reopens the last closed one, each with a TOTP code, and changes the day later years start on. The
+   request's key is made when the dialog opens, so repeating a failed attempt never closes a year twice. *@
+<PageTitle>@L["NavFiscalYears"]</PageTitle>
+<RequireRole Roles="LedgerText.Readers">
+  <h1>@L["NavFiscalYears"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  <LoadView Loading="@(_loading && _years is null)" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_years is { } years)
+    {
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["FiscalYear"]</th>
+            <th scope="col">@L["From"]</th>
+            <th scope="col">@L["To"]</th>
+            <th scope="col" class="num">@L["Entries"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var year in years.Items)
+          {
+            <tr>
+              <td data-label="@L["FiscalYear"]">@LedgerText.Year(year, L)</td>
+              <td data-label="@L["From"]" class="nowrap">@DateText.Format(year.StartDate)</td>
+              <td data-label="@L["To"]" class="nowrap">@DateText.Format(year.EndDate)</td>
+              <td data-label="@L["Entries"]" class="num">@NumberText.Format(year.EntryCount)</td>
+              <td data-label="@L["Status"]">
+                <span>
+                  <span class="badge @(year.Status == FiscalYearStatus.Open ? "ok" : null)">@L["FiscalYearStatus." + year.Status]</span>
+                  @if (year.IsCurrent)
+                  {
+                    <span class="badge brand">@L["CurrentYear"]</span>
+                  }
+                  @if (year.Id is not null && year.Id == _reopened)
+                  {
+                    <span class="badge off">@L["ReopenedYear"]</span>
+                  }
+                  else if (CanChange && year.CanClose)
+                  {
+                    <span class="badge brand">@L["ReadyToClose"]</span>
+                  }
+                  @if (year.ClosedAt is { } closedAt)
+                  {
+                    <span class="small muted">@L["ClosedOn", DateText.Format(closedAt, Session.Building?.TimeZone)]</span>
+                  }
+                </span>
+              </td>
+              <td class="row-actions">
+                @if (CanChange && year.CanClose)
+                {
+                  <button type="button" class="link-button" aria-label="@L["CloseYearN", year.Label]" @onclick="() => OpenCloseAsync(year)">@L["CloseYear"]</button>
+                }
+                else if (CanChange && year.CanReopen)
+                {
+                  <button type="button" class="link-button" aria-label="@L["ReopenYearN", year.Label]" @onclick="() => OpenReopen(year)">@L["Reopen"]</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="small muted">@L["FiscalYearsNote"]</p>
+
+      <div class="card">
+        <h2 class="dialog-title">@L["FiscalYearStartTitle"]</h2>
+        @if (years.PlannedStart is { } planned)
+        {
+          <p>@L["FiscalYearStartPlanned", StartText(years.Start.Month, years.Start.Day), DateText.Format(planned.FirstYearStart), StartText(planned.Month, planned.Day)]</p>
+          @if (CanChange)
+          {
+            <ProblemBar Problem="@(_step is null ? _problem : null)" />
+            <FluentButton OnClick="CancelStartChangeAsync" Loading="@(_busy && _step is null)" Disabled="_busy">@L["CancelStartChange"]</FluentButton>
+          }
+        }
+        else
+        {
+          <p>@L["FiscalYearStartIs", StartText(years.Start.Month, years.Start.Day)]</p>
+          @if (CanChange)
+          {
+            <FluentButton OnClick="OpenStart">@L["ChangeFiscalYearStart"]</FluentButton>
+          }
+        }
+      </div>
+    }
+  </LoadView>
+
+  <ModalDialog Open="@(_step == Step.Close)" Title="@L["CloseYearN", _year?.Label ?? string.Empty]" OnClose="Close" Busy="_busy" Wide="true">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <p>@L["CloseYearIntro", DateText.Format(_year!.EndDate), _year.Label]</p>
+      <LoadView Loading="@(_results is null && _resultsProblem is null)" Problem="_resultsProblem" OnRetry="LoadResultsAsync" IsEmpty="@(_results?.Count == 0)">
+        <Empty><p>@L["CloseYearNoResult"]</p></Empty>
+        <ChildContent>
+          <table class="data responsive">
+            <thead>
+              <tr>
+                <th scope="col">@L["Fund"]</th>
+                <th scope="col" class="num">@L["IncomeRials"]</th>
+                <th scope="col" class="num">@L["ExpensesRials"]</th>
+                <th scope="col" class="num">@L["ToBalanceRials"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var result in _results!)
+              {
+                <tr>
+                  <td data-label="@L["Fund"]">@L["Fund." + result.Fund]</td>
+                  <td data-label="@L["IncomeRials"]" class="num"><span class="ltr">@MoneyText.Format(result.Income)</span></td>
+                  <td data-label="@L["ExpensesRials"]" class="num"><span class="ltr">@MoneyText.Format(result.Expenses)</span></td>
+                  <td data-label="@L["ToBalanceRials"]" class="num"><span class="ltr">@MoneyText.Format(result.ToBalance)</span></td>
+                </tr>
+              }
+              <tr class="total">
+                <td>@L["Total"]</td>
+                <td data-label="@L["IncomeRials"]" class="num"><span class="ltr">@MoneyText.Format(_results.Sum(r => r.Income))</span></td>
+                <td data-label="@L["ExpensesRials"]" class="num"><span class="ltr">@MoneyText.Format(_results.Sum(r => r.Expenses))</span></td>
+                <td data-label="@L["ToBalanceRials"]" class="num"><span class="ltr">@MoneyText.Format(_results.Sum(r => r.ToBalance))</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </ChildContent>
+      </LoadView>
+      @CodeField
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CloseYearAsync" Loading="_busy" Disabled="_busy">@L["CloseYear"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Reopen)" Title="@L["ReopenYearN", _year?.Label ?? string.Empty]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <p>@L["ReopenYearIntro", _year!.Label]</p>
+      <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="year-reason"
+                     Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
+      @CodeField
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReopenYearAsync" Loading="_busy" Disabled="_busy">@L["Reopen"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Start)" Title="@L["ChangeStartTitle"]" OnClose="Close" Busy="_busy" Wide="true">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <div class="row">
+        <ChoiceField TValue="int" Label="@L["Day"]" @bind-Value="_day" Items="Enumerable.Range(1, FiscalYearStartPreview.MaxStartDay)" Text="@(d => NumberText.Format(d))" Id="start-day" />
+        <ChoiceField TValue="int" Label="@L["Month"]" @bind-Value="_month" Items="Enumerable.Range(1, 12)" Text="@(m => L["Month" + m].Value)" Id="start-month" />
+      </div>
+      @if (Preview is { } preview)
+      {
+        <h3>@L["WhatHappens"]</h3>
+        <table class="data responsive">
+          <thead>
+            <tr>
+              <th scope="col">@L["Period"]</th>
+              <th scope="col">@L["From"]</th>
+              <th scope="col">@L["To"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @PreviewRow(L["YearUnchanged", LastStarted!.Label], new PreviewPeriod(LastStarted.StartDate, LastStarted.EndDate))
+            @PreviewRow(L["GapPeriod", preview.Gap.Label], preview.Gap)
+            @PreviewRow(preview.FirstYear.Label, preview.FirstYear)
+          </tbody>
+        </table>
+        <p class="small muted">@L["GapPeriodNote"]</p>
+      }
+      else
+      {
+        <p class="muted">@L["Error.ledger.start_unchanged"]</p>
+      }
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ChangeStartAsync" Loading="_busy" Disabled="@(_busy || Preview is null)">@L["SaveChanges"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private enum Step
+    {
+        Close,
+        Reopen,
+        Start,
+    }
+
+    private FiscalYearsResponse? _years;
+    private FiscalYearItem? _year;
+    private IReadOnlyList<YearResult>? _results;
+    private ApiProblem? _resultsProblem;
+    private long? _reopened;
+    private Step? _step;
+    private Guid _key;
+    private string? _code;
+    private string? _reason;
+    private int _day = 1;
+    private int _month = 1;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    /// <summary>The year the change leaves alone: the last one that has started. The server opens the years up to today
+    /// before it changes the start.</summary>
+    private FiscalYearItem? LastStarted => _years?.Items.Where(y => y.Status != FiscalYearStatus.Planned).MaxBy(y => y.EndDate);
+
+    private FiscalYearStartPreview? Preview => LastStarted is { } last ? FiscalYearStartPreview.For(last.EndDate, _month, _day) : null;
+
+    private RenderFragment CodeField => @<TextField Label="@L["SixDigitCode"]" @bind-Value="_code" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code" MaxLength="6" Id="year-code"
+                                                    Hint="@L["TotpAgainHint"]" Error="@(ProblemText.Required(_tried, _code, L) ?? ProblemText.ForField(_problem, "totpCode", L))" />;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private RenderFragment PreviewRow(string name, PreviewPeriod period) =>
+        @<tr>
+          <td data-label="@L["Period"]">@name</td>
+          <td data-label="@L["From"]" class="nowrap">@DateText.Format(period.Start)</td>
+          <td data-label="@L["To"]" class="nowrap">@DateText.Format(period.End)</td>
+        </tr>;
+
+    /// <summary>The start day is a day of the Solar Hijri calendar, whatever calendar the user reads dates in.</summary>
+    private string StartText(int month, int day) => L["DayAndMonth", NumberText.Format(day), L["Month" + month]];
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListFiscalYearsAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        _years = result.Value ?? _years;
+    }
+
+    private void Show(Step step, FiscalYearItem? year)
+    {
+        (_step, _year, _key) = (step, year, Guid.NewGuid());
+        (_code, _reason, _tried, _problem, _done) = (null, null, false, null, null);
+    }
+
+    private void Close() => (_step, _problem) = (null, null);
+
+    private Task OpenCloseAsync(FiscalYearItem year)
+    {
+        Show(Step.Close, year);
+        return LoadResultsAsync();
+    }
+
+    private void OpenReopen(FiscalYearItem year) => Show(Step.Reopen, year);
+
+    private void OpenStart()
+    {
+        Show(Step.Start, null);
+        (_day, _month) = (_years!.Start.Day, _years.Start.Month);
+    }
+
+    private async Task LoadResultsAsync()
+    {
+        (_results, _resultsProblem) = (null, null);
+        var year = _year!;
+        var result = await Api.GetTrialBalanceAsync(year.StartDate, year.EndDate);
+        if (year == _year)
+        {
+            (_results, _resultsProblem) = (result.Value is { } balance ? YearResult.From(balance) : null, result.Problem);
+        }
+    }
+
+    private async Task CloseYearAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_code))
+        {
+            return;
+        }
+
+        var closed = await RunAsync(() => Api.CloseFiscalYearAsync(_year!.Id!.Value, new CloseFiscalYearRequest(_code.Trim()), _key));
+        if (closed is not null)
+        {
+            _reopened = null;
+            _done = closed.EntryNumbers.Count == 0 ? L["YearClosedNoEntries", closed.Label] : L["YearClosed", closed.Label, Numbers(closed)];
+            await LoadAsync();
+        }
+    }
+
+    private async Task ReopenYearAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_code) || string.IsNullOrWhiteSpace(_reason))
+        {
+            return;
+        }
+
+        var opened = await RunAsync(() => Api.ReopenFiscalYearAsync(_year!.Id!.Value, new ReopenFiscalYearRequest(_reason.Trim(), _code.Trim()), _key));
+        if (opened is not null)
+        {
+            _reopened = opened.Id;
+            _done = L["YearReopened", opened.Label];
+            await LoadAsync();
+        }
+    }
+
+    private async Task ChangeStartAsync()
+    {
+        if (await RunAsync(() => Api.ChangeFiscalYearStartAsync(new ChangeFiscalYearStartRequest(_month, _day))) is { } years)
+        {
+            (_years, _done) = (years, L["StartChangeSaved"]);
+        }
+    }
+
+    private async Task CancelStartChangeAsync()
+    {
+        _done = null;
+        if (await RunAsync(Api.CancelFiscalYearStartChangeAsync) is { } years)
+        {
+            (_years, _done) = (years, L["StartChangeCancelled"]);
+        }
+    }
+
+    /// <summary>Sends a change once and closes the dialog when it was made.</summary>
+    private async Task<T?> RunAsync<T>(Func<Task<ApiResult<T>>> action)
+        where T : class
+    {
+        if (_busy)
+        {
+            return null;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.IsSuccess)
+        {
+            _step = null;
+        }
+
+        return result.Value;
+    }
+
+    private string Numbers(FiscalYearClosingResponse closing) => string.Join(L["ListSeparator"], closing.EntryNumbers);
+}

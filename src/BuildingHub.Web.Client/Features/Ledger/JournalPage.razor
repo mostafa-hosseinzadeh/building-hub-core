@@ -1,0 +1,171 @@
+@page "/{Building}/journal"
+@using System.Globalization
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The journal (R-0007 FR-3, FR-4, FR-9), from prototypes/m2/journal.html: the last posted entry first, for the
+   current fiscal year. A past manager starts with all years, because their term may lie in earlier ones. *@
+<PageTitle>@L["NavJournal"]</PageTitle>
+<RequireRole Roles="LedgerText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavJournal"]</h1>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentAnchorButton Href="@Session.Href("journal/new")" Appearance="ButtonAppearance.Primary">@L["NewAdjustingEntry"]</FluentAnchorButton>
+    }
+  </div>
+  @if (_ready)
+  {
+    <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+      <div><ChoiceField TValue="long" Label="@L["FiscalYear"]" Value="_year" ValueChanged="@(y => FilterAsync(() => _year = y))" Items="@_years.Keys.Prepend(AllYears)" Text="@(y => y == AllYears ? L["All"].Value : _years[y])" Id="journal-year" /></div>
+      <div><ChoiceField TValue="string" Label="@L["Kind"]" Value="_kind" ValueChanged="@(k => FilterAsync(() => _kind = k ?? All))" Items="Kinds" Text="@(k => k == All ? L["All"].Value : L["EntryKind." + k].Value)" Id="journal-kind" /></div>
+      <div><ChoiceField TValue="string" Label="@L["Fund"]" Value="_fund" ValueChanged="@(f => FilterAsync(() => _fund = f ?? All))" Items="Funds" Text="@(f => f == All ? L["All"].Value : L["Fund." + f].Value)" Id="journal-fund" /></div>
+      <div><ChoiceField TValue="string" Label="@L["Account"]" Value="_account" ValueChanged="@(a => FilterAsync(() => _account = a ?? All))" Items="@_accounts.Keys.Prepend(All)" Text="@(a => a == All ? L["All"].Value : _accounts[a])" Id="journal-account" /></div>
+      <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["JournalSearchHint"]" Id="journal-search" /></div>
+      <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+    </form>
+  }
+
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (HasFilter)
+        {
+          <p>@L["NoEntryMatches"]</p>
+          <FluentButton OnClick="ClearAsync">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L["NoEntriesYet"]</strong></p>
+          <p class="muted">@L["NoEntriesHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive compact journal">
+        <thead>
+          <tr>
+            <th scope="col">@L["EntryNumber"]</th>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["Description"]</th>
+            <th scope="col">@L["Kind"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var entry in _list!.Items)
+          {
+            <tr>
+              <td class="number">@entry.Number</td>
+              <td class="date">@DateText.Format(entry.Date)</td>
+              <td class="description"><a href="@Session.Href($"journal/{entry.Id}")"><bdi>@LedgerText.Title(entry, L)</bdi></a></td>
+              <td class="kind">
+                <span class="badge">@L["EntryKind." + entry.Kind]</span>
+                @if (entry.IsReversed)
+                {
+                  <span class="badge off">@L["Reversed"]</span>
+                }
+              </td>
+              <td class="num"><span class="ltr">@MoneyText.Format(entry.Amount)</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const long AllYears = 0;
+    private const string All = "all";
+
+    private static readonly string[] Kinds = [All, .. Enum.GetNames<JournalEntryKind>()];
+    private static readonly string[] Funds = [All, .. Enum.GetNames<FundCode>()];
+
+    private Dictionary<long, string> _years = [];
+    private Dictionary<string, string> _accounts = [];
+    private PagedList<JournalEntryItem>? _list;
+    private long _year;
+    private string _kind = All;
+    private string _fund = All;
+    private string _account = All;
+    private string? _search;
+    private string? _searched;
+    private int _page = 1;
+    private int _request;
+    private bool _ready;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool HasFilter => _kind != All || _fund != All || _account != All || !string.IsNullOrWhiteSpace(_searched);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (!_ready)
+        {
+            var (years, accounts) = (Api.ListFiscalYearsAsync(), Api.ListAccountsAsync(null));
+            await Task.WhenAll(years, accounts);
+            if ((await years).Value is not { } yearList || (await accounts).Value is not { } chart)
+            {
+                (_loading, _loadProblem) = (false, (await years).Problem ?? (await accounts).Problem);
+                return;
+            }
+
+            _years = yearList.Items.Where(y => y.Id is not null).ToDictionary(y => y.Id!.Value, y => LedgerText.Year(y, L));
+            _accounts = chart.Items.ToDictionary(a => a.Code, a => LedgerText.Account(a.Code, a.NameFa, a.NameEn));
+            _year = Session.HasAny(Role.Manager, Role.Auditor, Role.Administrator) ? yearList.Items.FirstOrDefault(y => y.IsCurrent)?.Id ?? AllYears : AllYears;
+            _ready = true;
+        }
+
+        var request = ++_request;
+        var result = await Api.ListEntriesAsync(
+            _year == AllYears ? null : _year,
+            _kind == All ? null : Enum.Parse<JournalEntryKind>(_kind),
+            _fund == All ? null : Enum.Parse<FundCode>(_fund),
+            _account == All ? null : _account,
+            _searched,
+            _page,
+            PageSize);
+        if (request != _request)
+        {
+            // The filters changed meanwhile; the later answer counts.
+            return;
+        }
+
+        _loading = false;
+        _loadProblem = result.Problem;
+        _list = result.Value;
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task SearchAsync() => FilterAsync(() => _searched = _search?.Trim());
+
+    private Task ClearAsync() => FilterAsync(() => (_kind, _fund, _account, _search, _searched) = (All, All, All, null, null));
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

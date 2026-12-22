@@ -30,7 +30,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 
 | Schema.Table | Key columns |
 | --- | --- |
-| `Tenancy.Tenant` | Route (unique, lower case), Status (`Active`, `Suspended`, `Archived`), StatusReason, SuspendedAt and ReadOnlyUntil (the end of a suspension's read-only period), ArchivedAt, DeleteAfter |
+| `Tenancy.Tenant` | Route (unique, lower case), Status (`Active`, `Suspended`, `Archived`), StatusReason, SuspendedAt and ReadOnlyUntil (the end of a suspension's read-only period), ArchivedAt, DeleteAfter, MaxFileKilobytes (the building's own file limit, 100 to 5120; null for 512) |
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, BotStepUpMinutes (0–60, default 15) |
 | `Building.Apartment` | Number (unique; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |

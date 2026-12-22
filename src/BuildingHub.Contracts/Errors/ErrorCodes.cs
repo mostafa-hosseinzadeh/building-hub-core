@@ -211,7 +211,7 @@ public static class ErrorCodes
 
     // Files (R-0017)
 
-    /// <summary>The upload is over 5 MB (FR-1; 413).</summary>
+    /// <summary>The upload is over 5 MB (FR-1; 413), or, as a field error, the stored file is over the building's limit.</summary>
     public const string FileTooLarge = "files.too_large";
 
     /// <summary>The content is not a JPEG, PNG, WebP or PDF (FR-1, AC-1; 415), or the field takes images only.</summary>

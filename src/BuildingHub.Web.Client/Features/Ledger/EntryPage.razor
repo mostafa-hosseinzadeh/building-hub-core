@@ -1,0 +1,191 @@
+@page "/{Building}/journal/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* One journal entry (R-0007 FR-3, FR-9, AC-2), from prototypes/m2/entry.html: its lines under their fund, because each
+   fund balances on its own, and the entry that reversed it or that it reverses. Only adjusting entries are reversed
+   here; a charge, payment or expense on its own page, so the record and the books agree. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="LedgerText.Readers">
+  <p><a href="@Session.Href("journal")">@L["BackToJournal"]</a></p>
+  <LoadView Loading="@(_loading && _entry is null)" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_entry is { } entry)
+    {
+      @if (Posted)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["EntryPosted", entry.Number]</FluentMessageBar></div>
+      }
+      <h1>
+        @Title <span class="badge">@L["EntryKind." + entry.Kind]</span>
+        @if (entry.ReversedBy is not null)
+        {
+          <span class="badge off">@L["Reversed"]</span>
+        }
+      </h1>
+      @if (entry.ReversedBy is { } reversal)
+      {
+        <div class="message-block">
+          <FluentMessageBar Intent="MessageBarIntent.Warning">
+            @L["ReversedOn", DateText.Format(reversal.Date)] <a href="@Session.Href($"journal/{reversal.Id}")">@L["EntryTitle", reversal.Number]</a>.
+            @L["ReasonIs"] <bdi>@reversal.Description</bdi>
+          </FluentMessageBar>
+        </div>
+      }
+      @if (entry.Reverses is { } reversed)
+      {
+        <div class="message-block">
+          <FluentMessageBar Intent="MessageBarIntent.Info">@L["ReversesEntry"] <a href="@Session.Href($"journal/{reversed.Id}")">@L["EntryTitleOfDate", reversed.Number, DateText.Format(reversed.Date)]</a></FluentMessageBar>
+        </div>
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Date"]</dt><dd>@DateText.Format(entry.Date)</dd>
+          <dt>@L["FiscalYear"]</dt><dd>@entry.FiscalYearLabel</dd>
+          <dt>@(entry.Kind is JournalEntryKind.Adjusting or JournalEntryKind.Reversal ? L["Reason"] : L["Description"])</dt>
+          <dd><bdi>@(entry.Kind == JournalEntryKind.YearClose ? L["CloseOfYear", entry.Description].Value : entry.Description)</bdi></dd>
+          <dt>@L["PostedBy"]</dt>
+          <dd>
+            @if (entry.PostedBy is not null)
+            {
+              <bdi>@entry.PostedBy</bdi>@(" · ")
+            }
+            @DateText.Format(entry.PostedAt, Session.Building?.TimeZone)
+          </dd>
+        </dl>
+        @foreach (var fund in entry.Lines.GroupBy(l => l.Fund))
+        {
+          <h2 id="@($"fund-{fund.Key}")">@L["Fund." + fund.Key]</h2>
+          <table class="data responsive lines" aria-labelledby="@($"fund-{fund.Key}")">
+            <thead>
+              <tr>
+                <th scope="col">@L["Account"]</th>
+                <th scope="col" class="num">@L["DebitRials"]</th>
+                <th scope="col" class="num">@L["CreditRials"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var line in fund)
+              {
+                <tr>
+                  <td>@LedgerText.Account(line.AccountCode, line.NameFa, line.NameEn)</td>
+                  <td class="num" data-label="@L["DebitRials"]">@Amount(line.Debit)</td>
+                  <td class="num" data-label="@L["CreditRials"]">@Amount(line.Credit)</td>
+                </tr>
+              }
+              <tr class="total">
+                <td>@L["Total"]</td>
+                <td class="num" data-label="@L["DebitRials"]">@MoneyText.Format(fund.Sum(l => l.Debit))</td>
+                <td class="num" data-label="@L["CreditRials"]">@MoneyText.Format(fund.Sum(l => l.Credit))</td>
+              </tr>
+            </tbody>
+          </table>
+        }
+      </div>
+      @if (entry.Kind == JournalEntryKind.YearClose)
+      {
+        <p class="small muted">@L["CloseEntryNote"] <a href="@Session.Href("fiscal-years")">@L["NavFiscalYears"]</a></p>
+      }
+      else if (entry.Kind is JournalEntryKind.Charge or JournalEntryKind.Payment or JournalEntryKind.Expense or JournalEntryKind.CashDeposit)
+      {
+        <p class="small muted">@L["RecordEntryNote"]</p>
+      }
+      else if (entry.CanReverse && Session.CanChange(Role.Manager))
+      {
+        <p class="small muted">@L["PostedEntryNote"]</p>
+        <FluentButton OnClick="OpenReverse">@L["ReverseEntry"]</FluentButton>
+      }
+    }
+  </LoadView>
+
+  <ModalDialog Open="_open" Title="@L["ReverseEntryN", _entry?.Number ?? 0]" OnClose="() => _open = false" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <p>@L["ReverseEntryIntro"]</p>
+      <DateField Label="@L["ReversalDate"]" @bind-Value="_date" Required="true" Today="Today" InputId="reverse-date"
+                 Hint="@L["ReversalDateHint", DateText.Format(_entry!.Date)]"
+                 Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+      <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="reverse-reason"
+                     Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReverseAsync" Loading="_busy" Disabled="_busy">@L["ReverseEntry"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private JournalEntryDetails? _entry;
+    private long _loaded;
+    private bool _loading = true;
+    private bool _open;
+    private bool _busy;
+    private bool _tried;
+    private Guid _key;
+    private DateOnly? _date;
+    private string? _reason;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set by the form that posted the entry.</summary>
+    [SupplyParameterFromQuery(Name = "posted")] public bool Posted { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private string Title => _entry is { } entry ? L["EntryTitle", entry.Number] : L["NavJournal"];
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(LedgerText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private static string? Amount(long rials) => rials == 0 ? null : MoneyText.Format(rials);
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _entry, _open) = (true, null, false);
+        var result = await Api.GetEntryAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _entry) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private void OpenReverse()
+    {
+        (_open, _tried, _problem, _reason, _key) = (true, false, null, null, Guid.NewGuid());
+        _date = Today < _entry!.Date ? _entry.Date : Today;
+    }
+
+    private async Task ReverseAsync()
+    {
+        _tried = true;
+        if (_busy || _date is not { } date || string.IsNullOrWhiteSpace(_reason))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.ReverseEntryAsync(_entry!.Id, new ReverseEntryRequest(date, _reason.Trim()), _key);
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } reversal)
+        {
+            _open = false;
+            Navigation.NavigateTo(Session.Href($"journal/{reversal.Id}?posted=true"));
+        }
+    }
+}

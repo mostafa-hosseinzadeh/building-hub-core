@@ -1,0 +1,294 @@
+@page "/{Building}/accounts"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The chart of accounts (R-0007 FR-1), from prototypes/m2/accounts.html: by group with the balances of a year. The
+   manager adds accounts, renames any and takes those the program does not post to itself out of use. A past manager
+   sees no balances. *@
+<PageTitle>@L["NavAccounts"]</PageTitle>
+<RequireRole Roles="LedgerText.Readers">
+  <h1>@L["NavAccounts"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  <LoadView Loading="@(_loading && _accounts is null)" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_accounts is { } accounts)
+    {
+      <div class="toolbar">
+        @if (_years.Count > 0)
+        {
+          <div><ChoiceField TValue="FiscalYearItem" Label="@L["FiscalYear"]" Value="_year" ValueChanged="YearChangedAsync" Items="_years" Text="@(y => LedgerText.Year(y, L))" Id="accounts-year" /></div>
+        }
+        <div class="grow"><FluentCheckbox @bind-Value="_inactiveToo" Label="@L["InactiveAccountsToo"]" /></div>
+        @if (Session.CanChange(Role.Manager))
+        {
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenAdd">@L["AddAccount"]</FluentButton>
+        }
+      </div>
+      @if (WithBalances)
+      {
+        <p class="small muted">@L["AccountBalancesNote", DateText.Format(accounts.AsOf), DateText.Format(accounts.YearStart)]</p>
+      }
+      <table class="data responsive compact accounts">
+        <thead>
+          <tr>
+            <th scope="col">@L["AccountCode"]</th>
+            <th scope="col">@L["Account"]</th>
+            @if (WithBalances)
+            {
+              <th scope="col" class="num">@L["BalanceRials"]</th>
+            }
+            <th scope="col">@L["Status"]</th>
+            <th scope="col"><span class="sr-only">@L["Actions"]</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var group in accounts.Items.Where(a => a.IsActive || _inactiveToo).GroupBy(a => AccountGroups.Of(a.Type)))
+          {
+            <tr class="group"><th colspan="@(WithBalances ? 5 : 4)" scope="colgroup">@L["AccountGroup." + group.Key]</th></tr>
+            @foreach (var account in group)
+            {
+              <tr class="@(account.IsActive ? null : "muted")">
+                <td class="code">@account.Code</td>
+                <td class="name">@LocalText.Of(account.NameFa, account.NameEn)</td>
+                @if (WithBalances)
+                {
+                  <td class="num"><span class="ltr">@MoneyText.Format(account.Balance ?? 0)</span></td>
+                }
+                <td class="state">
+                  @if (!account.IsActive)
+                  {
+                    <span class="badge off">@L["Inactive"]</span>
+                  }
+                  @if (account.IsSystem)
+                  {
+                    <span class="badge">@L["SystemAccount"]</span>
+                  }
+                </td>
+                <td class="row-actions">
+                  @if (Session.CanChange(Role.Manager))
+                  {
+                    <button type="button" class="link-button" aria-label="@L["EditN", LocalText.Of(account.NameFa, account.NameEn)]" @onclick="() => OpenEdit(account)">@L["Edit"]</button>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </LoadView>
+
+  <ModalDialog Open="@(_step == Step.Add)" Title="@L["AddAccount"]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <ChoiceField TValue="AccountType" Label="@L["AccountGroupLabel"]" Value="_group" ValueChanged="GroupChanged" Items="AccountGroups.Addable" Text="@(g => L["AccountGroup." + g].Value)"
+                   Hint="@L["AccountGroupHint"]" Error="@ProblemText.ForField(_problem, "type", L)" Id="account-group" />
+      <TextField Label="@L["AccountCode"]" @bind-Value="_code" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" MaxLength="4" Id="account-code"
+                 Hint="@L["AccountCodeHint"]" Error="@(ProblemText.Required(_tried, _code, L) ?? CodeError)" />
+      <div class="row">
+        <TextField Label="@L["PersianName"]" @bind-Value="_nameFa" Required="true" MaxLength="100" Id="account-fa"
+                   Error="@(ProblemText.Required(_tried, _nameFa, L) ?? ProblemText.ForField(_problem, "nameFa", L))" />
+        <TextField Label="@L["EnglishName"]" @bind-Value="_nameEn" Required="true" MaxLength="100" Ltr="true" Id="account-en"
+                   Error="@(ProblemText.Required(_tried, _nameEn, L) ?? ProblemText.ForField(_problem, "nameEn", L))" />
+      </div>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AddAsync" Loading="_busy" Disabled="_busy">@L["Add"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Edit)" Title="@(_edited is { } e ? L["AccountTitle", e.Code, LocalText.Of(e.NameFa, e.NameEn)] : string.Empty)" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="row">
+        <TextField Label="@L["PersianName"]" @bind-Value="_nameFa" Required="true" MaxLength="100" Id="account-edit-fa"
+                   Error="@(ProblemText.Required(_tried, _nameFa, L) ?? ProblemText.ForField(_problem, "nameFa", L))" />
+        <TextField Label="@L["EnglishName"]" @bind-Value="_nameEn" Required="true" MaxLength="100" Ltr="true" Id="account-edit-en"
+                   Error="@(ProblemText.Required(_tried, _nameEn, L) ?? ProblemText.ForField(_problem, "nameEn", L))" />
+      </div>
+      <p class="small muted">@L["AccountRenameNote"]</p>
+      @if (_edited is { IsSystem: true })
+      {
+        <p>@L["SystemAccountNote"]</p>
+      }
+      else if (_edited is { IsActive: true })
+      {
+        <p><button type="button" class="link-button danger" disabled="@_busy" @onclick="() => Show(Step.Deactivate)">@L["DeactivateAccount"]</button></p>
+      }
+      else
+      {
+        <p><button type="button" class="link-button" disabled="@_busy" @onclick="ActivateAsync">@L["ActivateAccount"]</button></p>
+      }
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RenameAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Deactivate)" Title="@(_edited is { } d ? L["DeactivateAccountTitle", d.Code, LocalText.Of(d.NameFa, d.NameEn)] : string.Empty)" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <p>@L["DeactivateAccountIntro"]</p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => Show(Step.Edit)" Disabled="_busy">@L["Back"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DeactivateAsync" Loading="_busy" Disabled="_busy">@L["Deactivate"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private enum Step
+    {
+        Add,
+        Edit,
+        Deactivate,
+    }
+
+    private AccountsResponse? _accounts;
+    private List<FiscalYearItem> _years = [];
+    private FiscalYearItem? _year;
+    private bool _inactiveToo = true;
+    private Step? _step;
+    private AccountItem? _edited;
+    private AccountType _group;
+    private string? _code;
+    private string? _nameFa;
+    private string? _nameEn;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool WithBalances => _accounts?.Items.Any(a => a.Balance is not null) == true;
+
+    // The format error says nothing about the first digit, which the group decides.
+    private string? CodeError => _problem?.FieldCode("code") == BuildingHub.Contracts.Errors.ErrorCodes.InvalidFormat ? L["AccountCodeInvalid"] : ProblemText.ForField(_problem, "code", L);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (_years.Count == 0)
+        {
+            var years = await Api.ListFiscalYearsAsync();
+            if (years.Value is not { } list)
+            {
+                (_loading, _loadProblem) = (false, years.Problem);
+                return;
+            }
+
+            // The current year is listed even before its first entry: without a year the server answers for it.
+            _years = [.. list.Items.Where(y => y.Id is not null || y.IsCurrent)];
+            _year = _years.Find(y => y.IsCurrent) ?? _years.FirstOrDefault();
+        }
+
+        var wanted = _year;
+        var result = await Api.ListAccountsAsync(wanted?.Id);
+        if (wanted != _year)
+        {
+            // Another year was chosen meanwhile; its own answer counts.
+            return;
+        }
+
+        _loading = false;
+        _loadProblem = result.Problem;
+        _accounts = result.Value ?? _accounts;
+    }
+
+    private async Task YearChangedAsync(FiscalYearItem? year)
+    {
+        (_year, _done) = (year, null);
+        await LoadAsync();
+    }
+
+    private void OpenAdd()
+    {
+        (_edited, _nameFa, _nameEn, _done) = (null, null, null, null);
+        _group = AccountType.OperationalExpense;
+        _code = AccountGroups.NextCode(_group, _accounts!.Items);
+        Show(Step.Add);
+    }
+
+    private void OpenEdit(AccountItem account)
+    {
+        (_edited, _nameFa, _nameEn, _done) = (account, account.NameFa, account.NameEn, null);
+        Show(Step.Edit);
+    }
+
+    private void Show(Step step) => (_step, _tried, _problem) = (step, false, null);
+
+    private void Close() => _step = null;
+
+    private void GroupChanged(AccountType group)
+    {
+        _group = group;
+        _code = AccountGroups.NextCode(group, _accounts!.Items);
+    }
+
+    private async Task AddAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_code) || string.IsNullOrWhiteSpace(_nameFa) || string.IsNullOrWhiteSpace(_nameEn))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.AddAccountAsync(new AddAccountRequest(_group, _code.Trim(), _nameFa.Trim(), _nameEn.Trim())), "AccountAdded");
+    }
+
+    private async Task RenameAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_nameFa) || string.IsNullOrWhiteSpace(_nameEn))
+        {
+            return;
+        }
+
+        await RunAsync(() => Api.RenameAccountAsync(_edited!.Id, new RenameAccountRequest(_nameFa.Trim(), _nameEn.Trim())), "AccountSaved");
+    }
+
+    private Task DeactivateAsync() => RunAsync(() => Api.DeactivateAccountAsync(_edited!.Id), "AccountDeactivated");
+
+    private Task ActivateAsync() => RunAsync(() => Api.ActivateAccountAsync(_edited!.Id), "AccountActivated");
+
+    private async Task RunAsync(Func<Task<ApiResult<AccountItem>>> action, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await action();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } account)
+        {
+            (_step, _done) = (null, L[done, LedgerText.Account(account.Code, account.NameFa, account.NameEn)]);
+            await LoadAsync();
+        }
+    }
+}

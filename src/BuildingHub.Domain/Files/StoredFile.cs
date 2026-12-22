@@ -13,8 +13,12 @@ namespace BuildingHub.Domain.Files;
 /// </summary>
 public sealed class StoredFile : TrackedEntity
 {
-    /// <summary>5 MB (R-0017 FR-1).</summary>
+    /// <summary>The largest upload the server reads, 5 MB; no building's own limit is above it (R-0017 FR-1).</summary>
     public const int MaxSize = 5 * 1024 * 1024;
+
+    /// <summary>The largest stored file of a building without a limit of its own, and of central records: 512 KB (R-0017
+    /// FR-1).</summary>
+    public const int DefaultMaxSize = 512 * 1024;
 
     public const int NameMaxLength = 200;
 

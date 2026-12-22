@@ -95,7 +95,7 @@ public sealed record SubscriptionResponse(
 public sealed record DepositAccountItem(string Iban, string Holder);
 
 /// <summary>The manager's claim (R-0026 FR-4): <c>Amount</c> in whole rials as paid, <c>Reference</c> the bank's
-/// tracking number or a description of the payment. The receipt image comes with milestone M2.</summary>
+/// tracking number or a description of the payment.</summary>
 public sealed record RegisterSubscriptionClaimRequest(PeriodKind Kind, long Amount, DateOnly PaidOn, string Reference, string? Note, long? ReceiptFileId = null);
 
 /// <summary>The administrator's message with a claim decision: optional when accepting, required as the reason when

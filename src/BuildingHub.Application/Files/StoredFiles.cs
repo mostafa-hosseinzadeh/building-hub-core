@@ -5,6 +5,7 @@ using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Files;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Files;
@@ -73,7 +74,8 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
     /// <summary>
     /// Gives the user's uploads <paramref name="ids"/> to a record of the request's building, or to a central record
     /// outside a building, inside the caller's transaction. An id that is not an unused upload of this user is an
-    /// unknown reference on <paramref name="field"/>. Two records that take one file at the same moment end in a
+    /// unknown reference on <paramref name="field"/>; one over the building's limit is too large there (FR-1). It is checked
+    /// here because an upload has no building yet, and on the stored size, which is what the building keeps. Two records that take one file at the same moment end in a
     /// concurrency conflict for the second.
     /// </summary>
     public async Task<Result<IReadOnlyList<StoredFile>>> LinkAsync(IReadOnlyCollection<long>? ids, string field, int most, bool imagesOnly, CancellationToken cancellationToken)
@@ -104,10 +106,22 @@ public sealed class StoredFiles(IAppDb db, IFileStore store, IImageCleaner image
             return new DomainError(FileErrors.TypeNotAllowed, field);
         }
 
+        var maxSize = await MaxSizeAsync(tenant.TenantId, cancellationToken);
+        if (files.Any(f => f.Size > maxSize))
+        {
+            return new DomainError(FileErrors.TooLarge, field);
+        }
+
         var now = clock.GetUtcNow();
         files.ForEach(f => f.Link(tenant.TenantId, now));
         return Result.Success<IReadOnlyList<StoredFile>>(files);
     }
+
+    /// <summary>The largest stored file of the building's records, in bytes; of central records when null (FR-1).</summary>
+    public async Task<long> MaxSizeAsync(long? tenantId, CancellationToken cancellationToken) => Tenant.MaxFileSizeOf(
+        tenantId is { } id
+            ? await db.Tenants.AsNoTracking().Where(t => t.Id == id).Select(t => t.MaxFileKilobytes).SingleOrDefaultAsync(cancellationToken)
+            : null);
 
     /// <summary>The files <paramref name="ids"/> by id, for records the caller may read already.</summary>
     public async Task<IReadOnlyDictionary<long, FileItem>> ItemsAsync(IEnumerable<long?> ids, CancellationToken cancellationToken)

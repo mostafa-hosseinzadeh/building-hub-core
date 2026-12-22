@@ -83,6 +83,8 @@ public sealed record RouteChangeData(string? CurrentRoute, string RequestedRoute
 /// <c>VerifiedPersonId</c> once a verified person holds that mobile.</summary>
 public sealed record ManualVerificationData(long PartyId, string PartyName, string Mobile, bool Linked, long? VerifiedPersonId);
 
+/// <summary>A ticket with its messages. <c>MaxFileSize</c> is the largest attachment its building takes, in bytes (R-0017
+/// FR-1).</summary>
 public sealed record TicketDetails(
     TicketSummary Ticket,
     string OpenedBy,
@@ -93,7 +95,8 @@ public sealed record TicketDetails(
     RouteChangeData? RouteChange,
     ManualVerificationData? ManualVerification,
     IReadOnlyList<TicketMessageItem> Messages,
-    Billing.SubscriptionClaimItem? SubscriptionClaim = null);
+    Billing.SubscriptionClaimItem? SubscriptionClaim = null,
+    long MaxFileSize = Files.FileLimits.DefaultMaxSize);
 
 /// <summary>New feedback; <c>ScreenshotFileId</c> is an image the sender uploaded (<c>POST files</c>).</summary>
 public sealed record SendFeedbackRequest(FeedbackKind Kind, string? Message, string? Page, long? ScreenshotFileId = null);

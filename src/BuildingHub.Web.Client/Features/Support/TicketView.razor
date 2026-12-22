@@ -102,6 +102,11 @@
       <dd>@DateText.Format(claim.PaidOn)</dd>
       <dt>@L["PaymentReference"]</dt>
       <dd><span class="ltr">@claim.Reference</span></dd>
+      @if (claim.Receipt is { } receipt)
+      {
+        <dt>@L["PaymentReceipt"]</dt>
+        <dd><FileLinks Files="[receipt]" InBuilding="@(!Administrator)" /></dd>
+      }
       @if (claim.Reason is { } reason)
       {
         <dt>@L["Reason"]</dt>
@@ -128,12 +133,16 @@
       <li class="@(message.ByAdministrator ? "from-admin" : "from-manager")">
         <p class="small muted">@L["NameAndTime", message.ByAdministrator ? L["AuthorAdministrator", message.Author].Value : message.Author, DateText.Format(message.SentAt, TimeZone)]</p>
         <p class="body" dir="auto">@message.Body</p>
+        <FileLinks Files="message.Attachments" InBuilding="@(!Administrator)" />
       </li>
     }
   </ol>
 </section>
 
 @code {
+    /// <summary>The server's limit for one message.</summary>
+    internal const int MaxAttachments = 5;
+
     [Parameter, EditorRequired] public TicketDetails Details { get; set; } = default!;
 
     /// <summary>True on the administrator's desk: the building is shown and linked.</summary>

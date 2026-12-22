@@ -21,8 +21,8 @@ public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
 /// <summary>
 /// The main menu by role, as reviewed in the prototypes (owner's review, 2026-12-13; ADR 0020): the administrator runs
 /// the platform (its buildings, accounts and settings) and reads any building it enters, as the auditor does (R-0023
-/// FR-5); in the building entered, the manager configures it and works with people and occupancy, the auditor reads,
-/// owners and residents see their own apartments. Pages of a building are under its route. The server checks every
+/// FR-5); in the building entered, the manager configures it and works with people, occupancy and the ledger, the auditor reads,
+/// owners and residents see their own apartments and the rules in force. Pages of a building are under its route. The server checks every
 /// call; the menu only leaves out what would be refused.
 /// </summary>
 public static class Menu
@@ -38,16 +38,30 @@ public static class Menu
         if (route is not null && (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.PastManager) || roles.Contains(Role.Administrator)))
         {
             groups.Add(new("MenuDailyWork", [new(In("people"), "NavPeople"), new(In("occupancy"), "NavOccupancy")]));
+            groups.Add(new("MenuAccounting", [new(In("journal"), "NavJournal"), new(In("accounts"), "NavAccounts"), new(In("fiscal-years"), "NavFiscalYears")]));
             // Tickets are the active manager's (R-0024 FR-1); the administrator answers them on the platform's desk.
-            groups.Add(new("MenuBuilding", roles.Contains(Role.Manager)
-                ? [new(In("apartments"), "NavApartments"), new(In("settings"), "NavSettings"), new(In("subscription"), "NavSubscription"),
-                    new(In("support"), "NavSupport", MenuBadge.Tickets)]
-                : [new(In("apartments"), "NavApartments")]));
+            var building = new List<MenuLink> { new(In("apartments"), "NavApartments"), new(In("rules-in-force"), "NavRulesInForce") };
+            if (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.Administrator))
+            {
+                // Past managers read the rules as members do (R-0006 FR-6).
+                building.AddRange([new(In("rules"), "NavRules"), new(In("decisions"), "NavDecisions")]);
+            }
+
+            if (roles.Contains(Role.Manager))
+            {
+                building.AddRange([new(In("settings"), "NavSettings"), new(In("subscription"), "NavSubscription"), new(In("support"), "NavSupport", MenuBadge.Tickets)]);
+            }
+
+            groups.Add(new("MenuBuilding", building));
         }
 
         if (route is not null && (roles.Contains(Role.Owner) || roles.Contains(Role.Resident)))
         {
             groups.Add(new("MenuMyHome", [new(In("my-home"), "NavMyHome")]));
+            if (!groups.Exists(g => g.TitleKey == "MenuBuilding"))
+            {
+                groups.Add(new("MenuBuilding", [new(In("rules-in-force"), "NavRulesInForce")]));
+            }
         }
 
         if (roles.Contains(Role.Administrator))

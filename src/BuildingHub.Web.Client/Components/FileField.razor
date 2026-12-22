@@ -1,0 +1,170 @@
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Files
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* Files of a form (R-0017), from prototypes/m2/decisions.html: each is checked and uploaded when it is chosen, so a
+   refused one is named here at once; the form then sends their ids. Photos over the limit are made smaller in the
+   browser first. Taking a file off the list only forgets it: the server deletes uploads no record took. *@
+<div class="file-field">
+  <label for="@Id">@Label</label>
+  <InputFile id="@Id" OnChange="OnChosenAsync" accept="@UploadRules.Accept(ImagesOnly)" multiple="@(Max > 1)" disabled="@(Disabled || Selection.Uploading || Selection.Files.Count >= Max)"
+             aria-describedby="@DescriptionIds" aria-invalid="@(HasError ? "true" : null)" />
+  <p class="small muted" id="@(Id + "-hint")">@(Hint ?? (ImagesOnly ? L["ImageHint", SizeText.Format(MaxSize)].Value : L["FilesHint", Max, SizeText.Format(MaxSize)].Value))</p>
+  <div role="status">
+    @if (Selection.Uploading)
+    {
+      <p class="small muted"><FluentSpinner Size="SpinnerSize.ExtraSmall" /> @L["Uploading"]</p>
+    }
+  </div>
+  @if (HasError)
+  {
+    <div role="alert" id="@(Id + "-error")">
+      @foreach (var refused in _refused)
+      {
+        <p class="error-text">@L["FileNotAdded"] <bdi>@refused.Name</bdi>: @refused.Reason</p>
+      }
+      @if (Error is not null)
+      {
+        <p class="error-text">@Error</p>
+      }
+    </div>
+  }
+  @if (Selection.Files.Count > 0)
+  {
+    <ul class="files">
+      @foreach (var file in Selection.Files)
+      {
+        <li>
+          <bdi>@file.Name</bdi> <span class="small muted ltr">@SizeText.Format(file.Size)</span>
+          <button type="button" class="link-button danger" aria-label="@L["RemoveFileN", file.Name]" disabled="@Disabled" @onclick="() => RemoveAsync(file)">@L["Remove"]</button>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@code {
+    private readonly List<(string Name, string Reason)> _refused = [];
+
+    [Parameter, EditorRequired] public FileSelection Selection { get; set; } = new();
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    /// <summary>The most files the record takes.</summary>
+    [Parameter] public int Max { get; set; } = 1;
+
+    /// <summary>The largest file the record takes, in bytes: the building's limit, or the default outside one.</summary>
+    [Parameter] public long MaxSize { get; set; } = FileLimits.DefaultMaxSize;
+
+    [Parameter] public bool ImagesOnly { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>The server's error on the field, when the form was refused.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Called when the selection changed or an upload started or ended.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private bool HasError => Error is not null || _refused.Count > 0;
+
+    private string DescriptionIds => HasError ? $"{Id}-hint {Id}-error" : Id + "-hint";
+
+    private async Task OnChosenAsync(InputFileChangeEventArgs e)
+    {
+        var selection = Selection;
+        _refused.Clear();
+        selection.Uploading = true;
+        await Changed.InvokeAsync();
+        try
+        {
+            // The browser may offer more files than fit; the ones over the limit are named, not dropped silently.
+            foreach (var file in e.GetMultipleFiles(Math.Max(1, e.FileCount)))
+            {
+                var refused = selection.Files.Count >= Max ? L["Field.files.too_many"].Value : await UploadAsync(file, selection);
+                if (refused is not null)
+                {
+                    _refused.Add((file.Name, refused));
+                }
+            }
+        }
+        finally
+        {
+            selection.Uploading = false;
+            await Changed.InvokeAsync();
+        }
+    }
+
+    /// <summary>Uploads one file into the selection; returns why it was refused, or null.</summary>
+    private async Task<string?> UploadAsync(IBrowserFile file, FileSelection selection)
+    {
+        if (UploadRules.TypeOf(file.Name, ImagesOnly) is not { } type)
+        {
+            return ImagesOnly ? L["ImageTypes"] : L["Error." + ErrorCodes.FileTypeNotAllowed];
+        }
+
+        try
+        {
+            // The limit is on what the server stores. It encodes a picture again, which can make a small one larger, so
+            // its answer is checked too.
+            foreach (var attempt in Attempts(file, type))
+            {
+                var (candidate, sent) = await attempt();
+                if (candidate.Size > MaxSize)
+                {
+                    continue;
+                }
+
+                using var buffer = new MemoryStream((int)candidate.Size);
+                await using var stream = candidate.OpenReadStream(MaxSize);
+                await stream.CopyToAsync(buffer);
+                var result = await Api.UploadFileAsync(candidate.Name, sent, buffer.ToArray());
+                if (result.Value is not { } uploaded)
+                {
+                    return ProblemText.For(result.Problem!, L);
+                }
+
+                if (uploaded.Size <= MaxSize)
+                {
+                    selection.Add(uploaded);
+                    return null;
+                }
+            }
+        }
+        catch (Exception e) when (e is Microsoft.JSInterop.JSException or IOException)
+        {
+            // The browser could not draw the picture, or the file went away meanwhile.
+            return L["FileUnreadable"];
+        }
+
+        return L["FileOverLimit", SizeText.Format(MaxSize)];
+    }
+
+    /// <summary>The file as it is, then a picture in smaller and smaller sizes.</summary>
+    private static IEnumerable<Func<ValueTask<(IBrowserFile File, string Type)>>> Attempts(IBrowserFile file, string type)
+    {
+        yield return () => ValueTask.FromResult((file, type));
+        if (UploadRules.ShrunkType(type) is { } format && file.Size <= UploadRules.MaxOriginalSize)
+        {
+            foreach (var side in UploadRules.ShrunkSides)
+            {
+                yield return async () => (await file.RequestImageFileAsync(format, side, side), format);
+            }
+        }
+    }
+
+    private async Task RemoveAsync(FileItem file)
+    {
+        Selection.Remove(file);
+        _refused.Clear();
+        await Changed.InvokeAsync();
+    }
+}

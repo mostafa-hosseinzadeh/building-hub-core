@@ -1,0 +1,212 @@
+@page "/{Building}/journal/new"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The manager's adjusting entry (R-0007 FR-3, FR-8, FR-9, AC-1, AC-4), from prototypes/m2/manual-entry.html: the
+   balance of each fund while writing, and a review before posting, because a posted entry never changes. One key for
+   the page, so an attempt whose answer was lost is not posted twice. *@
+<PageTitle>@L["NewAdjustingEntry"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("journal")">@L["BackToJournal"]</a></p>
+  <h1>@L["NewAdjustingEntry"]</h1>
+  <UnsavedChangesGuard Dirty="@(!_posted && (!string.IsNullOrWhiteSpace(_draft.Reason) || _draft.Lines.Exists(l => !l.IsEmpty)))" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (!Session.CanChange(Role.Manager))
+    {
+      <p>@(Session.Unpaid ? L["Error.billing.subscription_inactive"] : L["Error.tenancy.building_read_only"])</p>
+    }
+    else
+    {
+      <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info">@L["AdjustingEntryIntro"]</FluentMessageBar></div>
+      @if (_unbalanced)
+      {
+        <div class="problem-bar" role="alert"><FluentMessageBar Intent="MessageBarIntent.Error">@L["EntryUnbalanced"]</FluentMessageBar></div>
+      }
+      else if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem">
+          @if (_problem?.Code == ErrorCodes.PeriodClosed)
+          {
+            <a href="@Session.Href("fiscal-years")">@L["NavFiscalYears"]</a>
+          }
+        </ProblemBar>
+      }
+      <div class="card">
+        <div class="row stack">
+          <div class="grow-1"><DateField Label="@L["Date"]" Value="_draft.Date" ValueChanged="@(d => Change(() => _draft.Date = d))" Required="true" Today="Today" InputId="entry-date" Hint="@DateHint" Error="@DateError" /></div>
+          <div class="grow-3"><TextAreaField Label="@L["Reason"]" @bind-Value="_draft.Reason" Required="true" MaxLength="500" Id="entry-reason"
+                                             Error="@(ProblemText.Required(_tried, _draft.Reason, L) ?? ProblemText.ForField(_problem, "reason", L))" /></div>
+        </div>
+        <h2 id="entry-lines">@L["EntryLines"]</h2>
+        <ul class="entry-lines" aria-labelledby="entry-lines">
+          @for (var i = 0; i < _draft.Lines.Count; i++)
+          {
+            var (index, line) = (i, _draft.Lines[i]);
+            <li @key="line">
+              <div class="wide"><ChoiceField TValue="AccountItem" Label="@L["Account"]" Value="line.Account" ValueChanged="@(a => Change(() => line.Account = a))" Items="_accounts" Text="@(a => LedgerText.Account(a.Code, a.NameFa, a.NameEn))" Required="true"
+                                             Id="@($"line-{index}-account")" Error="@AccountError(index, line)" /></div>
+              <div class="wide"><ChoiceField TValue="FundCode" Label="@L["Fund"]" Value="line.Fund" ValueChanged="@(f => Change(() => line.Fund = f))" Items="Enum.GetValues<FundCode>()" Text="@(f => L["Fund." + f].Value)" Required="true"
+                                             Id="@($"line-{index}-fund")" Error="@ProblemText.ForField(_problem, $"lines[{index}].fund", L)" /></div>
+              <div><MoneyInput Label="@L["DebitRials"]" Value="line.Debit" ValueChanged="@(v => Change(() => line.Debit = v))" InputId="@($"line-{index}-debit")" Error="@AmountError(index, line)" /></div>
+              <div><MoneyInput Label="@L["CreditRials"]" Value="line.Credit" ValueChanged="@(v => Change(() => line.Credit = v))" InputId="@($"line-{index}-credit")" /></div>
+              <button type="button" class="link-button danger" aria-label="@L["RemoveLineN", index + 1]" disabled="@(_draft.Lines.Count <= 2)" @onclick="() => Change(() => _draft.Lines.Remove(line))">@L["Remove"]</button>
+            </li>
+          }
+        </ul>
+        <p><FluentButton OnClick="@(() => Change(AddLine))" Disabled="@(_draft.Lines.Count >= MaxLines)">@L["AddLine"]</FluentButton></p>
+        <div class="balance" role="status">
+          @if (_draft.Balances is { Count: > 0 } balances)
+          {
+            @foreach (var fund in balances)
+            {
+              <span>@L["Fund." + fund.Fund]: @(fund.Difference switch
+              {
+                  0 => L["FundTotals", MoneyText.Format(fund.Debit), MoneyText.Format(fund.Credit)],
+                  > 0 => L["MoreCreditNeeded", MoneyText.Format(fund.Difference)],
+                  _ => L["MoreDebitNeeded", MoneyText.Format(-fund.Difference)],
+              })</span>
+            }
+            <span class="badge @(_draft.IsBalanced ? "ok" : "off")">@(_draft.IsBalanced ? L["Balanced"] : L["NotBalanced"])</span>
+          }
+          else
+          {
+            <span>@L["BalanceHint"]</span>
+          }
+        </div>
+        <div class="actions">
+          <FluentAnchorButton Href="@Session.Href("journal")">@L["Cancel"]</FluentAnchorButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Review">@L["ReviewAndPost"]</FluentButton>
+        </div>
+      </div>
+    }
+  </LoadView>
+
+  <ModalDialog Open="_reviewing" Title="@L["PostEntryTitle"]" OnClose="() => _reviewing = false" Busy="_busy" Wide="true">
+    <ChildContent>
+      <dl class="facts">
+        <dt>@L["Date"]</dt><dd>@DateText.Format(_draft.Date)</dd>
+        <dt>@L["Reason"]</dt><dd><bdi>@_draft.Reason</bdi></dd>
+      </dl>
+      @foreach (var fund in _draft.Lines.GroupBy(l => l.Fund).OrderBy(g => g.Key))
+      {
+        <h3>@L["Fund." + fund.Key]</h3>
+        <dl class="facts">
+          @foreach (var line in fund.OrderBy(l => l.Debit > 0 ? 0 : 1))
+          {
+            <dt>@(line.Debit > 0 ? L["Debit"] : L["Credit"])</dt>
+            <dd>@LedgerText.Account(line.Account!.Code, line.Account.NameFa, line.Account.NameEn)@(L["ListSeparator"])@L["AmountInRials", MoneyText.Format((line.Debit > 0 ? line.Debit : line.Credit) ?? 0)]</dd>
+          }
+        </dl>
+      }
+      <p>@L["PostEntryNote"]</p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _reviewing = false" Disabled="_busy">@L["Back"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="PostAsync" Loading="_busy" Disabled="_busy">@L["PostEntry"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    /// <summary>The server's limit (<c>Journal.MaxLines</c>).</summary>
+    private const int MaxLines = 100;
+
+    private readonly AdjustingEntryDraft _draft = new();
+    private readonly Guid _key = Guid.NewGuid();
+    private List<AccountItem> _accounts = [];
+    private IReadOnlyList<FiscalYearItem> _years = [];
+    private bool _loading = true;
+    private bool _reviewing;
+    private bool _busy;
+    private bool _tried;
+    private bool _unbalanced;
+    private bool _posted;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private FiscalYearItem? Year => _years.FirstOrDefault(y => y.StartDate <= _draft.Date && _draft.Date <= y.EndDate);
+
+    private string? DateHint => Year is { } year ? L["FiscalYearIs", LedgerText.Year(year, L), L["FiscalYearStatus." + year.Status].Value].Value : null;
+
+    private string? DateError => ProblemText.Required(_tried, _draft.Date, L)
+        ?? (Year?.Status == FiscalYearStatus.Closed ? L["YearIsClosed", Year.Label].Value : ProblemText.ForField(_problem, "date", L));
+
+    protected override Task OnInitializedAsync() => Session.CanChange(Role.Manager) ? LoadAsync() : Skip();
+
+    private Task Skip()
+    {
+        _loading = false;
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (accounts, years) = (Api.ListAccountsAsync(null), Api.ListFiscalYearsAsync());
+        await Task.WhenAll(accounts, years);
+        _loading = false;
+        _loadProblem = (await accounts).Problem ?? (await years).Problem;
+        if ((await accounts).Value is { } chart && (await years).Value is { } list)
+        {
+            _accounts = [.. chart.Items.Where(AdjustingEntryDraft.CanUse)];
+            _years = list.Items;
+            _draft.Date ??= Today;
+        }
+    }
+
+    /// <summary>A change makes the errors of the last attempt stale: the server names lines by their position.</summary>
+    private void Change(Action change)
+    {
+        change();
+        (_problem, _unbalanced) = (null, false);
+    }
+
+    private void AddLine() => _draft.Lines.Add(new AdjustingLineDraft { Fund = _draft.Lines[^1].Fund });
+
+    private string? AccountError(int index, AdjustingLineDraft line) =>
+        _tried && line.Account is null ? L["Field.validation.required"] : ProblemText.ForField(_problem, $"lines[{index}].accountCode", L);
+
+    private string? AmountError(int index, AdjustingLineDraft line) =>
+        _tried && !line.HasAmount ? L["DebitOrCredit"]
+        : ProblemText.ForField(_problem, $"lines[{index}].debit", L) ?? ProblemText.ForField(_problem, $"lines[{index}].amount", L);
+
+    private void Review()
+    {
+        (_tried, _problem) = (true, null);
+        _unbalanced = _draft.IsComplete && !_draft.IsBalanced;
+        _reviewing = _draft.IsComplete && _draft.IsBalanced && Year?.Status != FiscalYearStatus.Closed;
+    }
+
+    private async Task PostAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.PostAdjustingEntryAsync(_draft.ToRequest(), _key);
+        (_busy, _reviewing) = (false, false);
+        _problem = result.Problem;
+        if (result.Value is { } entry)
+        {
+            _posted = true;
+            // Renders at once, so the guard knows the entry was posted before the page is left.
+            StateHasChanged();
+            Navigation.NavigateTo(Session.Href($"journal/{entry.Id}?posted=true"));
+        }
+    }
+}

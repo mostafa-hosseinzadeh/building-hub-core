@@ -3055,6 +3055,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<DateTimeOffset?>("DeleteAfter")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int?>("MaxFileKilobytes")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -3094,6 +3097,8 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
                     b.ToTable("Tenant", "Tenancy", t =>
                         {
+                            t.HasCheckConstraint("CK_Tenant_MaxFileKilobytes", "\"MaxFileKilobytes\" BETWEEN 100 AND 5120");
+
                             t.HasCheckConstraint("CK_Tenant_Route", "\"Route\" COLLATE Latin1_General_100_BIN2 = LOWER(\"Route\")");
 
                             t.HasCheckConstraint("CK_Tenant_Status", "\"Status\" IN ('Active', 'Suspended', 'Archived')");

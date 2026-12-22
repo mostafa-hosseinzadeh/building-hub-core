@@ -26,6 +26,10 @@
         <dt>@L["ClaimAmount"]</dt><dd>@L["AmountInRials", MoneyText.Format(Claim.Amount)]</dd>
         <dt>@L["PaidOn"]</dt><dd>@DateText.Format(Claim.PaidOn)</dd>
         <dt>@L["PaymentReference"]</dt><dd><span class="ltr">@Claim.Reference</span></dd>
+        @if (Claim.Receipt is { } receipt)
+        {
+          <dt>@L["PaymentReceipt"]</dt><dd><FileLinks Files="[receipt]" /></dd>
+        }
       </dl>
       @if (Claim.Amount < Claim.Fee)
       {

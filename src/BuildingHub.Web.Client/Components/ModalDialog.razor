@@ -8,7 +8,7 @@
 @if (Open)
 {
   <div class="dialog-backdrop" @onkeydown="OnKeyDownAsync">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="@TitleId">
+    <div class="@(Wide ? "dialog wide" : "dialog")" role="dialog" aria-modal="true" aria-labelledby="@TitleId">
       <h2 id="@TitleId" tabindex="-1" class="dialog-title">@Title</h2>
       <div class="dialog-body">@ChildContent</div>
       @if (Actions is not null)
@@ -30,6 +30,9 @@
 
     /// <summary>While true, Escape does not close the dialog (a submission is running).</summary>
     [Parameter] public bool Busy { get; set; }
+
+    /// <summary>For a dialog with a table or many fields.</summary>
+    [Parameter] public bool Wide { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

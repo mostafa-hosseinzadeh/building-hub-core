@@ -53,7 +53,7 @@ public sealed class FileTests(DatabaseFixture database) : IAsyncLifetime
 
     [Fact]
     [Trait("AC", "R-0017.AC-1")]
-    public async Task Only_real_images_and_pdfs_up_to_5_MB_are_accepted()
+    public async Task Only_real_images_and_pdfs_up_to_5_MB_are_read()
     {
         using (var html = await _manager.UploadAsync("<html><script>alert(1)</script></html>"u8.ToArray(), "receipt.jpg"))
         {
@@ -202,6 +202,49 @@ public sealed class FileTests(DatabaseFixture database) : IAsyncLifetime
         // Files need a message.
         using var bare = await _manager.PostAsync($"{Tickets}/{ticket.Ticket.Id}/messages", new TicketMessageRequest(" ", [files[5].Id]));
         Assert.Contains("validation.required", (await ApiClient.AssertProblemAsync(bare, HttpStatusCode.BadRequest, "validation.invalid_request")).GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("AC", "R-0017.AC-4")]
+    public async Task A_building_takes_files_up_to_512_KB_unless_the_administrator_sets_another_limit()
+    {
+        static byte[] PdfOf(int size) => [.. SampleImages.Pdf(), .. new byte[size - SampleImages.Pdf().Length]];
+        OpenTicketRequest With(FileItem file) => new(TicketCategory.Bug, "Scan", "Attached.", null, null, [file.Id]);
+        var limit = $"platform/buildings/{_setup.BuildingId}/file-limit";
+        Assert.Equal(FileLimits.DefaultMaxSize, (await _manager.GetOkAsync<Contracts.Access.BuildingSessionResponse>($"{Building}/access/session")).MaxFileSize);
+        await _manager.PostOkAsync<TicketDetails>(Tickets, With(await _manager.UploadOkAsync(PdfOf(StoredFile.DefaultMaxSize), "fits.pdf")));
+        var scan = await _manager.UploadOkAsync(PdfOf(StoredFile.DefaultMaxSize + 1), "scan.pdf");
+        await AssertFieldAsync(_manager, With(scan), "files.too_large");
+
+        foreach (var outside in new[] { 99, 5121 })
+        {
+            using var refused = await _admin.PostAsync(limit, new FileLimitRequest(outside));
+            await ApiClient.AssertProblemAsync(refused, HttpStatusCode.BadRequest, "validation.invalid_request");
+        }
+
+        using (var manager = await _manager.PostAsync(limit, new FileLimitRequest(5120)))
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, manager.StatusCode);
+        }
+
+        Assert.Equal(1024, (await _admin.PostOkAsync<PlatformBuildingDetails>(limit, new FileLimitRequest(1024))).MaxFileKilobytes);
+        var ticket = await _manager.PostOkAsync<TicketDetails>(Tickets, With(scan));
+        Assert.Equal(1024 * 1024, ticket.MaxFileSize);
+        Assert.Equal(1024 * 1024, (await _manager.GetOkAsync<Contracts.Access.BuildingSessionResponse>($"{Building}/access/session")).MaxFileSize);
+
+        // The building's limit also holds for the administrator's answer; a file taken before stays.
+        await _admin.PostOkAsync<PlatformBuildingDetails>(limit, new FileLimitRequest(100));
+        var answer = await _admin.UploadOkAsync(PdfOf(100 * 1024 + 1), "answer.pdf");
+        using (var refused = await _admin.PostAsync($"platform/tickets/{ticket.Ticket.Id}/messages", new TicketMessageRequest("Attached.", [answer.Id])))
+        {
+            Assert.Contains("files.too_large", (await ApiClient.AssertProblemAsync(refused, HttpStatusCode.BadRequest, "validation.invalid_request")).GetRawText(), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await _manager.GetAsync($"{Building}/files/{scan.Id}")).StatusCode);
+        Assert.Null((await _admin.PostOkAsync<PlatformBuildingDetails>(limit, new FileLimitRequest(null))).MaxFileKilobytes);
+        Assert.Equal(3, await _host.WithDbAsync(db => db.AuditEvents.IgnoreQueryFilters().CountAsync(e => e.Action == "tenancy.building_file_limit_changed" && e.TenantId == _setup.BuildingId)));
+        await Assert.ThrowsAnyAsync<System.Data.Common.DbException>(() => _host.WithDbAsync(db =>
+            db.Database.ExecuteSqlInterpolatedAsync($"""UPDATE "Tenancy"."Tenant" SET "MaxFileKilobytes" = 99 WHERE "Id" = {_setup.BuildingId}""")));
     }
 
     [Fact]

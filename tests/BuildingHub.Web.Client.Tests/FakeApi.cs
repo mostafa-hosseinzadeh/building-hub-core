@@ -4,8 +4,8 @@ using System.Text.Json;
 
 namespace BuildingHub.Web.Client.Tests;
 
-/// <summary>A recorded request: method, path after the API prefix (with query), body and the CSRF header.</summary>
-public sealed record FakeRequest(string Method, string Path, string? Body, string? Csrf);
+/// <summary>A recorded request: method, path after the API prefix (with query), body, and the CSRF and idempotency headers.</summary>
+public sealed record FakeRequest(string Method, string Path, string? Body, string? Csrf, string? IdempotencyKey = null);
 
 /// <summary>
 /// Answers the client's HTTP calls in tests. Routes are "METHOD path" after <c>api/buildinghub/v1/</c>, matched on the
@@ -60,7 +60,8 @@ public sealed class FakeApi : HttpMessageHandler
         path = path.StartsWith(prefix, StringComparison.Ordinal) ? path[prefix.Length..] : path;
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         var csrf = request.Headers.TryGetValues("X-CSRF", out var values) ? values.First() : null;
-        var recorded = new FakeRequest(request.Method.Method, path, body, csrf);
+        var key = request.Headers.TryGetValues("Idempotency-Key", out var keys) ? keys.First() : null;
+        var recorded = new FakeRequest(request.Method.Method, path, body, csrf, key);
         Requests.Add(recorded);
         var bare = path.Split('?')[0];
         foreach (var (route, answer) in _routes)

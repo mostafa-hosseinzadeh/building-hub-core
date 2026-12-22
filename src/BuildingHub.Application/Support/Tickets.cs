@@ -586,7 +586,8 @@ public sealed class Tickets(
             routeChange,
             manual,
             [.. messages.Select(m => new TicketMessageItem(m.Id, m.ByAdministrator, Name(m.AuthorUserId), m.Body, m.SentAt, [.. filesOf[m.Id]]))],
-            claimItem);
+            claimItem,
+            await files.MaxSizeAsync(ticket.TenantId, token));
     }
 
     private static TicketSummary Summary(Ticket ticket, IReadOnlyDictionary<long, (string? Route, string Name)> buildings, bool administrator)

@@ -1,0 +1,55 @@
+using BuildingHub.Contracts.Common;
+using BuildingHub.Contracts.Ledger;
+
+namespace BuildingHub.Web.Client.Api;
+
+/// <summary>The ledger of the building entered (R-0007): its accounts, fiscal years, journal and trial balance.</summary>
+public sealed partial class ApiClient
+{
+    /// <summary>The chart with the balances of a year; the current one when <paramref name="fiscalYearId"/> is null.</summary>
+    public Task<ApiResult<AccountsResponse>> ListAccountsAsync(long? fiscalYearId, CancellationToken cancellationToken = default) =>
+        GetAsync<AccountsResponse>(InBuilding("ledger/accounts") + Query(("fiscalYearId", fiscalYearId)), cancellationToken);
+
+    public Task<ApiResult<AccountItem>> AddAccountAsync(AddAccountRequest request) => PostAsync<AccountItem>(InBuilding("ledger/accounts"), request);
+
+    public Task<ApiResult<AccountItem>> RenameAccountAsync(long id, RenameAccountRequest request) =>
+        PostAsync<AccountItem>(InBuilding($"ledger/accounts/{id}/rename"), request);
+
+    public Task<ApiResult<AccountItem>> DeactivateAccountAsync(long id) => PostAsync<AccountItem>(InBuilding($"ledger/accounts/{id}/deactivate"));
+
+    public Task<ApiResult<AccountItem>> ActivateAccountAsync(long id) => PostAsync<AccountItem>(InBuilding($"ledger/accounts/{id}/activate"));
+
+    public Task<ApiResult<FiscalYearsResponse>> ListFiscalYearsAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<FiscalYearsResponse>(InBuilding("ledger/fiscal-years"), cancellationToken);
+
+    public Task<ApiResult<FiscalYearClosingResponse>> CloseFiscalYearAsync(long id, CloseFiscalYearRequest request, Guid key) =>
+        PostOnceAsync<FiscalYearClosingResponse>(InBuilding($"ledger/fiscal-years/{id}/close"), request, key);
+
+    public Task<ApiResult<FiscalYearClosingResponse>> ReopenFiscalYearAsync(long id, ReopenFiscalYearRequest request, Guid key) =>
+        PostOnceAsync<FiscalYearClosingResponse>(InBuilding($"ledger/fiscal-years/{id}/reopen"), request, key);
+
+    public Task<ApiResult<FiscalYearsResponse>> ChangeFiscalYearStartAsync(ChangeFiscalYearStartRequest request) =>
+        PostAsync<FiscalYearsResponse>(InBuilding("ledger/fiscal-years/start"), request);
+
+    public Task<ApiResult<FiscalYearsResponse>> CancelFiscalYearStartChangeAsync() =>
+        PostAsync<FiscalYearsResponse>(InBuilding("ledger/fiscal-years/start/cancel"));
+
+    public Task<ApiResult<PagedList<JournalEntryItem>>> ListEntriesAsync(
+        long? fiscalYearId, JournalEntryKind? kind, FundCode? fund, string? account, string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
+        GetAsync<PagedList<JournalEntryItem>>(
+            InBuilding("ledger/entries") + Query(
+                ("fiscalYearId", fiscalYearId), ("kind", kind?.ToString()), ("fund", fund?.ToString()), ("account", account), ("search", search), ("page", page), ("pageSize", pageSize)),
+            cancellationToken);
+
+    public Task<ApiResult<JournalEntryDetails>> GetEntryAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<JournalEntryDetails>(InBuilding($"ledger/entries/{id}"), cancellationToken);
+
+    public Task<ApiResult<JournalEntryDetails>> PostAdjustingEntryAsync(PostAdjustingEntryRequest request, Guid key) =>
+        PostOnceAsync<JournalEntryDetails>(InBuilding("ledger/entries"), request, key);
+
+    public Task<ApiResult<JournalEntryDetails>> ReverseEntryAsync(long id, ReverseEntryRequest request, Guid key) =>
+        PostOnceAsync<JournalEntryDetails>(InBuilding($"ledger/entries/{id}/reverse"), request, key);
+
+    public Task<ApiResult<TrialBalanceResponse>> GetTrialBalanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        GetAsync<TrialBalanceResponse>(InBuilding("ledger/trial-balance") + Query(("from", from), ("to", to)), cancellationToken);
+}

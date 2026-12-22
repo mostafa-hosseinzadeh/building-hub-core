@@ -13,8 +13,8 @@
 
 @* A new ticket from the active manager (R-0024 FR-1, FR-3), from prototypes/m1t/tickets.html, the new ticket: a
    category, a subject and a message. A route change asks for the new route, checked by the server against R-0023
-   FR-3; a manual verification is opened from the person's page, which names the record. Attachments join
-   the form in step 2.5; a payment claim opens its own ticket from the subscription page (R-0026). *@
+   FR-3; a manual verification is opened from the person's page, which names the record. Files
+   may be attached (R-0017 FR-1); a payment claim opens its own ticket from the subscription page (R-0026). *@
 <PageTitle>@L["NewTicket"]</PageTitle>
 <RequireRole Roles="[Role.Manager]">
   <p><a href="@Session.Href("support")">@L["AllTickets"]</a></p>
@@ -59,10 +59,10 @@
                Error="@(ProblemText.Required(_tried, _subject, L) ?? ProblemText.ForField(_problem, "subject", L))" />
     <TextAreaField Label="@L["TicketMessage"]" @bind-Value="_message" Required="true" MaxLength="4000" Id="ticket-message"
                    Error="@(ProblemText.Required(_tried, _message, L) ?? ProblemText.ForField(_problem, "message", L))" />
-    <p class="small muted">@L["TicketAttachmentsLater"]</p>
+    <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
     <div class="actions">
       <FluentAnchorButton Href="@Session.Href("support")">@L["Cancel"]</FluentAnchorButton>
-      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || !CanSend)">@L["SendTicket"]</FluentButton>
+      <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading || !CanSend)">@L["SendTicket"]</FluentButton>
     </div>
   </form>
 </RequireRole>
@@ -76,6 +76,7 @@
     private string? _route;
     private string? _subject;
     private string? _message;
+    private FileSelection _files = new();
     private bool _busy;
     private bool _tried;
     private ApiProblem? _problem;
@@ -113,7 +114,7 @@
     {
         _tried = true;
         var routeMissing = _category == TicketCategory.RouteChange && string.IsNullOrWhiteSpace(_route);
-        if (_busy || !CanSend || string.IsNullOrWhiteSpace(_subject) || string.IsNullOrWhiteSpace(_message) || routeMissing)
+        if (_busy || _files.Uploading || !CanSend || string.IsNullOrWhiteSpace(_subject) || string.IsNullOrWhiteSpace(_message) || routeMissing)
         {
             return;
         }
@@ -124,7 +125,8 @@
             _subject.Trim(),
             _message.Trim(),
             _category == TicketCategory.RouteChange ? _route!.Trim().ToLowerInvariant() : null,
-            _category == TicketCategory.ManualVerification ? _party?.Id : null));
+            _category == TicketCategory.ManualVerification ? _party?.Id : null,
+            _files.Ids));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is { } ticket)

@@ -56,9 +56,10 @@
           }
           <TextAreaField Label="@L["TicketMessage"]" @bind-Value="_message" MaxLength="4000" Id="ticket-answer-text"
                          Hint="@L["TicketResolveHint"]" Error="@(ProblemText.Required(_tried, _message, L) ?? ProblemText.ForField(_problem, "message", L))" />
+          <FileField Label="@L["Attachments"]" Id="ticket-files" Selection="_files" MaxSize="details.MaxFileSize" Max="TicketView.MaxAttachments" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
           <div class="actions">
-            <FluentButton Disabled="_busy" OnClick="ResolveAsync">@L["ResolveTicket"]</FluentButton>
-            <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="_busy" OnClick="AnswerAsync">@L["SendAnswer"]</FluentButton>
+            <FluentButton Disabled="@(_busy || _files.Uploading)" OnClick="ResolveAsync">@L["ResolveTicket"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" Loading="_busy" Disabled="@(_busy || _files.Uploading)" OnClick="AnswerAsync">@L["SendAnswer"]</FluentButton>
           </div>
         </section>
       }
@@ -85,6 +86,7 @@
 @code {
     private TicketDetails? _details;
     private string? _message;
+    private FileSelection _files = new();
     private string? _decisionMessage;
     private string? _done;
     private TicketDecision? _decision;
@@ -166,11 +168,11 @@
             return;
         }
 
-        await RunAsync(() => Api.AnswerTicketAsync(Id, new TicketMessageRequest(_message.Trim())), L["TicketAnswerSent"]);
+        await RunAsync(() => Api.AnswerTicketAsync(Id, new TicketMessageRequest(_message.Trim(), _files.Ids)), L["TicketAnswerSent"]);
     }
 
     private Task ResolveAsync() =>
-        RunAsync(() => Api.ResolveTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim())), L["TicketResolved"]);
+        RunAsync(() => Api.ResolveTicketAsync(Id, new TicketMessageRequest(string.IsNullOrWhiteSpace(_message) ? null : _message.Trim(), _files.Ids)), L["TicketResolved"]);
 
     private async Task RunAsync(Func<Task<ApiResult<TicketDetails>>> action, string done)
     {
@@ -185,7 +187,7 @@
         _problem = result.Problem;
         if (result.Value is { } details)
         {
-            (_details, _message, _tried, _done) = (details, null, false, done);
+            (_details, _message, _files, _tried, _done) = (details, null, new FileSelection(), false, done);
         }
     }
 }
