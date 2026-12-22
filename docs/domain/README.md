@@ -17,7 +17,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Headcount | Number of residents of an apartment for a date range. |
 | Vacancy | A day on which an apartment has no active residency, or an explicit vacancy period. |
 | Fund | Owner, Resident operating, Reserve, Shortfall coverage reserve. Every journal line has one; entries balance per fund. |
-| Obligation | A debt of one tenure: amount, due date, paid amount. |
+| Obligation | A debt of one tenure: amount, due date, paid amount. One more than two years overdue can be deactivated: it stays in the ledger but is not counted as owed (R-0011 FR-10). |
 | Charge batch | A set of charge lines for a period that, when issued, creates obligations and one journal entry. |
 | Split method | Equal, area, residents, custom ratio, fixed per apartment, manual list. |
 | Collection buffer | Optional 0–10% extra on a charge line, credited to the shortfall coverage reserve. |

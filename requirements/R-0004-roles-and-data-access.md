@@ -23,7 +23,7 @@ Every read and every action is limited to what the user's roles and time scopes 
 - **FR-7:** Every audit event must record which role the user acted as.
 - **FR-8:** The dashboard must show a notice when one user holds the administrator role and a manager role in a building.
 - **FR-9:** Every user but the administrator must hold an active membership of a building to use any of their roles there (ADR 0021; owner's decision, 2026-12-15).
-- **FR-10:** An owner must see the debt status of every residency of their apartment that overlaps their ownership, ended ones included; a resident must see the debt status of the ownership of their apartment while their residency runs. The status is the amount owed, the part overdue and the oldest due date, without payments, claims or contact details.
+- **FR-10:** An owner must see the debt status of every residency of their apartment that overlaps their ownership, ended ones included; a resident must see the debt status of the ownership of their apartment while their residency runs. The status is the amount owed, the part overdue and the oldest due date, without payments, claims or contact details; deactivated debts (R-0011 FR-10) are not counted.
 
 ## Acceptance criteria
 

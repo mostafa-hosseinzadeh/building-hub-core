@@ -20,7 +20,7 @@ Every debt and credit belongs to exactly one tenure, and charge calculations kno
 - **FR-4:** An owner-occupied apartment must have both an ownership tenure and a residency tenure.
 - **FR-5:** The manager must be able to record headcounts per apartment for a date range.
 - **FR-6:** The system must treat an apartment as vacant on any day without an active residency tenure, and the manager must be able to record explicit vacancy periods.
-- **FR-7:** When a tenure ends with a non-zero balance, the system must show it in a "tenures to settle" list until the manager settles it (refund, transfer to another tenure, apply to debts, or write off against the shortfall reserve). The debt never passes to anyone by itself; the manager may move it to the owner or the new resident (R-0011 FR-8).
+- **FR-7:** When a tenure ends with a non-zero balance, the system must show it in a "tenures to settle" list until the manager settles it (refund, transfer to another tenure, apply to debts, or write off against the shortfall reserve). The debt never passes to anyone by itself; the manager may move it to the owner, or to the new resident if they agree (R-0011 FR-8, FR-9).
 - **FR-8:** Tenures of the same kind must not overlap for one apartment; headcount periods must not overlap for one apartment.
 
 ## Acceptance criteria

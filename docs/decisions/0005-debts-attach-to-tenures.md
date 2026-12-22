@@ -25,4 +25,4 @@ A "tenures to settle" list is needed. Statements are per tenure; access for owne
 
 ## Amendment (2026-12-22)
 
-A debt still never passes to the next occupant by itself. After a residency has ended, the manager may move its whole unpaid debt to the owner or to the new resident, with a reason, audited (R-0011 FR-8, owner's decision).
+A debt still never passes to the next occupant by itself. After a residency has ended, the manager may move its whole unpaid debt to the owner, or to the new resident if they agree, with a reason, audited; a debt the new resident denies goes to the owner (R-0011 FR-8, FR-9, owner's decision).
