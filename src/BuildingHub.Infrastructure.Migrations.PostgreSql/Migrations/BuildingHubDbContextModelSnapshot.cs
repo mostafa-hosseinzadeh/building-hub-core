@@ -749,6 +749,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<long>("BlockId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -790,7 +793,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("AK_Apartment_TenantId_Id");
 
-                    b.HasIndex("TenantId", "Number")
+                    b.HasIndex("TenantId", "BlockId", "Number")
                         .IsUnique()
                         .HasDatabaseName("IX_Apartment_Number");
 
@@ -862,6 +865,54 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                             t.HasCheckConstraint("CK_ApartmentAttributeValue_Value", "\"Value\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Buildings.Block", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_Block_TenantId_Id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Block_Name");
+
+                    b.ToTable("Block", "Building");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Buildings.Building", b =>
@@ -1668,6 +1719,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long>("AccountId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("BlockId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("CreditRials")
                         .HasColumnType("bigint")
                         .HasColumnName("Credit");
@@ -1692,6 +1746,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "BlockId");
 
                     b.HasIndex("TenantId", "FundId");
 
@@ -2437,6 +2493,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("BlockId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -2479,6 +2538,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("AK_Rule_TenantId_Id");
+
+                    b.HasIndex("TenantId", "BlockId");
 
                     b.ToTable("Rule", "Rules", t =>
                         {
@@ -3445,6 +3506,13 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Buildings.Block", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BlockId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Buildings.ApartmentAttributeValue", b =>
@@ -3459,6 +3527,15 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .WithMany("AttributeValues")
                         .HasForeignKey("TenantId", "ApartmentId")
                         .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Buildings.Block", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -3645,6 +3722,12 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("BuildingHub.Domain.Buildings.Block", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BlockId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Domain.Ledger.Fund", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "FundId")
@@ -3815,6 +3898,12 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Buildings.Block", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BlockId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Rules.RuleVersion", b =>

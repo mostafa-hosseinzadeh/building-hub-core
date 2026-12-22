@@ -74,6 +74,7 @@ public sealed record CoOwnerItem(long PartyId, string DisplayName, decimal Share
 /// <summary>
 /// An ownership or residency of an apartment (R-0002 FR-2, FR-3). <c>ToDate</c> is the last day, inclusive, or null
 /// while the tenure runs. A residency without a contact person is shown as "Resident of apartment N" (AC-4).
+/// <c>ApartmentNumber</c> is written as pages show it, with the block's name when there are several (R-0028 FR-4).
 /// </summary>
 public sealed record TenureSummary(
     long Id,

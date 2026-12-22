@@ -17,6 +17,13 @@ public sealed class SessionState(ApiClient api)
     /// <summary>The building entered, or null.</summary>
     public BuildingResponse? Building { get; private set; }
 
+    /// <summary>The blocks of the building entered, in order; empty while it has one, and then no page mentions blocks
+    /// (R-0028 FR-2).</summary>
+    public IReadOnlyList<BlockReference> Blocks => Building?.Blocks ?? [];
+
+    /// <summary>Raised when the blocks changed, so the menu shows or hides their page.</summary>
+    public event Action? BlocksChanged;
+
     /// <summary>The user in the building entered: its route, name and the user's roles there.</summary>
     public BuildingSessionResponse? BuildingSession { get; private set; }
 
@@ -115,6 +122,14 @@ public sealed class SessionState(ApiClient api)
 
     /// <summary>Takes the building as saved by the settings page, so the top bar shows the new name.</summary>
     public void Update(BuildingResponse building) => Building = building;
+
+    /// <summary>Takes the blocks as a change of them answered.</summary>
+    public void UpdateBlocks(IReadOnlyList<BlockItem> blocks)
+    {
+        ArgumentNullException.ThrowIfNull(blocks);
+        Building = Building is { } building ? building with { Blocks = [.. blocks.Select(b => new BlockReference(b.Id, b.Name))] } : null;
+        BlocksChanged?.Invoke();
+    }
 
     /// <summary>Leaves the building entered; the user keeps the platform roles.</summary>
     public void Leave()

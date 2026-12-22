@@ -1,5 +1,7 @@
 namespace BuildingHub.Contracts.Building;
 
+/// <summary>A building's settings. <c>Blocks</c> are its blocks in order; empty while it has one, so nothing mentions
+/// blocks (R-0028 FR-2).</summary>
 public sealed record BuildingResponse(
     string Name,
     string? Address,
@@ -9,4 +11,5 @@ public sealed record BuildingResponse(
     DateOnly GoLiveDate,
     CurrencyUnit DefaultCurrencyUnit,
     DigitStyle DefaultDigits,
-    bool IsLive);
+    bool IsLive,
+    IReadOnlyList<BlockReference>? Blocks = null);

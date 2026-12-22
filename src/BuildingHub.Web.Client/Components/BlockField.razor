@@ -1,0 +1,33 @@
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The block a record is for (R-0028 FR-6): the whole building, or one of its blocks. It renders nothing while the
+   building has one block, so a page cannot mention blocks by mistake (FR-2). *@
+@if (Session.Blocks.Count > 0)
+{
+  <ChoiceField TValue="long" Label="@L["Block"]" Value="@(Value ?? WholeBuilding)" ValueChanged="@(id => ValueChanged.InvokeAsync(id == WholeBuilding ? null : id))"
+               Items="Ids" Text="Name" Id="@Id" Required="Required" Hint="@Hint" Error="@Error" />
+}
+
+@code {
+    private const long WholeBuilding = 0;
+
+    [Parameter] public long? Value { get; set; }
+
+    [Parameter] public EventCallback<long?> ValueChanged { get; set; }
+
+    /// <summary>For an apartment, which is always in one block; other records may be for the whole building.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string Id { get; set; } = "block-" + Guid.NewGuid().ToString("N")[..8];
+
+    private IEnumerable<long> Ids => Required ? Session.Blocks.Select(b => b.Id) : Session.Blocks.Select(b => b.Id).Prepend(WholeBuilding);
+
+    private string Name(long id) => id == WholeBuilding ? L["WholeBuilding"].Value : Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name ?? string.Empty;
+}

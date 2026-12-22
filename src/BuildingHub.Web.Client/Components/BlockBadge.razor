@@ -1,0 +1,13 @@
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The block of a record next to its name; nothing for the whole building (R-0028 FR-2). *@
+@if (Block is not null)
+{
+  <span class="badge nowrap">@L["BlockN", Block.Name]</span>
+}
+
+@code {
+    [Parameter] public BlockReference? Block { get; set; }
+}

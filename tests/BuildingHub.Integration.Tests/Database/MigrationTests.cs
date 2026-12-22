@@ -94,12 +94,15 @@ public sealed class MigrationTests(DatabaseFixture database)
             VALUES ({user}, 'Administrator', {new DateOnly(2025, 3, 21)}, {moment}), ({user}, 'Auditor', {new DateOnly(2025, 3, 21)}, {moment})
             """, token);
 
-        await db.Database.MigrateAsync(token);
+        // Up to the migration before blocks (M3 step 3.1): from there on an apartment needs a block, and data is not
+        // converted before 1.0.
+        await db.GetService<IMigrator>().MigrateAsync(
+            migrations[migrations.FindIndex(m => m.EndsWith("_Blocks", StringComparison.Ordinal)) - 1], cancellationToken: token);
 
         var tenant = await db.Tenants.SingleAsync(token);
         Assert.Equal("building-1", tenant.Route);
         Assert.Equal(tenant.Id, (await db.Buildings.IgnoreQueryFilters().SingleAsync(token)).TenantId);
-        Assert.Equal(tenant.Id, (await db.Apartments.IgnoreQueryFilters().SingleAsync(token)).TenantId);
+        Assert.Equal(tenant.Id, await db.Database.SqlQuery<long>($"""SELECT "TenantId" AS "Value" FROM "Building"."Apartment" """).SingleAsync(token));
         Assert.Equal(tenant.Id, (await db.ManagementTerms.IgnoreQueryFilters().SingleAsync(token)).TenantId);
         // Step T.3a: building roles belong to records now, so the auditor assignment of an account is deleted, not
         // converted (no data migration before 1.0).

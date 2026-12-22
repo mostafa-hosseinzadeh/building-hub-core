@@ -12,7 +12,8 @@
 @inject NavigationManager Navigation
 
 @* Apartments (R-0001 FR-2, FR-3, AC-2 to AC-4), from prototypes/m1/apartments.html. The manager creates and
-   edits them; the auditor and past managers read them. Values shown are today's. *@
+   edits them; the auditor and past managers read them. Values shown are today's. With several blocks the list is
+   grouped by block (R-0028 FR-4, FR-9; prototypes/m3/apartments.html). *@
 <PageTitle>@L["NavApartments"]</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <h1>@L["NavApartments"]</h1>
@@ -20,6 +21,13 @@
     <div>
       <ChoiceField TValue="string" Label="@L["Status"]" Value="_filter" ValueChanged="FilterChangedAsync" Items="Filters" Text="@(f => L["ApartmentFilter." + f])" />
     </div>
+    @if (Session.Blocks.Count > 0)
+    {
+      <div>
+        <ChoiceField TValue="long" Label="@L["Block"]" Value="_block" ValueChanged="BlockChangedAsync" Items="@Session.Blocks.Select(b => b.Id).Prepend(AllBlocks)"
+                     Text="@(id => id == AllBlocks ? L["All"].Value : Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name)" Id="apartments-block" />
+      </div>
+    }
     <div class="grow"></div>
     @if (CanEdit)
     {
@@ -52,10 +60,15 @@
           </tr>
         </thead>
         <tbody>
-          @foreach (var apartment in _list.Items)
+          @for (var i = 0; i < _list.Items.Count; i++)
           {
+            var apartment = _list.Items[i];
+            @if (apartment.Block is { } block && (i == 0 || _list.Items[i - 1].Block?.Id != block.Id))
+            {
+              <tr class="group"><th colspan="6" scope="colgroup">@L["BlockN", block.Name]</th></tr>
+            }
             <tr>
-              <td data-label="@L["Apartment"]"><a href="@Session.Href($"apartments/{apartment.Id}")">@apartment.Number</a></td>
+              <td data-label="@L["Apartment"]"><a href="@Session.Href($"apartments/{apartment.Id}")" class="nowrap"><bdi>@apartment.Label</bdi></a></td>
               <td class="num" data-label="@L["Floor"]">@NumberText.Format(apartment.Floor)</td>
               <td class="num" data-label="@L["AreaM2"]">@NumberText.Format(apartment.Area)</td>
               <td class="num" data-label="@L["ParkingSpaces"]">@NumberText.Format(apartment.ParkingSpaces)</td>
@@ -73,8 +86,9 @@
     <ChildContent>
       <ProblemBar Problem="_problem" />
       <div class="row">
+        <BlockField @bind-Value="_draft.BlockId" Required="true" Error="@Field("blockId")" />
         <TextField Label="@L["ApartmentNumber"]" @bind-Value="_draft.Number" Required="true"
-                   Error="@(ProblemText.Required(_tried, _draft.Number, L) ?? (_problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", _draft.Number ?? string.Empty].Value : Field("number")))" />
+                   Error="@(ProblemText.Required(_tried, _draft.Number, L) ?? (_problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", DraftLabel].Value : Field("number")))" />
         <TextField Label="@L["FloorOptional"]" @bind-Value="_draft.Floor" InputMode="TextInputMode.Numeric" Error="@(_draft.FloorError(L) ?? Field("floor"))" />
       </div>
       <ApartmentMeasureFields Draft="_draft" Problem="_problem" Tried="_tried" />
@@ -94,10 +108,12 @@
     [Parameter] public string Building { get; set; } = string.Empty;
 
     private const int PageSize = 50;
+    private const long AllBlocks = 0;
     private static readonly string[] Filters = ["Active", "Inactive", "All"];
 
     private PagedList<ApartmentSummary>? _list;
     private string _filter = "Active";
+    private long _block;
     private int _page = 1;
     private bool _loading = true;
     private ApiProblem? _loadProblem;
@@ -115,7 +131,7 @@
     {
         _loading = true;
         bool? active = _filter switch { "Active" => true, "Inactive" => false, _ => null };
-        var result = await Api.ListApartmentsAsync(active, _page, PageSize);
+        var result = await Api.ListApartmentsAsync(active, _page, PageSize, _block == AllBlocks ? null : _block);
         _loading = false;
         _list = result.Value;
         _loadProblem = result.Problem;
@@ -128,6 +144,12 @@
         await LoadAsync();
     }
 
+    private async Task BlockChangedAsync(long block)
+    {
+        (_block, _page) = (block, 1);
+        await LoadAsync();
+    }
+
     private async Task PageChangedAsync(int page)
     {
         _page = page;
@@ -136,9 +158,15 @@
 
     private string? Field(string name) => ProblemText.ForField(_problem, name, L);
 
+    private string DraftLabel => ApartmentLabel.Of(Session.Blocks.FirstOrDefault(b => b.Id == _draft.BlockId)?.Name, _draft.Number ?? string.Empty);
+
     private void OpenCreate()
     {
-        _draft = new ApartmentDraft { EffectiveFrom = Session.Building?.GoLiveDate };
+        _draft = new ApartmentDraft
+        {
+            EffectiveFrom = Session.Building?.GoLiveDate,
+            BlockId = _block != AllBlocks ? _block : Session.Blocks.Count > 0 ? Session.Blocks[0].Id : null,
+        };
         (_problem, _tried, _createOpen) = (null, false, true);
     }
 

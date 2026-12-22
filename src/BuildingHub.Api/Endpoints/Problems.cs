@@ -10,6 +10,9 @@ internal static class Problems
     {
         [ErrorCodes.BuildingNotSetUp] = StatusCodes.Status409Conflict,
         [ErrorCodes.ApartmentNumberTaken] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BuildingAlreadyDivided] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BuildingNotDivided] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BlockInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.TenantBuildingNotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.RouteTaken] = StatusCodes.Status409Conflict,

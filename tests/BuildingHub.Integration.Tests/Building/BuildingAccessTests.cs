@@ -13,6 +13,7 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
 
     private AppHost _host = null!;
     private long _apartmentId;
+    private IReadOnlyList<BlockItem> _blocks = [];
 
     public static TheoryData<string, string> Writes => new()
     {
@@ -22,9 +23,15 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
         { "buildings/sample-tower/apartments/{id}/attributes", "attributes" },
         { "buildings/sample-tower/apartments/{id}/deactivate", "deactivate" },
         { "buildings/sample-tower/apartments/{id}/activate", "activate" },
+        { "buildings/sample-tower/apartments/{id}/move", "move" },
+        { "buildings/sample-tower/blocks/divide", "divide" },
+        { "buildings/sample-tower/blocks", "block" },
+        { "buildings/sample-tower/blocks/{block}/rename", "block" },
+        { "buildings/sample-tower/blocks/order", "order" },
+        { "buildings/sample-tower/blocks/{block}/delete", "delete" },
     };
 
-    public static TheoryData<string> Reads => new() { "buildings/sample-tower", "buildings/sample-tower/apartments", "buildings/sample-tower/apartments/{id}" };
+    public static TheoryData<string> Reads => new() { "buildings/sample-tower", "buildings/sample-tower/apartments", "buildings/sample-tower/apartments/{id}", "buildings/sample-tower/blocks" };
 
     public async ValueTask InitializeAsync()
     {
@@ -48,6 +55,13 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
         using var plain = await StaffAccounts.SignInAsync(_host, "plainuser", StaffAccounts.Password);
         using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
         using var anonymous = _host.CreateClient();
+
+        // Every change of the blocks but the division needs a divided building; block C is empty.
+        if (kind != "divide")
+        {
+            await manager.PostOkAsync<IReadOnlyList<BlockItem>>("buildings/sample-tower/blocks/divide", new DivideBuildingRequest("A", "B"));
+            _blocks = await manager.PostOkAsync<IReadOnlyList<BlockItem>>("buildings/sample-tower/blocks", new SaveBlockRequest("C"));
+        }
 
         using var refused = await auditor.PostAsync(Path(path), Body(kind));
         await ApiClient.AssertProblemAsync(refused, HttpStatusCode.Forbidden, "access.forbidden_role");
@@ -108,14 +122,20 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
         Assert.Equal([Contracts.Access.Role.Auditor], session.Roles);
     }
 
-    private string Path(string path) => path.Replace("{id}", _apartmentId.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    private string Path(string path) => path
+        .Replace("{id}", _apartmentId.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("{block}", _blocks.Count > 0 ? _blocks[^1].Id.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0", StringComparison.Ordinal);
 
-    private static object? Body(string kind) => kind switch
+    private object? Body(string kind) => kind switch
     {
         "settings" => new UpdateBuildingSettingsRequest("Sample Tower", null, null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western),
-        "create" => new CreateApartmentRequest("N" + Guid.NewGuid().ToString("N")[..8], 2, null, 70, 0, 0, Start),
+        "create" => new CreateApartmentRequest("N" + Guid.NewGuid().ToString("N")[..8], 2, null, 70, 0, 0, Start, _blocks[0].Id),
         "update" => new UpdateApartmentRequest("1", 1, "note"),
         "attributes" => new SetApartmentAttributesRequest(80, 1, 1, Start),
+        "move" => new MoveApartmentRequest(_blocks[1].Id, "1"),
+        "divide" => new DivideBuildingRequest("A", "B", [_apartmentId]),
+        "block" => new SaveBlockRequest("D"),
+        "order" => new OrderBlocksRequest([.. _blocks.Reverse().Select(b => b.Id)]),
         _ => null,
     };
 }

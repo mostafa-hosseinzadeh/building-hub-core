@@ -11,6 +11,9 @@ namespace BuildingHub.Web.Client.Features.Building;
 /// </summary>
 public sealed class ApartmentDraft
 {
+    /// <summary>The block of a new apartment, in a building with several (R-0028 FR-1).</summary>
+    public long? BlockId { get; set; }
+
     public string? Number { get; set; }
 
     public string? Floor { get; set; }
@@ -63,7 +66,7 @@ public sealed class ApartmentDraft
     public string? FloorError(IStringLocalizer<Strings> l) => NumberError(Floor, whole: true, l);
 
     public CreateApartmentRequest ToCreateRequest() => new(
-        Number!.Trim(), ParseFloor(), Blank(Note), ParseArea(), ParseInt(ParkingSpaces), ParseInt(StorageUnits), EffectiveFrom!.Value);
+        Number!.Trim(), ParseFloor(), Blank(Note), ParseArea(), ParseInt(ParkingSpaces), ParseInt(StorageUnits), EffectiveFrom!.Value, BlockId);
 
     public UpdateApartmentRequest ToUpdateRequest() => new(Number!.Trim(), ParseFloor(), Blank(Note));
 

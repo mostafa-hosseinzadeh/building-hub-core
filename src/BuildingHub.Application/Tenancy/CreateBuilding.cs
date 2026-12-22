@@ -65,6 +65,7 @@ public sealed class CreateBuilding(IAppDb db, AuditLog audit, TenantScope tenant
 
         var building = NewBuilding(input).Value;
         db.Buildings.Add(building);
+        db.Blocks.Add(Domain.Buildings.Block.CreateFirst());
         db.ManagementTerms.Add(ManagementTerm.StartFirst(managerUserId, clock.GetUtcNow()));
         db.Memberships.Add(Membership.Start(managerUserId, MembershipStatus.Active));
 

@@ -29,9 +29,20 @@ internal sealed class BuildingConfiguration : IEntityTypeConfiguration<Building>
     }
 }
 
+internal sealed class BlockConfiguration : IEntityTypeConfiguration<Block>
+{
+    public void Configure(EntityTypeBuilder<Block> entity)
+    {
+        entity.ToTable("Block", "Building");
+        entity.MapTenantOwned();
+        entity.Property(b => b.Name).HasMaxLength(Block.NameMaxLength);
+        entity.HasIndex(b => new { b.TenantId, b.Name }).IsUnique().HasDatabaseName("IX_Block_Name");
+    }
+}
+
 internal sealed class ApartmentConfiguration : IEntityTypeConfiguration<Apartment>
 {
-    /// <summary>Unique apartment numbers within a building (R-0001 AC-2).</summary>
+    /// <summary>Unique apartment numbers within a block (R-0001 AC-2, R-0028 FR-4).</summary>
     public const string NumberIndex = "IX_Apartment_Number";
 
     public void Configure(EntityTypeBuilder<Apartment> entity)
@@ -40,7 +51,9 @@ internal sealed class ApartmentConfiguration : IEntityTypeConfiguration<Apartmen
         entity.MapTenantOwned();
         entity.Property(a => a.Number).HasMaxLength(Apartment.NumberMaxLength).IsRequired();
         entity.Property(a => a.Note).HasMaxLength(Apartment.NoteMaxLength);
-        entity.HasIndex(a => new { a.TenantId, a.Number }).IsUnique().HasDatabaseName(NumberIndex);
+        entity.HasOne<Block>().WithMany()
+            .HasForeignKey(a => new { a.TenantId, a.BlockId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasIndex(a => new { a.TenantId, a.BlockId, a.Number }).IsUnique().HasDatabaseName(NumberIndex);
         entity.HasMany(a => a.AttributeValues).WithOne()
             .HasForeignKey(v => new { v.TenantId, v.ApartmentId }).HasPrincipalKey(a => new { a.TenantId, a.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.Navigation(a => a.AttributeValues).HasField("_attributeValues");

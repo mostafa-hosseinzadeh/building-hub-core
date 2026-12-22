@@ -8,7 +8,7 @@ public sealed class ApartmentTests
     private static readonly DateOnly Start = new(2025, 3, 21);
 
     private static Apartment Create(decimal area = 80m) =>
-        Apartment.Create("5", 2, null, new ApartmentAttributes(area, 1, 1), Start).Value;
+        Apartment.Create(1, "5", 2, null, new ApartmentAttributes(area, 1, 1), Start).Value;
 
     [Fact]
     public void A_new_apartment_has_every_attribute_from_its_start_date()
@@ -35,7 +35,7 @@ public sealed class ApartmentTests
     [InlineData(-1)]
     public void Area_must_be_positive(decimal area)
     {
-        var result = Apartment.Create("5", null, null, new ApartmentAttributes(area, 0, 0), Start);
+        var result = Apartment.Create(1, "5", null, null, new ApartmentAttributes(area, 0, 0), Start);
 
         Assert.Contains(result.Errors, e => e.Field == "area" && e.Code == "validation.must_be_positive");
     }
@@ -46,7 +46,7 @@ public sealed class ApartmentTests
     [InlineData(80, 0, 101, "storageUnits")]
     public void Attributes_out_of_range_are_refused(decimal area, int parking, int storage, string field)
     {
-        var result = Apartment.Create("5", null, null, new ApartmentAttributes(area, parking, storage), Start);
+        var result = Apartment.Create(1, "5", null, null, new ApartmentAttributes(area, parking, storage), Start);
 
         Assert.Contains(result.Errors, e => e.Field == field && e.Code == "validation.out_of_range");
     }
@@ -54,7 +54,7 @@ public sealed class ApartmentTests
     [Fact]
     public void Number_is_required_and_floor_is_bounded()
     {
-        var result = Apartment.Create(" ", 999, null, new ApartmentAttributes(80, 0, 0), Start);
+        var result = Apartment.Create(1, " ", 999, null, new ApartmentAttributes(80, 0, 0), Start);
 
         Assert.Contains(result.Errors, e => e.Field == "number" && e.Code == "validation.required");
         Assert.Contains(result.Errors, e => e.Field == "floor" && e.Code == "validation.out_of_range");

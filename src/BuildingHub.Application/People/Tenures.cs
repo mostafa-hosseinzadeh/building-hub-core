@@ -1,6 +1,8 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
+using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.People;
 using BuildingHub.Domain.Common;
@@ -267,7 +269,8 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
         var apartmentIds = tenures.Select(t => t.ApartmentId).Distinct().ToList();
         var numbers = await db.Apartments.AsNoTracking()
             .Where(a => apartmentIds.Contains(a.Id))
-            .ToDictionaryAsync(a => a.Id, a => a.Number, cancellationToken);
+            .ToDictionaryAsync(a => a.Id, a => new { a.BlockId, a.Number }, cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
         var partyIds = tenures.SelectMany(t => t.CoOwners.Select(c => c.PartyId).Append(t.ContactPartyId ?? 0)).Distinct().ToList();
         var names = await db.Parties.AsNoTracking()
             .Where(p => partyIds.Contains(p.Id))
@@ -275,7 +278,7 @@ public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
         return [.. tenures.Select(t => new TenureSummary(
             t.Id,
             t.ApartmentId,
-            numbers[t.ApartmentId],
+            ApartmentLabel.Of(blocks.Find(numbers[t.ApartmentId].BlockId)?.Name, numbers[t.ApartmentId].Number),
             t.Kind == TenureKind.Ownership ? Contracts.People.TenureKind.Ownership : Contracts.People.TenureKind.Residency,
             t.FromDate,
             t.ToDate,

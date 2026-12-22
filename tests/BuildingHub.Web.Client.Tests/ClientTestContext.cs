@@ -44,14 +44,22 @@ public abstract class ClientTestContext : BunitContext
 
     /// <summary>Signs in with the given roles, as the session endpoints would report them: the administrator on the
     /// platform, the others in the sample building, which the user has entered.</summary>
-    protected async Task SignInAsync(long userId = 1, params Role[] roles)
+    protected Task SignInAsync(long userId = 1, params Role[] roles) => SignInAsync(SampleBuilding, userId, roles);
+
+    /// <summary>The same in a building with blocks A and B (R-0028).</summary>
+    protected Task SignInWithBlocksAsync(params Role[] roles) => SignInAsync(SampleBuilding with { Blocks = [BlockA, BlockB] }, 1, roles);
+
+    protected static readonly BlockReference BlockA = new(1, "A");
+    protected static readonly BlockReference BlockB = new(2, "B");
+
+    private async Task SignInAsync(BuildingResponse entered, long userId, Role[] roles)
     {
         Role[] platform = [.. roles.Where(r => r == Role.Administrator)];
         Role[] building = [.. roles.Where(r => r != Role.Administrator)];
         Api.Json("GET access/session", new SessionResponse(
                 true, userId, "Sample User", platform, [new SessionBuilding(1, SampleRoute, "Sample Tower", BuildingHub.Contracts.Tenancy.BuildingStatus.Active)], false, false, "csrf-token", null, false))
            .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", building, BuildingHub.Contracts.Tenancy.BuildingStatus.Active, false))
-           .Json($"GET buildings/{SampleRoute}", SampleBuilding);
+           .Json($"GET buildings/{SampleRoute}", entered);
         var session = Services.GetRequiredService<SessionState>();
         await session.LoadAsync();
         await session.EnterAsync(SampleRoute);

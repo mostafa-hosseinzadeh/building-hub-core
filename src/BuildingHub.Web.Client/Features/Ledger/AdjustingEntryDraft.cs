@@ -9,6 +9,9 @@ public sealed class AdjustingLineDraft
 
     public FundCode Fund { get; set; } = FundCode.ResidentOperating;
 
+    /// <summary>Null for the whole building (R-0028 FR-7).</summary>
+    public long? BlockId { get; set; }
+
     public long? Debit { get; set; }
 
     public long? Credit { get; set; }
@@ -54,5 +57,5 @@ public sealed class AdjustingEntryDraft
 
     /// <summary>The request, once <see cref="IsComplete"/>.</summary>
     public PostAdjustingEntryRequest ToRequest() =>
-        new(Date!.Value, Reason!.Trim(), [.. Lines.Select(l => new AdjustingLine(l.Account!.Code, l.Fund, l.Debit ?? 0, l.Credit ?? 0))]);
+        new(Date!.Value, Reason!.Trim(), [.. Lines.Select(l => new AdjustingLine(l.Account!.Code, l.Fund, l.Debit ?? 0, l.Credit ?? 0, l.BlockId))]);
 }

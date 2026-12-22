@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Files;
 
 namespace BuildingHub.Contracts.Rules;
@@ -109,15 +110,18 @@ public sealed record RuleVersionItem(
     RuleDecision? EndDecision,
     DateOnly? InUseThrough);
 
-/// <summary>A rule with its versions, the latest first.</summary>
-public sealed record RuleItem(long Id, string NameFa, string? NameEn, RuleCategory Category, IReadOnlyList<RuleVersionItem> Versions);
+/// <summary>A rule with its versions, the latest first. <c>Block</c> is null for the whole building.</summary>
+public sealed record RuleItem(
+    long Id, string NameFa, string? NameEn, RuleCategory Category, IReadOnlyList<RuleVersionItem> Versions, BlockReference? Block = null);
 
 /// <summary>A version to add or the new content of one. The days are inclusive; <c>EffectiveTo</c> null leaves the end
 /// open. <c>TextEn</c> is optional; <c>Settings</c> are for financial rules, which need them.</summary>
 public sealed record SaveRuleVersionRequest(
     long DecisionId, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, RuleSettings? Settings);
 
-public sealed record AddRuleRequest(string NameFa, string? NameEn, RuleCategory Category, SaveRuleVersionRequest Version);
+/// <summary>A new rule with its first version. <c>BlockId</c> is the block it is for, or null for the whole building; it
+/// does not change later (R-0028 FR-6).</summary>
+public sealed record AddRuleRequest(string NameFa, string? NameEn, RuleCategory Category, SaveRuleVersionRequest Version, long? BlockId = null);
 
 /// <summary>Ends a rule without a replacement after <c>LastDay</c>.</summary>
 public sealed record EndRuleRequest(DateOnly LastDay, long DecisionId);
@@ -127,9 +131,11 @@ public sealed record MemberRuleVersion(
     int Number, DateOnly EffectiveFrom, DateOnly? EffectiveTo, string TextFa, string? TextEn, DecisionReference Decision);
 
 /// <summary>A rule as every member sees it: the version in force, the next one when it is known, and the earlier ones,
-/// the latest first. Texts and names without English are shown in Persian.</summary>
+/// the latest first. Texts and names without English are shown in Persian. <c>Block</c> is null for the whole building;
+/// members see the rules of every block (R-0028 FR-10).</summary>
 public sealed record MemberRule(
-    long Id, string NameFa, string? NameEn, RuleCategory Category, MemberRuleVersion? Current, MemberRuleVersion? Next, IReadOnlyList<MemberRuleVersion> Earlier);
+    long Id, string NameFa, string? NameEn, RuleCategory Category, MemberRuleVersion? Current, MemberRuleVersion? Next, IReadOnlyList<MemberRuleVersion> Earlier,
+    BlockReference? Block = null);
 
 /// <summary>The rules on <c>Date</c>, the building's today. <c>NoLongerInForce</c> are rules that were in force
 /// before.</summary>

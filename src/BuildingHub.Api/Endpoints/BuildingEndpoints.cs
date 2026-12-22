@@ -29,8 +29,63 @@ internal static class BuildingEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        MapBlockEndpoints(building.MapGroup("/blocks").WithTags("Building"));
         MapApartmentEndpoints(building.MapGroup("/apartments").WithTags("Building"));
         return building;
+    }
+
+    private static void MapBlockEndpoints(RouteGroupBuilder blocks)
+    {
+        blocks.MapGet("/", async (Blocks service, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await service.ListAsync(cancellationToken)))
+            .RequirePolicy(Policies.ManagementRead)
+            .WithName("ListBlocks");
+
+        blocks.MapPost("/divide", async (DivideBuildingRequest request, Blocks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.DivideAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("DivideBuilding")
+            .Produces<IReadOnlyList<BlockItem>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        blocks.MapPost("/", async (SaveBlockRequest request, Blocks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.AddAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("AddBlock")
+            .Produces<IReadOnlyList<BlockItem>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        blocks.MapPost("/order", async (OrderBlocksRequest request, Blocks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.OrderAsync(request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("OrderBlocks")
+            .Produces<IReadOnlyList<BlockItem>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        blocks.MapPost("/{id:long}/rename", async (long id, SaveBlockRequest request, Blocks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.RenameAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("RenameBlock")
+            .Produces<IReadOnlyList<BlockItem>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        blocks.MapPost("/{id:long}/delete", async (long id, Blocks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.RemoveAsync(id, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("DeleteBlock")
+            .Produces<IReadOnlyList<BlockItem>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static void MapApartmentEndpoints(RouteGroupBuilder apartments)
@@ -38,13 +93,14 @@ internal static class BuildingEndpoints
         apartments.MapGet("/", async (
                 DateOnly? asOf,
                 bool? active,
+                long? blockId,
                 string? sort,
                 string? dir,
                 int? page,
                 int? pageSize,
                 Apartments service,
                 CancellationToken cancellationToken) =>
-                Problems.From(await service.ListAsync(asOf, active, sort, dir, page, pageSize, cancellationToken)))
+                Problems.From(await service.ListAsync(asOf, active, blockId, sort, dir, page, pageSize, cancellationToken)))
             .RequirePolicy(Policies.Authenticated)
             .WithName("ListApartments")
             .Produces<PagedList<ApartmentSummary>>()
@@ -70,6 +126,16 @@ internal static class BuildingEndpoints
                 Problems.From(await service.UpdateAsync(id, request, cancellationToken)))
             .RequirePolicy(Policies.BuildingConfiguration)
             .WithName("UpdateApartment")
+            .Produces<ApartmentDetails>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        apartments.MapPost("/{id:long}/move", async (long id, MoveApartmentRequest request, Apartments service, CancellationToken cancellationToken) =>
+                Problems.From(await service.MoveAsync(id, request, cancellationToken)))
+            .RequirePolicy(Policies.BuildingConfiguration)
+            .WithName("MoveApartment")
             .Produces<ApartmentDetails>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

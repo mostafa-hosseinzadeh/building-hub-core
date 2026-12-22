@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
+using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
@@ -16,9 +17,17 @@ using Kind = BuildingHub.Domain.Ledger.JournalEntryKind;
 
 namespace BuildingHub.Application.Ledger;
 
-/// <summary>The filters of the journal list. <c>Search</c> is an entry number or a part of the description.</summary>
+/// <summary>The filters of the journal list. <c>Search</c> is an entry number or a part of the description.
+/// <c>BlockId</c> keeps the entries with a line of that block, <c>WholeBuilding</c> those with a line of no block (R-0028
+/// FR-9).</summary>
 public sealed record JournalFilter(
-    long? FiscalYearId, Contracts.Ledger.JournalEntryKind? Kind, Contracts.Ledger.FundCode? Fund, string? AccountCode, string? Search);
+    long? FiscalYearId,
+    Contracts.Ledger.JournalEntryKind? Kind,
+    Contracts.Ledger.FundCode? Fund,
+    string? AccountCode,
+    string? Search,
+    long? BlockId = null,
+    bool WholeBuilding = false);
 
 /// <summary>The journal (R-0007 FR-3, FR-9): lists and reads entries within the reader's data scope, and posts the
 /// manager's adjusting entries and their reversals. A past manager reads the entries dated within their terms
@@ -86,6 +95,7 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
         var year = await db.FiscalYears.AsNoTracking().SingleAsync(y => y.Id == entry.FiscalYearId, cancellationToken);
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, cancellationToken);
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
         var postedBy = entry.PostedByUserId is { } userId ? (await users.FindAsync(userId, cancellationToken))?.DisplayName : null;
         var reversedBy = await ReferenceAsync(visible.Where(r => r.ReversesEntryId == id), cancellationToken);
         return new JournalEntryDetails(
@@ -113,7 +123,8 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
                     (Contracts.Ledger.FundCode)(int)l.Fund,
                     l.Line.DebitRials,
                     l.Line.CreditRials,
-                    l.Line.TenureId))]);
+                    l.Line.TenureId,
+                    blocks.Find(l.Line.BlockId)))]);
     }
 
     /// <summary>Posts the manager's adjusting entry (FR-9). The accounts that forms of their own keep equal to their
@@ -226,6 +237,7 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
         }
 
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Code, cancellationToken);
+        var blocks = await db.Blocks.AsNoTracking().Select(b => b.Id).ToListAsync(cancellationToken);
         var errors = new List<DomainError>();
         var drafts = new List<JournalLineDraft>();
         for (var i = 0; i < lines.Count; i++)
@@ -247,6 +259,11 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
                 errors.Add(new DomainError(TextRules.InvalidFormat, $"lines[{i}].fund"));
             }
 
+            if (line.BlockId is { } blockId && !blocks.Contains(blockId))
+            {
+                errors.Add(new DomainError(PeopleErrors.UnknownReference, $"lines[{i}].blockId"));
+            }
+
             if (line.Debit < 0 || line.Credit < 0 || (line.Debit > 0) == (line.Credit > 0))
             {
                 errors.Add(new DomainError(ErrorCodes.MustBePositive, $"lines[{i}].debit"));
@@ -254,7 +271,7 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
             }
 
             var isDebit = line.Debit > 0;
-            drafts.Add(new JournalLineDraft(line.AccountCode, (FundCode)(int)line.Fund, isDebit, Money.FromRials(isDebit ? line.Debit : line.Credit)));
+            drafts.Add(new JournalLineDraft(line.AccountCode, (FundCode)(int)line.Fund, isDebit, Money.FromRials(isDebit ? line.Debit : line.Credit), BlockId: line.BlockId));
         }
 
         var draft = new JournalEntryDraft(input.Date, Kind.Adjusting, input.Reason ?? "", drafts);
@@ -279,14 +296,17 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
             entries = entries.Where(e => e.Kind == kind);
         }
 
-        // Fund and account are looked for on the same line.
+        // Fund, account and block are looked for on the same line.
         var accountCode = string.IsNullOrWhiteSpace(filter.AccountCode) ? null : filter.AccountCode.Trim();
-        if (filter.Fund is not null || accountCode is not null)
+        if (filter.Fund is not null || accountCode is not null || filter.BlockId is not null || filter.WholeBuilding)
         {
             var fund = (FundCode?)(int?)filter.Fund;
+            var (block, wholeBuilding) = (filter.BlockId, filter.WholeBuilding);
             entries = entries.Where(e => e.Lines.Any(l =>
                 (fund == null || db.Funds.Any(f => f.Id == l.FundId && f.Code == fund))
-                && (accountCode == null || db.Accounts.Any(a => a.Id == l.AccountId && a.Code == accountCode))));
+                && (accountCode == null || db.Accounts.Any(a => a.Id == l.AccountId && a.Code == accountCode))
+                && (block == null || l.BlockId == block)
+                && (!wholeBuilding || l.BlockId == null)));
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Search))

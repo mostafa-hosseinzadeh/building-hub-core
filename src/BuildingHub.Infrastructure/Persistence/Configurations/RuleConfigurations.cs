@@ -1,3 +1,4 @@
+using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Files;
 using BuildingHub.Domain.Rules;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,8 @@ internal sealed class RuleConfiguration : IEntityTypeConfiguration<Rule>
         entity.MapEnumAsText(r => r.Category, nameof(Rule.Category));
         entity.Property(r => r.NameFa).HasMaxLength(Rule.NameMaxLength).IsRequired();
         entity.Property(r => r.NameEn).HasMaxLength(Rule.NameMaxLength);
+        entity.HasOne<Block>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.BlockId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasMany(r => r.Versions).WithOne()
             .HasForeignKey(v => new { v.TenantId, v.RuleId }).HasPrincipalKey(r => new { r.TenantId, r.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.Navigation(r => r.Versions).HasField("_versions");

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using BuildingHub.Contracts.Building;
 
 namespace BuildingHub.Contracts.Ledger;
 
@@ -95,8 +96,9 @@ public sealed record ReopenFiscalYearRequest(string Reason, string TotpCode);
 /// had income or expenses.</summary>
 public sealed record FiscalYearClosingResponse(long Id, string Label, FiscalYearStatus Status, IReadOnlyList<long> EntryNumbers);
 
-/// <summary>A line of an adjusting entry, in rials: either <c>Debit</c> or <c>Credit</c> is above zero.</summary>
-public sealed record AdjustingLine(string AccountCode, FundCode Fund, long Debit, long Credit);
+/// <summary>A line of an adjusting entry, in rials: either <c>Debit</c> or <c>Credit</c> is above zero.
+/// <c>BlockId</c> is null for the whole building.</summary>
+public sealed record AdjustingLine(string AccountCode, FundCode Fund, long Debit, long Credit, long? BlockId = null);
 
 public sealed record PostAdjustingEntryRequest(DateOnly Date, string Reason, IReadOnlyList<AdjustingLine> Lines);
 
@@ -119,7 +121,9 @@ public sealed record JournalEntryItem(
     JournalEntryReference? Reverses,
     bool IsReversed);
 
-public sealed record JournalLineItem(string AccountCode, string NameFa, string NameEn, FundCode Fund, long Debit, long Credit, long? TenureId);
+/// <summary>A line of an entry. <c>Block</c> is null for the whole building.</summary>
+public sealed record JournalLineItem(
+    string AccountCode, string NameFa, string NameEn, FundCode Fund, long Debit, long Credit, long? TenureId, BlockReference? Block = null);
 
 /// <summary>An entry with its lines. <c>PostedBy</c> is null when the system posted it. <c>CanReverse</c> is true for an
 /// adjusting entry that was not reversed.</summary>

@@ -17,8 +17,8 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
     /// account may have been deactivated in between.</summary>
     public bool AllowsInactiveAccounts { get; init; }
 
-    /// <summary>The entry that takes <paramref name="entry"/> back (R-0007 FR-3): the same lines with debit and credit
-    /// swapped, and the reason as its description.</summary>
+    /// <summary>The entry that takes <paramref name="entry"/> back (R-0007 FR-3): the same lines, block included, with
+    /// debit and credit swapped, and the reason as its description.</summary>
     public static JournalEntryDraft ReversalOf(
         JournalEntry entry,
         DateOnly date,
@@ -32,7 +32,7 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
         var lines = entry.Lines.OrderBy(l => l.Id).Select(l =>
         {
             var wasDebit = l.Debit.IsPositive;
-            return new JournalLineDraft(accountCodes[l.AccountId], funds[l.FundId], !wasDebit, wasDebit ? l.Debit : l.Credit, l.TenureId, l.ManagementTermId);
+            return new JournalLineDraft(accountCodes[l.AccountId], funds[l.FundId], !wasDebit, wasDebit ? l.Debit : l.Credit, l.TenureId, l.ManagementTermId, l.BlockId);
         });
         return new JournalEntryDraft(date, JournalEntryKind.Reversal, reason, [.. lines]) { ReversesEntryId = entry.Id };
     }
@@ -75,14 +75,18 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
 
 /// <summary>One line of a draft: an amount debited or credited to an account in a fund.
 /// <paramref name="TenureId"/> and <paramref name="ManagementTermId"/> name the sub-ledger: whose receivable or
-/// advance, or which manager's term.</summary>
-public sealed record JournalLineDraft(string AccountCode, FundCode Fund, bool IsDebit, Money Amount, long? TenureId = null, long? ManagementTermId = null)
+/// advance, or which manager's term. <paramref name="BlockId"/> is the block of the record behind the line, or null for the
+/// whole building.</summary>
+public sealed record JournalLineDraft(
+    string AccountCode, FundCode Fund, bool IsDebit, Money Amount, long? TenureId = null, long? ManagementTermId = null, long? BlockId = null)
 {
-    public static JournalLineDraft Debit(string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null) =>
-        new(accountCode, fund, true, amount, tenureId, managementTermId);
+    public static JournalLineDraft Debit(
+        string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null, long? blockId = null) =>
+        new(accountCode, fund, true, amount, tenureId, managementTermId, blockId);
 
-    public static JournalLineDraft Credit(string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null) =>
-        new(accountCode, fund, false, amount, tenureId, managementTermId);
+    public static JournalLineDraft Credit(
+        string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null, long? blockId = null) =>
+        new(accountCode, fund, false, amount, tenureId, managementTermId, blockId);
 }
 
 /// <summary>The record behind an entry: its type name and id.</summary>

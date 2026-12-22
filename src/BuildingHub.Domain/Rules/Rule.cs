@@ -44,6 +44,10 @@ public sealed class Rule : TrackedEntity, ITenantOwned
 
     public RuleCategory Category { get; private set; }
 
+    /// <summary>The block the rule is for, or null for the whole building (R-0028 FR-6). Chosen once, because charges
+    /// for that block follow the rule.</summary>
+    public long? BlockId { get; private set; }
+
     /// <summary>The highest version number. Adding and removing versions change this row, so two such changes at the same
     /// moment end in a concurrency conflict.</summary>
     public int LastVersionNumber { get; private set; }
@@ -51,7 +55,7 @@ public sealed class Rule : TrackedEntity, ITenantOwned
     public IReadOnlyCollection<RuleVersion> Versions => _versions;
 
     /// <summary>A rule with its first version.</summary>
-    public static Result<Rule> Create(string? nameFa, string? nameEn, RuleCategory category, RuleVersionInput first)
+    public static Result<Rule> Create(string? nameFa, string? nameEn, RuleCategory category, RuleVersionInput first, long? blockId = null)
     {
         ArgumentNullException.ThrowIfNull(first);
         var errors = new List<DomainError>();
@@ -60,6 +64,7 @@ public sealed class Rule : TrackedEntity, ITenantOwned
             NameFa = TextRules.RequiredText(nameFa, NameMaxLength, "nameFa", errors),
             NameEn = TextRules.OptionalText(nameEn, NameMaxLength, "nameEn", errors),
             Category = category,
+            BlockId = blockId,
         };
         if (!Enum.IsDefined(category))
         {
