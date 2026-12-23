@@ -27,3 +27,5 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0021](0021-central-accounts-and-phone-changes.md) | Parties, central accounts, building memberships and phone-number changes | accepted |
 | [0022](0022-building-backup-and-restore.md) | Building backups made and restored by the manager | accepted |
 | [0023](0023-blocks-as-a-label.md) | Blocks as a label on records, with shared funds | accepted |
+| [0024](0024-personal-money-outside-the-ledger.md) | Bank accounts: personal money outside the ledger, projects as labels | accepted |
+| [0025](0025-ledger-seal.md) | A signed copy of every posted entry | accepted |

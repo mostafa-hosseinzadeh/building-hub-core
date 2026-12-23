@@ -57,7 +57,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Ledger.Fund` | Code (Owner, ResidentOperating, Reserve, ShortfallCoverage; unique per building), NameFa, NameEn |
 | `Ledger.FiscalYear` | StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |
 | `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, Adjusting, Reversal, YearClose), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
-| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023) |
+| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023). MoneyAccountId joins in step 3.3, set exactly on lines of the bank and the cash box (ADR 0024) |
+| `Ledger.EntrySeal` (step 3.3a) | JournalEntryId (unique), FiscalYearId, Number, Format, KeyId, Content (exact text), PreviousSignature, Signature; one chain per building and fiscal year, never updated or deleted (ADR 0025) |
 | `Ledger.EntryNumberCounter` | FiscalYearId (the key), NextNumber |
 | `Charges.CostCategory` | Name, PayerRole, default vacancy treatment, FundId, IncomeAccountId, ExpenseAccountId |
 | `Charges.ChargeBatch` / `ChargeLine` / `ChargeLineExemption` / `ChargeLineShare` | period, status / BlockId, method, amount, vacancy, proration, rounding, buffer, RuleVersionId, ExpenseId / ApartmentId / TenureId, weight inputs, share |
@@ -65,9 +66,10 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Payments.PaymentClaim` / `ClaimReview` | TenureId, Amount, PaidOn, Method, Reference, ReceiptFileId, ReceiptText, Status / Action, ApprovedAmount, Reason |
 | `Payments.Payment` / `PaymentAllocation` | ClaimId, MoneyAccountId, Amount, JournalEntryId / PaymentId, ObligationId, Amount |
 | `Payments.CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | amounts, tenures, journal entry |
-| `Treasury.MoneyAccount` | Kind (Bank, CashBox), Name, BankName, AccountNumberMasked, ActiveFrom, ActiveTo |
+| `Treasury.Bank` (central, step 3.3) | NameFa, NameEn, MaxReserve (1,000,000 by default), IsActive; seeded. Formats join in M8 |
+| `Treasury.MoneyAccount` | Kind (Bank, CashBox), Name, BankId, AccountNumber, BranchName, BranchCode, HolderNames, Iban, CardNumber, Reserve, OpeningBankBalance and OpeningPersonalBalance (R-0029 FR-6), ActiveFrom, ActiveTo |
 | `Treasury.Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | date, BlockId (expense, other income), category, fund, kind, amount, paid from, source, raw text, journal entry |
-| `BankImport.BankImportProfile` / `BankStatementImport` / `BankTransaction` | column mapping / file, account / date, amount, direction, reference, DedupeHash, Status, PaymentId, ExpenseId |
+| `BankImport.BankImportProfile` / `BankStatementImport` / `BankTransaction` | column mapping / file, account / date, amount, direction, reference, DedupeHash, Status (with Personal), PersonalReason, CounterpartyKnown, PaymentId, ExpenseId; a personal row keeps no text and no other party (R-0029 FR-9). What moves between the personal balance and the building without a bank row (FR-8) gets a record of its own, designed in M5 |
 | `Handover.Handover` / `HandoverSnapshot` | from term, incoming user, cut-off, status, forced, reason, bank balance / Data (jsonb), Sha256 |
 | `Files.StoredFile` (step 2.3) | TenantId (the owning record's building, null for none), StorageKey (random, unique), OriginalName, Type (Jpeg, Png, WebP, Pdf), Size and Sha256 (of the stored content), UploadedByUserId, UploadedAt, LinkedAt (when a record took it; required with a TenantId, `CK_StoredFile_Linked`). Owners point to it with a unique foreign key that refuses its deletion. ScanStatus joins with ClamAV (M7) |
 | `Audit.AuditEvent` | OccurredAt, UserId, ActingRole, Channel (Web, Telegram, Bale, …), Action, EntityType, EntityId, Changes (`json`, not `jsonb`, so the hashed text is kept exactly), CorrelationId, PreviousHash, Hash |

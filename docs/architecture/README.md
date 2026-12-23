@@ -12,7 +12,7 @@ flowchart LR
   BH --> PG[(PostgreSQL or SQL Server)]
   BH --> FS[(Volume, App_Data or S3-compatible storage)]
   BH -.->|alerts| SMTP[SMTP server]
-  TG[Telegram Bot API] <-.->|webhook or polling, messages, alerts; optional proxy| BH
+  TG[Telegram Bot API, after release 1.0] <-.->|webhook or polling, messages, alerts; optional proxy| BH
   BL[Bale Bot API] <-.->|webhook or polling, messages, alerts; optional proxy| BH
   CRON[Host cron or external uptime monitor] -->|/health/ready| BH
   SCH[Host panel scheduled task, optional] -.->|jobs/run-due| BH
@@ -30,7 +30,7 @@ flowchart TB
     subgraph app["app container"]
       API["BuildingHub.Api<br/>endpoints, Identity, jobs, static files"]
     end
-    CLAM["clamav container<br/>optional, off by default"]
+    CLAM["clamav container<br/>optional, after release 1.0"]
   end
   PG[("PostgreSQL")]
   FS[("Files")]

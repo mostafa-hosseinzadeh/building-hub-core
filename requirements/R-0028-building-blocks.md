@@ -24,6 +24,7 @@ The manager records costs, charges and rules for the whole building or for one b
 - **FR-8:** Records made before the second block was added must stay records of the whole building.
 - **FR-9:** With more than one block, lists and reports of apartments, debts, charges, expenses and the journal must have a block filter.
 - **FR-10:** Owners and residents must see reports of the whole building and of their own blocks in full, and of other blocks only the totals per cost category. The manager must be able to open the other blocks' reports in full. The rules of every block are visible to all members.
+- **FR-11 (after release 1.0):** When the block shown with an apartment changes (the building is divided, the apartment moves, or its block is renamed), its owners and residents with an account must be notified in the app and in the bot, with one notice for each person and change.
 
 ## Acceptance criteria
 
@@ -36,7 +37,7 @@ The manager records costs, charges and rules for the whole building or for one b
 
 ## Constraints
 
-- One manager, one active bank account and one set of books per building. A block with its own manager or bank account is a building of its own.
+- One manager, one charges account and one set of books per building; a project of one block may have an account of its own after release 1.0 (R-0031). A block with its own manager or its own charges account is a building of its own.
 - The setting of FR-10 hides details, not totals: with two blocks, a member can work out the other block's total from the building's total and their own block's.
 
 ## Out of scope
@@ -54,5 +55,6 @@ The manager records costs, charges and rules for the whole building or for one b
 | --- | --- | --- | --- |
 | 2026-12-22 | Created and agreed | Owner's decision when agreeing the steps of M3: shared funds with a block label, summaries of other blocks by default, numbers unique per block | Project owner, 2026-12-22 |
 | 2026-12-22 | FR-2: exception for the section of the settings that divides the building; FR-3: order and readers; FR-4: list grouped by block | Review of the M3 prototypes (`prototypes/m3/`, proposals 1 and 2, UX-04) | Project owner, 2026-12-22 (merge of PR #39) |
-| 2026-12-22 | Proposed with step 3.1, for the owner's review: each line of an adjusting entry may name a block of its own; a rule's block is chosen when it is added and does not change; a block's name has at most 20 characters and is unique whatever its letter case | Implementation of step 3.1 | Proposed |
+| 2026-12-22 | With step 3.1: each line of an adjusting entry may name a block of its own; a rule's block is chosen when it is added and does not change; a block's name has at most 20 characters and is unique whatever its letter case | Implementation of step 3.1 | Project owner, 2026-12-23 (merge of PR #40) |
 | 2026-12-23 | FR-2: the page that creates a building tells the manager about blocks | Owner's request in the review of step 3.1 | Project owner, 2026-12-23 |
+| 2026-12-23 | FR-11: notices of block changes, after release 1.0; constraint: accounts of projects | Owner's request; R-0031 | Project owner, 2026-12-23 |

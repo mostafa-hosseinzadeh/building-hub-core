@@ -56,7 +56,7 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 - Served only after checking access to the owning record: `GET buildings/{route}/files/{id}` for a building's records, `GET files/{id}` outside a building (the own upload, the own feedback, everything for the administrator). Anyone else gets the same 404 as for a file that does not exist. `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`. The browser never gets an address of the storage itself.
 - Decision files (minutes, signature sheets) hold neighbours' names and signatures: the manager, the auditor and the administrator read them; other members get a decision's source and date only (R-0006 FR-1). The audit events of a decision leave its notes out.
 - A linked file cannot be deleted: the owner's foreign key refuses it in the database (R-0017 FR-5).
-- Optional ClamAV scan (off by default) before a file becomes visible.
+- Uploads are not scanned for viruses in release 1.0 (risk K32, accepted by the owner on 2026-12-23); an optional ClamAV scan follows (R-0017 FR-6).
 
 ## Secrets and configuration
 
@@ -65,6 +65,14 @@ Secrets come from environment variables or Docker secrets only (on Windows share
 ## Audit
 
 Append-only `Audit.AuditEvent` with one hash chain per building and one for the platform (ADR 0020); records user, role acted as, channel (`Web`, `Telegram`, `Bale`, `System`), action, entity, changes (personal data masked where not needed: phone changes keep the last four digits), correlation ID. The hash covers the channel from the AccountsAndScopes migration on; events stored before it, in development databases only, keep their earlier hashes. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
+
+## Ledger seal (R-0030, ADR 0025; step 3.3a)
+
+Every posted entry has a copy signed with HMAC-SHA256 and chained per building and fiscal year. The key comes from configuration, never from the database, where the Data Protection keys are. A nightly job compares entries with their copies and alerts. Whoever holds both the database and the key can forge entries; on shared hosting that is the host. Keep the key in a backup apart from the database's.
+
+## Personal rows of the bank account (R-0029; M5)
+
+A bank row marked personal keeps no text and no other party. The auditor sees its date, amount, direction and reason; owners and residents do not see it. Uploaded statement files are not kept.
 
 ## Bank identifiers (R-0020)
 

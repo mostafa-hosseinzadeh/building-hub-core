@@ -19,7 +19,7 @@ Uploaded evidence is safe to store and serve, visible only to those allowed to s
 - **FR-3:** Files must be stored on a mounted volume or S3-compatible storage, chosen by configuration, under random keys.
 - **FR-4:** A file must be served only after checking access to the record that owns it, with `Content-Disposition: attachment` for PDFs and `X-Content-Type-Options: nosniff`.
 - **FR-5:** Files linked to financial records must never be deleted.
-- **FR-6:** Optional ClamAV scanning, off by default, must scan each upload before it becomes visible.
+- **FR-6 (after release 1.0):** Optional ClamAV scanning, off by default, must scan each upload before it becomes visible.
 
 ## Acceptance criteria
 
@@ -56,3 +56,4 @@ Uploaded evidence is safe to store and serve, visible only to those allowed to s
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-21 | Proposed with step 2.3, for the owner's review: pictures over 25 megapixels are refused; a file is uploaded before its record and deleted after 24 hours when no record took it, with at most 20 such uploads per user; the ClamAV scan status joins with FR-6 in M7 | Choices made while building step 2.3 | — |
 | 2026-12-22 | FR-1: 512 KB per stored file and picture by default, and the administrator may set another limit for a building, 100 KB to 5 MB; AC-4 added. The browser makes a picture over the limit smaller before the upload | Owner's review of step 2.5 | Project owner, 2026-12-22 |
+| 2026-12-23 | FR-6 moved from M7 to after release 1.0; uploads are not scanned for viruses until then (risk K32) | Owner: postpone what release 1.0 does not need | Project owner, 2026-12-23 |
