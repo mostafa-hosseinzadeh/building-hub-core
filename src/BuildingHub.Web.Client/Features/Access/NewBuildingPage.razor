@@ -27,6 +27,14 @@
     {
       <p>@L["NewBuildingText"]</p>
       <p class="small muted">@L["NewBuildingAllowance", open.Created, open.Limit]</p>
+      @* What is hard to change once there are records (R-0028 FR-2; owner's request, 2026-12-23). *@
+      <div role="note" aria-labelledby="plan-first">
+        <h2 id="plan-first" class="dialog-title">@L["PlanFirstTitle"]</h2>
+        <ul>
+          <li><strong>@L["NavBlocks"]:</strong> @L["PlanFirstBlocks"]</li>
+          <li><strong>@L["FiscalYear"]:</strong> @L["PlanFirstFiscalYear"]</li>
+        </ul>
+      </div>
       <ProblemBar Problem="_problem" />
       <form @onsubmit="CreateAsync" @onsubmit:preventDefault>
         <TextField Label="@L["BuildingName"]" @bind-Value="_name" Required="true" Id="building-name"

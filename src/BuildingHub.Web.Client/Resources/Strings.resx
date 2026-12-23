@@ -506,6 +506,9 @@
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>The platform bot is not set up yet.</value></data>
   <data name="NewBuildingTitle" xml:space="preserve"><value>Create a building</value></data>
   <data name="NewBuildingText" xml:space="preserve"><value>You become the manager of the building you create. You can set its address in the site later.</value></data>
+  <data name="PlanFirstTitle" xml:space="preserve"><value>Decide these before you enter data</value></data>
+  <data name="PlanFirstBlocks" xml:space="preserve"><value>if the building has several blocks and some costs belong to one of them only, divide it in “Building settings” right after creating it. Costs you record before that stay with the whole building, and an apartment can no longer change its block once a charge for that block is issued to it. With one block there is nothing to do.</value></data>
+  <data name="PlanFirstFiscalYear" xml:space="preserve"><value>it starts on 1 Farvardin. You can choose another start day in “Fiscal years”, but only for later years.</value></data>
   <data name="NewBuildingCreate" xml:space="preserve"><value>Create</value></data>
   <data name="NewBuildingAllowance" xml:space="preserve"><value>You have created {0} of the {1} buildings you may create.</value></data>
   <data name="NewBuildingLimitReached" xml:space="preserve"><value>You have created as many buildings as you may. Ask the administrator if you need more.</value></data>

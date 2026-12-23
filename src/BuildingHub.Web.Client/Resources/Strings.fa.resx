@@ -506,6 +506,9 @@
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>ربات سامانه هنوز راه‌اندازی نشده است.</value></data>
   <data name="NewBuildingTitle" xml:space="preserve"><value>ساختن ساختمان</value></data>
   <data name="NewBuildingText" xml:space="preserve"><value>شما مدیر ساختمانی می‌شوید که می‌سازید. نشانی آن در سایت را بعداً هم می‌توانید تعیین کنید.</value></data>
+  <data name="PlanFirstTitle" xml:space="preserve"><value>پیش از وارد کردن داده‌ها دربارهٔ این‌ها تصمیم بگیرید</value></data>
+  <data name="PlanFirstBlocks" xml:space="preserve"><value>اگر ساختمان چند بلوک دارد و بعضی هزینه‌ها فقط مال یکی از آن‌هاست، بلافاصله پس از ساختن، آن را در «تنظیمات ساختمان» تقسیم کنید. هزینه‌هایی که پیش از تقسیم ثبت کنید مال کل ساختمان می‌مانند و واحدی که برایش شارژ یک بلوک صادر شده باشد دیگر جابه‌جا نمی‌شود. اگر ساختمان یک بلوک دارد، کاری لازم نیست.</value></data>
+  <data name="PlanFirstFiscalYear" xml:space="preserve"><value>از 1 فروردین آغاز می‌شود. روز آغاز دیگری را می‌توانید در «سال‌های مالی» برگزینید، ولی فقط برای سال‌های بعد.</value></data>
   <data name="NewBuildingCreate" xml:space="preserve"><value>ساختن</value></data>
   <data name="NewBuildingAllowance" xml:space="preserve"><value>شما {0} ساختمان از {1} ساختمانی که می‌توانید بسازید را ساخته‌اید.</value></data>
   <data name="NewBuildingLimitReached" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید. اگر بیشتر نیاز دارید، از مدیر سامانه بخواهید.</value></data>

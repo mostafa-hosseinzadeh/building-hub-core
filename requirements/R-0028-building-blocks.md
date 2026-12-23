@@ -15,7 +15,7 @@ The manager records costs, charges and rules for the whole building or for one b
 ## Functional requirements
 
 - **FR-1:** Every apartment must belong to exactly one block. A new building gets one block, and its apartments go into it.
-- **FR-2:** While a building has one block, no page, filter, report, statement or import error may mention blocks, except the section of the building settings where the manager divides the building. When the manager adds the second block, they also name the first and choose the apartments of the second.
+- **FR-2:** While a building has one block, no page, filter, report, statement or import error may mention blocks, except the section of the building settings where the manager divides the building and a short note on the page that creates a building. The note says when to divide it and what cannot be changed later. When the manager adds the second block, they also name the first and choose the apartments of the second.
 - **FR-3:** The manager must be able to add, rename and order blocks, and remove a block that has no apartment and no record. Lists show the blocks in the manager's order. The auditor and the administrator read the blocks.
 - **FR-4:** Apartment numbers must be unique within a block. With more than one block, the block's name must be shown with the number everywhere (for example "A-1"). The apartment list is grouped by block.
 - **FR-5:** The manager must be able to move an apartment to another block until a charge for a single block has been issued to it; after that its block is fixed. Charges for the whole building do not fix it, so a building in use can still be divided into blocks.
@@ -55,3 +55,4 @@ The manager records costs, charges and rules for the whole building or for one b
 | 2026-12-22 | Created and agreed | Owner's decision when agreeing the steps of M3: shared funds with a block label, summaries of other blocks by default, numbers unique per block | Project owner, 2026-12-22 |
 | 2026-12-22 | FR-2: exception for the section of the settings that divides the building; FR-3: order and readers; FR-4: list grouped by block | Review of the M3 prototypes (`prototypes/m3/`, proposals 1 and 2, UX-04) | Project owner, 2026-12-22 (merge of PR #39) |
 | 2026-12-22 | Proposed with step 3.1, for the owner's review: each line of an adjusting entry may name a block of its own; a rule's block is chosen when it is added and does not change; a block's name has at most 20 characters and is unique whatever its letter case | Implementation of step 3.1 | Proposed |
+| 2026-12-23 | FR-2: the page that creates a building tells the manager about blocks | Owner's request in the review of step 3.1 | Project owner, 2026-12-23 |

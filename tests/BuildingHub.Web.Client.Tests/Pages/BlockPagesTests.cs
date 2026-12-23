@@ -5,7 +5,9 @@ using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.Rules;
+using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Web.Client.Components;
+using BuildingHub.Web.Client.Features.Access;
 using BuildingHub.Web.Client.Features.Building;
 using BuildingHub.Web.Client.Features.Ledger;
 using BuildingHub.Web.Client.Features.Rules;
@@ -54,6 +56,16 @@ public sealed class BlockPagesTests : FormTestContext
         var page = Render<TPage>(parameters);
         page.WaitForAssertion(() => Assert.Contains(loaded, page.Markup, StringComparison.Ordinal));
         return page.Markup;
+    }
+
+    [Fact]
+    public void Creating_a_building_says_when_to_divide_it_into_blocks()
+    {
+        Api.Json("GET access/buildings/allowance", new BuildingAllowanceResponse(true, 0, 2));
+
+        var page = Render<NewBuildingPage>();
+
+        page.WaitForAssertion(() => Assert.Contains("right after creating it", page.Find("[role=note]").TextContent, StringComparison.Ordinal));
     }
 
     private string[] Pages() =>
