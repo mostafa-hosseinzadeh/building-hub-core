@@ -1,7 +1,9 @@
 using BuildingHub.Application.Common;
+using BuildingHub.Contracts.Errors;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.People;
+using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Ledger;
@@ -13,9 +15,12 @@ namespace BuildingHub.Application.Ledger;
 /// </summary>
 public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLocks locks, IRequestContext request, TimeProvider clock)
 {
+    private const string ReversesIndex = "IX_JournalEntry_ReversesEntryId";
+
     /// <summary>Posts <paramref name="draft"/> and saves it with the caller's pending changes. Refuses an entry that
-    /// does not balance within each fund (R-0007 AC-1), an unknown or inactive account, and a date without a fiscal
-    /// year or in a closed one (AC-4).</summary>
+    /// does not balance within each fund (R-0007 AC-1), an unknown or inactive account, the bank while the building has
+    /// no bank account, and a date without a fiscal year or in a closed one (AC-4). Lines of the bank and the cash box go to
+    /// the money account that is open now, whatever the date (R-0029 FR-5).</summary>
     public async Task<Result<JournalEntry>> PostAsync(JournalEntryDraft draft, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -31,8 +36,8 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
             return Result.Failure<JournalEntry>(year.Errors);
         }
 
-        // The year may be closed, or an account deactivated, while this waits for the number, so both are read once
-        // the number is held: closing and deactivating take the same lock.
+        // The year may be closed, an account deactivated or the bank account replaced while this waits for the number, so
+        // they are read once the number is held: those changes take the same lock.
         var yearId = year.Value.Id;
         var number = await locks.TakeEntryNumberAsync(yearId, cancellationToken);
         if (await db.FiscalYears.AsNoTracking().AnyAsync(y => y.Id == yearId && y.Status == FiscalYearStatus.Closed, cancellationToken))
@@ -42,7 +47,9 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
 
         var codes = draft.Lines.Select(l => l.AccountCode).Distinct().ToList();
         var accounts = await db.Accounts.AsNoTracking().Where(a => codes.Contains(a.Code)).ToDictionaryAsync(a => a.Code, cancellationToken);
-        var refused = RefusedAccounts(draft, accounts);
+        var money = await db.MoneyAccounts.AsNoTracking().Where(a => a.ActiveTo == null)
+            .ToDictionaryAsync(a => a.Kind.LedgerAccount(), a => a.Id, cancellationToken);
+        var refused = RefusedAccounts(draft, accounts, money);
         if (refused.Count > 0)
         {
             return Result.Failure<JournalEntry>(refused);
@@ -51,13 +58,45 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Code, f => f.Id, cancellationToken);
         var term = await db.ManagementTerms.AsNoTracking().Where(t => t.EndedAt == null).Select(t => (long?)t.Id).SingleOrDefaultAsync(cancellationToken);
         var entry = JournalEntry.Post(
-            draft, yearId, number, accounts.ToDictionary(a => a.Key, a => a.Value.Id), funds, clock.GetUtcNow(), request.UserId, term);
+            draft, yearId, number, accounts.ToDictionary(a => a.Key, a => a.Value.Id), funds, money, clock.GetUtcNow(), request.UserId, term);
         db.JournalEntries.Add(entry);
         await db.SaveAsync(cancellationToken);
         return entry;
     }
 
-    private static List<DomainError> RefusedAccounts(JournalEntryDraft draft, Dictionary<string, Account> accounts)
+    /// <summary>Posts the entry that takes entry <paramref name="id"/> back, once, on a date on or after its own (R-0007 FR-3,
+    /// AC-2). The caller decides whether the entry may be reversed from where it is, and turns a violation of
+    /// <see cref="IsReversedMeanwhile"/> into <see cref="LedgerErrors.AlreadyReversed"/>.</summary>
+    public async Task<Result<JournalEntry>> ReverseAsync(long id, DateOnly date, string reason, CancellationToken cancellationToken)
+    {
+        var entry = await db.JournalEntries.AsNoTracking().Include(e => e.Lines).SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
+        if (entry is null)
+        {
+            return new DomainError(ErrorCodes.NotFound);
+        }
+
+        if (await db.JournalEntries.AnyAsync(r => r.ReversesEntryId == id, cancellationToken))
+        {
+            return new DomainError(LedgerErrors.AlreadyReversed);
+        }
+
+        if (date < entry.EntryDate)
+        {
+            return new DomainError(PeopleErrors.OutOfRange, "date");
+        }
+
+        var codes = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, a => a.Code, cancellationToken);
+        var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, cancellationToken);
+        var posted = await PostAsync(JournalEntryDraft.ReversalOf(entry, date, reason, codes, funds), cancellationToken);
+
+        // The caller sent no lines, so a deactivated account is named without one.
+        return posted.IsSuccess ? posted : Result.Failure<JournalEntry>([.. posted.Errors.Select(e => e with { Field = null })]);
+    }
+
+    /// <summary>True when someone else reversed the entry at the same moment.</summary>
+    public bool IsReversedMeanwhile(DbUpdateException exception) => db.IsUniqueViolation(exception, ReversesIndex);
+
+    private static List<DomainError> RefusedAccounts(JournalEntryDraft draft, Dictionary<string, Account> accounts, Dictionary<string, long> money)
     {
         var errors = new List<DomainError>();
         for (var i = 0; i < draft.Lines.Count; i++)
@@ -66,6 +105,10 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
             if (account is null || (!account.IsActive && !draft.AllowsInactiveAccounts))
             {
                 errors.Add(new DomainError(account is null ? PeopleErrors.UnknownReference : LedgerErrors.AccountInactive, $"lines[{i}].accountCode"));
+            }
+            else if (ChartOfAccounts.HoldsMoney(account.Code) && !money.ContainsKey(account.Code))
+            {
+                errors.Add(new DomainError(TreasuryErrors.BankAccountRequired, $"lines[{i}].accountCode"));
             }
         }
 

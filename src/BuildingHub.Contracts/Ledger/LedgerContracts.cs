@@ -35,6 +35,10 @@ public enum JournalEntryKind
     Adjusting,
     Reversal,
     YearClose,
+    OtherIncome,
+    Reimbursement,
+    FundTransfer,
+    AccountTransfer,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<FiscalYearStatus>))]
@@ -109,7 +113,7 @@ public sealed record ReverseEntryRequest(DateOnly Date, string Reason);
 public sealed record JournalEntryReference(long Id, long Number, DateOnly Date, string Description);
 
 /// <summary>An entry in the journal. <c>Amount</c> is its total debit. <c>Description</c> is the reason for adjusting
-/// entries and reversals, and the year's label for a year close.</summary>
+/// entries and reversals, the year's label for a year close, and may be empty for moves of money and reimbursements.</summary>
 public sealed record JournalEntryItem(
     long Id,
     long FiscalYearId,
@@ -121,9 +125,11 @@ public sealed record JournalEntryItem(
     JournalEntryReference? Reverses,
     bool IsReversed);
 
-/// <summary>A line of an entry. <c>Block</c> is null for the whole building.</summary>
+/// <summary>A line of an entry. <c>Block</c> is null for the whole building; <c>MoneyAccount</c> is set on lines of the bank
+/// and the cash box (R-0029 FR-5).</summary>
 public sealed record JournalLineItem(
-    string AccountCode, string NameFa, string NameEn, FundCode Fund, long Debit, long Credit, long? TenureId, BlockReference? Block = null);
+    string AccountCode, string NameFa, string NameEn, FundCode Fund, long Debit, long Credit, long? TenureId, BlockReference? Block = null,
+    Treasury.MoneyAccountReference? MoneyAccount = null);
 
 /// <summary>An entry with its lines. <c>PostedBy</c> is null when the system posted it. <c>CanReverse</c> is true for an
 /// adjusting entry that was not reversed.</summary>

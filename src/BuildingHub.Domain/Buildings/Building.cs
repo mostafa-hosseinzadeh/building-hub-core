@@ -38,6 +38,9 @@ public sealed class Building : TrackedEntity, ITenantOwned
 
     public DigitStyle DefaultDigits { get; private set; }
 
+    /// <summary>Whether an expense without an attachment gives a warning (R-0012 FR-5).</summary>
+    public bool WarnMissingAttachments { get; private set; } = true;
+
     /// <summary>False until the go-live switch after historical import (R-0015).</summary>
     public bool IsLive { get; private set; }
 
@@ -78,6 +81,8 @@ public sealed class Building : TrackedEntity, ITenantOwned
         Apply(name, address, timeZone, goLiveDate, defaultCurrencyUnit, defaultDigits);
         return [];
     }
+
+    public void SetMissingAttachmentWarning(bool warn) => WarnMissingAttachments = warn;
 
     /// <summary>Changes the day later fiscal years start on (R-0007 FR-5); years opened already keep their dates.</summary>
     public IReadOnlyList<DomainError> ChangeFiscalYearStart(int month, int day)

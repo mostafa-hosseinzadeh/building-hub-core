@@ -67,3 +67,4 @@ The manager prepares a charge batch, previews each apartment's share, and issues
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-1: lines for one block; FR-4: vacancy defaults per cost category; FR-5: lines without a rule; FR-13, AC-7, AC-8: who owes the costs of a vacant apartment | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |
+| 2026-12-23 | FR-2, FR-4: 14 cost categories to start with; the reserve contribution is paid by the resident; a category in use keeps its payer, fund and accounts (question 4 of the M3 prototypes) | `prototypes/m3/`, step 3.3 | Project owner, 2026-12-22 (merge of PR #39) |

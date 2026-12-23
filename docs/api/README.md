@@ -188,12 +188,38 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 | `POST fiscal-years/{id}/reopen` | manager, TOTP, key | Reopens the last closed year with a reason and reverses its closing entries. 409 `ledger.year_not_closed`, `ledger.year_order` |
 | `POST fiscal-years/start`, `.../start/cancel` | manager | Changes the day later years start on (FR-5), or takes the change back before its gap-filler period starts. 409 `ledger.start_unchanged`, `ledger.no_planned_change` |
 | `GET entries?fiscalYearId=&kind=&fund=&account=&search=&blockId=&wholeBuilding=` | readers | The journal, last posted first; sorts by `number` or `date`. Fund, account and block are matched on the same line, `wholeBuilding=true` keeps lines of no block; `search` is an entry number or a part of the description |
-| `GET entries/{id}` | readers | An entry with its lines and the entries it is linked to |
+| `GET entries/{id}` | readers | An entry with its lines and the entries it is linked to. Lines of the bank and the cash box name their `moneyAccount` (R-0029 FR-5). `description` is empty for deposits, reimbursements and a replaced account without a note: the kind says it |
 | `POST entries` | manager, key | An adjusting entry with a reason (FR-9). Receivables, advances, the payable to the manager and fund balances are refused by line (`ledger.account_not_allowed`), because their own forms keep them equal to the records behind them |
 | `POST entries/{id}/reverse` | manager, key | Reverses an adjusting entry once, with a reason and a date on or after the entry's (FR-3, AC-2). 409 `ledger.already_reversed`, `ledger.entry_not_reversible` for the other kinds, whose own forms take them back |
 | `GET trial-balance?from=&to=` | manager, auditor, administrator | Debits and credits per account and fund of any period (FR-6) |
 
 "TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
+
+## Money accounts and spending
+
+The building's money (R-0012, R-0027 FR-5 to FR-8, R-0029 FR-1 to FR-6; step 3.3), under `/api/buildinghub/v1/buildings/{route}`. Amounts are whole rials. "Readers" are the manager, the auditor and the administrator. Every record posts one journal entry in its own transaction and is taken back only by its own `reverse`, once, with `date` (on or after its own) and `reason`; 409 `ledger.already_reversed`.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET banks` (not under a building) | every signed-in user | The seeded list of banks with the largest reserve of an account |
+| `GET treasury/money` | readers | What the bank account and the cash box hold and what is owed to managers, in all and by fund. In a divided building `blocks` gives, by block and fund, `charged`, `collected`, `spent` and `left` (charged less spent) of what was recorded for one block (R-0028 FR-7) |
+| `GET treasury/bank-accounts` | readers | The account in use first, then the replaced ones, each with its own `balance`. Numbers as in payment details: `number` for the active manager and the auditor, `last4` for everyone |
+| `POST treasury/bank-accounts`, `.../{id}/update` | manager, TOTP | Adds the account or corrects its details. `reserve`, `bankBalance` and `buildingBalance` are of the first day; what is left is the holder's own and is not in the ledger (ADR 0024). Field errors `treasury.iban_invalid`, `treasury.card_invalid`, `treasury.reserve_too_large`; 409 `treasury.one_active_bank_account`, `treasury.bank_account_closed` |
+| `POST treasury/bank-accounts/{id}/replace` | manager, TOTP, key | Puts another account in its place from `date` on (not after today, not before the old account's last entry) and moves all its money there by fund, so the old one is left at zero. This move is not reversed (409 `treasury.transfer_not_reversible`) |
+| `GET treasury/bank-account-changes` | readers | The changes of the last 30 days for the auditor's notice (R-0029 FR-4), numbers masked, with the names of the changed fields |
+| `GET charges/cost-categories` | readers | The cost categories with payer, fund, income and expense account, default treatment of vacant apartments and `isInUse` |
+| `POST charges/cost-categories`, `.../{id}/update`, `.../activate`, `.../deactivate` | manager | Changes the list and answers it. A category in use keeps its payer, fund and accounts: 409 `charges.category_in_use`. Field errors `charges.category_name_taken`, `ledger.account_not_allowed` |
+| `GET treasury/expenses?from=&to=&categoryId=&fund=&blockId=&wholeBuilding=&withoutAttachment=&paidByManager=&providerId=` | readers | Expenses with `totalAmount`, reversed ones not counted. `providerId` is the payment history of a provider (R-0027 FR-8). Sorts by `date` or `amount` |
+| `GET treasury/expenses/{id}` | readers | One expense with its files, its reversal, and `paidTo`: a copy of the payment detail used, which later changes of the detail leave alone (R-0027 AC-5) |
+| `POST treasury/expenses` | manager, key | Records an expense from the `Bank`, the `CashBox` or the `Manager`'s own money, for a `providerId` or a `payeeName`. A bank or manager payment takes the provider's default detail unless `paymentDetailId` names another. `warnings`: `NoAttachment` (unless turned off in the settings, R-0012 FR-5), `BlockShort`, `FundShort` with the missing amount; none refuses. 409 `treasury.manager_payment_details_required` (R-0027 FR-6); field errors `treasury.bank_account_required`, `charges.category_not_offered` |
+| `POST treasury/expenses/{id}/files`, `treasury/other-income/{id}/files` | manager | Adds `fileIds`, up to 10 files for a record |
+| `POST treasury/expenses/{id}/reverse` | manager, key | Takes it back; 409 `treasury.expense_reimbursed` when the manager would then have been paid back too much |
+| `GET`, `POST treasury/other-income`, `.../{id}/reverse` | readers; manager, key | Income that is not a charge, on an income account without a use of its own (interest, rent) |
+| `GET treasury/transfers`, `POST treasury/transfers/cash-deposit`, `.../between-funds`, `.../{id}/reverse` | readers; manager, key | Cash put in the bank by fund (R-0011 FR-6), and money moved between two funds inside one account by a recorded `decisionId` (R-0007 FR-8). No more than the fund has there: field error `treasury.balance_too_low` |
+| `GET treasury/manager-accounts` | readers, past managers | What each management term is owed and how it came about; a past manager sees their own terms |
+| `POST treasury/reimbursements`, `GET .../{id}`, `POST .../{id}/reverse` | manager, key; readers | Pays the manager back by fund, of the running term or of an earlier `managementTermId`, no more than the fund owes (`treasury.more_than_owed`) |
+
+Bank money goes to the account in use now, whatever the entry's date, reversals included; without one, any entry on the bank answers `treasury.bank_account_required`. "TOTP" and "key" are as in Ledger.
 
 ## Rules and decisions
 
@@ -240,7 +266,7 @@ The `type` base URL is configurable. Codes are stable; the client shows localize
 
 ## Idempotency
 
-Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen.
+Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen, and since step 3.3 by every record of the treasury.
 
 ## Lists
 

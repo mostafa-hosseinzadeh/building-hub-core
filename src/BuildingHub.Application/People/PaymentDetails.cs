@@ -4,6 +4,7 @@ using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.People;
+using BuildingHub.Contracts.Treasury;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
@@ -37,7 +38,7 @@ public sealed class PaymentDetails(
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     /// <summary>Whether the user sees whole numbers (FR-9).</summary>
-    private bool SeesNumbers => request.Roles.Contains(Domain.Access.Role.Manager) || request.Roles.Contains(Domain.Access.Role.Auditor);
+    internal bool SeesNumbers => request.Roles.Contains(Domain.Access.Role.Manager) || request.Roles.Contains(Domain.Access.Role.Auditor);
 
     public Task<Result<IReadOnlyList<PaymentDetailItem>>> AddAsync(long? providerId, SavePaymentDetailRequest input, CancellationToken cancellationToken)
     {
@@ -249,6 +250,14 @@ public sealed class PaymentDetails(
     /// <summary>The number of a detail in a list, under the same rule.</summary>
     internal DefaultPaymentDetail DescribeDefault(PaymentDetail detail) =>
         new((BankNumberKind)detail.Kind, SeesNumbers ? protector.Reveal(detail.Value, detail.IsEncrypted) : null, detail.Last4);
+
+    /// <summary>The number of a payment's copy of a detail, under the same rule (R-0027 FR-5, FR-9).</summary>
+    internal PaidToItem DescribePaidTo(Domain.Treasury.PaidTo paidTo) => new(
+        (BankNumberKind)paidTo.Kind,
+        SeesNumbers ? protector.Reveal(paidTo.Value, paidTo.IsEncrypted) : null,
+        paidTo.Last4,
+        paidTo.BankName,
+        paidTo.HolderName);
 
     /// <summary>Moves a merged record's details to the survivor, which keeps its own default. A number the survivor has
     /// too is dropped. The caller checked the TOTP code and saves.</summary>

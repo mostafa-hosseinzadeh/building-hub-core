@@ -44,7 +44,7 @@ public sealed class PersianTextSearchTests(DatabaseFixture database) : IAsyncLif
         await _manager.PostOkAsync<SavePartyResponse>("buildings/sample-tower/people/parties", new SavePartyRequest(PartyKind.Legal, null, null, Typed, null, null, null));
         await _manager.PostOkAsync<JournalEntryDetails>(
             "buildings/sample-tower/ledger/entries",
-            new PostAdjustingEntryRequest(new DateOnly(2026, 3, 22), Typed, [new AdjustingLine("1100", FundCode.ResidentOperating, 100, 0), new AdjustingLine("5200", FundCode.ResidentOperating, 0, 100)]),
+            new PostAdjustingEntryRequest(new DateOnly(2026, 3, 22), Typed, [new AdjustingLine("5900", FundCode.ResidentOperating, 100, 0), new AdjustingLine("5200", FundCode.ResidentOperating, 0, 100)]),
             Guid.NewGuid());
         var owner = await StaffAccounts.CreateAsync(_host, "typist", null);
         await SetupData.CreateBuildingAsync(_host, owner, SetupData.Building("typed-tower", Typed));

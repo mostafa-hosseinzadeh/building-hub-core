@@ -101,7 +101,7 @@ public sealed class MigrationTests(DatabaseFixture database)
 
         var tenant = await db.Tenants.SingleAsync(token);
         Assert.Equal("building-1", tenant.Route);
-        Assert.Equal(tenant.Id, (await db.Buildings.IgnoreQueryFilters().SingleAsync(token)).TenantId);
+        Assert.Equal(tenant.Id, await db.Buildings.IgnoreQueryFilters().Select(b => b.TenantId).SingleAsync(token));
         Assert.Equal(tenant.Id, await db.Database.SqlQuery<long>($"""SELECT "TenantId" AS "Value" FROM "Building"."Apartment" """).SingleAsync(token));
         Assert.Equal(tenant.Id, (await db.ManagementTerms.IgnoreQueryFilters().SingleAsync(token)).TenantId);
         // Step T.3a: building roles belong to records now, so the auditor assignment of an account is deleted, not

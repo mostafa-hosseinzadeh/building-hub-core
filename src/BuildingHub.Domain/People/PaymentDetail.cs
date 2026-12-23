@@ -6,6 +6,19 @@ namespace BuildingHub.Domain.People;
 /// by. The last four characters are kept beside it for those who may not see the rest (R-0027 FR-9).</summary>
 public sealed record StoredBankNumber(string LookupKey, string Value, bool IsEncrypted, string Last4);
 
+/// <summary>A row with a bank number stored as <see cref="StoredBankNumber"/> says. The encryption job converts every such
+/// table (R-0020 NFR-2).</summary>
+public interface IHoldsBankNumber
+{
+    long Id { get; }
+
+    string LookupKey { get; }
+
+    string Value { get; }
+
+    bool IsEncrypted { get; }
+}
+
 /// <summary>A payment detail that passed the checks of <see cref="PaymentDetail.Check"/>, with the number
 /// normalised.</summary>
 public sealed record CheckedPaymentDetail(BankNumberKind Kind, string Number, string? BankName, string HolderName);
@@ -15,7 +28,7 @@ public sealed record CheckedPaymentDetail(BankNumberKind Kind, string Number, st
 /// building's record of them, so no other building shares it; a manager's belongs to their management term, so it never
 /// passes to the next manager. One detail of each owner is the default.
 /// </summary>
-public sealed class PaymentDetail : TrackedEntity, ITenantOwned
+public sealed class PaymentDetail : TrackedEntity, ITenantOwned, IHoldsBankNumber
 {
     public const int BankNameMaxLength = 60;
 

@@ -157,6 +157,21 @@
   <data name="Error.people.payment_detail_is_default" xml:space="preserve"><value>These are the default payment details. Make others the default first.</value></data>
   <data name="Field.people.payment_detail_is_default" xml:space="preserve"><value>To change this, make other payment details the default.</value></data>
   <data name="Field.people.category_name_taken" xml:space="preserve"><value>Another service category has this name.</value></data>
+  <data name="Error.treasury.one_active_bank_account" xml:space="preserve"><value>The building already has an active bank account. Replace it instead.</value></data>
+  <data name="Error.treasury.bank_account_required" xml:space="preserve"><value>Add the building's bank account first.</value></data>
+  <data name="Field.treasury.bank_account_required" xml:space="preserve"><value>Add the building's bank account first.</value></data>
+  <data name="Error.treasury.bank_account_closed" xml:space="preserve"><value>This bank account was replaced, so it no longer changes.</value></data>
+  <data name="Field.treasury.iban_invalid" xml:space="preserve"><value>The IBAN is not correct. Check its digits.</value></data>
+  <data name="Field.treasury.card_invalid" xml:space="preserve"><value>The card number is not correct. Check its digits.</value></data>
+  <data name="Field.treasury.reserve_too_large" xml:space="preserve"><value>More than this bank keeps in an account.</value></data>
+  <data name="Error.treasury.manager_payment_details_required" xml:space="preserve"><value>The manager's own payment details are not recorded in this building yet. Record them first.</value></data>
+  <data name="Field.treasury.more_than_owed" xml:space="preserve"><value>More than this fund owes the manager.</value></data>
+  <data name="Error.treasury.expense_reimbursed" xml:space="preserve"><value>The manager was paid back for this expense. Reverse the reimbursement first.</value></data>
+  <data name="Field.treasury.balance_too_low" xml:space="preserve"><value>The fund does not have this much there.</value></data>
+  <data name="Error.treasury.transfer_not_reversible" xml:space="preserve"><value>The move to a new bank account is not reversed. Replace the account again if needed.</value></data>
+  <data name="Error.charges.category_in_use" xml:space="preserve"><value>Charges or expenses use this category, so its payer, fund and accounts cannot change. Add a new category instead.</value></data>
+  <data name="Field.charges.category_name_taken" xml:space="preserve"><value>Another cost category has this name.</value></data>
+  <data name="Field.charges.category_not_offered" xml:space="preserve"><value>This category is not used for expenses.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>Needed because the merge can change where the building pays.</value></data>
   <data name="Error.people.coowner_shares_not_100" xml:space="preserve"><value>The owners' shares must total 100%.</value></data>
   <data name="Error.people.tenure_overlap" xml:space="preserve"><value>This period overlaps another one of the same kind for this apartment. End or correct that one first.</value></data>
@@ -1123,6 +1138,10 @@
   <data name="EntryKind.Adjusting" xml:space="preserve"><value>Adjusting</value></data>
   <data name="EntryKind.Reversal" xml:space="preserve"><value>Reversal</value></data>
   <data name="EntryKind.YearClose" xml:space="preserve"><value>Year close</value></data>
+  <data name="EntryKind.OtherIncome" xml:space="preserve"><value>Other income</value></data>
+  <data name="EntryKind.Reimbursement" xml:space="preserve"><value>Reimbursement</value></data>
+  <data name="EntryKind.FundTransfer" xml:space="preserve"><value>Between funds</value></data>
+  <data name="EntryKind.AccountTransfer" xml:space="preserve"><value>To the new bank account</value></data>
   <data name="Reversed" xml:space="preserve"><value>Reversed</value></data>
   <data name="JournalSearchHint" xml:space="preserve"><value>Number or description</value></data>
   <data name="NoEntriesYet" xml:space="preserve"><value>No entries yet.</value></data>

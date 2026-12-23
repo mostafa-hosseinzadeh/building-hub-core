@@ -138,6 +138,32 @@ public interface IAppDb
 
     DbSet<Domain.Rules.RuleVersion> RuleVersions { get; }
 
+    /// <summary>The building's cost categories (R-0008 FR-2); building-owned, like the treasury below.</summary>
+    DbSet<Domain.Charges.CostCategory> CostCategories { get; }
+
+    /// <summary>The installation's list of banks (R-0029 FR-2); central.</summary>
+    DbSet<Domain.Treasury.Bank> Banks { get; }
+
+    /// <summary>The bank account, the ones it replaced, and the cash box (R-0012 FR-4).</summary>
+    DbSet<Domain.Treasury.MoneyAccount> MoneyAccounts { get; }
+
+    DbSet<Domain.Treasury.MoneyAccountNumber> MoneyAccountNumbers { get; }
+
+    DbSet<Domain.Treasury.Expense> Expenses { get; }
+
+    DbSet<Domain.Treasury.ExpenseFile> ExpenseFiles { get; }
+
+    DbSet<Domain.Treasury.OtherIncome> OtherIncomes { get; }
+
+    DbSet<Domain.Treasury.OtherIncomeFile> OtherIncomeFiles { get; }
+
+    DbSet<Domain.Treasury.Transfer> Transfers { get; }
+
+    DbSet<Domain.Treasury.ManagerReimbursement> ManagerReimbursements { get; }
+
+    /// <summary>The payment details expenses and reimbursements were paid to, as they were (R-0027 FR-5).</summary>
+    DbSet<Domain.Treasury.PaidTo> PaidTo { get; }
+
     /// <summary>Finished financial POSTs by <c>Idempotency-Key</c>; building-owned.</summary>
     DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
 

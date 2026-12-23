@@ -4,6 +4,7 @@ using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
@@ -36,8 +37,6 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
 {
     /// <summary>Far more lines than a correction needs; it bounds the work of one request.</summary>
     public const int MaxLines = 100;
-
-    private const string ReversesIndex = "IX_JournalEntry_ReversesEntryId";
 
     /// <summary>Entries, the last posted first, or sorted by <c>number</c> or <c>date</c>.</summary>
     public async Task<Result<PagedList<JournalEntryItem>>> ListAsync(
@@ -96,6 +95,7 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, cancellationToken);
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, cancellationToken);
         var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
+        var money = await MoneyAccountReferences.ByIdAsync(db, entry.Lines.Select(l => l.MoneyAccountId), cancellationToken);
         var postedBy = entry.PostedByUserId is { } userId ? (await users.FindAsync(userId, cancellationToken))?.DisplayName : null;
         var reversedBy = await ReferenceAsync(visible.Where(r => r.ReversesEntryId == id), cancellationToken);
         return new JournalEntryDetails(
@@ -124,7 +124,8 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
                     l.Line.DebitRials,
                     l.Line.CreditRials,
                     l.Line.TenureId,
-                    blocks.Find(l.Line.BlockId)))]);
+                    blocks.Find(l.Line.BlockId),
+                    l.Line.MoneyAccountId is { } account ? money[account] : null))]);
     }
 
     /// <summary>Posts the manager's adjusting entry (FR-9). The accounts that forms of their own keep equal to their
@@ -177,16 +178,15 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
             return await idempotency.RunAsync(
                 "ledger.entry_reverse", key, new { id, input.Date, reason }, token => ReverseAsync(id, input.Date, reason, token), cancellationToken);
         }
-        catch (DbUpdateException e) when (db.IsUniqueViolation(e, ReversesIndex))
+        catch (DbUpdateException e) when (posting.IsReversedMeanwhile(e))
         {
-            // Someone else reversed it at the same moment.
             return new DomainError(LedgerErrors.AlreadyReversed);
         }
     }
 
     private async Task<Result<JournalEntryDetails>> ReverseAsync(long id, DateOnly date, string reason, CancellationToken token)
     {
-        var entry = await db.JournalEntries.AsNoTracking().Include(e => e.Lines).SingleOrDefaultAsync(e => e.Id == id, token);
+        var entry = await db.JournalEntries.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, token);
         if (entry is null)
         {
             return new DomainError(ErrorCodes.NotFound);
@@ -197,23 +197,10 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
             return new DomainError(LedgerErrors.EntryNotReversible);
         }
 
-        if (await db.JournalEntries.AnyAsync(r => r.ReversesEntryId == id, token))
-        {
-            return new DomainError(LedgerErrors.AlreadyReversed);
-        }
-
-        if (date < entry.EntryDate)
-        {
-            return new DomainError(PeopleErrors.OutOfRange, "date");
-        }
-
-        var codes = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, a => a.Code, token);
-        var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, token);
-        var posted = await posting.PostAsync(JournalEntryDraft.ReversalOf(entry, date, reason, codes, funds), token);
+        var posted = await posting.ReverseAsync(id, date, reason, token);
         if (!posted.IsSuccess)
         {
-            // The caller sent no lines, so a deactivated account is named without one.
-            return Result.Failure<JournalEntryDetails>([.. posted.Errors.Select(e => e with { Field = null })]);
+            return Result.Failure<JournalEntryDetails>(posted.Errors);
         }
 
         audit.Record("ledger.entry_reversed", nameof(JournalEntry), id, new

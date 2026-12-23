@@ -45,9 +45,9 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
-| Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` (after release 1.0) | Shares add up to the line total; batch issue and reversal are atomic. |
+| Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` (after release 1.0) | A used category keeps its payer, fund and accounts; shares add up to the line total; batch issue and reversal are atomic. |
 | Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
-| Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
+| Treasury | `Bank`, `MoneyAccount` (bank, cash box), `MoneyAccountNumber`, `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement`, `PaidTo` | One active bank account; a replaced one is empty; every record has one journal entry; a reimbursement is not above what is owed; a deposit or move between funds takes no more than the fund has there; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
 | Files | `StoredFile`; owners: `TicketAttachment`, `DecisionFile`, link columns on feedback and subscription claim, later on claim, expense, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
@@ -183,12 +183,16 @@ A date outside these years is refused with `ledger.no_fiscal_year`, a date in a 
 | Expense paid by manager | expense's fund | 5xxx/6xxx | 2200 (term) |
 | Manager reimbursed | same fund | 2200 (term) | 1100 or 1110 |
 | Cash deposited to bank | same fund | 1100 | 1110 |
+| Other income (R-0012 FR-3) | income's fund | 1100 or 1110 | 46xx |
+| Bank account replaced | each fund | 1100 (new account) | 1100 (old account); a fund below zero the other way round |
 | Write-off | Shortfall reserve and obligation's fund | 6900 / 1200 per fund rules | see below |
 | Fiscal-year close | each fund | income accounts / fund balance | fund balance / expense accounts |
 
 A write-off is two balanced fund parts in one entry: in the obligation's fund, debit 3200 transfer-in, credit 1200 (tenure); in the shortfall fund, debit 6900, credit 3400 transfer-out. The exact transfer accounts are finalised in milestone 2 with tests.
 
 Lines carry the block of the record behind them, or none for the whole building; a block's balance is its labelled income less its labelled expenses, without closing entries (ADR 0023).
+
+An expense is operational or capital by its account. A fund is short when its bank and cash money less what it owes to managers is below zero.
 
 Money is held per fund on paper; the bank and cash box are shared. The fund report shows each fund's share of 1100 and 1110.
 

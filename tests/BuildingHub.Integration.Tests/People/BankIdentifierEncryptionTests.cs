@@ -1,5 +1,9 @@
+using BuildingHub.Contracts.Charges;
+using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.System;
+using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Treasury;
 using BuildingHub.Infrastructure.Security;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
@@ -16,6 +20,7 @@ namespace BuildingHub.Integration.Tests.People;
 public sealed class BankIdentifierEncryptionTests(DatabaseFixture database) : IDisposable
 {
     private const string Providers = "buildings/sample-tower/people/providers";
+    private const string Expenses = "buildings/sample-tower/treasury/expenses";
     private const string Number = "IR590990000000000100200301";
 
     private readonly string _keys = Directory.CreateTempSubdirectory("buildinghub-keys-").FullName;
@@ -44,6 +49,28 @@ public sealed class BankIdentifierEncryptionTests(DatabaseFixture database) : ID
             return db.SaveChangesAsync();
         });
 
+        // The building's own account and what an expense was paid to are converted too.
+        await host.WithDbAsync(async db =>
+        {
+            var bank = await db.Banks.OrderBy(b => b.Id).FirstAsync();
+            var account = MoneyAccount.OpenBank(
+                MoneyAccount.Check(new BankAccountInput(bank.Id, "1002003001", null, null, ["Sample Holder"], null, null, 0, 0, 0), bank.MaxReserve).Value, new DateOnly(2026, 3, 21));
+            db.MoneyAccounts.Add(account);
+            await db.SaveChangesAsync();
+            db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(account.Id, DomainKind.Account, before.Protect("1002003001")));
+            return await db.SaveChangesAsync();
+        });
+        var repairs = (await manager.GetOkAsync<IReadOnlyList<CostCategoryItem>>("buildings/sample-tower/charges/cost-categories")).Single(c => c.NameEn == "Minor repairs").Id;
+        var expense = (await manager.PostOkAsync<RecordExpenseResponse>(
+            Expenses, new RecordExpenseRequest(DateOnly.FromDateTime(DateTime.UtcNow), repairs, FundCode.ResidentOperating, 100, "Pipe", Contracts.Treasury.PaidFrom.Bank, ProviderId: old), Guid.NewGuid())).Expense.Expense;
+        Assert.Equal(Number, expense.PaidTo!.Number);
+        await host.WithDbAsync(db =>
+        {
+            var stored = before.Protect(Number);
+            return db.PaidTo.ExecuteUpdateAsync(s => s
+                .SetProperty(d => d.Value, stored.Value).SetProperty(d => d.LookupKey, stored.LookupKey).SetProperty(d => d.IsEncrypted, stored.IsEncrypted));
+        });
+
         // Read, and matched with one stored the new way.
         var added = Assert.Single(await manager.PostOkAsync<IReadOnlyList<PaymentDetailItem>>(
             $"{Providers}/{provider}/payment-details",
@@ -54,7 +81,11 @@ public sealed class BankIdentifierEncryptionTests(DatabaseFixture database) : ID
 
         using var admin = await StaffAccounts.SignInAsync(host, "admin", SetupData.AdminPassword);
         var run = await admin.PostOkAsync<JobRunItem>("system/jobs/BankIdentifierEncryption/run", null);
-        Assert.Equal(1, run.Processed);
+        Assert.Equal((3, 0), (run.Processed, run.Failed));
+        Assert.True(await host.WithDbAsync(db => db.PaidTo.AllAsync(d => d.IsEncrypted == encrypts)));
+        Assert.True(await host.WithDbAsync(db => db.MoneyAccountNumbers.AllAsync(d => d.IsEncrypted == encrypts)));
+        Assert.Equal(Number, (await manager.GetOkAsync<ExpenseDetails>($"{Expenses}/{expense.Id}")).Expense.PaidTo!.Number);
+        Assert.Equal("1002003001", Assert.Single(await manager.GetOkAsync<IReadOnlyList<BankAccountItem>>("buildings/sample-tower/treasury/bank-accounts")).AccountNumber.Number);
         Assert.Equal([encrypts, encrypts], await StatesAsync());
         Assert.Equal(Number, await ReadAsync(old));
         var stored = await host.WithDbAsync(db => db.PaymentDetails.AsNoTracking().OrderBy(d => d.Id).Select(d => new { d.Value, d.LookupKey }).ToListAsync());
