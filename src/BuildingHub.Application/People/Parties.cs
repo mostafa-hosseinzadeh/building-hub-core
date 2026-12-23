@@ -21,7 +21,7 @@ namespace BuildingHub.Application.People;
 /// the auditor, the records of visible tenures, with contact details only for the user's own record (R-0004 FR-4,
 /// FR-5). Nothing here searches or lists records outside the building; the only look outside it is
 /// <see cref="LookUpAsync"/>, which answers for one exact mobile with a name.</summary>
-public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IRequestContext request, TimeProvider clock)
+public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IRequestContext request, TimeProvider clock, TotpStepUp totp, ServiceProviders providers)
 {
     public const int SearchMaxLength = 100;
 
@@ -48,7 +48,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         var list = parsed.Value;
         var scope = await scopes.GetAsync(cancellationToken);
         var query = Visible(scope);
-        var term = search?.Trim() ?? "";
+        var term = PersianText.SearchPhrase(search);
         if (term.Length > SearchMaxLength)
         {
             return new DomainError(TextRules.TooLong, "search");
@@ -57,13 +57,14 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         if (term.Length > 0)
         {
             var lower = term.ToLowerInvariant();
+            var key = PersianText.SearchKey(term);
             // Contact details are searched only by users who may see them.
             var contacts = scope.All;
             var mobile = contacts ? AccountRules.NormalizePhone(term) : null;
             var code = contacts ? NationalNumbers.NormalizeNationalCode(term) ?? NationalNumbers.NormalizeLegalId(term) : null;
             // ToLower is translated to SQL LOWER; the culture overloads the analyzers ask for are not translatable.
 #pragma warning disable CA1304, CA1311, CA1862
-            query = query.Where(p => p.DisplayName.ToLower().Contains(lower)
+            query = query.Where(p => (key != "" && p.SearchName.Contains(key))
                 || (contacts && p.Email != null && p.Email.ToLower().Contains(lower))
                 || (mobile != null && p.Mobile == mobile)
                 || (code != null && p.NationalCode == code));
@@ -143,6 +144,12 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                 var changed = before.Keys.Where(k => before[k] != after[k]).ToList();
                 if (changed.Count > 0)
                 {
+                    if (changed.Contains("kind") && party.Kind == DomainPartyKind.Real)
+                    {
+                        // Contact people are a company's (R-0027 FR-3).
+                        db.PartyContacts.RemoveRange(await db.PartyContacts.Where(c => c.PartyId == party.Id).ToListAsync(token));
+                    }
+
                     await db.SaveAsync(token);
                     audit.Record("parties.party_updated", nameof(BuildingParty), party.Id, new { Fields = changed });
                     await db.SaveAsync(token);
@@ -198,11 +205,25 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
     /// <summary>Merges a duplicate record into another of the same kind (ADR 0021 point 9): the tenures it is part of
     /// move to the survivor, adding up shares where both own the same apartment; its auditor assignments and its link
     /// move too, unless both are linked to different persons or hold the role for overlapping periods. The duplicate is
-    /// deleted, with any acceptance of it that waited for confirmation.</summary>
-    public Task<Result<PartySummary>> MergeAsync(long id, MergePartiesRequest input, CancellationToken cancellationToken)
+    /// deleted, with any acceptance of it that waited for confirmation. What makes it a service provider moves as well;
+    /// a company, or a duplicate with payment details, needs a TOTP code for that (R-0027 FR-3, FR-7).</summary>
+    public async Task<Result<PartySummary>> MergeAsync(long id, MergePartiesRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        return db.InTransactionAsync<PartySummary>(
+        var codeChecked = false;
+        var pair = await db.Parties.AsNoTracking().Where(p => p.Id == id || p.Id == input.IntoId).ToListAsync(cancellationToken);
+        if (pair.Find(p => p.Id == id) is { } from && pair.Find(p => p.Id == input.IntoId) is { } into && CanMerge(from, into)
+            && await NeedsCodeAsync(from, cancellationToken))
+        {
+            if (await totp.CheckAsync(input.TotpCode, cancellationToken) is { } refused)
+            {
+                return refused;
+            }
+
+            codeChecked = true;
+        }
+
+        return await db.InTransactionAsync<PartySummary>(
             async token =>
             {
                 var both = await db.Parties.Where(p => p.Id == id || p.Id == input.IntoId).ToListAsync(token);
@@ -218,10 +239,15 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                     return new DomainError(PeopleErrors.UnknownReference, "intoId");
                 }
 
-                if (duplicate.Id == survivor.Id || duplicate.Kind != survivor.Kind
-                    || (duplicate.PersonId is { } a && survivor.PersonId is { } b && a != b))
+                if (!CanMerge(duplicate, survivor))
                 {
                     return new DomainError(PartyErrors.MergeNotAllowed, "intoId");
+                }
+
+                if (!codeChecked && await NeedsCodeAsync(duplicate, token))
+                {
+                    // It got its first payment detail since the check above.
+                    return new DomainError(TextRules.Required, "totpCode");
                 }
 
                 var tenures = await db.Tenures.Include(t => t.CoOwners)
@@ -264,6 +290,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
                     survivor.Link(person.Id, person.FirstName, person.LastName, person.Mobile);
                 }
 
+                await providers.MoveAsync(duplicate, survivor, token);
                 await db.SaveAsync(token);
                 db.Parties.Remove(duplicate);
                 await db.SaveAsync(token);
@@ -273,6 +300,15 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
             },
             cancellationToken);
     }
+
+    /// <summary>Two records of one kind, not linked to different persons.</summary>
+    private static bool CanMerge(BuildingParty duplicate, BuildingParty survivor) =>
+        duplicate.Id != survivor.Id && duplicate.Kind == survivor.Kind
+        && !(duplicate.PersonId is { } a && survivor.PersonId is { } b && a != b);
+
+    /// <summary>The merge can change where the building pays.</summary>
+    private async Task<bool> NeedsCodeAsync(BuildingParty duplicate, CancellationToken cancellationToken) =>
+        duplicate.Kind == DomainPartyKind.Legal || await db.PaymentDetails.AnyAsync(d => d.PartyId == duplicate.Id, cancellationToken);
 
     private async Task EnsureLookupDayAsync(long userId, DateOnly day, CancellationToken cancellationToken)
     {
@@ -297,19 +333,20 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         }
     }
 
-    private async Task<SavePartyResponse> RespondAsync(BuildingParty party, CancellationToken cancellationToken)
-    {
-        var same = party.NationalCode is null
+    private async Task<SavePartyResponse> RespondAsync(BuildingParty party, CancellationToken cancellationToken) =>
+        new(Summarize(party, DataScope.Everything), await SameNationalCodeAsync(db, party, cancellationToken));
+
+    /// <summary>The building's other records of the same kind with the same national code, as a warning.</summary>
+    internal static async Task<IReadOnlyList<PartyReference>> SameNationalCodeAsync(IAppDb db, BuildingParty party, CancellationToken cancellationToken) =>
+        party.NationalCode is null
             ? []
             : await db.Parties.AsNoTracking()
                 .Where(p => p.NationalCode == party.NationalCode && p.Kind == party.Kind && p.Id != party.Id)
                 .OrderBy(p => p.Id)
                 .Select(p => new PartyReference(p.Id, p.DisplayName))
                 .ToListAsync(cancellationToken);
-        return new SavePartyResponse(Summarize(party, DataScope.Everything), same);
-    }
 
-    private static Dictionary<string, string?> Fields(BuildingParty party) => new()
+    internal static Dictionary<string, string?> Fields(BuildingParty party) => new()
     {
         ["kind"] = party.Kind.ToString(),
         ["firstName"] = party.FirstName,
@@ -318,9 +355,11 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         ["mobile"] = party.Mobile,
         ["nationalCode"] = party.NationalCode,
         ["email"] = party.Email,
+        ["phone"] = party.Phone,
+        ["address"] = party.Address,
     };
 
-    private static PartyInput ToDomain(SavePartyRequest input) => new(
+    internal static PartyInput ToDomain(SavePartyRequest input) => new(
         (DomainPartyKind)input.Kind,
         input.FirstName,
         input.LastName,
@@ -329,7 +368,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         input.NationalCode,
         input.Email);
 
-    private static PartySummary Summarize(BuildingParty party, DataScope scope)
+    internal static PartySummary Summarize(BuildingParty party, DataScope scope)
     {
         var contacts = scope.SeesContactsOf(party.Id);
         return new(

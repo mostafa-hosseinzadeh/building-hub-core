@@ -262,6 +262,13 @@ public static class ErrorCodes
     public const string HeadcountOverlap = "people.headcount_overlap";
     public const string VacancyOverlap = "people.vacancy_overlap";
 
+    // Service providers and payment details (R-0027)
+    /// <summary>The payment detail is the default one while others exist: make another the default first (FR-4).</summary>
+    public const string PaymentDetailIsDefault = "people.payment_detail_is_default";
+
+    /// <summary>Another service category has the name (FR-1); a field error.</summary>
+    public const string CategoryNameTaken = "people.category_name_taken";
+
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
     public const string TooLong = "validation.too_long";

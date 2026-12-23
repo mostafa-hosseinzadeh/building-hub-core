@@ -43,6 +43,9 @@ public static class DependencyInjection
         services.AddScoped<Blocks>();
         services.AddScoped<Apartments>();
         services.AddScoped<Parties>();
+        services.AddScoped<ServiceCategories>();
+        services.AddScoped<ServiceProviders>();
+        services.AddScoped<PaymentDetails>();
         services.AddScoped<Tenures>();
         services.AddScoped<Occupancy>();
         services.AddScoped<SupportNotices>();

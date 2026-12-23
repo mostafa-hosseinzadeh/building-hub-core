@@ -90,8 +90,8 @@ public sealed class RuleVersion : TrackedEntity, ITenantOwned
 
         DecisionId = input.DecisionId;
         EffectiveFrom = input.EffectiveFrom;
-        TextFa = input.TextFa!.Trim();
-        TextEn = string.IsNullOrWhiteSpace(input.TextEn) ? null : input.TextEn.Trim();
+        TextFa = PersianText.Clean(input.TextFa)!;
+        TextEn = PersianText.Clean(input.TextEn);
         Settings = input.Settings;
     }
 

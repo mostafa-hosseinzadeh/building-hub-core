@@ -31,7 +31,8 @@ internal static class Policies
     public const string ScopedRead = "ScopedRead";
 
     /// <summary>The journal, the accounts and the fiscal years: whoever reads everything, and past managers, for whom the
-    /// queries return the entries of their terms (R-0004 FR-4, AC-2). Owners and residents do not read the ledger.</summary>
+    /// queries return the entries of their terms (R-0004 FR-4, AC-2). Owners and residents do not read the ledger.
+    /// The managers' own payment details follow the same rule (R-0027 FR-9).</summary>
     public const string LedgerRead = "LedgerRead";
 
     /// <summary>Reset codes and the manual verification of a mobile (R-0003 FR-5, revised; R-0023 FR-11): the

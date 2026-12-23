@@ -43,7 +43,7 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
             }
         }
 
-        var text = search?.Trim() ?? "";
+        var text = PersianText.SearchPhrase(search);
         if (text.Length > SearchMaxLength)
         {
             errors.Add(new DomainError(TextRules.TooLong, "search"));
@@ -63,7 +63,7 @@ public sealed class PlatformBuildings(IAppDb db, IUserAccounts accounts, AuditLo
         if (text.Length > 0)
         {
             var lower = text.ToLowerInvariant();
-            query = query.Where(r => r.Name.Contains(text) || (r.Tenant.Route != null && r.Tenant.Route.Contains(lower)));
+            query = query.Where(r => r.Name.Replace(PersianText.HalfSpace, " ").Contains(text) || (r.Tenant.Route != null && r.Tenant.Route.Contains(lower)));
         }
 
         var list = parsed.Value;

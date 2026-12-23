@@ -27,6 +27,7 @@ var app = builder.Build();
 // Fail at start-up, not on the first request, when required configuration is missing.
 BuildingHub.Infrastructure.DependencyInjection.GetConnectionString(app.Configuration);
 app.Services.GetRequiredService<BuildingHub.Infrastructure.Files.FileStorageOptions>();
+app.Services.GetRequiredService<BuildingHub.Application.People.IBankNumberProtector>();
 
 if (args.Contains("--migrate"))
 {

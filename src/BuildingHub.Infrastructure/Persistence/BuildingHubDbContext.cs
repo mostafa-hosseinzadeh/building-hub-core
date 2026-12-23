@@ -55,6 +55,14 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<BuildingParty> Parties => Set<BuildingParty>();
 
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
+
+    public DbSet<PartyServiceCategory> PartyServiceCategories => Set<PartyServiceCategory>();
+
+    public DbSet<PartyContact> PartyContacts => Set<PartyContact>();
+
+    public DbSet<PaymentDetail> PaymentDetails => Set<PaymentDetail>();
+
     public DbSet<VerifiedPerson> VerifiedPersons => Set<VerifiedPerson>();
 
     public DbSet<PersonMerge> PersonMerges => Set<PersonMerge>();
@@ -259,6 +267,7 @@ public sealed class BuildingHubDbContext(
         builder.Entity<UserAccount>().HasIndex(u => u.PhoneNumber).IsUnique()
             .HasFilter(OnSqlServer ? "[PhoneNumberConfirmed] = 1" : "\"PhoneNumberConfirmed\"")
             .HasDatabaseName("IX_UserAccount_PhoneNumber");
+        PaymentDetailConfiguration.AddDefaultIndexes(builder.Entity<PaymentDetail>(), OnSqlServer);
         if (OnSqlServer)
         {
             ConfigureSqlServer(builder);

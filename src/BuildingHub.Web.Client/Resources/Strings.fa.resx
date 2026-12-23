@@ -154,6 +154,10 @@
   <data name="Error.building.already_live" xml:space="preserve"><value>پس از شروع کار، تاریخ شروع عوض نمی‌شود.</value></data>
   <data name="Error.building.apartment_number_taken" xml:space="preserve"><value>واحدی با این شماره از قبل هست.</value></data>
   <data name="Error.building.effective_date_too_early" xml:space="preserve"><value>تاریخ نمی‌تواند پیش از آخرین مقدار ثبت‌شده باشد.</value></data>
+  <data name="Error.people.payment_detail_is_default" xml:space="preserve"><value>این مشخصات پرداخت پیش‌فرض است. نخست مشخصات دیگری را پیش‌فرض کنید.</value></data>
+  <data name="Field.people.payment_detail_is_default" xml:space="preserve"><value>برای تغییر آن، مشخصات پرداخت دیگری را پیش‌فرض کنید.</value></data>
+  <data name="Field.people.category_name_taken" xml:space="preserve"><value>دستهٔ خدمت دیگری همین نام را دارد.</value></data>
+  <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>
   <data name="Error.people.coowner_shares_not_100" xml:space="preserve"><value>جمع سهم مالکان باید 100٪ باشد.</value></data>
   <data name="Error.people.tenure_overlap" xml:space="preserve"><value>این دوره با دورهٔ دیگری از همین نوع در این واحد هم‌پوشانی دارد. نخست آن را پایان دهید یا اصلاح کنید.</value></data>
   <data name="Error.people.headcount_overlap" xml:space="preserve"><value>این دوره با جمعیت دیگری از این واحد هم‌پوشانی دارد.</value></data>

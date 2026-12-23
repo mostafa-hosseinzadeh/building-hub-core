@@ -80,7 +80,8 @@ internal static class PeopleEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status423Locked);
 
         // A record as an invitation (ADR 0021 points 4 and 6; R-0023 FR-7).
         parties.MapGet("/{id:long}/invitation", async (long id, PartyInvitations service, CancellationToken cancellationToken) =>

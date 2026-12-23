@@ -14,6 +14,13 @@ public static class PeopleErrors
     /// <summary>Explicit vacancy periods never overlap for an apartment.</summary>
     public const string VacancyOverlap = "people.vacancy_overlap";
 
+    /// <summary>The payment detail is the default one while others exist: make another the default first (R-0027
+    /// FR-4).</summary>
+    public const string PaymentDetailIsDefault = "people.payment_detail_is_default";
+
+    /// <summary>Another service category has the name (R-0027 FR-1).</summary>
+    public const string CategoryNameTaken = "people.category_name_taken";
+
     public const string EndBeforeStart = "validation.end_before_start";
     public const string Duplicate = "validation.duplicate";
     public const string NotApplicable = "validation.not_applicable";

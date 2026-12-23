@@ -92,7 +92,7 @@ public sealed class JournalEntry : ITenantOwned
             Number = number,
             EntryDate = draft.Date,
             Kind = draft.Kind,
-            Description = draft.Description.Trim(),
+            Description = PersianText.Clean(draft.Description) ?? "",
             SourceType = draft.Source?.Type,
             SourceId = draft.Source?.Id,
             ReversesEntryId = draft.ReversesEntryId,

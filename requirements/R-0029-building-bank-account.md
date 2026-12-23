@@ -1,6 +1,6 @@
 # R-0029 — The building's bank account and its holder's personal use
 
-- **Status:** agreed; items marked **[Proposed]** wait for the owner's review of this text
+- **Status:** agreed
 - **Owner:** Project owner
 - **Related:** R-0005, R-0011, R-0012, R-0013, R-0014, R-0020, R-0031, ADR 0024
 
@@ -31,23 +31,23 @@ Release 1.0:
 - **FR-5:** Every journal line of the bank or the cash box must name its money account, so that each account's ledger balance stays known after the account is replaced.
 - **FR-6:** When an account is added, the manager must enter the bank balance of that day and how much of it is the building's. The rest, less the reserve, is the opening personal balance.
 - **FR-7:** The manager must be able to mark an imported bank row as personal, with a reason from a list: own income, transfer out, fee, repayment, other. A personal row is never posted to the ledger. The fee of a personal transfer is personal too.
-- **FR-8:** The manager must be able to give part of the holder's personal balance to the building as a payment of a tenure (R-0011), at most what is there. The personal balance falls by that amount without a bank row. **[Proposed]** In the same way, a reimbursement of the manager may stay in the account and raise the personal balance.
-- **FR-9 [Proposed]:** Of a personal row the system must keep only date and time, amount, direction, balance after, reason, and whether the other party was a known person or provider of the building (R-0020, R-0027). The bank's text and the other party are removed when the row is marked, and an uploaded statement file is not kept once its rows are read. Rows not yet reviewed are shown to the manager only.
+- **FR-8:** The manager must be able to give part of the holder's personal balance to the building as a payment of a tenure (R-0011), at most what is there. The personal balance falls by that amount without a bank row. In the same way, a reimbursement of the manager may stay in the account and raise the personal balance.
+- **FR-9:** Of a personal row the system must keep only date and time, amount, direction, balance after, reason, and whether the other party was a known person or provider of the building (R-0020, R-0027). The bank's text and the other party are removed when the row is marked, and an uploaded statement file is not kept once its rows are read. Rows not yet reviewed are shown to the manager only.
 - **FR-10:** The system must show the manager and the auditor the bank balance, the reserve, the withdrawable balance, the personal balance and the building's money, and compare the building's money with the ledger balance of the account. A difference is shown with its likely causes: rows not reviewed, records without a bank row, and gaps in the statements. The system must never post an entry to remove it.
 - **FR-11:** When the personal balance is below zero, the manager and the auditor must see the shortage and since when. It ends when the holder pays into the account and the deposit is marked personal.
-- **FR-12 [Proposed]:** These figures must state the date up to which statements are imported and whether rows are missing.
+- **FR-12:** These figures must state the date up to which statements are imported and whether rows are missing.
 - **FR-13:** The page of the account must advise keeping it for the building only, and for residency costs only where owner costs are large.
 - **FR-14:** The auditor must be able to see every personal row as kept by FR-9.
 
 After release 1.0:
 
 - **FR-15:** Tenures must see an account page: the account's details for paying into it, and its transactions from the ledger. Expenses are shown in full, their own payments in full, and the payments of others as monthly totals only, so that nobody can tell who has not paid (R-0014 FR-6). Other blocks follow R-0028 FR-10.
-- **FR-16:** Tenures must see, per fiscal year and manager, the net personal shortage at the end and the number of personal rows. **[Proposed]** Also the largest shortage and the number of days with one, because a yearly net hides money taken and returned within the year. A personal balance above zero is shown as "no shortage", without its amount.
-- **FR-17 [Proposed]:** Personal rows whose other party was known to the building must be flagged to the auditor.
-- **FR-18:** The administrator must be able to manage the banks: names, largest reserve, IBAN code, card prefixes and the format of account numbers, several of each where a bank has them. The formats are hints in the form, and the system checks that the IBAN, card and account number are of the chosen bank. **[Proposed]** A mismatch is a warning, not a refusal, because cards of merged banks can keep their earlier prefixes.
+- **FR-16:** Tenures must see, per fiscal year and manager, the net personal shortage at the end and the number of personal rows. Also the largest shortage and the number of days with one, because a yearly net hides money taken and returned within the year. A personal balance above zero is shown as "no shortage", without its amount.
+- **FR-17:** Personal rows whose other party was known to the building must be flagged to the auditor.
+- **FR-18:** The administrator must be able to manage the banks: names, largest reserve, IBAN code, card prefixes and the format of account numbers, several of each where a bank has them. The formats are hints in the form, and the system checks that the IBAN, card and account number are of the chosen bank. A mismatch is a warning, not a refusal, because cards of merged banks can keep their earlier prefixes.
 - **FR-19:** Everyone who pays into the account must be notified when its details change.
-- **FR-20:** An account in the name of an outgoing manager must be emptied and replaced at handover (R-0005). **[Proposed]** A shortage is repaid before, or recorded as that manager's debt.
-- **FR-21:** Money received or sent by mistake must be recorded as to be returned or to be recovered, each return linked to its original, and the open ones listed. **[Proposed]** A return to another account than the sender's gives a warning, because it is a common fraud. Until then the manager uses adjusting entries (R-0007 FR-9).
+- **FR-20:** An account in the name of an outgoing manager must be emptied and replaced at handover (R-0005). A shortage is repaid before, or recorded as that manager's debt.
+- **FR-21:** Money received or sent by mistake must be recorded as to be returned or to be recovered, each return linked to its original, and the open ones listed. A return to another account than the sender's gives a warning, because it is a common fraud. Until then the manager uses adjusting entries (R-0007 FR-9).
 
 ## Acceptance criteria
 
@@ -82,10 +82,11 @@ After release 1.0:
 
 ## Open questions
 
-- None besides the items marked **[Proposed]**.
+- None.
 
 ## Revision history
 
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
 | 2026-12-23 | Created: account details, reserve, personal use, reconciliation; split between release 1.0 and later | Owner's request and answers | Project owner, 2026-12-23; items marked [Proposed] on review |
+| 2026-12-23 | Items marked [Proposed] accepted; marks removed | Merge of the pull request without comments (PR #41) | Project owner, 2026-12-23 |

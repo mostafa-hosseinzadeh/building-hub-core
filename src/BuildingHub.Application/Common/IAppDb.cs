@@ -36,6 +36,18 @@ public interface IAppDb
 
     DbSet<BuildingParty> Parties { get; }
 
+    /// <summary>The kinds of service a provider gives (R-0027 FR-1); central.</summary>
+    DbSet<ServiceCategory> ServiceCategories { get; }
+
+    /// <summary>Which records are service providers, and of what; building-owned, like the next two.</summary>
+    DbSet<PartyServiceCategory> PartyServiceCategories { get; }
+
+    /// <summary>The contact people of companies (R-0027 FR-3).</summary>
+    DbSet<PartyContact> PartyContacts { get; }
+
+    /// <summary>Where the building pays its providers and reimburses its managers (R-0027 FR-4, FR-6).</summary>
+    DbSet<PaymentDetail> PaymentDetails { get; }
+
     DbSet<VerifiedPerson> VerifiedPersons { get; }
 
     DbSet<MobileLookupDay> MobileLookupDays { get; }

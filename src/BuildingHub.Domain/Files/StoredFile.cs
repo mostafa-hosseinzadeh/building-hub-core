@@ -101,7 +101,7 @@ public sealed class StoredFile : TrackedEntity
             }
         }
 
-        var stem = text.ToString().Trim();
+        var stem = PersianText.Clean(text.ToString()) ?? "";
         var dot = stem.LastIndexOf('.');
         if (dot >= 0 && stem.Length - dot is > 1 and <= 6 && stem[(dot + 1)..].All(char.IsAsciiLetterOrDigit))
         {

@@ -128,6 +128,11 @@
               </fieldset>
             }
           }
+          @if (AsksMergeCode)
+          {
+            <TextField Label="@L["SixDigitCode"]" @bind-Value="_mergeCode" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code" MaxLength="6" Id="merge-code"
+                       Hint="@L["MergeTotpHint"]" Error="@(ProblemText.Required(_mergeTried, _mergeCode, L) ?? ProblemText.ForField(_mergeProblem, "totpCode", L))" />
+          }
         </ChildContent>
         <Actions>
           <FluentButton OnClick="() => _mergeOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
@@ -159,10 +164,17 @@
     private IReadOnlyList<PartySummary>? _candidates;
     private long? _target;
     private ApiProblem? _mergeProblem;
+    private string? _mergeCode;
+    private bool _mergeTried;
+    private bool _mergeCodeNeeded;
 
     [Parameter] public long Id { get; set; }
 
     private bool CanEdit => Session.CanChange(Role.Manager);
+
+    /// <summary>A company's merge always needs a code; a person's only with payment details, which the server tells
+    /// (R-0027 FR-7).</summary>
+    private bool AsksMergeCode => _mergeCodeNeeded || _person?.Kind == PartyKind.Legal;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -206,7 +218,11 @@
         _draft = PersonDraft.From(person);
     }
 
-    private void OpenMerge() => (_mergeSearch, _candidates, _target, _mergeProblem, _message, _mergeOpen) = (null, null, null, null, null, true);
+    private void OpenMerge()
+    {
+        (_mergeSearch, _candidates, _target, _mergeProblem, _message, _mergeOpen) = (null, null, null, null, null, true);
+        (_mergeCode, _mergeTried, _mergeCodeNeeded) = (null, false, false);
+    }
 
     /// <summary>Records of the same kind but this one: a merge joins records of one kind only.</summary>
     private async Task SearchMergeAsync()
@@ -219,16 +235,18 @@
 
     private async Task MergeAsync()
     {
-        if (_busy || _target is not { } into || _candidates?.FirstOrDefault(c => c.Id == into) is not { } target
+        _mergeTried = true;
+        if (_busy || (AsksMergeCode && string.IsNullOrWhiteSpace(_mergeCode)) || _target is not { } into || _candidates?.FirstOrDefault(c => c.Id == into) is not { } target
             || !await Browser.ConfirmAsync(L["ConfirmMerge", _person!.DisplayName, target.DisplayName]))
         {
             return;
         }
 
         (_busy, _mergeProblem) = (true, null);
-        var result = await Api.MergePersonAsync(Id, new MergePartiesRequest(into));
+        var result = await Api.MergePersonAsync(Id, new MergePartiesRequest(into, _mergeCode));
         _busy = false;
         _mergeProblem = result.Problem;
+        _mergeCodeNeeded |= result.Problem?.FieldCode("totpCode") is not null;
         if (result.Value is { } kept)
         {
             _mergeOpen = false;
