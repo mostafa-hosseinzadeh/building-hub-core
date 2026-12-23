@@ -506,6 +506,9 @@
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>The platform bot is not set up yet.</value></data>
   <data name="NewBuildingTitle" xml:space="preserve"><value>Create a building</value></data>
   <data name="NewBuildingText" xml:space="preserve"><value>You become the manager of the building you create. You can set its address in the site later.</value></data>
+  <data name="PlanFirstTitle" xml:space="preserve"><value>Decide these before you enter data</value></data>
+  <data name="PlanFirstBlocks" xml:space="preserve"><value>if the building has several blocks and some costs belong to one of them only, divide it in “Building settings” right after creating it. Costs you record before that stay with the whole building, and an apartment can no longer change its block once a charge for that block is issued to it. With one block there is nothing to do.</value></data>
+  <data name="PlanFirstFiscalYear" xml:space="preserve"><value>it starts on 1 Farvardin. You can choose another start day in “Fiscal years”, but only for later years.</value></data>
   <data name="NewBuildingCreate" xml:space="preserve"><value>Create</value></data>
   <data name="NewBuildingAllowance" xml:space="preserve"><value>You have created {0} of the {1} buildings you may create.</value></data>
   <data name="NewBuildingLimitReached" xml:space="preserve"><value>You have created as many buildings as you may. Ask the administrator if you need more.</value></data>
@@ -1298,4 +1301,46 @@
   <data name="FileLimitKilobytes" xml:space="preserve"><value>Largest file (KB)</value></data>
   <data name="FileLimitHint" xml:space="preserve"><value>{0} to {1} KB; 1 MB is 1024 KB. Leave it empty for the default, {2} KB.</value></data>
   <data name="FileLimitChanged" xml:space="preserve"><value>The file size limit is changed.</value></data>
+  <data name="NavBlocks" xml:space="preserve"><value>Blocks</value></data>
+  <data name="Block" xml:space="preserve"><value>Block</value></data>
+  <data name="BlockN" xml:space="preserve"><value>Block {0}</value></data>
+  <data name="WholeBuilding" xml:space="preserve"><value>Whole building</value></data>
+  <data name="BuildingDivided" xml:space="preserve"><value>The building now has two blocks. Records made before today stay records of the whole building.</value></data>
+  <data name="BuildingHasBlocks" xml:space="preserve"><value>The building has {0} blocks.</value></data>
+  <data name="ManageBlocks" xml:space="preserve"><value>Manage blocks</value></data>
+  <data name="DivideIntro" xml:space="preserve"><value>If the building has several blocks and some costs belong to one of them only, divide it. The bank account and the funds stay shared.</value></data>
+  <data name="DivideIntoBlocks" xml:space="preserve"><value>Divide into blocks</value></data>
+  <data name="Divide" xml:space="preserve"><value>Divide</value></data>
+  <data name="FirstBlockName" xml:space="preserve"><value>Name of the first block</value></data>
+  <data name="SecondBlockName" xml:space="preserve"><value>Name of the second block</value></data>
+  <data name="WhichInSecondBlock" xml:space="preserve"><value>Which apartments are in the second block?</value></data>
+  <data name="DivideNote" xml:space="preserve"><value>The others stay in the first block. Apartment numbers do not change, and you can move an apartment later. The block’s name appears with the number, such as “A-1”.</value></data>
+  <data name="NewBlock" xml:space="preserve"><value>New block</value></data>
+  <data name="BlockName" xml:space="preserve"><value>Name</value></data>
+  <data name="BlockNameHint" xml:space="preserve"><value>Keep it short; it comes before the apartment number.</value></data>
+  <data name="BlockRenameHint" xml:space="preserve"><value>The new name is shown on earlier records too.</value></data>
+  <data name="TotalAreaM2" xml:space="preserve"><value>Total area (m²)</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="RenameBlockN" xml:space="preserve"><value>Rename block {0}</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>Move block {0} up</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>Move block {0} down</value></data>
+  <data name="RemoveBlockN" xml:space="preserve"><value>Remove block {0}</value></data>
+  <data name="RemoveBlockTitle" xml:space="preserve"><value>Remove block {0}?</value></data>
+  <data name="RemoveBlock" xml:space="preserve"><value>Remove block</value></data>
+  <data name="RemoveBlockText" xml:space="preserve"><value>If only one block is left, blocks are no longer shown anywhere.</value></data>
+  <data name="BlockHasApartments" xml:space="preserve"><value>It has {0} apartments. Only a block without apartments, rules and journal entries can be removed.</value></data>
+  <data name="BlockAdded" xml:space="preserve"><value>Block {0} was added. Add its apartments, or move them, on the Apartments page.</value></data>
+  <data name="BlockRemoved" xml:space="preserve"><value>Block {0} was removed.</value></data>
+  <data name="MoveToAnotherBlock" xml:space="preserve"><value>Move to another block</value></data>
+  <data name="MoveApartmentN" xml:space="preserve"><value>Move apartment {0}</value></data>
+  <data name="ToBlock" xml:space="preserve"><value>To block</value></data>
+  <data name="NumberInNewBlock" xml:space="preserve"><value>Number in the new block</value></data>
+  <data name="MoveApartmentNote" xml:space="preserve"><value>The apartment keeps its debts and history.</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
+  <data name="ApartmentMoved" xml:space="preserve"><value>The apartment was moved.</value></data>
+  <data name="RuleBlockHint" xml:space="preserve"><value>Cannot be changed later. A rule for one block applies to charges for that block only.</value></data>
+  <data name="Field.building.block_name_taken" xml:space="preserve"><value>Another block has this name.</value></data>
+  <data name="Error.building.already_divided" xml:space="preserve"><value>The building already has several blocks. Reload the page.</value></data>
+  <data name="Error.building.not_divided" xml:space="preserve"><value>The building has one block now. Reload the page.</value></data>
+  <data name="Error.building.block_in_use" xml:space="preserve"><value>This block was not removed: it has apartments, rules or journal entries.</value></data>
 </root>

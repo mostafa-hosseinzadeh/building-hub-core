@@ -134,13 +134,16 @@ internal static class LedgerEndpoints
                 FundCode? fund,
                 string? account,
                 string? search,
+                long? blockId,
+                bool? wholeBuilding,
                 string? sort,
                 string? dir,
                 int? page,
                 int? pageSize,
                 Journal service,
                 CancellationToken cancellationToken) =>
-                Problems.From(await service.ListAsync(new JournalFilter(fiscalYearId, kind, fund, account, search), sort, dir, page, pageSize, cancellationToken)))
+                Problems.From(await service.ListAsync(
+                    new JournalFilter(fiscalYearId, kind, fund, account, search, blockId, wholeBuilding == true), sort, dir, page, pageSize, cancellationToken)))
             .RequirePolicy(Policies.LedgerRead)
             .WithName("ListJournalEntries")
             .Produces<PagedList<JournalEntryItem>>()

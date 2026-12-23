@@ -1,0 +1,188 @@
+@page "/{Building}/blocks"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The blocks of a building with several (R-0028 FR-3), from prototypes/m3/blocks.html. Their order is the order of
+   every list. With one block the page leads to the apartments, because it must not mention blocks (FR-2). *@
+<PageTitle>@(_blocks is { Count: > 0 } ? L["NavBlocks"] : L["NavApartments"])</PageTitle>
+<RequireRole Roles="[Role.Manager, Role.Auditor, Role.Administrator]">
+  <LoadView Loading="@(_loading || _blocks is { Count: 0 })" Problem="_loadProblem" OnRetry="LoadAsync">
+    <div class="toolbar">
+      <h1 class="grow">@L["NavBlocks"]</h1>
+      @if (CanEdit)
+      {
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => Open(Step.Add, null)">@L["NewBlock"]</FluentButton>
+      }
+    </div>
+    @if (_done is not null)
+    {
+      <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+    }
+    @if (_step is null)
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <table class="data responsive">
+      <thead>
+        <tr>
+          <th scope="col">@L["Block"]</th>
+          <th scope="col" class="num">@L["NavApartments"]</th>
+          <th scope="col" class="num">@L["TotalAreaM2"]</th>
+          @if (CanEdit) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (var i = 0; i < _blocks!.Count; i++)
+        {
+          var (index, block) = (i, _blocks[i]);
+          <tr @key="block.Id">
+            <td data-label="@L["Block"]"><bdi>@block.Name</bdi></td>
+            <td class="num" data-label="@L["NavApartments"]">@NumberText.Format(block.ApartmentCount)</td>
+            <td class="num" data-label="@L["TotalAreaM2"]">@NumberText.Format(block.TotalArea)</td>
+            @if (CanEdit)
+            {
+              <td class="row-actions">
+                <button type="button" class="link-button" aria-label="@L["RenameBlockN", block.Name]" disabled="@_busy" @onclick="() => Open(Step.Rename, block)">@L["Rename"]</button>
+                <button type="button" class="link-button icon" aria-label="@L["MoveBlockUp", block.Name]" disabled="@(_busy || index == 0)" @onclick="() => PlaceAsync(index, index - 1)">↑</button>
+                <button type="button" class="link-button icon" aria-label="@L["MoveBlockDown", block.Name]" disabled="@(_busy || index == _blocks.Count - 1)" @onclick="() => PlaceAsync(index, index + 1)">↓</button>
+                <button type="button" class="link-button danger" aria-label="@L["RemoveBlockN", block.Name]" disabled="@_busy" @onclick="() => Open(Step.Remove, block)">@L["Remove"]</button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </LoadView>
+
+  <ModalDialog Open="@(_step is Step.Add or Step.Rename)" Title="@(_step == Step.Rename ? L["RenameBlockN", _block?.Name ?? string.Empty] : L["NewBlock"])" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <TextField Label="@L["BlockName"]" @bind-Value="_name" Required="true" MaxLength="20" Id="block-name" Hint="@L[_step == Step.Rename ? "BlockRenameHint" : "BlockNameHint"]"
+                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ModalDialog Open="@(_step == Step.Remove)" Title="@L["RemoveBlockTitle", _block?.Name ?? string.Empty]" OnClose="Close" Busy="_busy">
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      <p>@(_block?.ApartmentCount > 0 ? L["BlockHasApartments", _block.ApartmentCount] : L["RemoveBlockText"])</p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+      @if (_block?.ApartmentCount == 0)
+      {
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="RemoveAsync" Loading="_busy" Disabled="_busy">@L["RemoveBlock"]</FluentButton>
+      }
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private enum Step
+    {
+        Add,
+        Rename,
+        Remove,
+    }
+
+    private IReadOnlyList<BlockItem>? _blocks;
+    private BlockItem? _block;
+    private Step? _step;
+    private string? _name;
+    private string? _done;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    /// <summary>The route of the building, entered by the layout.</summary>
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanEdit => Session.CanChange(Role.Manager);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(Role.Manager, Role.Auditor, Role.Administrator) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListBlocksAsync();
+        _loading = false;
+        _loadProblem = result.Problem;
+        if (result.Value is { } blocks)
+        {
+            Show(blocks);
+        }
+    }
+
+    private void Show(IReadOnlyList<BlockItem> blocks)
+    {
+        _blocks = blocks;
+        Session.UpdateBlocks(blocks);
+        if (blocks.Count == 0)
+        {
+            Navigation.NavigateTo(Session.Href("apartments"), replace: true);
+        }
+    }
+
+    private void Open(Step step, BlockItem? block) =>
+        (_step, _block, _name, _tried, _problem, _done) = (step, block, step == Step.Rename ? block?.Name : null, false, null, null);
+
+    private void Close() => (_step, _problem) = (null, null);
+
+    private Task SaveAsync()
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            return Task.CompletedTask;
+        }
+
+        var request = new SaveBlockRequest(_name.Trim());
+        return _step == Step.Rename
+            ? RunAsync(() => Api.RenameBlockAsync(_block!.Id, request), L["Saved"])
+            : RunAsync(() => Api.AddBlockAsync(request), L["BlockAdded", request.Name]);
+    }
+
+    private Task PlaceAsync(int from, int to)
+    {
+        var ids = _blocks!.Select(b => b.Id).ToList();
+        (ids[from], ids[to]) = (ids[to], ids[from]);
+        return RunAsync(() => Api.OrderBlocksAsync(new OrderBlocksRequest(ids)), null);
+    }
+
+    private Task RemoveAsync() => RunAsync(() => Api.DeleteBlockAsync(_block!.Id), L["BlockRemoved", _block!.Name]);
+
+    private async Task RunAsync(Func<Task<ApiResult<IReadOnlyList<BlockItem>>>> call, string? done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem, _done) = (true, null, null);
+        var result = await call();
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } blocks)
+        {
+            (_step, _done) = (null, done);
+            Show(blocks);
+        }
+    }
+}

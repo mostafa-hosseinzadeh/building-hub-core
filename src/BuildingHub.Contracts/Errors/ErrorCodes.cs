@@ -40,10 +40,14 @@ public static class ErrorCodes
     public const string EmailResetUnavailable = "access.email_reset_unavailable";
     public const string WrongPassword = "access.wrong_password";
 
-    // Building (R-0001)
+    // Building (R-0001, R-0028)
     public const string BuildingNotSetUp = "building.not_set_up";
     public const string BuildingAlreadyLive = "building.already_live";
     public const string ApartmentNumberTaken = "building.apartment_number_taken";
+    public const string BlockNameTaken = "building.block_name_taken";
+    public const string BuildingAlreadyDivided = "building.already_divided";
+    public const string BuildingNotDivided = "building.not_divided";
+    public const string BlockInUse = "building.block_in_use";
     public const string EffectiveDateTooEarly = "building.effective_date_too_early";
 
     // Tenancy (R-0023, ADR 0020)

@@ -36,7 +36,11 @@ public sealed class SafetyNetTests(DatabaseFixture database) : IAsyncLifetime
         _tenantA = await InsertTenantAsync("tower-a");
         _tenantB = await InsertTenantAsync("tower-b");
         await _db.Database.ExecuteSqlAsync($"""
-            INSERT INTO "Building"."Apartment" ("TenantId", "Number", "IsActive", "CreatedAt") VALUES ({_tenantA}, '1', {true}, {Moment})
+            INSERT INTO "Building"."Block" ("TenantId", "SortOrder", "CreatedAt") VALUES ({_tenantA}, 0, {Moment})
+            """, _token);
+        await _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "Building"."Apartment" ("TenantId", "BlockId", "Number", "IsActive", "CreatedAt")
+            VALUES ({_tenantA}, (SELECT "Id" FROM "Building"."Block"), '1', {true}, {Moment})
             """, _token);
         _apartment = await _db.Database.SqlQuery<long>($"""SELECT "Id" AS "Value" FROM "Building"."Apartment" """).SingleAsync(_token);
         _partyA = await InsertPartyAsync(_tenantA);

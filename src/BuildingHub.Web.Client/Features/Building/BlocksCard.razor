@@ -1,0 +1,133 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Dividing a building into blocks (R-0028 FR-2, FR-8), from prototypes/m3/settings.html. In a building with one block
+   this card is the only place that mentions blocks (owner's review of the M3 prototypes). *@
+<section class="card" aria-labelledby="blocks-title">
+  <h2 id="blocks-title" class="dialog-title">@L["NavBlocks"]</h2>
+  @if (_divided)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["BuildingDivided"]</FluentMessageBar></div>
+  }
+  @if (Session.Blocks.Count > 0)
+  {
+    <p>@L["BuildingHasBlocks", Session.Blocks.Count]</p>
+    <p><a href="@Session.Href("blocks")">@L["ManageBlocks"]</a></p>
+  }
+  else
+  {
+    <p>@L["DivideIntro"]</p>
+    <ProblemBar Problem="_loadProblem" />
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentButton OnClick="OpenAsync" Loading="@(_busy && !_open)" Disabled="_busy">@L["DivideIntoBlocks"]</FluentButton>
+    }
+  }
+</section>
+
+<ModalDialog Open="_open" Title="@L["DivideIntoBlocks"]" OnClose="() => _open = false" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <div class="row">
+      <TextField Label="@L["FirstBlockName"]" @bind-Value="_first" Required="true" MaxLength="20" Id="first-block" Hint="@L["BlockNameHint"]"
+                 Error="@(ProblemText.Required(_tried, _first, L) ?? ProblemText.ForField(_problem, "firstName", L))" />
+      <TextField Label="@L["SecondBlockName"]" @bind-Value="_second" Required="true" MaxLength="20" Id="second-block"
+                 Error="@(ProblemText.Required(_tried, _second, L) ?? ProblemText.ForField(_problem, "secondName", L))" />
+    </div>
+    @if (_apartments.Count > 0)
+    {
+      <fieldset class="checks">
+        <legend>@L["WhichInSecondBlock"]</legend>
+        @foreach (var apartment in _apartments)
+        {
+          <FluentCheckbox @key="apartment.Id" Value="_chosen.Contains(apartment.Id)" ValueChanged="@(on => Choose(apartment.Id, on))" Label="@L["ApartmentTitle", apartment.Number]" />
+        }
+      </fieldset>
+      @if (ProblemText.ForField(_problem, "secondBlockApartmentIds", L) is { } wrong)
+      {
+        <p class="problem-bar" role="alert">@wrong</p>
+      }
+    }
+    <p class="small muted">@L["DivideNote"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DivideAsync" Loading="_busy" Disabled="_busy">@L["Divide"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private readonly List<ApartmentSummary> _apartments = [];
+    private readonly HashSet<long> _chosen = [];
+    private string? _first;
+    private string? _second;
+    private bool _open;
+    private bool _busy;
+    private bool _tried;
+    private bool _divided;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    private async Task OpenAsync()
+    {
+        (_busy, _loadProblem) = (true, null);
+        _apartments.Clear();
+        var total = 1;
+        for (var page = 1; _apartments.Count < total; page++)
+        {
+            var result = await Api.ListApartmentsAsync(active: null, page, pageSize: 200);
+            if (result.Value is not { Items.Count: > 0 } list)
+            {
+                _loadProblem = result.Problem;
+                break;
+            }
+
+            _apartments.AddRange(list.Items);
+            total = list.Total;
+        }
+
+        _chosen.Clear();
+        (_busy, _tried, _problem, _first, _second, _open) = (false, false, null, null, null, _loadProblem is null);
+    }
+
+    private void Choose(long apartment, bool on)
+    {
+        if (on)
+        {
+            _chosen.Add(apartment);
+        }
+        else
+        {
+            _chosen.Remove(apartment);
+        }
+    }
+
+    private async Task DivideAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_first) || string.IsNullOrWhiteSpace(_second))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.DivideBuildingAsync(new DivideBuildingRequest(_first.Trim(), _second.Trim(), [.. _chosen]));
+        _busy = false;
+        _problem = result.Problem;
+        if (result.Value is { } blocks)
+        {
+            (_open, _divided) = (false, true);
+            Session.UpdateBlocks(blocks);
+        }
+    }
+}

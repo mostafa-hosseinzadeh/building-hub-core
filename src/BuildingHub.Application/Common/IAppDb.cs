@@ -29,6 +29,9 @@ public interface IAppDb
 
     DbSet<Building> Buildings { get; }
 
+    /// <summary>The blocks of the building, at least one (R-0028).</summary>
+    DbSet<Block> Blocks { get; }
+
     DbSet<Apartment> Apartments { get; }
 
     DbSet<BuildingParty> Parties { get; }
@@ -149,6 +152,10 @@ public interface IAppDb
 
     /// <summary>True when <paramref name="exception"/> is a unique violation of the named index or constraint.</summary>
     bool IsUniqueViolation(DbUpdateException exception, string constraintName);
+
+    /// <summary>True when <paramref name="exception"/> is a violation of a foreign key: a row it names is gone, or a row
+    /// to delete is still named.</summary>
+    bool IsReferenceViolation(DbUpdateException exception);
 
     /// <summary>True when <paramref name="exception"/> is a violation of the named overlap (exclusion) constraint.</summary>
     bool IsOverlapViolation(DbUpdateException exception, string constraintName);

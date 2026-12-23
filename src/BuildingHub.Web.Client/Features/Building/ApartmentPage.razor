@@ -11,7 +11,8 @@
 @inject BrowserPage Browser
 
 @* One apartment (R-0001 FR-2, FR-3, AC-3, AC-4), from prototypes/m1/apartments.html, detail state. The history of
-   area, parking and storage is never rewritten: a new value applies from its date on. *@
+   area, parking and storage is never rewritten: a new value applies from its date on. In a building with several blocks
+   the manager may move it to another one (R-0028 FR-5; prototypes/m3/apartments.html). *@
 <PageTitle>@Title</PageTitle>
 <RequireRole Roles="[Role.Manager, Role.Auditor, Role.PastManager, Role.Administrator]">
   <p><a href="@Session.Href("apartments")">@L["AllApartments"]</a></p>
@@ -25,6 +26,20 @@
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
       }
 
+      @if (apartment.Block is { } block)
+      {
+        <dl class="card facts">
+          <dt>@L["Block"]</dt>
+          <dd>
+            <bdi>@block.Name</bdi>
+            @if (CanEdit)
+            {
+              @(" ")<button type="button" class="link-button" @onclick="() => OpenMove(details)">@L["MoveToAnotherBlock"]</button>
+            }
+          </dd>
+        </dl>
+      }
+
       @if (CanEdit)
       {
         <UnsavedChangesGuard Dirty="IsDirty" />
@@ -32,7 +47,7 @@
           <ProblemBar Problem="_editProblem" />
           <div class="row">
             <TextField Label="@L["ApartmentNumber"]" @bind-Value="_edit.Number" Required="true"
-                       Error="@(ProblemText.Required(_editTried, _edit.Number, L) ?? (_editProblem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", _edit.Number ?? string.Empty].Value : ProblemText.ForField(_editProblem, "number", L)))" />
+                       Error="@(ProblemText.Required(_editTried, _edit.Number, L) ?? (_editProblem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken ? L["ApartmentNumberTaken", ApartmentLabel.Of(apartment.Block?.Name, _edit.Number ?? string.Empty)].Value : ProblemText.ForField(_editProblem, "number", L)))" />
             <TextField Label="@L["FloorOptional"]" @bind-Value="_edit.Floor" InputMode="TextInputMode.Numeric"
                        Error="@(_edit.FloorError(L) ?? ProblemText.ForField(_editProblem, "floor", L))" />
           </div>
@@ -92,6 +107,24 @@
       }
     }
   </LoadView>
+
+  <ModalDialog Open="_moving" Title="@L["MoveApartmentN", _details?.Apartment.Label ?? string.Empty]" OnClose="() => _moving = false" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_moveProblem) && !NumberTakenThere)
+      {
+        <ProblemBar Problem="_moveProblem" />
+      }
+      <ChoiceField TValue="BlockReference" Label="@L["ToBlock"]" @bind-Value="_target" Items="@Session.Blocks.Where(b => b.Id != _details?.Apartment.Block?.Id)" Text="@(b => b.Name)" Required="true" Id="move-block"
+                   Error="@(_moveTried && _target is null ? L["Field.validation.required"].Value : ProblemText.ForField(_moveProblem, "blockId", L))" />
+      <TextField Label="@L["NumberInNewBlock"]" @bind-Value="_newNumber" Required="true" MaxLength="20" Id="move-number"
+                 Error="@(ProblemText.Required(_moveTried, _newNumber, L) ?? (NumberTakenThere ? L["ApartmentNumberTaken", ApartmentLabel.Of(_target?.Name, _newNumber ?? string.Empty)].Value : ProblemText.ForField(_moveProblem, "number", L)))" />
+      <p class="small muted">@L["MoveApartmentNote"]</p>
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _moving = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="MoveAsync" Loading="_busy" Disabled="_busy">@L["Move"]</FluentButton>
+    </Actions>
+  </ModalDialog>
 </RequireRole>
 
 @code {
@@ -109,12 +142,17 @@
     private ApiProblem? _loadProblem;
     private ApiProblem? _editProblem;
     private ApiProblem? _valuesProblem;
+    private ApiProblem? _moveProblem;
+    private BlockReference? _target;
+    private string? _newNumber;
+    private bool _moving;
+    private bool _moveTried;
 
     [Parameter] public long Id { get; set; }
 
     private bool CanEdit => Session.CanChange(Role.Manager);
 
-    private string Title => _details is { } d ? L["ApartmentTitle", d.Apartment.Number] : L["NavApartments"];
+    private string Title => _details is { } d ? L["ApartmentTitle", d.Apartment.Label] : L["NavApartments"];
 
     private bool IsDirty => _details is { } d && (
         (_edit.Number ?? string.Empty) != d.Apartment.Number
@@ -159,12 +197,39 @@
     private async Task ToggleActiveAsync()
     {
         var active = !_details!.Apartment.IsActive;
-        if (!active && !await Browser.ConfirmAsync(L["ConfirmDeactivate", _details.Apartment.Number]))
+        if (!active && !await Browser.ConfirmAsync(L["ConfirmDeactivate", _details.Apartment.Label]))
         {
             return;
         }
 
         await RunAsync(() => Api.SetApartmentActiveAsync(Id, active), p => _editProblem = p, active ? "ApartmentActivated" : "ApartmentDeactivated");
+    }
+
+    private bool NumberTakenThere => _moveProblem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.ApartmentNumberTaken;
+
+    private void OpenMove(ApartmentDetails details)
+    {
+        var others = Session.Blocks.Where(b => b.Id != details.Apartment.Block?.Id).ToList();
+        (_moving, _moveTried, _moveProblem, _newNumber) = (true, false, null, details.Apartment.Number);
+        _target = others.Count == 1 ? others[0] : null;
+    }
+
+    private async Task MoveAsync()
+    {
+        _moveTried = true;
+        if (_busy || _target is not { } target || string.IsNullOrWhiteSpace(_newNumber))
+        {
+            return;
+        }
+
+        // The floor and note may have changes that are not saved yet; moving keeps them in the form.
+        var (floor, note) = (_edit.Floor, _edit.Note);
+        await RunAsync(() => Api.MoveApartmentAsync(Id, new MoveApartmentRequest(target.Id, _newNumber.Trim())), p => _moveProblem = p, "ApartmentMoved");
+        if (_moveProblem is null)
+        {
+            _moving = false;
+            (_edit.Floor, _edit.Note) = (floor, note);
+        }
     }
 
     private async Task SetValuesAsync()

@@ -290,6 +290,6 @@ public sealed class RulesPagesTests : FormTestContext
         Assert.Contains("Earlier versions (1)", page.Markup, StringComparison.Ordinal);
         Assert.Contains("Rules no longer in force (1)", page.Markup, StringComparison.Ordinal);
         // Without English the Persian text shows, marked as Persian for screen readers.
-        Assert.Equal("fa", page.FindAll("article")[1].QuerySelector("h3")!.GetAttribute("lang"));
+        Assert.Equal("fa", page.FindAll("article")[1].QuerySelector("h3 span")!.GetAttribute("lang"));
     }
 }

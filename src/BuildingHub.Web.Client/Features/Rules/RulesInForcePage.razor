@@ -26,7 +26,7 @@
         {
           var current = rule.Current!;
           <article class="card" aria-labelledby="@($"rule-{rule.Id}")">
-            <h3 class="dialog-title" id="@($"rule-{rule.Id}")" lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</h3>
+            <h3 class="dialog-title" id="@($"rule-{rule.Id}")"><span lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</span> <BlockBadge Block="rule.Block" /></h3>
             <p class="body" lang="@LocalText.LanguageOf(current.TextEn)">@LocalText.Of(current.TextFa, current.TextEn)</p>
             @if (rule.Next is { } next)
             {
@@ -58,7 +58,7 @@
           <summary>@L["RulesNoLongerInForce", rules.NoLongerInForce.Count]</summary>
           @foreach (var rule in rules.NoLongerInForce)
           {
-            <h3 lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</h3>
+            <h3><span lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</span> <BlockBadge Block="rule.Block" /></h3>
             @if (rule.Next is { } next)
             {
               <p class="small">@L["InForceAgain", DateText.Format(next.EffectiveFrom)]</p>

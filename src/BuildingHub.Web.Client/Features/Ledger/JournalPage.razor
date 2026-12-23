@@ -12,7 +12,8 @@
 @inject SessionState Session
 
 @* The journal (R-0007 FR-3, FR-4, FR-9), from prototypes/m2/journal.html: the last posted entry first, for the
-   current fiscal year. A past manager starts with all years, because their term may lie in earlier ones. *@
+   current fiscal year. A past manager starts with all years, because their term may lie in earlier ones. A building
+   with several blocks has a block filter (R-0028 FR-9). *@
 <PageTitle>@L["NavJournal"]</PageTitle>
 <RequireRole Roles="LedgerText.Readers">
   <div class="toolbar">
@@ -29,6 +30,10 @@
       <div><ChoiceField TValue="string" Label="@L["Kind"]" Value="_kind" ValueChanged="@(k => FilterAsync(() => _kind = k ?? All))" Items="Kinds" Text="@(k => k == All ? L["All"].Value : L["EntryKind." + k].Value)" Id="journal-kind" /></div>
       <div><ChoiceField TValue="string" Label="@L["Fund"]" Value="_fund" ValueChanged="@(f => FilterAsync(() => _fund = f ?? All))" Items="Funds" Text="@(f => f == All ? L["All"].Value : L["Fund." + f].Value)" Id="journal-fund" /></div>
       <div><ChoiceField TValue="string" Label="@L["Account"]" Value="_account" ValueChanged="@(a => FilterAsync(() => _account = a ?? All))" Items="@_accounts.Keys.Prepend(All)" Text="@(a => a == All ? L["All"].Value : _accounts[a])" Id="journal-account" /></div>
+      @if (Session.Blocks.Count > 0)
+      {
+        <div><ChoiceField TValue="long" Label="@L["Block"]" Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Items="@Session.Blocks.Select(b => b.Id).Prepend(WholeBuilding).Prepend(AllBlocks)" Text="BlockName" Id="journal-block" /></div>
+      }
       <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["JournalSearchHint"]" Id="journal-search" /></div>
       <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
     </form>
@@ -87,6 +92,8 @@
 @code {
     private const int PageSize = 50;
     private const long AllYears = 0;
+    private const long AllBlocks = 0;
+    private const long WholeBuilding = -1;
     private const string All = "all";
 
     private static readonly string[] Kinds = [All, .. Enum.GetNames<JournalEntryKind>()];
@@ -99,6 +106,7 @@
     private string _kind = All;
     private string _fund = All;
     private string _account = All;
+    private long _block;
     private string? _search;
     private string? _searched;
     private int _page = 1;
@@ -109,7 +117,7 @@
 
     [Parameter] public string Building { get; set; } = string.Empty;
 
-    private bool HasFilter => _kind != All || _fund != All || _account != All || !string.IsNullOrWhiteSpace(_searched);
+    private bool HasFilter => _kind != All || _fund != All || _account != All || _block != AllBlocks || !string.IsNullOrWhiteSpace(_searched);
 
     protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
 
@@ -140,7 +148,9 @@
             _account == All ? null : _account,
             _searched,
             _page,
-            PageSize);
+            PageSize,
+            _block > 0 ? _block : null,
+            _block == WholeBuilding ? true : null);
         if (request != _request)
         {
             // The filters changed meanwhile; the later answer counts.
@@ -159,9 +169,16 @@
         return LoadAsync();
     }
 
+    private string? BlockName(long id) => id switch
+    {
+        AllBlocks => L["All"].Value,
+        WholeBuilding => L["WholeBuilding"].Value,
+        _ => Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name,
+    };
+
     private Task SearchAsync() => FilterAsync(() => _searched = _search?.Trim());
 
-    private Task ClearAsync() => FilterAsync(() => (_kind, _fund, _account, _search, _searched) = (All, All, All, null, null));
+    private Task ClearAsync() => FilterAsync(() => (_kind, _fund, _account, _block, _search, _searched) = (All, All, All, AllBlocks, null, null));
 
     private Task PageChangedAsync(int page)
     {

@@ -8,7 +8,7 @@
 @inject SupportCounts Counts
 
 <nav class="side" aria-label="@L["MainMenu"]">
-  @foreach (var group in Menu.For(Session.Roles, Session.Route))
+  @foreach (var group in Menu.For(Session.Roles, Session.Route, Session.Blocks.Count > 0))
   {
     <div class="group" aria-hidden="true">@L[group.TitleKey]</div>
     @foreach (var link in group.Links)
@@ -31,7 +31,8 @@
     protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
-        Counts.Changed += OnCountsChanged;
+        Counts.Changed += Refresh;
+        Session.BlocksChanged += Refresh;
         await Counts.RefreshAsync();
     }
 
@@ -57,11 +58,12 @@
             await Counts.RefreshAsync();
         });
 
-    private void OnCountsChanged() => InvokeAsync(StateHasChanged);
+    private void Refresh() => InvokeAsync(StateHasChanged);
 
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
-        Counts.Changed -= OnCountsChanged;
+        Counts.Changed -= Refresh;
+        Session.BlocksChanged -= Refresh;
     }
 }

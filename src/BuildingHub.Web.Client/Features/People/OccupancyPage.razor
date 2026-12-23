@@ -24,7 +24,7 @@
       <div class="toolbar">
         <div>
           <ChoiceField TValue="long" Label="@L["Apartment"]" Value="_apartmentId" ValueChanged="ApartmentChangedAsync"
-                       Items="_apartments.Select(a => a.Id)" Text="@(id => _apartments.First(a => a.Id == id).Number)" />
+                       Items="_apartments.Select(a => a.Id)" Text="@(id => _apartments.First(a => a.Id == id).Label)" />
         </div>
         <div class="grow"></div>
         @if (CanEdit && _apartment is not null)
@@ -38,7 +38,7 @@
 
       @if (_apartment is { } apartment)
       {
-        <h1>@L["ApartmentTitle", apartment.Number]</h1>
+        <h1>@L["ApartmentTitle", apartment.Label]</h1>
         @if (_message is not null)
         {
           <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_message</FluentMessageBar></div>
@@ -139,13 +139,13 @@
 
         @if (_tenureDraft is not null)
         {
-          <TenureDialog Draft="_tenureDraft" ApartmentId="apartment.Id" ApartmentNumber="@apartment.Number" Persons="_persons"
+          <TenureDialog Draft="_tenureDraft" ApartmentId="apartment.Id" ApartmentNumber="@apartment.Label" Persons="_persons"
                         OnClose="() => _tenureDraft = null" OnSaved="() => SavedAsync(TenureSavedKey())" />
         }
         @if (_period is { } period)
         {
           <PeriodDialog Headcount="period.Headcount" ExistingHeadcount="period.ExistingHeadcount" ExistingVacancy="period.ExistingVacancy"
-                        ApartmentId="apartment.Id" ApartmentNumber="@apartment.Number" DefaultFrom="Today"
+                        ApartmentId="apartment.Id" ApartmentNumber="@apartment.Label" DefaultFrom="Today"
                         OnClose="() => _period = null" OnSaved="PeriodSavedAsync" />
         }
         <ModalDialog Open="@(_ending is not null)" Title="@EndTitle" OnClose="() => _ending = null" Busy="_busy">

@@ -30,6 +30,21 @@ public sealed class MenuTests
     public void The_auditor_reads_but_has_no_settings() =>
         Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
 
+    [Theory]
+    [Trait("AC", "R-0028.AC-1")]
+    [InlineData(Role.Manager, true)]
+    [InlineData(Role.Auditor, true)]
+    [InlineData(Role.Administrator, true)]
+    [InlineData(Role.PastManager, false)]
+    [InlineData(Role.Owner, false)]
+    public void Blocks_are_in_the_menu_only_in_a_divided_building(Role role, bool shown)
+    {
+        string[] With(bool hasBlocks) => [.. Menu.For([role], Route, hasBlocks).SelectMany(g => g.Links).Select(l => l.Href)];
+
+        Assert.DoesNotContain("sample-tower/blocks", With(false));
+        Assert.Equal(shown, With(true).Contains("sample-tower/blocks"));
+    }
+
     [Fact]
     public void A_past_manager_reads_the_ledger_and_the_rules_in_force_but_no_decisions()
     {

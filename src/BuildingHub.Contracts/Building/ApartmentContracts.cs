@@ -12,7 +12,7 @@ public enum ApartmentMeasure
 }
 
 /// <summary>An apartment with the attribute values valid on the requested date; a value is null when the apartment had
-/// none yet.</summary>
+/// none yet. <c>Block</c> is null while the building has one block.</summary>
 public sealed record ApartmentSummary(
     long Id,
     string Number,
@@ -21,13 +21,19 @@ public sealed record ApartmentSummary(
     bool IsActive,
     decimal? Area,
     int? ParkingSpaces,
-    int? StorageUnits);
+    int? StorageUnits,
+    BlockReference? Block = null)
+{
+    /// <summary>The number as pages show it: "A-1" in a building with several blocks, otherwise the number.</summary>
+    public string Label => ApartmentLabel.Of(Block?.Name, Number);
+}
 
 public sealed record ApartmentAttributeHistoryItem(ApartmentMeasure Measure, decimal Value, DateOnly EffectiveFrom, DateOnly? EffectiveTo);
 
 public sealed record ApartmentDetails(ApartmentSummary Apartment, IReadOnlyList<ApartmentAttributeHistoryItem> History);
 
-/// <summary>Creates an apartment whose attributes apply from <c>EffectiveFrom</c> (R-0001 FR-2).</summary>
+/// <summary>Creates an apartment whose attributes apply from <c>EffectiveFrom</c> (R-0001 FR-2). <c>BlockId</c> is needed when the
+/// building has several blocks; without it the apartment goes into the only one (R-0028 FR-1).</summary>
 public sealed record CreateApartmentRequest(
     string Number,
     int? Floor,
@@ -35,7 +41,11 @@ public sealed record CreateApartmentRequest(
     decimal Area,
     int ParkingSpaces,
     int StorageUnits,
-    DateOnly EffectiveFrom);
+    DateOnly EffectiveFrom,
+    long? BlockId = null);
+
+/// <summary>Moves an apartment to a block, under a number that is free there (R-0028 FR-5).</summary>
+public sealed record MoveApartmentRequest(long BlockId, string Number);
 
 /// <summary>Changes the plain fields of an apartment.</summary>
 public sealed record UpdateApartmentRequest(string Number, int? Floor, string? Note);

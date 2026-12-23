@@ -13,7 +13,8 @@
 
 @* The manager's adjusting entry (R-0007 FR-3, FR-8, FR-9, AC-1, AC-4), from prototypes/m2/manual-entry.html: the
    balance of each fund while writing, and a review before posting, because a posted entry never changes. One key for
-   the page, so an attempt whose answer was lost is not posted twice. *@
+   the page, so an attempt whose answer was lost is not posted twice. In a building with several blocks each line may
+   name one (R-0028 FR-7). *@
 <PageTitle>@L["NewAdjustingEntry"]</PageTitle>
 <RequireRole Roles="[Role.Manager]">
   <p><a href="@Session.Href("journal")">@L["BackToJournal"]</a></p>
@@ -47,7 +48,7 @@
                                              Error="@(ProblemText.Required(_tried, _draft.Reason, L) ?? ProblemText.ForField(_problem, "reason", L))" /></div>
         </div>
         <h2 id="entry-lines">@L["EntryLines"]</h2>
-        <ul class="entry-lines" aria-labelledby="entry-lines">
+        <ul class="@(Session.Blocks.Count > 0 ? "entry-lines with-block" : "entry-lines")" aria-labelledby="entry-lines">
           @for (var i = 0; i < _draft.Lines.Count; i++)
           {
             var (index, line) = (i, _draft.Lines[i]);
@@ -56,6 +57,10 @@
                                              Id="@($"line-{index}-account")" Error="@AccountError(index, line)" /></div>
               <div class="wide"><ChoiceField TValue="FundCode" Label="@L["Fund"]" Value="line.Fund" ValueChanged="@(f => Change(() => line.Fund = f))" Items="Enum.GetValues<FundCode>()" Text="@(f => L["Fund." + f].Value)" Required="true"
                                              Id="@($"line-{index}-fund")" Error="@ProblemText.ForField(_problem, $"lines[{index}].fund", L)" /></div>
+              @if (Session.Blocks.Count > 0)
+              {
+                <div class="wide"><BlockField Value="line.BlockId" ValueChanged="@(b => Change(() => line.BlockId = b))" Id="@($"line-{index}-block")" Error="@ProblemText.ForField(_problem, $"lines[{index}].blockId", L)" /></div>
+              }
               <div><MoneyInput Label="@L["DebitRials"]" Value="line.Debit" ValueChanged="@(v => Change(() => line.Debit = v))" InputId="@($"line-{index}-debit")" Error="@AmountError(index, line)" /></div>
               <div><MoneyInput Label="@L["CreditRials"]" Value="line.Credit" ValueChanged="@(v => Change(() => line.Credit = v))" InputId="@($"line-{index}-credit")" /></div>
               <button type="button" class="link-button danger" aria-label="@L["RemoveLineN", index + 1]" disabled="@(_draft.Lines.Count <= 2)" @onclick="() => Change(() => _draft.Lines.Remove(line))">@L["Remove"]</button>
@@ -103,7 +108,7 @@
           @foreach (var line in fund.OrderBy(l => l.Debit > 0 ? 0 : 1))
           {
             <dt>@(line.Debit > 0 ? L["Debit"] : L["Credit"])</dt>
-            <dd>@LedgerText.Account(line.Account!.Code, line.Account.NameFa, line.Account.NameEn)@(L["ListSeparator"])@L["AmountInRials", MoneyText.Format((line.Debit > 0 ? line.Debit : line.Credit) ?? 0)]</dd>
+            <dd>@LedgerText.Account(line.Account!.Code, line.Account.NameFa, line.Account.NameEn)@(L["ListSeparator"])@L["AmountInRials", MoneyText.Format((line.Debit > 0 ? line.Debit : line.Credit) ?? 0)] <BlockBadge Block="@Session.Blocks.FirstOrDefault(b => b.Id == line.BlockId)" /></dd>
           }
         </dl>
       }
@@ -174,7 +179,7 @@
         (_problem, _unbalanced) = (null, false);
     }
 
-    private void AddLine() => _draft.Lines.Add(new AdjustingLineDraft { Fund = _draft.Lines[^1].Fund });
+    private void AddLine() => _draft.Lines.Add(new AdjustingLineDraft { Fund = _draft.Lines[^1].Fund, BlockId = _draft.Lines[^1].BlockId });
 
     private string? AccountError(int index, AdjustingLineDraft line) =>
         _tried && line.Account is null ? L["Field.validation.required"] : ProblemText.ForField(_problem, $"lines[{index}].accountCode", L);

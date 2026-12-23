@@ -1,4 +1,5 @@
 using BuildingHub.Application.Audit;
+using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Rules;
@@ -35,6 +36,7 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
         var decisions = await db.Decisions.AsNoTracking()
             .Select(d => new { d.Id, d.Source, d.DecisionDate })
             .ToDictionaryAsync(d => d.Id, d => new DecisionReference((Contracts.Rules.DecisionSource)(int)d.Source, d.DecisionDate), cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
         var rules = (await LoadAsync(null, cancellationToken)).ConvertAll(rule =>
         {
             var versions = rule.Versions.OrderBy(v => v.EffectiveFrom).ToList();
@@ -45,7 +47,8 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 (Contracts.Rules.RuleCategory)(int)rule.Category,
                 Member(versions.Find(v => v.IsInForceOn(today))),
                 Member(versions.Find(v => v.EffectiveFrom > today)),
-                [.. versions.Where(v => v.EffectiveTo < today).Reverse().Select(v => Member(v)!)]);
+                [.. versions.Where(v => v.EffectiveTo < today).Reverse().Select(v => Member(v)!)],
+                blocks.Find(rule.BlockId));
         });
         return new RulesInForceResponse(today, [.. rules.Where(r => r.Current is not null)], [.. rules.Where(r => r.Current is null && r.Earlier.Count > 0)]);
 
@@ -65,8 +68,13 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
         var saved = await SaveAsync(
             async token =>
             {
-                var created = Rule.Create(input.NameFa, input.NameEn, (RuleCategory)(int)input.Category, Input(input.Version));
+                var created = Rule.Create(input.NameFa, input.NameEn, (RuleCategory)(int)input.Category, Input(input.Version), input.BlockId);
                 IReadOnlyList<DomainError> errors = [.. created.Errors, .. await CheckDecisionAsync(input.Version.DecisionId, "version.decisionId", token)];
+                if (input.BlockId is { } blockId && !await db.Blocks.AnyAsync(b => b.Id == blockId, token))
+                {
+                    errors = [.. errors, new DomainError(PeopleErrors.UnknownReference, "blockId")];
+                }
+
                 if (errors.Count > 0)
                 {
                     return Result.Failure<long>(errors);
@@ -75,7 +83,7 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 var rule = created.Value;
                 db.Rules.Add(rule);
                 await db.SaveAsync(token);
-                audit.Record("rules.rule_added", nameof(Rule), rule.Id, new { rule.NameFa, rule.NameEn, Category = rule.Category.ToString(), Version = Audited(rule.Versions.Single()) });
+                audit.Record("rules.rule_added", nameof(Rule), rule.Id, new { rule.NameFa, rule.NameEn, Category = rule.Category.ToString(), rule.BlockId, Version = Audited(rule.Versions.Single()) });
                 await db.SaveAsync(token);
                 return rule.Id;
             },
@@ -248,6 +256,7 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
         var decisions = await db.Decisions.AsNoTracking()
             .Select(d => new { d.Id, d.DecisionDate, d.Source, d.Title })
             .ToDictionaryAsync(d => d.Id, d => new RuleDecision(d.Id, d.DecisionDate, (Contracts.Rules.DecisionSource)(int)d.Source, d.Title), cancellationToken);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
         return rules.ConvertAll(r => new RuleItem(
             r.Id,
             r.NameFa,
@@ -265,7 +274,8 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 Settings(v.Settings),
                 decisions[v.DecisionId],
                 v.EndDecisionId is { } end ? decisions[end] : null,
-                v.InUseThrough))]));
+                v.InUseThrough))],
+            blocks.Find(r.BlockId)));
     }
 
     private async Task<DateOnly> TodayAsync(CancellationToken token) =>

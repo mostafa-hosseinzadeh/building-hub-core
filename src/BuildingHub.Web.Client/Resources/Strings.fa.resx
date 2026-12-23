@@ -506,6 +506,9 @@
   <data name="Error.messaging.bot_not_configured" xml:space="preserve"><value>ربات سامانه هنوز راه‌اندازی نشده است.</value></data>
   <data name="NewBuildingTitle" xml:space="preserve"><value>ساختن ساختمان</value></data>
   <data name="NewBuildingText" xml:space="preserve"><value>شما مدیر ساختمانی می‌شوید که می‌سازید. نشانی آن در سایت را بعداً هم می‌توانید تعیین کنید.</value></data>
+  <data name="PlanFirstTitle" xml:space="preserve"><value>پیش از وارد کردن داده‌ها دربارهٔ این‌ها تصمیم بگیرید</value></data>
+  <data name="PlanFirstBlocks" xml:space="preserve"><value>اگر ساختمان چند بلوک دارد و بعضی هزینه‌ها فقط مال یکی از آن‌هاست، بلافاصله پس از ساختن، آن را در «تنظیمات ساختمان» تقسیم کنید. هزینه‌هایی که پیش از تقسیم ثبت کنید مال کل ساختمان می‌مانند و واحدی که برایش شارژ یک بلوک صادر شده باشد دیگر جابه‌جا نمی‌شود. اگر ساختمان یک بلوک دارد، کاری لازم نیست.</value></data>
+  <data name="PlanFirstFiscalYear" xml:space="preserve"><value>از 1 فروردین آغاز می‌شود. روز آغاز دیگری را می‌توانید در «سال‌های مالی» برگزینید، ولی فقط برای سال‌های بعد.</value></data>
   <data name="NewBuildingCreate" xml:space="preserve"><value>ساختن</value></data>
   <data name="NewBuildingAllowance" xml:space="preserve"><value>شما {0} ساختمان از {1} ساختمانی که می‌توانید بسازید را ساخته‌اید.</value></data>
   <data name="NewBuildingLimitReached" xml:space="preserve"><value>شما به اندازهٔ مجاز ساختمان ساخته‌اید. اگر بیشتر نیاز دارید، از مدیر سامانه بخواهید.</value></data>
@@ -1298,4 +1301,46 @@
   <data name="FileLimitKilobytes" xml:space="preserve"><value>بزرگ‌ترین پرونده (کیلوبایت)</value></data>
   <data name="FileLimitHint" xml:space="preserve"><value>{0} تا {1} کیلوبایت؛ هر مگابایت 1024 کیلوبایت است. برای پیش‌فرض، {2} کیلوبایت، خالی بگذارید.</value></data>
   <data name="FileLimitChanged" xml:space="preserve"><value>اندازهٔ مجاز پرونده تغییر کرد.</value></data>
+  <data name="NavBlocks" xml:space="preserve"><value>بلوک‌ها</value></data>
+  <data name="Block" xml:space="preserve"><value>بلوک</value></data>
+  <data name="BlockN" xml:space="preserve"><value>بلوک {0}</value></data>
+  <data name="WholeBuilding" xml:space="preserve"><value>کل ساختمان</value></data>
+  <data name="BuildingDivided" xml:space="preserve"><value>ساختمان اکنون دو بلوک دارد. رکوردهای پیش از امروز رکورد کل ساختمان می‌مانند.</value></data>
+  <data name="BuildingHasBlocks" xml:space="preserve"><value>ساختمان {0} بلوک دارد.</value></data>
+  <data name="ManageBlocks" xml:space="preserve"><value>مدیریت بلوک‌ها</value></data>
+  <data name="DivideIntro" xml:space="preserve"><value>اگر ساختمان چند بلوک دارد و بعضی هزینه‌ها فقط مال یکی از آن‌هاست، آن را تقسیم کنید. حساب بانکی و صندوق‌ها مشترک می‌مانند.</value></data>
+  <data name="DivideIntoBlocks" xml:space="preserve"><value>تقسیم به بلوک‌ها</value></data>
+  <data name="Divide" xml:space="preserve"><value>تقسیم</value></data>
+  <data name="FirstBlockName" xml:space="preserve"><value>نام بلوک نخست</value></data>
+  <data name="SecondBlockName" xml:space="preserve"><value>نام بلوک دوم</value></data>
+  <data name="WhichInSecondBlock" xml:space="preserve"><value>کدام واحدها در بلوک دوم‌اند؟</value></data>
+  <data name="DivideNote" xml:space="preserve"><value>بقیه در بلوک نخست می‌مانند. شمارهٔ واحدها عوض نمی‌شود و هر واحد را بعداً هم می‌توانید جابه‌جا کنید. نام بلوک کنار شماره می‌آید، مانند «الف-1».</value></data>
+  <data name="NewBlock" xml:space="preserve"><value>بلوک تازه</value></data>
+  <data name="BlockName" xml:space="preserve"><value>نام</value></data>
+  <data name="BlockNameHint" xml:space="preserve"><value>کوتاه باشد؛ پیش از شمارهٔ واحد می‌آید.</value></data>
+  <data name="BlockRenameHint" xml:space="preserve"><value>نام تازه در همهٔ رکوردهای پیشین هم دیده می‌شود.</value></data>
+  <data name="TotalAreaM2" xml:space="preserve"><value>جمع متراژ (متر مربع)</value></data>
+  <data name="Rename" xml:space="preserve"><value>تغییر نام</value></data>
+  <data name="RenameBlockN" xml:space="preserve"><value>تغییر نام بلوک {0}</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>بالاتر بردن بلوک {0}</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>پایین‌تر بردن بلوک {0}</value></data>
+  <data name="RemoveBlockN" xml:space="preserve"><value>حذف بلوک {0}</value></data>
+  <data name="RemoveBlockTitle" xml:space="preserve"><value>حذف بلوک {0}؟</value></data>
+  <data name="RemoveBlock" xml:space="preserve"><value>حذف بلوک</value></data>
+  <data name="RemoveBlockText" xml:space="preserve"><value>اگر فقط یک بلوک بماند، نام بلوک دیگر هیچ‌جا نشان داده نمی‌شود.</value></data>
+  <data name="BlockHasApartments" xml:space="preserve"><value>{0} واحد دارد. فقط بلوکی حذف می‌شود که نه واحد دارد نه قاعده و نه سند.</value></data>
+  <data name="BlockAdded" xml:space="preserve"><value>بلوک {0} افزوده شد. واحدهایش را در صفحهٔ واحدها بیفزایید یا جابه‌جا کنید.</value></data>
+  <data name="BlockRemoved" xml:space="preserve"><value>بلوک {0} حذف شد.</value></data>
+  <data name="MoveToAnotherBlock" xml:space="preserve"><value>جابه‌جایی به بلوک دیگر</value></data>
+  <data name="MoveApartmentN" xml:space="preserve"><value>جابه‌جایی واحد {0}</value></data>
+  <data name="ToBlock" xml:space="preserve"><value>به بلوک</value></data>
+  <data name="NumberInNewBlock" xml:space="preserve"><value>شماره در بلوک تازه</value></data>
+  <data name="MoveApartmentNote" xml:space="preserve"><value>بدهی‌ها و تاریخچهٔ واحد با آن می‌آیند.</value></data>
+  <data name="Move" xml:space="preserve"><value>جابه‌جایی</value></data>
+  <data name="ApartmentMoved" xml:space="preserve"><value>واحد جابه‌جا شد.</value></data>
+  <data name="RuleBlockHint" xml:space="preserve"><value>بعداً عوض نمی‌شود. قاعدهٔ یک بلوک فقط برای شارژهای همان بلوک است.</value></data>
+  <data name="Field.building.block_name_taken" xml:space="preserve"><value>بلوک دیگری این نام را دارد.</value></data>
+  <data name="Error.building.already_divided" xml:space="preserve"><value>ساختمان از پیش چند بلوک دارد. صفحه را دوباره بارگیری کنید.</value></data>
+  <data name="Error.building.not_divided" xml:space="preserve"><value>ساختمان اکنون یک بلوک دارد. صفحه را دوباره بارگیری کنید.</value></data>
+  <data name="Error.building.block_in_use" xml:space="preserve"><value>این بلوک حذف نشد: واحد، قاعده یا سند دارد.</value></data>
 </root>

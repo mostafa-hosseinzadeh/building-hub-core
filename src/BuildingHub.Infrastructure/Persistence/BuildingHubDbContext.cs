@@ -49,6 +49,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Building> Buildings => Set<Building>();
 
+    public DbSet<Block> Blocks => Set<Block>();
+
     public DbSet<Apartment> Apartments => Set<Apartment>();
 
     public DbSet<BuildingParty> Parties => Set<BuildingParty>();
@@ -225,6 +227,14 @@ public sealed class BuildingHubDbContext(
             SqlException sql => sql.Errors.Cast<SqlError>().Any(e =>
                 (e.Number is 2601 or 2627 && e.Message.Contains($"'{constraintName}'", StringComparison.Ordinal))
                 || IsSafetyNetError(e, constraintName)),
+            _ => false,
+        };
+
+    public bool IsReferenceViolation(DbUpdateException exception) =>
+        exception?.InnerException switch
+        {
+            PostgresException postgres => postgres.SqlState is PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation,
+            SqlException sql => sql.Errors.Cast<SqlError>().Any(e => e.Number == 547 && e.Message.Contains("FK_", StringComparison.Ordinal)),
             _ => false,
         };
 

@@ -50,7 +50,7 @@
             var next = rule.Versions.LastOrDefault(v => v.State == RuleVersionState.Upcoming);
             var shown = current ?? next ?? rule.Versions[0];
             <tr class="@(current is null && next is null ? "muted" : null)">
-              <td data-label="@L["Rule"]"><a href="@Session.Href($"rules/{rule.Id}")"><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</bdi></a></td>
+              <td data-label="@L["Rule"]"><a href="@Session.Href($"rules/{rule.Id}")"><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@LocalText.Of(rule.NameFa, rule.NameEn)</bdi></a> <BlockBadge Block="rule.Block" /></td>
               <td data-label="@L["RuleCategoryLabel"]">@L["RuleCategory." + rule.Category]</td>
               <td data-label="@L["RuleSummary"]">
                 @if (shown.Settings is { } settings)
@@ -105,6 +105,7 @@
         <TextField Label="@L["EnglishNameOptional"]" @bind-Value="_nameEn" MaxLength="100" Ltr="true" Id="rule-name-en" Error="@ProblemText.ForField(_problem, "nameEn", L)" />
       </div>
       <RadioField TValue="RuleCategory" Label="@L["RuleCategoryLabel"]" @bind-Value="_category" Items="Enum.GetValues<RuleCategory>()" Text="@(c => L["RuleCategory." + c].Value)" Error="@ProblemText.ForField(_problem, "category", L)" />
+      <BlockField @bind-Value="_blockId" Id="rule-block" Hint="@L["RuleBlockHint"]" Error="@ProblemText.ForField(_problem, "blockId", L)" />
       <RuleVersionFields Draft="_draft" Decisions="_decisions" Financial="Financial" Tried="_tried" Problem="_problem" Prefix="version." />
     </ChildContent>
     <Actions>
@@ -119,6 +120,7 @@
     private IReadOnlyList<DecisionItem> _decisions = [];
     private RuleVersionDraft _draft = new();
     private RuleCategory _category;
+    private long? _blockId;
     private string? _nameFa;
     private string? _nameEn;
     private bool _open;
@@ -149,7 +151,7 @@
 
     private void Open()
     {
-        (_open, _tried, _problem, _nameFa, _nameEn, _category) = (true, false, null, null, null, RuleCategory.Financial);
+        (_open, _tried, _problem, _nameFa, _nameEn, _category, _blockId) = (true, false, null, null, null, RuleCategory.Financial, null);
         // The latest decision is the one just recorded.
         _draft = new RuleVersionDraft { Decision = _decisions.Count > 0 ? _decisions[0] : null };
     }
@@ -163,7 +165,7 @@
         }
 
         (_busy, _problem) = (true, null);
-        var result = await Api.AddRuleAsync(new AddRuleRequest(_nameFa.Trim(), string.IsNullOrWhiteSpace(_nameEn) ? null : _nameEn.Trim(), _category, _draft.ToRequest(Financial)));
+        var result = await Api.AddRuleAsync(new AddRuleRequest(_nameFa.Trim(), string.IsNullOrWhiteSpace(_nameEn) ? null : _nameEn.Trim(), _category, _draft.ToRequest(Financial), _blockId));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is { } rule)

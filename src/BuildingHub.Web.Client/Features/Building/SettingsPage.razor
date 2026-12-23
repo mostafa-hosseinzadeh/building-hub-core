@@ -11,7 +11,8 @@
 @inject NavigationManager Navigation
 
 @* Building settings (R-0001 FR-1; R-0018 FR-3; ADR 0019), from prototypes/m1/settings.html. The start date is fixed
-   once the building is live; the fiscal-year start changes with the ledger (R-0007). *@
+   once the building is live; the fiscal-year start changes with the ledger (R-0007). Dividing the building into
+   blocks starts here (R-0028 FR-2). *@
 <PageTitle>@L["NavSettings"]</PageTitle>
 <RequireRole Roles="[Role.Manager]">
   <h1>@L["NavSettings"]</h1>
@@ -43,6 +44,7 @@
         <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
       </div>
     </div>
+    <BlocksCard />
   </LoadView>
 </RequireRole>
 

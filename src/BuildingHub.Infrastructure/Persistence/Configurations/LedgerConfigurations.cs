@@ -1,4 +1,5 @@
 using BuildingHub.Domain.Access;
+using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Tenancy;
@@ -133,6 +134,8 @@ internal sealed class JournalLineConfiguration : IEntityTypeConfiguration<Journa
             .HasForeignKey(l => new { l.TenantId, l.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<ManagementTerm>().WithMany()
             .HasForeignKey(l => new { l.TenantId, l.ManagementTermId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Block>().WithMany()
+            .HasForeignKey(l => new { l.TenantId, l.BlockId }).HasPrincipalKey(b => new { b.TenantId, b.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.ToTable(t => t.HasCheckConstraint(
             "CK_JournalLine_DebitXorCredit", "(\"Debit\" > 0 AND \"Credit\" = 0) OR (\"Credit\" > 0 AND \"Debit\" = 0)"));
         BalanceIndex(entity);

@@ -35,10 +35,12 @@ public sealed partial class ApiClient
         PostAsync<FiscalYearsResponse>(InBuilding("ledger/fiscal-years/start/cancel"));
 
     public Task<ApiResult<PagedList<JournalEntryItem>>> ListEntriesAsync(
-        long? fiscalYearId, JournalEntryKind? kind, FundCode? fund, string? account, string? search, int page, int pageSize, CancellationToken cancellationToken = default) =>
+        long? fiscalYearId, JournalEntryKind? kind, FundCode? fund, string? account, string? search, int page, int pageSize,
+        long? blockId = null, bool? wholeBuilding = null, CancellationToken cancellationToken = default) =>
         GetAsync<PagedList<JournalEntryItem>>(
             InBuilding("ledger/entries") + Query(
-                ("fiscalYearId", fiscalYearId), ("kind", kind?.ToString()), ("fund", fund?.ToString()), ("account", account), ("search", search), ("page", page), ("pageSize", pageSize)),
+                ("fiscalYearId", fiscalYearId), ("kind", kind?.ToString()), ("fund", fund?.ToString()), ("account", account), ("search", search),
+                ("blockId", blockId), ("wholeBuilding", wholeBuilding), ("page", page), ("pageSize", pageSize)),
             cancellationToken);
 
     public Task<ApiResult<JournalEntryDetails>> GetEntryAsync(long id, CancellationToken cancellationToken = default) =>

@@ -20,7 +20,7 @@
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_rule is { } rule)
     {
-      <h1><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@Title</bdi> <span class="badge">@L["RuleCategory." + rule.Category]</span></h1>
+      <h1><bdi lang="@LocalText.LanguageOf(rule.NameEn)">@Title</bdi> <span class="badge">@L["RuleCategory." + rule.Category]</span> <BlockBadge Block="rule.Block" /></h1>
       @if ((_done ?? (Added ? L["RuleAdded"].Value : null)) is { } done)
       {
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@done</FluentMessageBar></div>

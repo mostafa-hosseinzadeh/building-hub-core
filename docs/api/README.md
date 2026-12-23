@@ -109,6 +109,22 @@ A manager's tickets to the administrator and every user's feedback (R-0024; step
 
 Each step tells the other side (FR-7): the active administrators or the building's active managers get a short notice in their chat with the platform bot and, where email is configured and the account has an address, an email. Notices carry the ticket number and category only, never what a user wrote. Two changes of one ticket at the same moment answer 409 `concurrency.conflict` to the second.
 
+## Building blocks
+
+The blocks of a building (R-0028, ADR 0023; step 3.1), under `/api/buildinghub/v1/buildings/{route}`. While a building has one block, no answer names it: `blocks` is empty, and `block` of an apartment, a rule or a journal line is null. Null in a divided building means the whole building. Every change answers the blocks that are left to show and is audited; except for the division, changes are refused with 409 `building.not_divided` while there is one block. A name another block has is the field error `building.block_name_taken`.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET .` (the building) | every member, administrator | The settings; `blocks` are its blocks in order |
+| `GET blocks` | manager, auditor, administrator | The blocks in order, with their apartments and today's total area |
+| `POST blocks/divide` | manager | Names the first block (`firstName`) and adds the second (`secondName`) with the apartments in `secondBlockApartmentIds`; 409 `building.already_divided` |
+| `POST blocks`, `POST blocks/{id}/rename` | manager | Adds or renames a block (`name`, at most 20 characters) |
+| `POST blocks/order` | manager | `blockIds`: every block once, in the wanted order |
+| `POST blocks/{id}/delete` | manager | Removes a block without an apartment, rule or journal line, otherwise 409 `building.block_in_use` |
+| `GET apartments?blockId=` | members, by their scope; administrator | Apartments of one block; the sort `number` goes block by block |
+| `POST apartments` | manager | `blockId` is needed in a divided building; 409 `building.apartment_number_taken` within the block (AC-2) |
+| `POST apartments/{id}/move` | manager | Moves it to `blockId` under `number`, free there; its debts and history go with it (FR-5) |
+
 ## Files
 
 Receipts, photos and documents (R-0017; step 2.3). A file is uploaded first; the request that saves its record names its id, and the record takes it in the same transaction. A file has one record. An id that is not an unused upload of the caller answers the field error `validation.unknown_reference`; more files than the record takes, `files.too_many`; a PDF where only an image fits, `files.type_not_allowed`; a file over the limit, `files.too_large`. The limit is on the stored size, which for an image differs from the upload's: 512 KB, or the building's own limit (`POST platform/buildings/{id}/file-limit`). It is checked when the record takes the file, because an upload has no building yet; the building's session and a ticket's details give it in bytes as `maxFileSize`. Uploads no record took are deleted after 24 hours.
@@ -152,7 +168,7 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 | `POST fiscal-years/{id}/close` | manager, TOTP, key | Closes the oldest open year after it ended (FR-7): one entry per fund moves income and expenses to the fund's balance. 409 `ledger.year_not_ended`, `ledger.year_order`, `ledger.period_closed` |
 | `POST fiscal-years/{id}/reopen` | manager, TOTP, key | Reopens the last closed year with a reason and reverses its closing entries. 409 `ledger.year_not_closed`, `ledger.year_order` |
 | `POST fiscal-years/start`, `.../start/cancel` | manager | Changes the day later years start on (FR-5), or takes the change back before its gap-filler period starts. 409 `ledger.start_unchanged`, `ledger.no_planned_change` |
-| `GET entries?fiscalYearId=&kind=&fund=&account=&search=` | readers | The journal, last posted first; sorts by `number` or `date`. Fund and account are matched on the same line; `search` is an entry number or a part of the description |
+| `GET entries?fiscalYearId=&kind=&fund=&account=&search=&blockId=&wholeBuilding=` | readers | The journal, last posted first; sorts by `number` or `date`. Fund, account and block are matched on the same line, `wholeBuilding=true` keeps lines of no block; `search` is an entry number or a part of the description |
 | `GET entries/{id}` | readers | An entry with its lines and the entries it is linked to |
 | `POST entries` | manager, key | An adjusting entry with a reason (FR-9). Receivables, advances, the payable to the manager and fund balances are refused by line (`ledger.account_not_allowed`), because their own forms keep them equal to the records behind them |
 | `POST entries/{id}/reverse` | manager, key | Reverses an adjusting entry once, with a reason and a date on or after the entry's (FR-3, AC-2). 409 `ledger.already_reversed`, `ledger.entry_not_reversible` for the other kinds, whose own forms take them back |
@@ -171,7 +187,7 @@ A building's decisions and rules (R-0006), under `/api/buildinghub/v1/buildings/
 | `POST decisions/{id}/update` | manager | Corrects it; 409 `rules.decision_in_use` once an issued charge follows one of its rule versions |
 | `POST decisions/{id}/files` | manager | Adds `fileIds`, also to a decision in use; up to 20 files for a decision, none is ever removed |
 | `GET rules`, `GET rules/{id}` | manager, auditor, administrator | Rules with every version, the latest first: its `state` (`Upcoming`, `InForce`, `Ended`), days, texts, settings, decisions and `inUseThrough` |
-| `POST rules` | manager | A rule with its first version. Financial rules need `settings`, the others take none. English name and text are optional |
+| `POST rules` | manager | A rule with its first version. Financial rules need `settings`, the others take none. English name and text are optional. `blockId` makes it a rule of one block, for good (R-0028 FR-6) |
 | `POST rules/{id}/versions` | manager | Adds a version after the latest one, which then ends on the day before (AC-3); field error `rules.start_too_early` when it would start no later than the latest one, or within the days of charges that follow that one |
 | `POST rules/{id}/versions/{versionId}/update` | manager | Changes a version between its neighbours; 409 `rules.version_in_use` once an issued charge follows it (AC-1) |
 | `POST rules/{id}/versions/{versionId}/delete` | manager | Removes a version no charge follows: the one before it runs on, and a rule goes with its only version. Answers the rules that are left |

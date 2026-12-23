@@ -4,6 +4,7 @@ using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Common;
+using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
 using ApartmentMeasure = BuildingHub.Domain.Buildings.ApartmentMeasure;
 
@@ -18,10 +19,11 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
     public static readonly DomainError NotFound = new(Contracts.Errors.ErrorCodes.NotFound);
 
     /// <summary>Lists apartments with the attribute values valid on <paramref name="asOf"/> (today when null).
-    /// <paramref name="sort"/> is <c>number</c>, <c>floor</c> or <c>changedAt</c> (default, newest first).</summary>
+    /// <paramref name="sort"/> is <c>number</c> (block by block, R-0028 FR-4), <c>floor</c> or <c>changedAt</c> (default, newest first).</summary>
     public async Task<Result<PagedList<ApartmentSummary>>> ListAsync(
         DateOnly? asOf,
         bool? active,
+        long? blockId,
         string? sort,
         string? dir,
         int? page,
@@ -42,11 +44,16 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             query = query.Where(a => a.IsActive == active);
         }
 
+        if (blockId is not null)
+        {
+            query = query.Where(a => a.BlockId == blockId);
+        }
+
         var total = await query.CountAsync(cancellationToken);
         var ordered = (list.Sort, list.Descending) switch
         {
-            ("number", false) => query.OrderBy(a => a.Number.Length).ThenBy(a => a.Number),
-            ("number", true) => query.OrderByDescending(a => a.Number.Length).ThenByDescending(a => a.Number),
+            ("number", false) => ByBlock(query).ThenBy(a => a.Number.Length).ThenBy(a => a.Number),
+            ("number", true) => ByBlock(query).ThenByDescending(a => a.Number.Length).ThenByDescending(a => a.Number),
             ("floor", false) => query.OrderBy(a => a.Floor).ThenBy(a => a.Number.Length).ThenBy(a => a.Number),
             ("floor", true) => query.OrderByDescending(a => a.Floor).ThenBy(a => a.Number.Length).ThenBy(a => a.Number),
             (_, false) => query.OrderBy(a => a.ModifiedAt ?? a.CreatedAt).ThenBy(a => a.Id),
@@ -58,7 +65,8 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             .Include(a => a.AttributeValues.Where(v => v.EffectiveFrom <= date && (v.EffectiveTo == null || v.EffectiveTo >= date)))
             .ToListAsync(cancellationToken);
 
-        return new PagedList<ApartmentSummary>([.. apartments.Select(a => Summarize(a, date))], list.Page, list.PageSize, total);
+        var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
+        return new PagedList<ApartmentSummary>([.. apartments.Select(a => Summarize(a, date, blocks))], list.Page, list.PageSize, total);
     }
 
     public async Task<Result<ApartmentDetails>> GetAsync(long id, DateOnly? asOf, CancellationToken cancellationToken)
@@ -71,34 +79,30 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             return NotFound;
         }
 
-        var date = asOf ?? await TodayAsync(cancellationToken);
-        return Detail(apartment, date);
+        return await DetailAsync(apartment, asOf, cancellationToken);
     }
 
     public async Task<Result<ApartmentDetails>> CreateAsync(CreateApartmentRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var created = Apartment.Create(
-            request.Number,
-            request.Floor,
-            request.Note,
-            new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits),
-            request.EffectiveFrom);
-        if (!created.IsSuccess)
-        {
-            return Result.Failure<ApartmentDetails>(created.Errors);
-        }
-
         return await InTransactionAsync(
             async token =>
             {
-                var apartment = Apartment.Create(
+                var block = await BlockForAsync(request.BlockId, token);
+                var created = Apartment.Create(
+                    block.IsSuccess ? block.Value : 0,
                     request.Number,
                     request.Floor,
                     request.Note,
                     new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits),
-                    request.EffectiveFrom).Value;
-                if (await NumberTakenAsync(apartment.Number, null, token))
+                    request.EffectiveFrom);
+                if (!block.IsSuccess || !created.IsSuccess)
+                {
+                    return Result.Failure<ApartmentDetails>([.. block.Errors, .. created.Errors]);
+                }
+
+                var apartment = created.Value;
+                if (await NumberTakenAsync(apartment, token))
                 {
                     return new DomainError(BuildingErrors.ApartmentNumberTaken);
                 }
@@ -107,6 +111,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                 return await SaveAsync(apartment, "building.apartment_created", new
                 {
                     apartment.Number,
+                    apartment.BlockId,
                     apartment.Floor,
                     request.Area,
                     request.ParkingSpaces,
@@ -136,7 +141,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                     return Result.Failure<ApartmentDetails>(errors);
                 }
 
-                if (apartment.Number != before.Number && await NumberTakenAsync(apartment.Number, apartment.Id, token))
+                if (apartment.Number != before.Number && await NumberTakenAsync(apartment, token))
                 {
                     return new DomainError(BuildingErrors.ApartmentNumberTaken);
                 }
@@ -146,6 +151,38 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                     Before = before,
                     After = new { apartment.Number, apartment.Floor, apartment.Note },
                 }, token);
+            },
+            cancellationToken);
+    }
+
+    /// <summary>Moves an apartment to another block, under a number that is free there (R-0028 FR-5).</summary>
+    public async Task<Result<ApartmentDetails>> MoveAsync(long id, MoveApartmentRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await InTransactionAsync(
+            async token =>
+            {
+                var apartment = await LoadAsync(id, token);
+                if (apartment is null)
+                {
+                    return NotFound;
+                }
+
+                var before = new { apartment.BlockId, apartment.Number };
+                var block = await BlockForAsync(request.BlockId, token);
+                IReadOnlyList<DomainError> errors = [.. block.Errors, .. apartment.MoveTo(request.BlockId, request.Number)];
+                if (errors.Count > 0)
+                {
+                    return Result.Failure<ApartmentDetails>(errors);
+                }
+
+                if (await NumberTakenAsync(apartment, token))
+                {
+                    return new DomainError(BuildingErrors.ApartmentNumberTaken);
+                }
+
+                return await SaveAsync(
+                    apartment, "building.apartment_moved", new { Before = before, After = new { apartment.BlockId, apartment.Number } }, token);
             },
             cancellationToken);
     }
@@ -194,7 +231,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
 
                 if (apartment.IsActive == active)
                 {
-                    return Detail(apartment, await TodayAsync(token));
+                    return await DetailAsync(apartment, null, token);
                 }
 
                 if (active)
@@ -210,7 +247,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             },
             cancellationToken);
 
-    private static ApartmentSummary Summarize(Apartment apartment, DateOnly date)
+    private static ApartmentSummary Summarize(Apartment apartment, DateOnly date, ShownBlocks blocks)
     {
         var area = apartment.ValueOn(ApartmentMeasure.Area, date);
         var parking = apartment.ValueOn(ApartmentMeasure.ParkingSpaces, date);
@@ -223,11 +260,12 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             apartment.IsActive,
             area,
             parking is null ? null : (int)parking.Value,
-            storage is null ? null : (int)storage.Value);
+            storage is null ? null : (int)storage.Value,
+            blocks.Find(apartment.BlockId));
     }
 
-    private static ApartmentDetails Detail(Apartment apartment, DateOnly date) => new(
-        Summarize(apartment, date),
+    private async Task<ApartmentDetails> DetailAsync(Apartment apartment, DateOnly? asOf, CancellationToken cancellationToken) => new(
+        Summarize(apartment, asOf ?? await TodayAsync(cancellationToken), await ShownBlocks.ByIdAsync(db, cancellationToken)),
         [.. apartment.AttributeValues
             .OrderBy(v => v.Attribute)
             .ThenBy(v => v.EffectiveFrom)
@@ -244,8 +282,22 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
     private Task<Apartment?> LoadAsync(long id, CancellationToken cancellationToken) =>
         db.Apartments.Include(a => a.AttributeValues).SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
 
-    private Task<bool> NumberTakenAsync(string number, long? exceptId, CancellationToken cancellationToken) =>
-        db.Apartments.AsNoTracking().AnyAsync(a => a.Number == number && a.Id != exceptId, cancellationToken);
+    private Task<bool> NumberTakenAsync(Apartment apartment, CancellationToken cancellationToken) =>
+        db.Apartments.AsNoTracking().AnyAsync(
+            a => a.BlockId == apartment.BlockId && a.Number == apartment.Number && a.Id != apartment.Id, cancellationToken);
+
+    /// <summary>The block asked for, or the building's only one when none is named (R-0028 FR-1, AC-1).</summary>
+    private async Task<Result<long>> BlockForAsync(long? id, CancellationToken cancellationToken)
+    {
+        var blocks = await db.Blocks.AsNoTracking().Select(b => b.Id).ToListAsync(cancellationToken);
+        return id is { } asked
+            ? blocks.Contains(asked) ? asked : new DomainError(PeopleErrors.UnknownReference, "blockId")
+            : blocks.Count == 1 ? blocks[0] : new DomainError(PeopleErrors.Required, "blockId");
+    }
+
+    private IOrderedQueryable<Apartment> ByBlock(IQueryable<Apartment> apartments) => apartments
+        .OrderBy(a => db.Blocks.Where(b => b.Id == a.BlockId).Select(b => b.SortOrder).First())
+        .ThenBy(a => a.BlockId);
 
     private async Task<DateOnly> TodayAsync(CancellationToken cancellationToken)
     {
@@ -266,7 +318,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
 
         audit.Record(action, nameof(Apartment), apartment.Id, changes);
         await db.SaveAsync(cancellationToken);
-        return Detail(apartment, await TodayAsync(cancellationToken));
+        return await DetailAsync(apartment, null, cancellationToken);
     }
 
     /// <summary>Runs a command in one transaction; a concurrent insert of the same number still gives the domain error.</summary>
@@ -281,6 +333,11 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
         catch (DbUpdateException e) when (db.IsUniqueViolation(e, NumberIndex))
         {
             return new DomainError(BuildingErrors.ApartmentNumberTaken);
+        }
+        catch (DbUpdateException e) when (db.IsReferenceViolation(e))
+        {
+            // The block was removed at the same moment.
+            return new DomainError(PeopleErrors.UnknownReference, "blockId");
         }
     }
 }

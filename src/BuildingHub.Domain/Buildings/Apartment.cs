@@ -25,7 +25,10 @@ public sealed class Apartment : TrackedEntity, ITenantOwned
         Number = "";
     }
 
-    /// <summary>Trimmed, with Western digits and upper-case letters, so "۵a" and "5A" are the same number.</summary>
+    /// <summary>The block the apartment is in; every apartment has one (R-0028 FR-1).</summary>
+    public long BlockId { get; private set; }
+
+    /// <summary>Unique within the block. Trimmed, with Western digits and upper-case letters, so "۵a" and "5A" are the same number.</summary>
     public string Number { get; private set; }
 
     public int? Floor { get; private set; }
@@ -36,10 +39,11 @@ public sealed class Apartment : TrackedEntity, ITenantOwned
 
     public IReadOnlyCollection<ApartmentAttributeValue> AttributeValues => _attributeValues;
 
-    public static Result<Apartment> Create(string? number, int? floor, string? note, ApartmentAttributes attributes, DateOnly effectiveFrom)
+    public static Result<Apartment> Create(
+        long blockId, string? number, int? floor, string? note, ApartmentAttributes attributes, DateOnly effectiveFrom)
     {
         ArgumentNullException.ThrowIfNull(attributes);
-        var apartment = new Apartment();
+        var apartment = new Apartment { BlockId = blockId };
         var errors = apartment.ApplyDetails(number, floor, note);
         errors.AddRange(attributes.Validate());
         if (errors.Count > 0)
@@ -65,6 +69,19 @@ public sealed class Apartment : TrackedEntity, ITenantOwned
         if (errors.Count == 0)
         {
             ApplyDetails(number, floor, note);
+        }
+
+        return errors;
+    }
+
+    /// <summary>Puts the apartment in a block under a number that is free there (R-0028 FR-5). Its debts and history go
+    /// with it.</summary>
+    public IReadOnlyList<DomainError> MoveTo(long blockId, string? number)
+    {
+        var errors = ChangeDetails(number, Floor, Note);
+        if (errors.Count == 0)
+        {
+            BlockId = blockId;
         }
 
         return errors;

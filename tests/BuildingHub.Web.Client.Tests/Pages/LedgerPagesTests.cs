@@ -383,7 +383,7 @@ public sealed class LedgerPagesTests : FormTestContext
 
         var posts = Api.Posts($"{Ledger}/entries").ToList();
         Assert.Equal(posts[0].IdempotencyKey, posts[1].IdempotencyKey);
-        Assert.Contains("{\"accountCode\":\"5200\",\"fund\":\"ResidentOperating\",\"debit\":1200000,\"credit\":0}", posts[1].Body, StringComparison.Ordinal);
+        Assert.Contains("{\"accountCode\":\"5200\",\"fund\":\"ResidentOperating\",\"debit\":1200000,\"credit\":0,\"blockId\":null}", posts[1].Body, StringComparison.Ordinal);
         Assert.EndsWith("sample-tower/journal/214?posted=true", Uri, StringComparison.Ordinal);
     }
 

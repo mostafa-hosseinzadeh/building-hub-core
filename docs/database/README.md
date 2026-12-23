@@ -32,8 +32,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | --- | --- |
 | `Tenancy.Tenant` | Route (unique, lower case), Status (`Active`, `Suspended`, `Archived`), StatusReason, SuspendedAt and ReadOnlyUntil (the end of a suspension's read-only period), ArchivedAt, DeleteAfter, MaxFileKilobytes (the building's own file limit, 100 to 5120; null for 512) |
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, BotStepUpMinutes (0–60, default 15) |
-| `Building.Block` (M3) | Name, SortOrder |
-| `Building.Apartment` | BlockId (M3), Number (unique, from M3 per block; trimmed, Western digits, upper case), Floor, Note, IsActive |
+| `Building.Block` (step 3.1) | Name (unique per building, `IX_Block_Name`; null only for the first block of an undivided building), SortOrder |
+| `Building.Apartment` | BlockId, Number (unique per block, `IX_Apartment_Number`; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, PersonId (verified person, unique per building, nullable; ADR 0021), PendingPersonId (a verified person who accepted under another name and waits for the manager's confirmation, unique per building, nullable) |
 | `Identity.Person` (central) | Mobile (verified, unique when given; null after the number moved, with MobileReleasedAt, `CK_Person_Mobile`), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual), MergedIntoId (the survivor of a merge; no mobile then, `CK_Person_MergedIntoId`) |
@@ -57,7 +57,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Ledger.Fund` | Code (Owner, ResidentOperating, Reserve, ShortfallCoverage; unique per building), NameFa, NameEn |
 | `Ledger.FiscalYear` | StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |
 | `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, Adjusting, Reversal, YearClose), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
-| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers). From M3: BlockId, null for the whole building (ADR 0023) |
+| `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023) |
 | `Ledger.EntryNumberCounter` | FiscalYearId (the key), NextNumber |
 | `Charges.CostCategory` | Name, PayerRole, default vacancy treatment, FundId, IncomeAccountId, ExpenseAccountId |
 | `Charges.ChargeBatch` / `ChargeLine` / `ChargeLineExemption` / `ChargeLineShare` | period, status / BlockId, method, amount, vacancy, proration, rounding, buffer, RuleVersionId, ExpenseId / ApartmentId / TenureId, weight inputs, share |

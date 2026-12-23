@@ -144,6 +144,10 @@ public sealed class JournalLine : ITenantOwned
     /// <summary>Which manager's payable the line changes.</summary>
     public long? ManagementTermId { get; private set; }
 
+    /// <summary>The block the line belongs to, or null for the whole building (R-0028 FR-7, ADR 0023). Entries balance
+    /// per fund, not per block.</summary>
+    public long? BlockId { get; private set; }
+
     internal static JournalLine Create(JournalLineDraft draft, long accountId, long fundId) => new()
     {
         AccountId = accountId,
@@ -152,5 +156,6 @@ public sealed class JournalLine : ITenantOwned
         CreditRials = draft.IsDebit ? 0 : draft.Amount.Rials,
         TenureId = draft.TenureId,
         ManagementTermId = draft.ManagementTermId,
+        BlockId = draft.BlockId,
     };
 }

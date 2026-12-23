@@ -14,7 +14,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
 
     public async Task<Result<BuildingResponse>> GetAsync(CancellationToken cancellationToken) =>
         await db.Buildings.AsNoTracking().SingleOrDefaultAsync(cancellationToken) is { } building
-            ? ToResponse(building)
+            ? ToResponse(building, await ShownBlocks.ListAsync(db, cancellationToken))
             : NotSetUp;
 
     public Task<Result<BuildingResponse>> UpdateAsync(UpdateBuildingSettingsRequest request, CancellationToken cancellationToken)
@@ -44,7 +44,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
 
                 audit.Record("building.settings_changed", nameof(Building), building.Id, new { Before = before, After = Audited(building) });
                 await db.SaveAsync(token);
-                return ToResponse(building);
+                return ToResponse(building, await ShownBlocks.ListAsync(db, token));
             },
             cancellationToken);
     }
@@ -66,7 +66,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
     private static object Audited(Building b) =>
         new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString() };
 
-    private static BuildingResponse ToResponse(Building b) => new(
+    private static BuildingResponse ToResponse(Building b, IReadOnlyList<BlockReference> blocks) => new(
         b.Name,
         b.Address,
         b.TimeZone,
@@ -75,5 +75,6 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
         b.GoLiveDate,
         b.DefaultCurrencyUnit == Domain.Buildings.CurrencyUnit.Irt ? Contracts.Building.CurrencyUnit.Irt : Contracts.Building.CurrencyUnit.Irr,
         b.DefaultDigits == Domain.Buildings.DigitStyle.Persian ? Contracts.Building.DigitStyle.Persian : Contracts.Building.DigitStyle.Western,
-        b.IsLive);
+        b.IsLive,
+        blocks);
 }

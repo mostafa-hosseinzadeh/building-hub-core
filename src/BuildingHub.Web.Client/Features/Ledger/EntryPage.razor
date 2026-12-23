@@ -75,7 +75,7 @@
               @foreach (var line in fund)
               {
                 <tr>
-                  <td>@LedgerText.Account(line.AccountCode, line.NameFa, line.NameEn)</td>
+                  <td>@LedgerText.Account(line.AccountCode, line.NameFa, line.NameEn) <BlockBadge Block="line.Block" /></td>
                   <td class="num" data-label="@L["DebitRials"]">@Amount(line.Debit)</td>
                   <td class="num" data-label="@L["CreditRials"]">@Amount(line.Credit)</td>
                 </tr>

@@ -23,14 +23,15 @@ public sealed record MenuGroup(string TitleKey, IReadOnlyList<MenuLink> Links);
 /// the platform (its buildings, accounts and settings) and reads any building it enters, as the auditor does (R-0023
 /// FR-5); in the building entered, the manager configures it and works with people, occupancy and the ledger, the auditor reads,
 /// owners and residents see their own apartments and the rules in force. Pages of a building are under its route. The server checks every
-/// call; the menu only leaves out what would be refused.
+/// call; the menu only leaves out what would be refused. The page of blocks is there only in a building with several
+/// (R-0028 FR-2).
 /// </summary>
 public static class Menu
 {
     /// <summary>The feedback page; the menu adds the page the user came from (R-0024 FR-5).</summary>
     public const string FeedbackHref = "account/feedback";
 
-    public static IReadOnlyList<MenuGroup> For(IReadOnlyCollection<Role> roles, string? route)
+    public static IReadOnlyList<MenuGroup> For(IReadOnlyCollection<Role> roles, string? route, bool hasBlocks = false)
     {
         ArgumentNullException.ThrowIfNull(roles);
         string In(string path) => $"{route}/{path}";
@@ -43,6 +44,11 @@ public static class Menu
             var building = new List<MenuLink> { new(In("apartments"), "NavApartments"), new(In("rules-in-force"), "NavRulesInForce") };
             if (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.Administrator))
             {
+                if (hasBlocks)
+                {
+                    building.Insert(1, new(In("blocks"), "NavBlocks"));
+                }
+
                 // Past managers read the rules as members do (R-0006 FR-6).
                 building.AddRange([new(In("rules"), "NavRules"), new(In("decisions"), "NavDecisions")]);
             }
