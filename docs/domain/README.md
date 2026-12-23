@@ -41,7 +41,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Area | Records | Invariants |
 | --- | --- | --- |
 | Building | `Building` (single row), `Block`, `Apartment`, `ApartmentAttributeValue` | One building; at least one block; apartment numbers unique per block; area > 0. |
-| People | `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts. |
+| People | `BuildingParty`, `ServiceCategory`, `PartyContact`, `PaymentDetail` (R-0027), `Person`, `PersonBankIdentifier` (card, account, IBAN or name alias; R-0020), `OwnershipTenure`, `CoOwner`, `ResidencyTenure`, `Headcount`, `VacancyPeriod` | No overlapping tenures of one kind per apartment; co-owner shares total 100%; no overlapping headcounts; one default payment detail per provider and per management term. |
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |

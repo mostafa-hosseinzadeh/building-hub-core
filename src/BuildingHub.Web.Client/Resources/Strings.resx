@@ -154,6 +154,10 @@
   <data name="Error.building.already_live" xml:space="preserve"><value>The start date cannot change once the building has started work.</value></data>
   <data name="Error.building.apartment_number_taken" xml:space="preserve"><value>An apartment with this number already exists.</value></data>
   <data name="Error.building.effective_date_too_early" xml:space="preserve"><value>The date cannot be before the latest recorded value.</value></data>
+  <data name="Error.people.payment_detail_is_default" xml:space="preserve"><value>These are the default payment details. Make others the default first.</value></data>
+  <data name="Field.people.payment_detail_is_default" xml:space="preserve"><value>To change this, make other payment details the default.</value></data>
+  <data name="Field.people.category_name_taken" xml:space="preserve"><value>Another service category has this name.</value></data>
+  <data name="MergeTotpHint" xml:space="preserve"><value>Needed because the merge can change where the building pays.</value></data>
   <data name="Error.people.coowner_shares_not_100" xml:space="preserve"><value>The owners' shares must total 100%.</value></data>
   <data name="Error.people.tenure_overlap" xml:space="preserve"><value>This period overlaps another one of the same kind for this apartment. End or correct that one first.</value></data>
   <data name="Error.people.headcount_overlap" xml:space="preserve"><value>This period overlaps another headcount of this apartment.</value></data>

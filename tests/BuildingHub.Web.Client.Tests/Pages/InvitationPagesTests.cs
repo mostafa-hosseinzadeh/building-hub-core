@@ -215,6 +215,29 @@ public sealed class InvitationPagesTests() : ClientTestContext("en")
     }
 
     [Fact]
+    public async Task A_company_is_merged_with_a_code()
+    {
+        await SignInAsync(2, Role.Manager);
+        JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
+        var company = new PartySummary(21, PartyKind.Legal, null, null, "Sample Lift", "Sample Lift", null, null, null, false, false);
+        Person(company, new PartyInvitationResponse(21, PartyInvitationStatus.NotInvitable, null, null, null));
+        var kept = company with { Id = 30, DisplayName = "Sample Lift Co" };
+        Api.Json($"GET {Parties}", new PagedList<PartySummary>([company, kept], 1, 20, 2)).Json($"POST {Parties}/21/merge", kept);
+        var page = Render<PersonPage>(p => p.Add(x => x.Id, 21L));
+        page.WaitForAssertion(() => Assert.Contains("Merge into another record", page.Markup, StringComparison.Ordinal));
+        await ClickAsync(page, "Merge into another record");
+        await ClickAsync(page, "Search");
+        await page.Find("[role=dialog] input[type=radio]").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "on" });
+
+        await ClickAsync(page, "Merge");
+        Assert.Empty(Api.Posts($"{Parties}/21/merge"));
+
+        await TypeAsync(page, "The app's six-digit code", "123456");
+        await ClickAsync(page, "Merge");
+        Assert.Contains("\"totpCode\":\"123456\"", Api.Posts($"{Parties}/21/merge").Single().Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_invited_person_accepts_and_enters_the_building()
     {
         await SignInAsync(4);

@@ -69,7 +69,7 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | --- | --- | --- |
 | `GET parties`, `GET parties/{id}` | members, by data scope | Records; contact details only for the manager, the auditor and one's own record |
 | `POST parties`, `POST parties/{id}/update` | manager | Real (first and last name) or Legal (legal name); the answer lists other records with the same national code as a warning |
-| `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures and link move, the duplicate is deleted |
+| `POST parties/{id}/merge` | manager | Merges a duplicate into `intoId`: tenures and link move, and what makes it a service provider; the duplicate is deleted. A company, or a duplicate with payment details, needs a code in `totpCode` (R-0027 FR-7) |
 | `POST parties/lookup` | manager | Whether a verified person holds one exact mobile, with their name only; daily limit, 429 `tenancy.lookup_limit` |
 | `GET parties/{id}/invitation` | manager, auditor, administrator | The record as an invitation: `NotInvitable`, `Open`, `AwaitingConfirmation` (with the verified names), `Declined`, `Removed` or `Linked`, and the platform bot's link with the route as its start parameter. `Open` does not say whether anyone verified the number (ADR 0021 fault 4) |
 | `POST parties/{id}/invite-again` | manager | Shows the building's invitations again after a decline or removal; 409 `tenancy.not_invitable` |
@@ -77,6 +77,25 @@ A building's people and companies (ADR 0021), under `buildings/{route}/people/pa
 | `POST parties/{id}/release-number` | manager | "This number no longer belongs to this person": ends the link and the membership at once, keeps the record and its tenures, records `newMobile` (optional) |
 
 A Real record with a mobile and a role (a co-owner, a residency's contact, or an auditor assignment) is an invitation to whoever verifies that mobile. The building's auditors are assigned to records with `GET`/`POST buildings/{route}/access/role-assignments` (`partyId`, role `Auditor`) and `.../{id}/end`, by the manager (owner's decision at the start of step T.3a).
+
+## Service providers
+
+The people and companies a building pays for services (R-0027; step 3.2), under `buildings/{route}/people`. A provider is a record of the building (see Building records) with at least one service category, so an owner can be one too. "Readers" are the manager, the auditor and the administrator.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET service-categories` (no building) | every signed-in user | The categories all buildings share, with `nameFa` and `nameEn` |
+| `POST platform/service-categories` | administrator | Adds a category; field error `people.category_name_taken` |
+| `GET providers?search=&categoryId=` | readers | Providers with their categories, phone and default payment detail; sorts by `name` or `changedAt`. `search` finds names whatever their Persian or Arabic letter forms and spacing (FR-3) |
+| `GET providers/{id}` | readers | One provider with its contact people and payment details |
+| `POST providers`, `POST providers/{id}/update` | manager | `party` as in `POST parties`, `categoryIds` (at least one) and for a company `phone`, `address` and up to 20 `contacts` (`name`, `role`, `phone`), which replace the ones before. `update` also makes any record of the building a provider. The answer warns with `sameNationalCode` and, for companies, `sameName` |
+| `POST providers/{id}/payment-details` | manager, TOTP | Adds a payment detail: `kind` (`Iban`, `Card`, `Account`), `number`, `holderName`, `bankName` for an account only, and `isDefault`. The first one is the default whatever is sent |
+| `POST .../payment-details/{id}/update`, `.../default`, `.../delete` | manager, TOTP | Changes it, makes it the default, or deletes it. 409 `people.payment_detail_is_default` for the default while there are others |
+| `GET manager-payment-details` | manager, auditor, past manager, administrator | The managers' own payment details by term (FR-6): one's own terms, or every term for the auditor and the administrator |
+| `POST manager-payment-details`, `.../{id}/update`, `.../default`, `.../delete` | manager, TOTP | The same for the signed-in manager's own, of the running term |
+| `GET payment-detail-changes` | readers | The changes of the last 30 days for the auditor's notice (FR-7): who, when, whose, from and to with the last four digits, `isDefault`, and `shownUntil` |
+
+Changes of payment details answer the owner's list of details. `number` is the normalised number for the active manager and the auditor, and null for others, who get `last4` (FR-9). With the number come two warnings, neither of which refuses anything: `checkDigitsWrong` (R-0020 FR-3) and `sameAs`, who else in the building has the same number: `Manager`, `PastManager`, `Member` (a record with a tenure, an auditor assignment or an account) or `Provider`. "TOTP" is as in Ledger.
 
 ## Platform bot
 

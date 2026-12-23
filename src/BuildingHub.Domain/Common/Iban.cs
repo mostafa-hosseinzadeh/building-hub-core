@@ -8,7 +8,11 @@ namespace BuildingHub.Domain.Common;
 public static class Iban
 {
     /// <summary>The IBAN as <c>IR</c> and 24 digits, or null when it is malformed or its check digits are wrong.</summary>
-    public static string? Normalize(string? text)
+    public static string? Normalize(string? text) => Clean(text) is { } iban && HasValidCheckDigits(iban) ? iban : null;
+
+    /// <summary>The IBAN as <c>IR</c> and 24 digits, or null when it is malformed. Its check digits may be wrong, which
+    /// is a warning only where people type the numbers of others (R-0020 FR-3).</summary>
+    public static string? Clean(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -16,7 +20,7 @@ public static class Iban
         }
 
         var builder = new StringBuilder(26);
-        foreach (var c in text.Trim())
+        foreach (var c in text.Trim().TrimEnd('.'))
         {
             if (c is ' ' or '-' or '\u200c')
             {
@@ -28,12 +32,14 @@ public static class Iban
         }
 
         var iban = builder.ToString();
-        if (iban.Length != 26 || !iban.StartsWith("IR", StringComparison.Ordinal) || !iban.AsSpan(2).ContainsOnlyDigits())
-        {
-            return null;
-        }
+        return iban.Length == 26 && iban.StartsWith("IR", StringComparison.Ordinal) && iban.AsSpan(2).ContainsOnlyDigits() ? iban : null;
+    }
 
-        return Mod97(iban) == 1 ? iban : null;
+    /// <summary>The ISO 13616 mod-97 check of a cleaned IBAN.</summary>
+    public static bool HasValidCheckDigits(string iban)
+    {
+        ArgumentNullException.ThrowIfNull(iban);
+        return Mod97(iban) == 1;
     }
 
     /// <summary>The ISO 7064 remainder of the IBAN moved to start after its first four characters, letters as numbers.</summary>

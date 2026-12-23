@@ -33,9 +33,12 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
 
     public const int LegalNameMaxLength = AccountRules.DisplayNameMaxLength;
 
+    public const int AddressMaxLength = 500;
+
     private BuildingParty()
     {
         DisplayName = "";
+        SearchName = "";
     }
 
     /// <inheritdoc/>
@@ -53,6 +56,10 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     /// It is the building's own copy, so the record still reads correctly if it is unlinked later.</summary>
     public string DisplayName { get; private set; }
 
+    /// <summary><see cref="DisplayName"/> as <see cref="PersianText.SearchKey"/> reads it, so a search ignores letter
+    /// forms and spacing (R-0027 FR-3).</summary>
+    public string SearchName { get; private set; }
+
     /// <summary>Not verified; stored in the normalised form of <see cref="AccountRules.NormalizePhone"/>.</summary>
     public string? Mobile { get; private set; }
 
@@ -61,6 +68,12 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
     public string? NationalCode { get; private set; }
 
     public string? Email { get; private set; }
+
+    /// <summary>A company's phone, of any kind, normalised like a mobile (R-0027 FR-3). A person has a mobile only.</summary>
+    public string? Phone { get; private set; }
+
+    /// <summary>A company's address (R-0027 FR-3).</summary>
+    public string? Address { get; private set; }
 
     /// <summary>The verified person this record is linked to (<c>Identity.Person</c>), or null.</summary>
     public long? PersonId { get; private set; }
@@ -135,6 +148,39 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
         return [];
     }
 
+    /// <summary>Sets a company's phone and address (R-0027 FR-3); a person takes neither.</summary>
+    public IReadOnlyList<DomainError> SetCompanyContact(string? phone, string? address)
+    {
+        var errors = new List<DomainError>();
+        if (Kind == PartyKind.Real)
+        {
+            foreach (var (value, field) in new[] { (phone, "phone"), (address, "address") })
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    errors.Add(new DomainError(PeopleErrors.NotApplicable, field));
+                }
+            }
+
+            return errors;
+        }
+
+        var normalized = string.IsNullOrWhiteSpace(phone) ? null : AccountRules.NormalizePhone(phone);
+        if (normalized is null && !string.IsNullOrWhiteSpace(phone))
+        {
+            errors.Add(new DomainError(TextRules.InvalidFormat, "phone"));
+        }
+
+        var trimmed = TextRules.OptionalText(address, AddressMaxLength, "address", errors);
+        if (errors.Count == 0)
+        {
+            Phone = normalized;
+            Address = trimmed;
+        }
+
+        return errors;
+    }
+
     /// <summary>Records an acceptance that waits for the manager, because the verified name differs from the
     /// recorded one (ADR 0021 point 4).</summary>
     public void AwaitConfirmation(long personId) => PendingPersonId = personId;
@@ -153,6 +199,7 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
         LastName = lastName;
         LegalName = null;
         DisplayName = $"{firstName} {lastName}";
+        SearchName = PersianText.SearchKey(DisplayName);
         Mobile = mobile ?? Mobile;
     }
 
@@ -205,6 +252,8 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
 
             LegalName = null;
             DisplayName = $"{FirstName} {LastName}";
+            Phone = null;
+            Address = null;
         }
         else
         {
@@ -221,6 +270,8 @@ public sealed class BuildingParty : TrackedEntity, ITenantOwned
             LastName = null;
             DisplayName = LegalName;
         }
+
+        SearchName = PersianText.SearchKey(DisplayName);
 
         Mobile = null;
         if (!string.IsNullOrWhiteSpace(input.Mobile))

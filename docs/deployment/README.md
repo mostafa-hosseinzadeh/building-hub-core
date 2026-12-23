@@ -60,9 +60,9 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Messengers__<Provider>__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
 | `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check (after release 1.0) |
 | `Ledger__Seal__Keys` | — | Secret; the keys that sign posted entries (R-0030, from step 3.3a). Keep them in a backup apart from the database's |
-| `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts people's bank identifiers (R-0020); needs the two keys below |
-| `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
-| `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
+| `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts the bank numbers of people and providers (R-0020, R-0027); needs the two keys below. To turn it off again, keep both keys set until the `BankIdentifierEncryption` job has converted the numbers back |
+| `Security__BankIdentifiers__HmacKey` | — | Secret, at least 32 characters (`openssl rand -base64 32`); required when encryption is on. To change it, turn encryption off, let the job run, then turn it on with the new key |
+| `DataProtection__KeyRingPath` | — | Mounted folder for the key ring used by identifier encryption; it must exist and be writable at the first start with encryption. Back it up apart from the database: without it the numbers are lost |
 | `BankFees__Mellat__*` | per fee type | Fee table used to split transfer fees (R-0013 FR-13) |
 | `Logging__File__Path` | empty (compose sets `/data/logs`; `App_Data/logs` on shared hosting) | Rolling files, 14 days, 50 MB each; empty writes to the console only |
 | `RateLimiting__ApiPermitsPerMinute` | `300` | Per client address, API routes only |
@@ -98,6 +98,7 @@ Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, 
 | --- | --- | --- | --- | --- |
 | `SubscriptionCheck` | hour | Starts the trial of buildings that reached the free limit; sends the 14-, 7- and 1-day subscription reminders, each once (R-0026) | Reminders come late; a building past its end still turns read-only on time, because the state is computed on each request | Run it; it is safe to repeat |
 | `LedgerConsistency` | day | Checks every building's ledger (R-0007 NFR-1): each entry has lines and balances in each fund, lies in its year, numbers have no gap, years follow each other, closed years hold no income or expenses | Tampering or a defect stays unnoticed | Run it. A run with failed items, or an error "The ledger of building … breaks the rule …" in the log, is an incident: keep the log and a backup, change nothing by hand, and report it |
+| `BankIdentifierEncryption` | hour | Converts stored bank numbers to what `Security__BankIdentifiers__EncryptAtRest` says, after it changed (R-0020 NFR-2) | Numbers stay as they were stored; everything keeps working | Run it. Failed items are numbers whose keys are missing: put the key ring back and run it again |
 | `IdempotencyCleanup` | day | Forgets the answers of financial requests older than 24 hours | The table grows | Run it |
 | `UnusedFilesCleanup` | hour | Deletes uploads that no record took within 24 hours, with their content; never a file of a record (R-0017 FR-5) | Storage fills with abandoned uploads, and a user with 20 of them cannot upload more | Run it; after a storage error the file stays for the next run |
 | `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
