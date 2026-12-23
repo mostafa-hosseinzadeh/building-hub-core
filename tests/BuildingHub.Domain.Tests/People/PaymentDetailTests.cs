@@ -35,9 +35,9 @@ public sealed class PaymentDetailTests
     [Fact]
     public void An_account_number_needs_its_bank_and_the_others_take_none()
     {
-        var account = PaymentDetail.Check(BankNumberKind.Account, "01002003", null, "علي  رضايي");
+        var account = PaymentDetail.Check(BankNumberKind.Account, "01002003", null, "علي رضايي");
         var card = PaymentDetail.Check(BankNumberKind.Card, "9999000000001234", "Sample Bank", null);
-        var good = PaymentDetail.Check(BankNumberKind.Account, "01002003", " Sample Bank ", "علي  رضايي");
+        var good = PaymentDetail.Check(BankNumberKind.Account, "01002003", " Sample Bank ", "علي رضايي");
 
         Assert.Equal([(TextRules.Required, "bankName")], account.Errors.Select(e => (e.Code, e.Field!)));
         Assert.Equal([(PeopleErrors.NotApplicable, "bankName"), (TextRules.Required, "holderName")], card.Errors.Select(e => (e.Code, e.Field!)));

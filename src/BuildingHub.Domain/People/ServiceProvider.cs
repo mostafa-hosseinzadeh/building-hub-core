@@ -24,7 +24,7 @@ public sealed class ServiceCategory : TrackedEntity
         var errors = new List<DomainError>();
         var category = new ServiceCategory
         {
-            NameFa = PersianText.Clean(TextRules.RequiredText(nameFa, NameMaxLength, "nameFa", errors)) ?? "",
+            NameFa = TextRules.RequiredText(nameFa, NameMaxLength, "nameFa", errors),
             NameEn = TextRules.RequiredText(nameEn, NameMaxLength, "nameEn", errors),
         };
         return errors.Count > 0 ? Result.Failure<ServiceCategory>(errors) : category;

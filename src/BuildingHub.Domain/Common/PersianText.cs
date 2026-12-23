@@ -3,21 +3,24 @@ using System.Text;
 
 namespace BuildingHub.Domain.Common;
 
-/// <summary>Persian text as people type it: with Arabic letter forms, half-spaces and digits of three scripts (R-0020
-/// FR-2, FR-8).</summary>
+/// <summary>Persian text as people type it on different keyboards: with Arabic letter forms, half-spaces and digits of
+/// three scripts (R-0020 FR-2, FR-8). Every free text is stored cleaned, through <see cref="TextRules"/>, and every
+/// search phrase is cleaned the same way.</summary>
 public static class PersianText
 {
-    /// <summary>The text for storing: Arabic yeh and kaf as Persian ones, runs of spaces as one, trimmed.</summary>
-    public static string? Clean(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
+    /// <summary>The zero-width non-joiner (half-space, نیم‌فاصله).</summary>
+    public const string HalfSpace = "\u200C";
 
-        var letters = new string([.. text.Select(Letter)]);
-        return string.Join(' ', letters.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-    }
+    /// <summary>The text for storing: Persian letters for the Arabic and presentation forms of them, Western digits,
+    /// ordinary spaces for no-break ones, trimmed; null when nothing is left. Half-spaces stay, because they are part of
+    /// the spelling, and so do line breaks. The text never gets longer.</summary>
+    public static string? Clean(string? text) => string.IsNullOrWhiteSpace(text)
+        ? null
+        : Calendar.Digits.ToWestern(new string([.. text.Trim().Select(Letter)]));
+
+    /// <summary>A search phrase for texts stored by <see cref="Clean"/>, with a space for each half-space; compare it with
+    /// the stored text after the same replacement. Empty when there is nothing to search for.</summary>
+    public static string SearchPhrase(string? text) => Clean(text)?.Replace(HalfSpace, " ", StringComparison.Ordinal).Trim() ?? "";
 
     /// <summary>The text for searching and comparing names: also without spaces, half-spaces and marks, with teh
     /// marbuta as heh, every form of alef, waw and yeh with a hamza as the plain letter, Western digits and lower case.
@@ -47,10 +50,13 @@ public static class PersianText
         return builder.ToString();
     }
 
-    private static char Letter(char c) => c switch
+    /// <summary>The letter of the Persian keyboard for one that looks the same.</summary>
+    internal static char Letter(char c) => c switch
     {
-        '\u064A' or '\u0649' => '\u06CC', // ي ى as ی
-        '\u0643' => '\u06A9', // ك as ک
+        '\u064A' or '\u0649' or (>= '\uFBFC' and <= '\uFBFF') or (>= '\uFEEF' and <= '\uFEF4') => '\u06CC', // ي ى and forms as ی
+        '\u0643' or (>= '\uFB8E' and <= '\uFB91') or (>= '\uFED9' and <= '\uFEDC') => '\u06A9', // ك and forms as ک
+        '\u06BE' => '\u0647', // ھ as ه
+        '\u00A0' or '\u202F' => ' ', // no-break spaces
         _ => c,
     };
 }

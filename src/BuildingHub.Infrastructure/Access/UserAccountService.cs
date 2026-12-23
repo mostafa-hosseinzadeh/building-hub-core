@@ -54,14 +54,14 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
     public async Task<(IReadOnlyList<AccountInfo> Items, int Total)> ListAsync(string? search, int skip, int take, CancellationToken cancellationToken)
     {
         var query = users.Users.AsNoTracking();
-        var term = search?.Trim() ?? "";
+        var term = PersianText.SearchPhrase(search);
         if (term.Length > 0)
         {
             var lower = term.ToLowerInvariant();
             var phone = AccountRules.NormalizePhone(term);
             // ToLower is translated to SQL LOWER; the culture overloads the analyzers ask for are not translatable.
 #pragma warning disable CA1304, CA1311, CA1862
-            query = query.Where(u => u.DisplayName.ToLower().Contains(lower)
+            query = query.Where(u => u.DisplayName.Replace(PersianText.HalfSpace, " ").ToLower().Contains(lower)
                 || (u.UserName != null && u.UserName.Contains(lower))
                 || (phone != null && u.PhoneNumber == phone));
 #pragma warning restore CA1304, CA1311, CA1862

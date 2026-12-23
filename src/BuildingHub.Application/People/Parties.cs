@@ -48,7 +48,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         var list = parsed.Value;
         var scope = await scopes.GetAsync(cancellationToken);
         var query = Visible(scope);
-        var term = search?.Trim() ?? "";
+        var term = PersianText.SearchPhrase(search);
         if (term.Length > SearchMaxLength)
         {
             return new DomainError(TextRules.TooLong, "search");
@@ -57,13 +57,14 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         if (term.Length > 0)
         {
             var lower = term.ToLowerInvariant();
+            var key = PersianText.SearchKey(term);
             // Contact details are searched only by users who may see them.
             var contacts = scope.All;
             var mobile = contacts ? AccountRules.NormalizePhone(term) : null;
             var code = contacts ? NationalNumbers.NormalizeNationalCode(term) ?? NationalNumbers.NormalizeLegalId(term) : null;
             // ToLower is translated to SQL LOWER; the culture overloads the analyzers ask for are not translatable.
 #pragma warning disable CA1304, CA1311, CA1862
-            query = query.Where(p => p.DisplayName.ToLower().Contains(lower)
+            query = query.Where(p => (key != "" && p.SearchName.Contains(key))
                 || (contacts && p.Email != null && p.Email.ToLower().Contains(lower))
                 || (mobile != null && p.Mobile == mobile)
                 || (code != null && p.NationalCode == code));

@@ -75,14 +75,14 @@ public sealed class PaymentDetail : TrackedEntity, ITenantOwned
         string? bank = null;
         if (kind == BankNumberKind.Account)
         {
-            bank = TextRules.RequiredText(PersianText.Clean(bankName), BankNameMaxLength, "bankName", errors);
+            bank = TextRules.RequiredText(bankName, BankNameMaxLength, "bankName", errors);
         }
         else if (!string.IsNullOrWhiteSpace(bankName))
         {
             errors.Add(new DomainError(PeopleErrors.NotApplicable, "bankName"));
         }
 
-        var holder = TextRules.RequiredText(PersianText.Clean(holderName), HolderNameMaxLength, "holderName", errors);
+        var holder = TextRules.RequiredText(holderName, HolderNameMaxLength, "holderName", errors);
         return errors.Count > 0
             ? Result.Failure<CheckedPaymentDetail>(errors)
             : new CheckedPaymentDetail(kind, normalized!, bank, holder);

@@ -246,6 +246,10 @@ Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue a
 
 `sort` and `dir` (`asc`, `desc`, `dsc`) (API-05); `page` (from 1) and `pageSize` (default 50, max 200); default order newest change first (DATA-02). Responses: `{ "items": [...], "page": 1, "pageSize": 50, "total": 123 }`.
 
+## Text
+
+Free text is stored with Persian letters for their Arabic look-alikes (ي, ك, ھ and their presentation forms), Western digits, and ordinary spaces for no-break ones, trimmed; the answer shows it that way. Half-spaces and line breaks stay. Every `search` is cleaned the same way and takes a half-space and a space as equal, so it finds text whatever keyboard either was typed on. Names of people and providers are matched more loosely still: without spaces, marks and hamza forms.
+
 ## Documentation
 
 OpenAPI document and UI only in Development (API-06). Every endpoint declares authorization policy and response types (API-08), checked by an architecture test.

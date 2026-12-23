@@ -309,11 +309,11 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
                 && (!wholeBuilding || l.BlockId == null)));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Search))
+        var text = PersianText.SearchPhrase(filter.Search);
+        if (text.Length > 0)
         {
-            var text = filter.Search.Trim();
             var number = long.TryParse(AccountRules.NormalizeCode(text), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : (long?)null;
-            entries = entries.Where(e => e.Number == number || e.Description.Contains(text));
+            entries = entries.Where(e => e.Number == number || e.Description.Replace(PersianText.HalfSpace, " ").Contains(text));
         }
 
         return entries;
