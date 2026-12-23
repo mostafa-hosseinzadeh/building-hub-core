@@ -1,6 +1,6 @@
 # Plan: BuildingHub Core implementation
 
-Requirements: R-0001 to R-0027 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted; 2026-12-14 multi-tenancy amendment (R-0023 to R-0027, ADR 0020 to 0022) accepted
+Requirements: R-0001 to R-0031 · Task type: Design and planning · Status: accepted; 2026-12-12 amendment (R-0021, R-0022) accepted; 2026-12-13 deploy tool (R-0022 FR-9) accepted; 2026-12-14 multi-tenancy amendment (R-0023 to R-0027, ADR 0020 to 0022) accepted; 2026-12-23 amendment (R-0029 to R-0031, ADR 0024 and 0025, work moved after release 1.0) accepted with the merge of its pull request
 Owner: Project owner · Accepted by: Project owner, 2026-12-11
 
 Labels: **[C]** confirmed by the owner · **[R]** recommended · **[A]** assumption · **[N]** needs the owner's approval
@@ -15,8 +15,10 @@ The design details live in the linked documents; this plan states the decisions,
 - **[C]** Added 2026-12-14: installation wizard for an empty site that makes the first user administrator, on by default and without a setup code (`Setup:WizardEnabled`, R-0023 FR-1); tickets from managers and feedback from all users (R-0024); building backup, restore, list, download and upload by the manager (R-0025, ADR 0022); subscription fees per apartment for a month, quarter or year, free below a number of apartments the administrator sets, trials in days, managers' payment claims accepted by the administrator, and read-only access when unpaid (R-0026).
 - **[C]** Added 2026-12-14: service providers are parties with service categories (cleaning, elevator servicing, water, electricity and others); individuals are Real parties and companies Legal parties, both the building's own records (revised 2026-12-22 to follow ADR 0021), companies found by name in their building, duplicates accepted; payment details are kept per building and copied onto each expense, so one building's edit never changes another's payments; each new manager adds their own payment details (R-0027).
 - **[C]** Added 2026-12-22: building blocks. Every apartment belongs to one block; costs, charges and rules are for the whole building or one block; funds, bank account and manager stay shared; a building with one block never sees blocks (R-0028, ADR 0023).
-- **[C]** In scope: R-0001 to R-0028 (index in [requirements](../../requirements/README.md)).
+- **[C]** In scope: R-0001 to R-0031 (index in [requirements](../../requirements/README.md)).
 - **[C]** Added 2026-12-12: Telegram and Bale bots, each optional, doing most of what the site does for managers and users, designed so more messengers can be added (R-0021, ADR 0018); deployment of the full application on a single Windows shared hosting site, with fewer capabilities or jobs run by hand where the host requires it (R-0022, ADR 0017).
+- **[C]** Added 2026-12-23: the building's bank account with its details, the reserve that belongs to its holder, and personal use that is allowed and made visible (R-0029, ADR 0024); a signed copy of every posted entry (R-0030, ADR 0025). Projects and several accounts come after release 1.0 (R-0031).
+- **[C]** After release 1.0 (owner's decision, 2026-12-23): what release 1.0 does not need, listed under M8. It includes charge estimates, the Telegram bot and ClamAV, which were planned before it.
 - **[C]** Added 2026-12-13: a deploy tool in the source that installs and upgrades the Windows package on the shared host from the operator's computer (R-0022 FR-9).
 - **[C]** Out of scope: payment gateways, SMS and paid notifications, commercial reporting or automation, other proprietary integrations, OCR, late fees and early-payment discounts, online payment of subscription fees, multiple currencies, MariaDB and MySQL, Linux shared hosting.
 - **[C]** Priority: finance first (ledger, charges, claims, payments, reports), then handover, import and export.
@@ -80,13 +82,14 @@ building-hub-core/
 - **[C]** Fiscal year 1 Farvardin to end of Esfand by official calendar; months, seasons, years and gap-filler periods are reporting boundaries only; the building's manager closes years (owner's decision, 2026-12-21).
 - **[C]** Charge batches with split methods, exemptions, vacancy treatment, day-based or period-end proration (from rule versions), largest-remainder allocation, optional rounding unit, optional 0–10% buffer to the shortfall coverage reserve.
 - **[C]** Claims: approve, approve with corrected amount, reject with reason; split across obligations fully or partly; oldest first by default; remainder to tenure credit; one transaction; idempotent.
-- **[C]** Cash box, cash deposits, expenses paid by the manager personally (payable to manager), one active bank account.
+- **[C]** Cash box, cash deposits, expenses paid by the manager personally (payable to manager), one active bank account. The building's money in it is the bank balance less the reserve and the personal balance, and is compared with the ledger (R-0029).
 - **[C]** Bank SMS (income and expense) and statement import, always confirmed by the manager; templates in code, named by bank; the current bank is Bank Mellat.
 - **[C]** The manager keeps bank identifiers (card, account, IBAN, name alias) of people and the system uses them to suggest who a statement row belongs to (R-0020).
 - **[C]** Each identifier belongs to one person; names differing only in Arabic/Persian letter forms are the same person. Encryption at rest is optional, off by default.
 - **[C]** Transfer fees are recorded as a separate Bank fees expense line, suggested from a per-bank fee table.
 - **[C]** Handover with snapshot, bank reconciliation, incoming manager acceptance, optional auditor note, forced handover by admin.
 - **[R]** Nightly consistency job (fund balance, paid amounts vs allocations, tenure balances vs ledger) with alerts.
+- **[C]** Every posted entry has a signed, chained copy, checked nightly, with the key outside the database (R-0030).
 - Workflows and journal entries: [domain](../domain/README.md#standard-journal-entries).
 
 ```mermaid
@@ -107,7 +110,7 @@ sequenceDiagram
 ## 7. File storage
 
 - **[C]** Mounted volume or S3-compatible storage, chosen by configuration; never FTP; database and files outside containers. On shared hosting: `App_Data/files` (never served directly) or S3.
-- **[C]** 512 KB per file unless the administrator sets another limit for the building (100 KB to 5 MB); JPEG, PNG, WebP, PDF by signature; images re-encoded without metadata; never deleted when linked to financial records; ClamAV optional, off by default, built last.
+- **[C]** 512 KB per file unless the administrator sets another limit for the building (100 KB to 5 MB); JPEG, PNG, WebP, PDF by signature; images re-encoded without metadata; never deleted when linked to financial records; ClamAV optional, off by default, after release 1.0.
 - **[R]** `IFileStore` with `LocalFileStore` and `S3FileStore`; random keys; access only through the owning record.
 
 ## 8. Localization
@@ -120,7 +123,7 @@ sequenceDiagram
 ## 9. Security, logging and audit
 
 - **[C]** ASVS 5.0 level 2; details in [security](../security/README.md).
-- **[C]** Logs to console and rolling files; job statistics in the database; alerts by email and a Telegram or Bale channel (optional proxy, off by default), with recoveries.
+- **[C]** Logs to console and rolling files; job statistics in the database; alerts by email and a Bale channel (Telegram after release 1.0; optional proxy, off by default), with recoveries.
 - **[R]** Append-only audit log with hash chain, role acted as, verified nightly.
 - **[R]** Host cron health check for "app is down" alerts; on shared hosting an external uptime monitor instead.
 - **[R]** Bots: per-provider webhook secret, private chats only, no phone numbers in chats, every action audited with its channel.
@@ -243,13 +246,14 @@ Steps (proposed 2026-12-22 and accepted by the owner with the merge of the pull 
 | 3.0 | Prototypes (UX-01), fa and en, phone and desktop: blocks and the apartment list with them, providers and payment details, cost categories, money accounts, expenses, other income, transfers, reimbursement, charge batch with preview, issue and reverse, recurring templates; each with one block and with several | Owner's review |
 | 3.1 | Blocks (R-0028) on both engines, with their client pages: `Building.Block`, one per new building; apartment numbers unique per block; rules of one block; `BlockId` on journal lines, copied by reversals; block filter of the journal | R-0028 AC-1, AC-2; no block shown with one block (bUnit); isolation and per-role tests |
 | 3.2 | Service providers (R-0027): roles and categories on the building's party records, company contacts and search, payment details with TOTP and masked audit, the manager's own details, auditor notice, warning on equal accounts; optional encryption at rest, brought forward from R-0020 | R-0027 AC-1 to AC-3; masking, per-role and encryption tests |
-| 3.3 | Money accounts and spending (R-0012): cost categories with their vacancy default, one active bank account and the cash box, expenses with attachments and copied payment details, personal expenses and reimbursement, other income, transfers between accounts (R-0011 FR-6) and between funds with a decision (R-0007 FR-8), reversals; balance per block with its warning | R-0012 AC-1, AC-2; R-0027 AC-4, AC-5; journal entries per the standard table |
+| 3.3 | Money accounts and spending (R-0012): cost categories with their vacancy default, one active bank account and the cash box, expenses with attachments and copied payment details, personal expenses and reimbursement, other income, transfers between accounts (R-0011 FR-6) and between funds with a decision (R-0007 FR-8), reversals; balance per block with its warning; the account's details, reserve and opening balances, the seeded list of banks (names from a published source, checked by the owner), and the money account on every line of the bank and cash box, adjusting entries included (R-0029 FR-1 to FR-6, FR-13) | R-0012 AC-1, AC-2; R-0027 AC-4, AC-5; R-0029 AC-3, AC-4, AC-8; journal entries per the standard table |
+| 3.3a | Ledger seal (R-0030 FR-1 to FR-4), after 3.3 has settled the columns of the lines: `Ledger.EntrySeal` on both engines, the key from configuration, the check in the nightly job | R-0030 AC-1 to AC-4 and NFR-1, with the triggers turned off by the tests |
 | 3.4 | Allocation engine, domain code only apart from the ratio per apartment: six split methods, block, exemptions, vacancy and its payer, proration, tenure changes, largest remainder, rounding, buffer | Property tests with seeded random inputs; calculations of R-0008 AC-1 to AC-5, AC-7, AC-8 and R-0028 AC-3 |
 | 3.5 | Charge batches (R-0008): preview, issue and reverse in one transaction, debts per tenure, recurring templates, the rule version on each line and its lock; an apartment's block fixed by its first block charge | R-0008 AC-1 to AC-8 (AC-6 with a paid amount set by the test; real payments in M4); R-0006 AC-1 with real charges; R-0028 AC-3, AC-5; NFR-2 |
 | 3.6 | Client pages for providers and spending; links from journal entries to their records | bUnit tests; axe and headless check of every new page; R-0028 AC-4 |
 | 3.7 | Client pages for charges; the apartment on journal lines | The same |
 
-Later: residents' own debts, the debt status between owner and resident (R-0004 FR-10), moving a former resident's debt (R-0011 FR-8, FR-9), deactivating old debts (R-0011 FR-10) and write-offs in M4; statements, the income statement (R-0012 AC-3), block reports and their visibility setting (R-0028 FR-7, FR-9 and FR-10, AC-6), expenses from bank SMS and estimates in M5; blocks in the import template in M6.
+Later: residents' own debts, the debt status between owner and resident (R-0004 FR-10), moving a former resident's debt (R-0011 FR-8, FR-9), deactivating old debts (R-0011 FR-10) and write-offs in M4; statements, the income statement (R-0012 AC-3), block reports and their visibility setting (R-0028 FR-7, FR-9 and FR-10, AC-6), expenses from bank SMS and personal use of the account in M5; blocks in the import template in M6.
 
 ### M4 — Claims and payments (L) **[R]** — R-0010, R-0011
 
@@ -258,30 +262,48 @@ Verified by: concurrency and idempotency tests; consistency job.
 
 ### M4B — Messenger bots (L) **[R]** — R-0021, R-0019 FR-3
 
-Comes after M4, because claims and balances are most of the bots' value. Telegram and Bale are each off until configured. The verification part of the platform bot, with the spike and `Messaging` core for its messenger, is built earlier in M1T step T.3b (ADR 0021, revised); B.1 to B.3 then cover Telegram and what T.3b left out.
+Comes after M4, because claims and balances are most of the bots' value. Release 1.0 has the Bale bot only, off until configured; Telegram follows in M8. The verification part of the platform bot, with the spike and `Messaging` core for its messenger, is built earlier in M1T step T.3b (ADR 0021, revised); B.1 to B.3 then cover what T.3b left out.
 
 | Step | Work | Verified by |
 | --- | --- | --- |
-| B.1 | Spike with test bots: Bale and Telegram Bot API differences (webhook secret header, deep-link `start` parameter, contact sharing and its user ID, button callbacks, edit and delete message, file download size, rate limits); findings recorded | Findings in `docs/plan/spikes/`; ADR 0018 confirmed or superseded |
-| B.2 | `Messaging` core: neutral update and message model, `IMessengerChannel` with capabilities, Telegram-shaped client registered as Telegram and Bale, webhook endpoint per provider and polling (container profile only), update de-duplication, conversation state, outbox with retries and rate limits; operations alerts moved onto it | R-0021 AC-6; parsing tests on recorded updates; outbox retry tests |
+| B.1 | Spike with a Bale test bot, for what the spike of T.3b left open (button callbacks, edit and delete message, file download size, rate limits); findings recorded | Findings in `docs/plan/spikes/`; ADR 0018 confirmed or superseded |
+| B.2 | `Messaging` core: neutral update and message model, `IMessengerChannel` with capabilities, Telegram-shaped client registered as Bale, webhook endpoint per provider and polling (container profile only), update de-duplication, conversation state, outbox with retries and rate limits; operations alerts moved onto it | R-0021 AC-6; parsing tests on recorded updates; outbox retry tests |
 | B.3 | Identity: bot-only accounts, contact-share linking, name change by the person in the bot (R-0021 FR-14), link codes, TOTP for privileged links and step-up with the administrator's step-up period setting, link suspension on phone change, recorded handles; site pages for one's own links and for the manager on the person page | R-0021 AC-1, AC-2, AC-4, AC-7, AC-8, AC-9; audit tests |
 | B.4 | Owner and resident flows: apartments, balance and open debts, claims with receipt photo, PDF or text, claim status, active rules, building totals, language, notification choices and notifications | Flow tests against a fake channel; data-scope tests per role |
 | B.5 | Manager, auditor and past-manager flows: pending claims with approve, corrected amount and reject (oldest first; custom split links to the site), expenses with receipt, cash receipts, other income, fund balances, unpaid list; new-claim notifications | R-0021 AC-3, AC-5; per-role tests; R-0021 NFR-3 timing under load |
 
-### M5 — Reports, statements, bank data and estimates (XL) **[R]** — R-0014, R-0013, R-0020, R-0009, R-0021 (bot parts)
+### M5 — Reports, statements and bank data (XL) **[R]** — R-0014, R-0013, R-0020, R-0029, R-0021 (bot parts)
 
-Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; Mellat SMS and statement templates and import with matching; people's bank identifiers with bulk import and suggestions; charge estimates.
+Statements (PNG, PDF, text, CSV, QR link), batch statements job; building summary, ledgers, trial balance, income statement, balance sheet per fund, unpaid list, bank reconciliation; Mellat SMS and statement templates and import with matching; people's bank identifiers with bulk import and suggestions; personal rows, personal balance and shortage, and the bank reconciliation built on them (R-0029 FR-7 to FR-12, FR-14), with prototypes first (UX-01).
 Bots: statements as image and PDF, and bank SMS text forwarded to the bot for parsing and confirmation (R-0021 FR-8, FR-9).
-Verified by: golden images; report totals equal ledger totals; parser sample tests; performance targets.
+Verified by: golden images; report totals equal ledger totals; parser sample tests; R-0029 AC-1, AC-2, AC-5 to AC-7; performance targets.
 
 ### M6 — Handover, historical import and export (L) **[R]** — R-0005, R-0015, R-0016
 
 Handover normal and forced, snapshot and PDF; import template generator, staging, validation, dry run, commit, discard, go-live switch; export job with manifest, CSVs and optional encryption; building backup, scheduled backups, backup list, download, upload and restore into a new tenant that takes over the route (R-0025, ADR 0022).
 Verified by: snapshot equals ledger; import of a 5-year sample workbook; export manifest checks.
 
-### M7 — Hardening and 1.0 release (M) **[R]** — R-0017 (ClamAV), R-0019
+### M7 — Hardening and 1.0 release (M) **[R]** — R-0019
 
-ClamAV option; consistency and audit-chain jobs with alerts; host cron script; backup verification screen; System page with capabilities and overdue-job warning (R-0022 FR-3, FR-6); user documentation fa and en, including bot use and the Windows install guide; ASVS checklist including the bots; performance run on both targets (R-0022 NFR-1, NFR-2); manual accessibility pass; production deployment on the server; full R-0022 AC-1 on a Windows shared host; test report `docs/test-reports/v1.0.0.md`.
+Consistency, seal and audit-chain jobs with alerts; host cron script, posting to Bale instead of Telegram; removal of the unused ClamAV service and settings from `deploy/`; backup verification screen; System page with capabilities and overdue-job warning (R-0022 FR-3, FR-6); user documentation fa and en, including bot use and the Windows install guide; ASVS checklist including the bots; performance run on both targets (R-0022 NFR-1, NFR-2); manual accessibility pass; production deployment on the server; full R-0022 AC-1 on a Windows shared host; test report `docs/test-reports/v1.0.0.md`.
+
+### M8 — After release 1.0 **[C]** — postponed by the owner, 2026-12-23
+
+Not needed for correct accounts in release 1.0. Steps and their order are written when the milestone starts; from release 1.0 on, migrations keep existing data.
+
+| Work | Requirements | Why it can wait |
+| --- | --- | --- |
+| Projects and several bank accounts | R-0031 | Records of release 1.0 have no project, so nothing has to be converted |
+| Account page for tenures, trust figures of personal use, flags for the auditor | R-0029 FR-15 to FR-17 | Calculated from rows stored since release 1.0, earlier years included |
+| Banks managed by the administrator, with formats | R-0029 FR-18 | The seeded list serves release 1.0 |
+| Notice to payers when the account's details change | R-0029 FR-19 | Release 1.0 shows tenures no account details; the auditor is told |
+| Account and shortage at handover | R-0029 FR-20 | The handover snapshot of release 1.0 shows the shortage, and a manager can replace the account |
+| Wrong payments and their returns, linked | R-0029 FR-21 | Adjusting entries until then |
+| Changed entries marked in answers, and their repair | R-0030 FR-5 to FR-7 | The copies exist from the first entry, and the nightly check alerts |
+| Notices of block changes, with a table for notices in the app | R-0028 FR-11 | Convenience; the table was approved by the owner on 2026-12-23 |
+| Charge estimates | R-0009 | Managers set charges without them |
+| Telegram bot | R-0021 | Bale covers release 1.0; the shared client stays |
+| ClamAV scanning | R-0017 FR-6 | Accepted risk K32 |
 
 Checkpoints (settings): plan acceptance now; unclear requirements as they arise; owner review before each merge to `main`.
 
@@ -298,17 +320,17 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K7 | Backups never configured | Runbook, verification date, dashboard warning | [R] |
 | K8 | Shared server resources | Container CPU and memory limits, pool limits, disk check | [R] |
 | K9 | Bank format changes | Templates with sample tests, manual entry fallback, regex timeouts | [R] |
-| K10 | Telegram filtered | Email always on; optional proxy | [C] |
+| K10 | Telegram filtered (after release 1.0) | Email always on; optional proxy | [C] |
 | K11 | AGPL compliance by operators | Footer source link, NOTICE, licence check | [R] |
 | K12 | Large scope for one maintainer | Usable milestones, finance first | [R] |
 | K13 | Manager unreachable | Forced handover by admin | [C] |
 | K14 | Admin also manager | Role recorded per audit event; dashboard notice | [C] |
-| K15 | One database user can bypass triggers | Hash chain and nightly checks detect tampering | [C] |
+| K15 | One database user can bypass triggers | Hash chain, signed copies of entries (R-0030) and nightly checks detect tampering | [C] |
 | K16 | The two engines behave differently (locking, triggers, collation) | Same integration and trigger tests on both; engine-specific code only in migrations projects | [R] |
 | K17 | Shared host stops the app pool; jobs do not run | Wake-up catch-up, trigger URL, manual run, overdue warning, chunked jobs | [R] |
 | K18 | Shared host limits (memory, outbound network, no ASP.NET Core Module) | Requirements listed in the guide; 512 MB target; smoke test before each minor release | [R] |
 | K19 | Phone number recycled or SIM swapped gives bot access | Manager keeps phones current; TOTP for privileged roles; links audited and visible to the user | [R] |
-| K20 | Bale API differs from Telegram's or Bale is unreachable from abroad | B.1 spike; per-provider quirks and proxy; both bots optional | [R] |
+| K20 | Bale API differs from Telegram's or Bale is unreachable from abroad | B.1 spike; per-provider quirks and proxy; the bot is optional | [R] |
 | K21 | Financial data in third-party chats | Private chats only, no phone numbers, user chooses messengers | [R] |
 | K22 | Host credentials leak from the deploy tool, or a failed upload leaves a half-updated site | FTPS only with certificate validation; password from the environment or a prompt, never in arguments or logs; site stays behind `app_offline.htm` until a re-run finishes | [R] |
 | K23 | Data of one building shown to another (missed tenant filter, wrong ID from a client) | Query filters, tenant-scoped keys and composite foreign keys, tenant from the route only, isolation suite over every endpoint on both engines (ADR 0020) | [R] |
@@ -320,6 +342,9 @@ Checkpoints (settings): plan acceptance now; unclear requirements as they arise;
 | K30 | Entering a mobile shows the verified name behind a number | Exact number only, 60 lookups a day per manager by default (set by the administrator), each audited; no roles, buildings or contacts shown (ADR 0021) | [C] |
 | K31 | Access depends on the platform bot: the messenger is filtered, unreachable from the server, or a person has no account in it | Bale first (owner's decision), checked by the spike in T.3b; optional proxy (K10); administrator's manual verification on a ticket; building records work without accounts (ADR 0021) | [C] |
 | K28 | Payments redirected to a wrong account (a manager edits a provider's IBAN to their own, or a shared record is changed) | Payment details per building, step-up TOTP and audit on change, auditor notice for 30 days, warning when a payee detail equals the manager's or a member's, detail copied onto each expense (R-0027) | [R] |
+| K32 | Uploads are not scanned for viruses in release 1.0 | Type by signature, pictures re-encoded, PDFs served as attachments only, files served to people with access to their record; ClamAV in M8 | [C] |
+| K33 | Building money used personally and labelled as personal | Personal balance below zero is shown to the manager and the auditor, figures state gaps in the statements; tenures see them in M8 (R-0029). The system shows misuse, it does not prevent it | [C] |
+| K34 | The seal's key is lost, or known to whoever holds the database | Key kept apart from the database and its backup, old keys stay configured, start refused without a key; on shared hosting the host holds both (R-0030) | [R] |
 
 Trade-offs accepted: single instance with short downtime per release; database safety nets written for two engines; drawing statements in code; import only before go-live; on shared hosting, some jobs run only when triggered or by hand.
 
@@ -351,7 +376,7 @@ Settings overrides and their reasons (handbook.settings.json keeps only non-defa
 | `delivery.*.deployment.environments` | development, production | No staging environment |
 | `delivery.frontend.versioning.scheme` | build-number | Embedded build number (ADR 0015) |
 | `delivery.frontend.deployment.featureFlags` | true | Owner's choice |
-| `operations.alerting.*` | email + Telegram `ops-alerts` | Owner's choice |
+| `operations.alerting.*` | email + Telegram `ops-alerts` | Owner's choice; release 1.0 posts to a Bale channel (2026-12-23) |
 | `backend.jobs.statistics` | database | Job history shown in the app |
 | `backend.caching.layers` | http | Owner's choice |
 | `backend.logging.sinks` | console, file | No log platform |
@@ -472,3 +497,5 @@ Features the multi-tenancy change needs that the owner did not list, proposed wi
 - 2026-12-22 M3 step 3.0: prototypes of the M3 screens in [`prototypes/m3/`](../../prototypes/m3/index.html) (UX-01), Persian and English from one file each, with a switch between a building of one block and of several: building settings with the division into blocks, blocks, apartments, providers and their payment details, cost categories, bank and cash with transfers between accounts and funds, the manager's account with reimbursement, expenses, other income, charges, one charge (lines, preview by apartment and by line, issue, reversal) and recurring charges. The sample charge's shares were worked out with the allocation algorithm of the domain document. Thirteen questions with a proposed answer each are listed on the index page; among them, R-0028 FR-2 needs an exception for the one place where the second block is added, and ADR 0023 counts a block's uncollected charges as money left. Awaiting the owner's review; the answers go into the requirements before step 3.1.
 - 2026-12-22 M3 step 3.0 merged (PR #39). The proposals about blocks (1, 2 and the menu part of 13) are recorded in R-0028; the other answers are recorded with the steps that build them.
 - 2026-12-22 M3 step 3.1: blocks (R-0028 AC-1, AC-2; `docs/api`, "Building blocks"), migration `Blocks` on both engines. Every new building gets one unnamed block; the manager divides it in the building settings, then adds, renames, orders and removes blocks on a page of their own, and moves apartments between them. Apartments, rules and journal lines carry a block; a reversal copies it, and closing entries carry none. The server names no block while there is one, so no page can show it. The journal filters by block or by the whole building. Choices for the owner's review are in the revision history of R-0028. The lock of an apartment's block (`building.apartment_block_in_use`, AC-5) comes with charges in step 3.5. A development database with apartments has to be created again (no data conversion before 1.0). Next: step 3.2.
+- 2026-12-23 M3 step 3.1 merged (PR #40); its three proposals are accepted with the merge (R-0028). The page that creates a building tells the manager when to divide it.
+- 2026-12-23 Owner's plan change: the building's bank account with reserve and personal use (R-0029, ADR 0024), a signed copy of every posted entry (R-0030, ADR 0025), projects and several accounts (R-0031). What release 1.0 does not need moves to the new milestone M8, with charge estimates, the Telegram bot and ClamAV from the existing plan. Step 3.3 grows by the account's details, and step 3.3a adds the seal. Items marked [Proposed] in R-0029 and R-0030 wait for the owner's review. Next: step 3.2.

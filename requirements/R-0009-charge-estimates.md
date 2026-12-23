@@ -1,6 +1,6 @@
 # R-0009 — Charge estimates
 
-- **Status:** agreed
+- **Status:** agreed, for after release 1.0
 - **Owner:** Project owner
 - **Related:** R-0006, R-0008
 
@@ -50,3 +50,4 @@ The manager can build an estimate from past actual expenses and turn it into a n
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-23 | Moved from M5 to after release 1.0 | Owner: postpone what release 1.0 does not need | Project owner, 2026-12-23 |

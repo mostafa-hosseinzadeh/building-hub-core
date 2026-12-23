@@ -26,6 +26,11 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Credit | Money held for a tenure in an advances account. |
 | Decision | A recorded building-meeting or manager decision with attachments. |
 | Rule version | A dated version of a building rule enacted by a decision. |
+| Reserve | What the bank keeps from the opening of the account; it belongs to the account's holder (R-0029). |
+| Personal balance | The holder's own withdrawable money in the building's account, kept beside the ledger. Below zero it is a shortage: building money was used. |
+| Building's money | Bank balance less reserve less personal balance; it should equal the ledger balance of the account. |
+| Seal | The signed copy of a posted entry that proves it was not changed (R-0030). |
+| Project | A large work with its own totals, for the building or one block; a label on records (R-0031, after release 1.0). |
 | Management term | The period one manager is active. |
 | Handover | The accepted snapshot that ends one term and starts the next. |
 | Go-live date | The date from which the system is the book of record; history before it is imported. |
@@ -40,7 +45,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Access | `UserAccount` (Identity), `RoleAssignment`, `ManagementTerm`, `InvitationCode`, `ResetCode` | Exactly one open management term; privileged roles require TOTP. |
 | Rules | `Decision`, `DecisionFile`, `Rule`, `RuleVersion` | Versions of a rule do not overlap: each ends at its own decided end or the day before the next one, whichever comes first; versions used by issued charges are immutable, and so are their decisions except for added files. |
 | Ledger | `Account`, `Fund`, `FiscalYear`, `JournalEntry`, `JournalLine`, `EntryNumberCounter` | Per-fund balance; immutable after posting; gap-free numbers per year; no posting into closed years; fiscal years without overlap or hole. |
-| Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` | Shares add up to the line total; batch issue and reversal are atomic. |
+| Charges | `CostCategory`, `ChargeBatch`, `ChargeLine`, `ChargeLineExemption`, `ChargeLineShare`, `Obligation`, `RecurringChargeTemplate`, `ChargeEstimate` (after release 1.0) | Shares add up to the line total; batch issue and reversal are atomic. |
 | Payments | `PaymentClaim`, `ClaimReview`, `Payment`, `PaymentAllocation`, `CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | Allocations ≤ payment; paid ≤ obligation amount; one review outcome per claim. |
 | Treasury | `MoneyAccount` (bank, cash box), `Expense`, `OtherIncome`, `Transfer`, `ManagerReimbursement` | One active bank account; payable to manager cleared or carried over at handover. |
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |

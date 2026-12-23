@@ -17,7 +17,7 @@ Every change of manager produces an immutable, accepted snapshot of all balances
 - **FR-1:** The outgoing manager must be able to start a handover with a cut-off date and an incoming user.
 - **FR-2:** The handover must not be submitted while payment claims are pending.
 - **FR-3:** On submission the system must take a snapshot of: balance per fund (owner, resident operating, reserve, shortfall reserve), balance per account, balance per tenure (debt and credit separately), open obligations, payable to the outgoing manager, and the ledger bank balance.
-- **FR-4:** The outgoing manager must enter the bank statement balance at the cut-off date; the snapshot must show the difference from the ledger.
+- **FR-4:** The outgoing manager must enter the bank statement balance at the cut-off date; the snapshot must show the building's money in it (less the reserve and the personal balance, R-0029), its difference from the ledger, and a personal shortage if there is one.
 - **FR-5:** Only the incoming manager must accept or reject the handover, with comments; an auditor, if one exists, may add a note.
 - **FR-6:** Acceptance must end the outgoing term, start the incoming term and freeze the snapshot (stored with a SHA-256 hash) in one transaction.
 - **FR-7:** The administrator must be able to start a forced handover when the outgoing manager is unreachable: the snapshot is generated automatically, pending claims move to the new manager, any payable to the outgoing manager is carried over as an open liability, a reason is required, and the handover is permanently labelled "forced".
@@ -56,3 +56,4 @@ Every change of manager produces an immutable, accepted snapshot of all balances
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-23 | FR-4: the building's money, not the raw bank balance, is compared; a personal shortage is shown | R-0029, ADR 0024 | Project owner, 2026-12-23 |

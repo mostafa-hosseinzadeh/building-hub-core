@@ -18,7 +18,7 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 - **FR-2:** A parsed deposit must be suggested as a match for a pending claim (same amount, near date or same reference) or turned into a direct payment for a chosen tenure; a parsed withdrawal must become a draft expense.
 - **FR-3:** The manager must be able to import CSV or Excel statements for the single active bank account using a saved column mapping per bank.
 - **FR-4:** Bank transactions must be deduplicated across SMS and statement imports by account, direction, amount, balance after, and date and time to the minute (SMS messages carry no reference). The statement's serial number is stored when present.
-- **FR-5:** Each imported transaction must be matched to at most one payment or expense, or marked ignored with a reason.
+- **FR-5:** Each imported transaction must be matched to at most one payment, expense, other income, refund or transfer, or marked personal (R-0029 FR-7), or ignored with a reason. The other party may be a person, a provider or company of the building (R-0020, R-0027), or the bank itself, for fees and interest.
 - **FR-6:** Nothing parsed or imported must post to the ledger until the manager confirms it.
 - **FR-7:** A message that no template can read must produce a clear "could not read" result and allow manual entry.
 - **FR-8:** Statement import must normalise headers and text (Arabic ي and ك to Persian ی and ک, Persian digits to Western, repeated spaces) before matching columns and patterns.
@@ -46,7 +46,8 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 
 ## Constraints
 
-- One active bank account at a time.
+- One active bank account at a time in release 1.0 (several: R-0031).
+- An uploaded statement file is not kept after its rows are read (R-0029 FR-9, proposed).
 - Templates are part of the code, each with sample tests; a format change needs a release.
 
 ## Assumptions
@@ -70,3 +71,4 @@ Bank data enters the system by paste or file, is matched to claims and expenses,
 | 2026-12-11 | Counterparty matching through R-0020; templates named by bank (Mellat) | Owner request | Project owner |
 | 2026-12-11 | Bank Mellat SMS and statement formats; dedupe without reference; FR-8 to FR-10; fixture-based criteria | Owner supplied samples | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-23 | FR-5: personal rows, more kinds of match, the bank as the other party; constraint on the uploaded file (proposed) | R-0029 | Project owner, 2026-12-23 |

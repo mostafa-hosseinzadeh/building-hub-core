@@ -16,7 +16,7 @@ Clear statements anyone can read on a phone, and standard reports for any period
 
 - **FR-1:** The system must produce a statement per tenure showing obligations due now (due date on or before today and not fully paid), upcoming obligations, credit, and recent payments.
 - **FR-2:** Statements must be downloadable as a 1080-pixel-wide PNG for messenger apps, an A4 PDF for printing, plain text, and CSV, each with a QR code or short link to the live version.
-- **FR-3:** The system must provide: building summary (income and expense by category, fund balances, bills paid not yet recovered, shortfall reserve collected and used), general ledger, trial balance per fund, income statement and balance sheet per fund, account ledger, tenure ledger, unpaid obligations list, bank reconciliation, handover report and active rules. With more than one block, reports can be filtered by block, and a block summary shows what each block was charged, paid, spent and has left (R-0028).
+- **FR-3:** The system must provide: building summary (income and expense by category, fund balances, bills paid not yet recovered, shortfall reserve collected and used), general ledger, trial balance per fund, income statement and balance sheet per fund, account ledger, tenure ledger, unpaid obligations list, bank reconciliation (R-0029 FR-10), handover report and active rules. With more than one block, reports can be filtered by block, and a block summary shows what each block was charged, paid, spent and has left (R-0028).
 - **FR-4:** Every report must accept a period: month, season, fiscal year, gap-filler period or custom dates, shown in Jalali or Gregorian.
 - **FR-5:** All owners and residents must see building-level reports; owners and residents must see only their own tenures; manager and auditor see all. Two exceptions: other blocks' reports are shown to owners and residents as summaries unless the manager opens them (R-0028 FR-10), and the owner and resident of an apartment see each other's debt status (R-0004 FR-10).
 - **FR-6:** The unpaid list must be hidden from owners and residents unless an active rule allows it, and then show apartment numbers only.
@@ -56,3 +56,4 @@ Clear statements anyone can read on a phone, and standard reports for any period
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-3, FR-5: blocks, and the debt status between owner and resident | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |
+| 2026-12-23 | FR-3: the bank reconciliation follows R-0029 | R-0029 | Project owner, 2026-12-23 |

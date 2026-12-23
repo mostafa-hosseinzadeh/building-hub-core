@@ -14,7 +14,7 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 
 ## Functional requirements
 
-- **FR-1:** The administrator must be able to enable the Telegram bot, the Bale bot, both or neither, each with its own token and settings. With neither enabled, no bot endpoint answers and no bot screen is shown.
+- **FR-1:** The administrator must be able to enable the Telegram bot, the Bale bot, both or neither, each with its own token and settings. With neither enabled, no bot endpoint answers and no bot screen is shown. Release 1.0 offers the Bale bot only; the Telegram bot comes after it.
 - **FR-2:** A person's phone number is the identity that links them to a messenger. A user must be able to link a messenger account by sharing their own phone number with the bot (the messenger's contact button); the bot must link it to the user account with that phone number. A contact that belongs to someone other than the sender must be refused.
 - **FR-3:** *Superseded by ADR 0021 (revised 2026-12-14):* accounts are created only when a person verifies their own mobile in the bot (R-0023 FR-11); the manager sends the bot link instead of creating accounts or issuing codes. A verified person may use the bot alone, or open the web app with a one-time sign-in link from the bot.
 - **FR-4:** Where a messenger cannot share contacts, a user must be able to link with a one-time link code, issued on the site to the signed-in user or by a manager for a person. Codes are single use and expire after 15 minutes.
@@ -31,6 +31,8 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 - **FR-15:** The verification part of the bot comes first, in milestone M1T (ADR 0021 point 2): one platform bot on Bale (owner's decision, 2026-12-14); contact-share verification (FR-2); listing, accepting and declining building invitations; one-time sign-in links to the web app (15 minutes); password reset links. The other features stay in M4B.
 
 ## Acceptance criteria
+
+Release 1.0 proves AC-4 with a Bale account, and AC-6 with Bale disabled; both are proven with Telegram when it is added.
 
 - **AC-1 (FR-2):** Given a resident whose account phone is +989121234567, when they share that contact in the Bale bot, then the Bale account is linked and the bot shows their apartments.
 - **AC-2 (FR-2, security):** Given a user shares a contact card whose messenger user ID differs from the sender's, then linking is refused with `messaging.contact_not_own`.
@@ -74,3 +76,4 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 | 2026-12-12 | FR-5: step-up period set by the administrator (0–60 minutes, default 15); AC-8, AC-9; status agreed | Owner's review | Project owner, 2026-12-12 |
 | 2026-12-14 | FR-14: name change by the person in the bot | Owner's decision (parties, ADR 0021) | Project owner, 2026-12-14 |
 | 2026-12-14 | FR-3 superseded, FR-6 and FR-14 revised, FR-15 added: verification through one platform bot first, in M1T | Owner's prototype review (ADR 0021 revision); Bale first | Project owner, 2026-12-14 |
+| 2026-12-23 | FR-1: Bale only in release 1.0, Telegram after it | Owner: postpone what release 1.0 does not need | Project owner, 2026-12-23 |

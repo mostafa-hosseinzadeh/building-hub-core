@@ -8,7 +8,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 - App container: the ASP.NET Core host serving the API, the WebAssembly client and user docs.
 - PostgreSQL: the host service, reached from the container through the Docker bridge address (`172.17.0.1`) or `host.docker.internal`. The app's database user owns the BuildingHub database: the migrations create the trusted `btree_gist` extension, which needs the `CREATE` privilege on the database but no superuser rights.
 - Files: a host directory mounted as a volume (`FileStorage:Provider=Local`) or S3-compatible storage (`FileStorage:Provider=S3`).
-- Optional `clamav` container (profile `clamav`, off by default).
+- Optional `clamav` container (profile `clamav`, off by default): not used by release 1.0, scanning comes after it (R-0017 FR-6).
 
 ## Files in `deploy/`
 
@@ -51,14 +51,15 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Alerting__Email__To__*` | — | Alert recipients |
 | `Alerting__Messenger__Provider` | empty | `Telegram` or `Bale`: which bot posts operations alerts; empty disables messenger alerts |
 | `Alerting__Messenger__ChatId` | — | The `ops-alerts` channel |
-| `Messengers__Telegram__Enabled`, `Messengers__Bale__Enabled` | `false` | Each bot on or off (R-0021 FR-1) |
+| `Messengers__Telegram__Enabled`, `Messengers__Bale__Enabled` | `false` | Each bot on or off (R-0021 FR-1); Telegram after release 1.0 |
 | `Messengers__<Provider>__BotToken` | — | Secret |
 | `Messengers__<Provider>__BotUsername` | — | For deep links and the site's "open the bot" button |
 | `Messengers__<Provider>__ApiBaseUrl` | provider's | `https://api.telegram.org`, `https://tapi.bale.ai` |
 | `Messengers__<Provider>__Delivery` | `Webhook` | `Webhook` or `Polling` (container profile only) |
 | `Messengers__<Provider>__WebhookSecret` | — | Secret; checked on every update |
 | `Messengers__<Provider>__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
-| `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check |
+| `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check (after release 1.0) |
+| `Ledger__Seal__Keys` | — | Secret; the keys that sign posted entries (R-0030, from step 3.3a). Keep them in a backup apart from the database's |
 | `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts people's bank identifiers (R-0020); needs the two keys below |
 | `Security__BankIdentifiers__HmacKey` | — | Secret; required when encryption is on |
 | `DataProtection__KeyRingPath` | — | Mounted secret folder for the key ring used by identifier encryption |
@@ -135,7 +136,7 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API, WebA
 | Migrations | `migrate.sh` | At start-up behind a maintenance page, or the idempotent SQL script |
 | Files | Volume or S3 | `App_Data/files` or S3 |
 | Logs | Console and files | Files in `App_Data/logs` |
-| ClamAV | Optional | Off |
+| ClamAV (after release 1.0) | Optional | Off |
 | Bot updates | Webhook or polling | Webhook only |
 | Messenger proxy | Optional | Only if the host allows outbound proxies |
 | "App is down" alert | Host cron script | External uptime monitor |

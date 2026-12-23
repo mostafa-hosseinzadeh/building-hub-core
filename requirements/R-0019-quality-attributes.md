@@ -16,7 +16,7 @@ Measurable quality targets that every milestone is checked against.
 
 - **FR-1 (audit):** Every create, change and financial action must write an append-only audit event with time, user, role acted as, action, record, changes, correlation ID and a hash of the previous event; a nightly job must verify the chain.
 - **FR-2 (observability):** The app must expose `/health/live` and `/health/ready` (database and file storage), write structured logs to console and rotating files, and keep job run statistics in the database for 30 days (on shared hosting, file logs only; R-0022).
-- **FR-3 (alerting):** Alerts at warning or above must be sent by email and a Telegram or Bale channel, with recoveries; each messenger must support an optional proxy, off by default; a host cron script (or, on shared hosting, an external uptime monitor) must alert when the app is unreachable.
+- **FR-3 (alerting):** Alerts at warning or above must be sent by email and, where configured, a Bale channel (Telegram after release 1.0), with recoveries; each messenger must support an optional proxy, off by default; a host cron script (or, on shared hosting, an external uptime monitor) must alert when the app is unreachable.
 - **FR-4 (consistency):** A nightly job must check that each fund balances, obligation paid amounts match allocations, and tenure balances match the ledger, and alert on any difference.
 - **FR-5 (backup awareness):** The administrator must be able to record the date of the last verified restore; the dashboard must warn after 30 days.
 - **FR-6 (AGPL):** Every page must show a "Source code" link to the exact released version.
@@ -61,3 +61,4 @@ Measurable quality targets that every milestone is checked against.
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-12 | FR-2, FR-3 and constraints cover Windows shared hosting and Bale alerts | R-0021, R-0022 | Project owner, 2026-12-12 |
+| 2026-12-23 | FR-3: Bale channel in release 1.0, Telegram later | R-0021 | Project owner, 2026-12-23 |
