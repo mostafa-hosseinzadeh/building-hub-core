@@ -26,13 +26,17 @@ public sealed class ApartmentDraft
 
     public string? StorageUnits { get; set; } = "0";
 
+    /// <summary>For costs split by custom ratio (R-0008 FR-3); 1 for every apartment until the manager changes it.</summary>
+    public string? Ratio { get; set; } = "1";
+
     public DateOnly? EffectiveFrom { get; set; }
 
     public bool IsValid =>
         !string.IsNullOrWhiteSpace(Number) && FloorValid && EffectiveFrom is not null && MeasuresValid;
 
     public bool MeasuresValid =>
-        NumberText.TryParseDecimal(Area, out _) && NumberText.TryParseInt(ParkingSpaces, out _) && NumberText.TryParseInt(StorageUnits, out _);
+        NumberText.TryParseDecimal(Area, out _) && NumberText.TryParseInt(ParkingSpaces, out _) && NumberText.TryParseInt(StorageUnits, out _)
+        && NumberText.TryParseDecimal(Ratio, out _);
 
     private bool FloorValid => string.IsNullOrWhiteSpace(Floor) || NumberText.TryParseInt(Floor, out _);
 
@@ -47,6 +51,7 @@ public sealed class ApartmentDraft
             Area = apartment.Area is { } area ? NumberText.Format(area) : null,
             ParkingSpaces = NumberText.Format(apartment.ParkingSpaces ?? 0),
             StorageUnits = NumberText.Format(apartment.StorageUnits ?? 0),
+            Ratio = NumberText.Format(apartment.Ratio ?? 1),
         };
     }
 
@@ -66,16 +71,16 @@ public sealed class ApartmentDraft
     public string? FloorError(IStringLocalizer<Strings> l) => NumberError(Floor, whole: true, l);
 
     public CreateApartmentRequest ToCreateRequest() => new(
-        Number!.Trim(), ParseFloor(), Blank(Note), ParseArea(), ParseInt(ParkingSpaces), ParseInt(StorageUnits), EffectiveFrom!.Value, BlockId);
+        Number!.Trim(), ParseFloor(), Blank(Note), ParseDecimal(Area), ParseInt(ParkingSpaces), ParseInt(StorageUnits), ParseDecimal(Ratio), EffectiveFrom!.Value, BlockId);
 
     public UpdateApartmentRequest ToUpdateRequest() => new(Number!.Trim(), ParseFloor(), Blank(Note));
 
     public SetApartmentAttributesRequest ToAttributesRequest() =>
-        new(ParseArea(), ParseInt(ParkingSpaces), ParseInt(StorageUnits), EffectiveFrom!.Value);
+        new(ParseDecimal(Area), ParseInt(ParkingSpaces), ParseInt(StorageUnits), ParseDecimal(Ratio), EffectiveFrom!.Value);
 
     private int? ParseFloor() => NumberText.TryParseInt(Floor, out var floor) ? floor : null;
 
-    private decimal ParseArea() => NumberText.TryParseDecimal(Area, out var area) ? area : 0;
+    private static decimal ParseDecimal(string? text) => NumberText.TryParseDecimal(text, out var value) ? value : 0;
 
     private static int ParseInt(string? text) => NumberText.TryParseInt(text, out var value) ? value : 0;
 

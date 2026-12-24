@@ -9,6 +9,7 @@ public enum ApartmentMeasure
     Area,
     ParkingSpaces,
     StorageUnits,
+    Ratio,
 }
 
 /// <summary>An apartment with the attribute values valid on the requested date; a value is null when the apartment had
@@ -22,6 +23,7 @@ public sealed record ApartmentSummary(
     decimal? Area,
     int? ParkingSpaces,
     int? StorageUnits,
+    decimal? Ratio,
     BlockReference? Block = null)
 {
     /// <summary>The number as pages show it: "A-1" in a building with several blocks, otherwise the number.</summary>
@@ -41,6 +43,7 @@ public sealed record CreateApartmentRequest(
     decimal Area,
     int ParkingSpaces,
     int StorageUnits,
+    decimal Ratio,
     DateOnly EffectiveFrom,
     long? BlockId = null);
 
@@ -51,7 +54,7 @@ public sealed record MoveApartmentRequest(long BlockId, string Number);
 public sealed record UpdateApartmentRequest(string Number, int? Floor, string? Note);
 
 /// <summary>New attribute values from <c>EffectiveFrom</c> on; unchanged values keep their history (R-0001 FR-3).</summary>
-public sealed record SetApartmentAttributesRequest(decimal Area, int ParkingSpaces, int StorageUnits, DateOnly EffectiveFrom);
+public sealed record SetApartmentAttributesRequest(decimal Area, int ParkingSpaces, int StorageUnits, decimal Ratio, DateOnly EffectiveFrom);
 
 /// <summary>The building settings the administrator edits. The fiscal-year start changes with the ledger (R-0007 FR-5).
 /// Without <c>WarnMissingAttachments</c> that setting stays as it is.</summary>

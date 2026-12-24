@@ -17,10 +17,11 @@ public sealed class AttributeHistoryTests
             new(ApartmentMeasure.ParkingSpaces, 1m, start, change.AddDays(-1)),
             new(ApartmentMeasure.ParkingSpaces, 2m, change, null),
             new(ApartmentMeasure.StorageUnits, 0m, start, null),
+            new(ApartmentMeasure.Ratio, 1.5m, start, null),
         ]);
 
         Assert.Equal(
-            [new AttributeRow(start, change.AddDays(-1), 120m, 1m, 0m), new AttributeRow(change, null, 120m, 2m, 0m)],
+            [new AttributeRow(start, change.AddDays(-1), 120m, 1.5m, 1m, 0m), new AttributeRow(change, null, 120m, 1.5m, 2m, 0m)],
             rows);
     }
 }
@@ -30,11 +31,12 @@ public sealed class ApartmentDraftTests
     [Fact]
     public void Persian_digits_and_decimal_separator_are_read_as_numbers()
     {
-        var draft = new ApartmentDraft { Number = "5", Area = "۱۲۰٫۵", ParkingSpaces = "۱", StorageUnits = "0", EffectiveFrom = new DateOnly(2026, 3, 21) };
+        var draft = new ApartmentDraft { Number = "5", Area = "۱۲۰٫۵", ParkingSpaces = "۱", StorageUnits = "0", Ratio = "۱٫۲۵", EffectiveFrom = new DateOnly(2026, 3, 21) };
 
         Assert.True(draft.IsValid);
         Assert.Equal(120.5m, draft.ToCreateRequest().Area);
         Assert.Equal(1, draft.ToCreateRequest().ParkingSpaces);
+        Assert.Equal(1.25m, draft.ToCreateRequest().Ratio);
     }
 
     [Theory]

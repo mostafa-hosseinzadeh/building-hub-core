@@ -21,7 +21,7 @@ internal static class PeopleData
     public static async Task<long> ApartmentAsync(AppHost host, string number)
     {
         using var manager = await StaffAccounts.SignInAsync(host, "manager", SetupData.ManagerPassword);
-        var created = await manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, Farvardin1403));
+        var created = await manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, 1m, Farvardin1403));
         return created.Apartment.Id;
     }
 

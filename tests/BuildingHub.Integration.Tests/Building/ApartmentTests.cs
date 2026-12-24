@@ -40,7 +40,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
 
         Assert.Equal("12A", created.Apartment.Number);
         Assert.Equal(112.35m, created.Apartment.Area);
-        Assert.Equal(3, created.History.Count);
+        Assert.Equal(4, created.History.Count);
         var audit = await _host.WithDbAsync(db => db.AuditEvents.AsNoTracking().SingleAsync(e => e.Action == "building.apartment_created"));
         Assert.Equal("Manager", audit.ActingRole);
         Assert.Equal(created.Apartment.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), audit.EntityId);
@@ -82,7 +82,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
 
         await _manager.PostOkAsync<ApartmentDetails>(
             $"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes",
-            new SetApartmentAttributesRequest(95m, 1, 0, Mehr1404));
+            new SetApartmentAttributesRequest(95m, 1, 0, 1m, Mehr1404));
 
         Assert.Equal(80m, (await GetAsync(apartment.Apartment.Id, LastOfShahrivar1404)).Apartment.Area);
         var mehr = await GetAsync(apartment.Apartment.Id, Mehr1404);
@@ -94,15 +94,31 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(80m, list!.Items.Single(a => a.Number == "8").Area);
     }
 
+    /// <summary>The custom ratio of R-0008 FR-3 is dated like the other attributes, on both engines.</summary>
+    [Fact]
+    public async Task The_custom_ratio_is_kept_with_its_history()
+    {
+        var apartment = await CreateAsync("11");
+        var path = $"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes";
+
+        await _manager.PostOkAsync<ApartmentDetails>(path, new SetApartmentAttributesRequest(80m, 1, 0, 2.25m, Mehr1404));
+        using var zero = await _manager.PostAsync(path, new SetApartmentAttributesRequest(80m, 1, 0, 0m, Mehr1404));
+
+        Assert.Equal(1m, (await GetAsync(apartment.Apartment.Id, LastOfShahrivar1404)).Apartment.Ratio);
+        Assert.Equal(2.25m, (await GetAsync(apartment.Apartment.Id, Mehr1404)).Apartment.Ratio);
+        var problem = await ApiClient.AssertProblemAsync(zero, HttpStatusCode.BadRequest, "validation.invalid_request");
+        Assert.Equal("ratio", Assert.Single(problem.GetProperty("errors").EnumerateArray()).GetProperty("field").GetString());
+    }
+
     [Fact]
     public async Task Attribute_history_is_extended_but_not_rewritten()
     {
         var apartment = await CreateAsync("9");
-        await _manager.PostOkAsync<ApartmentDetails>($"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes", new SetApartmentAttributesRequest(90m, 1, 0, Mehr1404));
+        await _manager.PostOkAsync<ApartmentDetails>($"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes", new SetApartmentAttributesRequest(90m, 1, 0, 1m, Mehr1404));
 
         using var earlier = await _manager.PostAsync(
             $"buildings/sample-tower/apartments/{apartment.Apartment.Id}/attributes",
-            new SetApartmentAttributesRequest(85m, 1, 0, Mehr1404.AddDays(-10)));
+            new SetApartmentAttributesRequest(85m, 1, 0, 1m, Mehr1404.AddDays(-10)));
 
         var problem = await ApiClient.AssertProblemAsync(earlier, HttpStatusCode.BadRequest, "validation.invalid_request");
         Assert.Contains("building.effective_date_too_early", problem.GetRawText(), StringComparison.Ordinal);
@@ -182,7 +198,7 @@ public sealed class ApartmentTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     private static CreateApartmentRequest Request(string number, decimal area = 80m) =>
-        new(number, 1, null, area, 1, 0, Farvardin1404);
+        new(number, 1, null, area, 1, 0, 1m, Farvardin1404);
 
     private Task<ApartmentDetails> CreateAsync(string number, decimal area = 80m) =>
         _manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", Request(number, area));

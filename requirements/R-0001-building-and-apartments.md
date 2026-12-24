@@ -15,7 +15,7 @@ The installation holds exactly one building with its apartments and the attribut
 ## Functional requirements
 
 - **FR-1:** The system must hold exactly one building record with name, address, time zone (default `Asia/Tehran`), fiscal-year start (default 1 Farvardin), go-live date, default display currency unit (IRR or IRT) and default digit style.
-- **FR-2:** The administrator must be able to create, edit and deactivate apartments with number, floor, area in square metres, parking spaces, storage units and a free-text note. Each apartment belongs to one block, and its number is unique in it (R-0028).
+- **FR-2:** The administrator must be able to create, edit and deactivate apartments with number, floor, area in square metres, parking spaces, storage units, a custom ratio for costs split by it (R-0008 FR-3; more than 0, 1 to start with) and a free-text note. Each apartment belongs to one block, and its number is unique in it (R-0028).
 - **FR-3:** The system must keep a history of changes to apartment attributes with the date each value took effect, so that a charge for a past period uses the value valid in that period.
 - **FR-4:** The setup wizard must create the building, the first administrator, the fixed chart of accounts and the default funds in one step.
 
@@ -55,3 +55,4 @@ The installation holds exactly one building with its apartments and the attribut
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-2, AC-2, out of scope: blocks | R-0028 | Project owner, 2026-12-22 |
+| 2026-12-24 | FR-2: custom ratio, dated like the area | R-0008 FR-3, step 3.4; shown in the accepted prototypes of M3 | Project owner, 2026-12-22 (merge of PR #39) |

@@ -141,7 +141,8 @@ The blocks of a building (R-0028, ADR 0023; step 3.1), under `/api/buildinghub/v
 | `POST blocks/order` | manager | `blockIds`: every block once, in the wanted order |
 | `POST blocks/{id}/delete` | manager | Removes a block without an apartment, rule or journal line, otherwise 409 `building.block_in_use` |
 | `GET apartments?blockId=` | members, by their scope; administrator | Apartments of one block; the sort `number` goes block by block |
-| `POST apartments` | manager | `blockId` is needed in a divided building; 409 `building.apartment_number_taken` within the block (AC-2) |
+| `POST apartments` | manager | `area` and `ratio` (for costs split by custom ratio, R-0008 FR-3) are more than 0 with two decimals; `blockId` is needed in a divided building; 409 `building.apartment_number_taken` within the block (AC-2) |
+| `POST apartments/{id}/attributes` | manager | New `area`, `parkingSpaces`, `storageUnits` and `ratio` from `effectiveFrom` on; earlier values stay (R-0001 FR-3) |
 | `POST apartments/{id}/move` | manager | Moves it to `blockId` under `number`, free there; its debts and history go with it (FR-5) |
 
 ## Files

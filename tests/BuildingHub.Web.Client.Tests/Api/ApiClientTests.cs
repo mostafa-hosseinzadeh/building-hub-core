@@ -62,7 +62,7 @@ public sealed class ApiClientTests : IDisposable
     {
         _api.Problem("POST buildings/sample-tower/apartments", HttpStatusCode.BadRequest, ErrorCodes.InvalidRequest, ("area", ErrorCodes.MustBePositive));
 
-        var result = await _client.CreateApartmentAsync(new CreateApartmentRequest("5", null, null, 0, 0, 0, new DateOnly(2026, 3, 21)));
+        var result = await _client.CreateApartmentAsync(new CreateApartmentRequest("5", null, null, 0, 0, 0, 1m, new DateOnly(2026, 3, 21)));
 
         var problem = Assert.IsType<ApiProblem>(result.Problem);
         Assert.Equal(400, problem.Status);

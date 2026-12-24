@@ -304,7 +304,7 @@ public static class ErrorCodes
     /// <summary>A replacement of the bank account is not reversed: replace the account again.</summary>
     public const string TransferNotReversible = "treasury.transfer_not_reversible";
 
-    // Cost categories (R-0008 FR-2)
+    // Cost categories and charges (R-0008)
 
     /// <summary>A record uses the category, so its payer, fund and accounts stay.</summary>
     public const string CostCategoryInUse = "charges.category_in_use";
@@ -314,6 +314,15 @@ public static class ErrorCodes
 
     /// <summary>The category is inactive or has no expense account; a field error.</summary>
     public const string CostCategoryNotOffered = "charges.category_not_offered";
+
+    /// <summary>On some days of the period nobody owes an apartment's share.</summary>
+    public const string ChargeNoPayer = "charges.no_payer";
+
+    /// <summary>The area, ratio or number of residents a line is split by is missing for some days of an apartment.</summary>
+    public const string ChargeValueMissing = "charges.value_missing";
+
+    /// <summary>No apartment is left to pay a charge line.</summary>
+    public const string ChargeNobodyPays = "charges.nobody_pays";
 
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";

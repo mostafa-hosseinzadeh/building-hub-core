@@ -26,8 +26,8 @@ public sealed class BlockPagesTests : FormTestContext
     private const string InBuilding = "buildings/sample-tower/";
 
     private static readonly DateOnly Today = new(2026, 12, 21);
-    private static readonly ApartmentSummary FiveOfA = new(5, "5", 2, null, true, 80, 1, 0, BlockA);
-    private static readonly ApartmentSummary FiveOfB = new(6, "5", 1, null, true, 70, 0, 0, BlockB);
+    private static readonly ApartmentSummary FiveOfA = new(5, "5", 2, null, true, 80, 1, 0, 1, BlockA);
+    private static readonly ApartmentSummary FiveOfB = new(6, "5", 1, null, true, 70, 0, 0, 1, BlockB);
     private static readonly BlockItem[] Two = [new(1, "A", 1, 80), new(2, "B", 0, 0)];
 
     private static readonly FiscalYearsResponse Years = new(

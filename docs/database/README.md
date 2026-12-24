@@ -34,7 +34,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, WarnMissingAttachments (step 3.3, default true), BotStepUpMinutes (0–60, default 15) |
 | `Building.Block` (step 3.1) | Name (unique per building, `IX_Block_Name`; null only for the first block of an undivided building), SortOrder |
 | `Building.Apartment` | BlockId, Number (unique per block, `IX_Apartment_Number`; trimmed, Western digits, upper case), Floor, Note, IsActive |
-| `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits; Ratio joins with custom-ratio charges in M3), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
+| `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits, Ratio), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
 | `People.BuildingParty` | Kind (Real, Legal), FirstName, LastName (Real), LegalName (Legal), DisplayName, Mobile (not verified), NationalCode (10-digit national code or 11-digit national ID, checked, not unique), Email, SearchName (DisplayName without letter-form and spacing differences), Phone and Address (Legal), PersonId (verified person, unique per building, nullable; ADR 0021), PendingPersonId (a verified person who accepted under another name and waits for the manager's confirmation, unique per building, nullable) |
 | `People.ServiceCategory` (central, step 3.2) | NameFa, NameEn (each unique); the migration adds the first twelve (R-0027 FR-1) |
 | `People.PartyServiceCategory` | PartyId, CategoryId (unique together): a record with at least one is a service provider |

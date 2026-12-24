@@ -3,6 +3,7 @@ using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
+using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Building;
 using Bunit;
 
@@ -11,7 +12,7 @@ namespace BuildingHub.Web.Client.Tests.Pages;
 /// <summary>Apartments and building settings (R-0001 FR-1 to FR-3; prototypes/m1/apartments.html, settings.html).</summary>
 public sealed class BuildingPagesTests() : ClientTestContext("en")
 {
-    private static readonly ApartmentSummary Five = new(5, "5", 2, null, true, 120.5m, 1, 0);
+    private static readonly ApartmentSummary Five = new(5, "5", 2, null, true, 120.5m, 1, 0, 1.25m);
 
     private static PagedList<ApartmentSummary> List(params ApartmentSummary[] items) => new(items, 1, 50, items.Length);
 
@@ -25,6 +26,7 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
 
         page.WaitForAssertion(() => Assert.Contains("1 apartments; values valid today.", page.Markup, StringComparison.Ordinal));
         Assert.Contains("120.5", page.Find("tbody").TextContent, StringComparison.Ordinal);
+        Assert.Contains("1.25", page.Find("tbody").TextContent, StringComparison.Ordinal);
         Assert.Contains("active=true", Api.Requests.Last(r => r.Path.StartsWith("buildings/sample-tower/apartments", StringComparison.Ordinal)).Path, StringComparison.Ordinal);
     }
 
@@ -84,6 +86,29 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
 
         Assert.Contains("Apartment 5 already exists.", page.Markup, StringComparison.Ordinal);
         Assert.Single(Api.Posts("buildings/sample-tower/apartments"));
+    }
+
+    [Fact]
+    public async Task New_values_start_from_todays_and_carry_the_custom_ratio()
+    {
+        await SignInAsync(1, Role.Manager);
+        var details = new ApartmentDetails(Five, [new(ApartmentMeasure.Ratio, 1.25m, new DateOnly(2026, 3, 21), null)]);
+        Api.Json("GET buildings/sample-tower/apartments/5", details).Json("POST buildings/sample-tower/apartments/5/attributes", details);
+        var page = Render<ApartmentPage>(p => p.Add(a => a.Id, 5));
+        page.WaitForAssertion(() => Assert.Contains("Area, ratio, parking and storage", page.Markup, StringComparison.Ordinal));
+
+        await TypeAsync(page, "Custom ratio", "x");
+        Assert.Contains("Only for costs split by custom ratio.", Render<ApartmentMeasureFields>(p => p.Add(f => f.Draft, new ApartmentDraft())).Markup, StringComparison.Ordinal);
+        await ClickAsync(page, "Record");
+        Assert.Empty(Api.Posts("buildings/sample-tower/apartments/5/attributes"));
+
+        await TypeAsync(page, "Custom ratio", "۲٫۵");
+        var date = page.FindComponents<DateField>().Single().Instance;
+        await page.InvokeAsync(() => date.ValueChanged.InvokeAsync(new DateOnly(2026, 9, 23)));
+        await ClickAsync(page, "Record");
+
+        var post = Assert.Single(Api.Posts("buildings/sample-tower/apartments/5/attributes"));
+        Assert.Contains("\"ratio\":2.5", post.Body, StringComparison.Ordinal);
     }
 
     [Fact]

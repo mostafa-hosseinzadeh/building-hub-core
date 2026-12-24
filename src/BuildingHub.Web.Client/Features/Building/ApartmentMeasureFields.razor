@@ -3,7 +3,7 @@
 @using BuildingHub.Web.Client.Resources
 @inject IStringLocalizer<Strings> L
 
-@* Area, parking spaces and storage units, the dated attributes of an apartment (R-0001 FR-3). *@
+@* Area, parking spaces, storage units and custom ratio, the dated attributes of an apartment (R-0001 FR-3). *@
 <div class="row">
   <TextField Label="@L["AreaM2"]" @bind-Value="Draft.Area" InputMode="TextInputMode.Decimal" Required="true"
              Error="@(ProblemText.Required(Tried, Draft.Area, L) ?? ApartmentDraft.NumberError(Draft.Area, false, L) ?? Field("area"))" />
@@ -11,6 +11,8 @@
              Error="@(ProblemText.Required(Tried, Draft.ParkingSpaces, L) ?? ApartmentDraft.NumberError(Draft.ParkingSpaces, true, L) ?? Field("parkingSpaces"))" />
   <TextField Label="@L["StorageUnits"]" @bind-Value="Draft.StorageUnits" InputMode="TextInputMode.Numeric" Required="true"
              Error="@(ProblemText.Required(Tried, Draft.StorageUnits, L) ?? ApartmentDraft.NumberError(Draft.StorageUnits, true, L) ?? Field("storageUnits"))" />
+  <TextField Label="@L["CustomRatio"]" @bind-Value="Draft.Ratio" InputMode="TextInputMode.Decimal" Required="true" Hint="@L["CustomRatioHint"]"
+             Error="@(ProblemText.Required(Tried, Draft.Ratio, L) ?? ApartmentDraft.NumberError(Draft.Ratio, false, L) ?? Field("ratio"))" />
 </div>
 
 @code {
