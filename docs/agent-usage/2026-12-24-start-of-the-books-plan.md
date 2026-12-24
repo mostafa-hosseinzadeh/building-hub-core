@@ -11,7 +11,7 @@ Usage:
   Size changes: none
   Tokens: input 265,706 (cache writes 265,701) · output 12,705 · cached 545,119 · Source: tool (up to committing; the last request may be missing)
   Cost: unknown · Duration: 2026-12-24 08:49 to 08:51 UTC
-  Rework: none; review rounds: 1 (proposals accepted; confirmation codes from the bot), its tokens not measured · Outcome: open
+  Rework: none; review rounds: 1 (proposals accepted; codes from the bot), its tokens not measured · Outcome: open
 ```
 
 - "input" is input the model processed anew (uncached input and prompt-cache writes); "cached" is prompt-cache reads.
