@@ -37,3 +37,4 @@ Glossary: [docs/domain/README.md#glossary](../docs/domain/README.md#glossary).
 | [R-0029](R-0029-building-bank-account.md) | The building's bank account and its holder's personal use | agreed, with proposed items | M3, M5, later part M8 |
 | [R-0030](R-0030-ledger-seal.md) | Proof that posted entries were not changed | agreed, with proposed items | M3, later part M8 |
 | [R-0031](R-0031-projects-and-several-accounts.md) | Projects and several bank accounts | agreed | M8 |
+| [R-0032](R-0032-start-of-the-books.md) | Start of a building's books | agreed | M3 |

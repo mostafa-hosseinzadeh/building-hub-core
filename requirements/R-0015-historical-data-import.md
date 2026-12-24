@@ -2,7 +2,7 @@
 
 - **Status:** agreed
 - **Owner:** Project owner
-- **Related:** R-0001, R-0002, R-0007, R-0008, R-0011, R-0012, R-0020, ADR 0014
+- **Related:** R-0001, R-0002, R-0007, R-0008, R-0011, R-0012, R-0020, R-0032, ADR 0014, ADR 0026
 
 ## Problem
 
@@ -10,7 +10,7 @@ Buildings adopting the system have years of history in spreadsheets or old syste
 
 ## Goal
 
-Before launch, the manager imports past years from an Excel template, fixes every error the system finds, and commits the history in one step.
+The manager brings in past months and years, before the books start or later, from an Excel template and by hand, over several visits. When the figures are right, one step makes them effective.
 
 ## Functional requirements
 
@@ -19,21 +19,29 @@ Before launch, the manager imports past years from an Excel template, fixes ever
 - **FR-3:** The system must validate uploads and list errors (blocking) and warnings (acknowledgeable) per row and column.
 - **FR-4:** The manager must be able to correct rows in the browser or re-upload a sheet, then re-validate.
 - **FR-5:** A dry run must show counts, resulting balances per tenure and differences from ControlTotals.
-- **FR-6:** Commit must create all records and journal entries in one transaction, marked with the import batch.
-- **FR-7:** An auditor, if present, may review the dry run and record an approval; it is optional.
-- **FR-8:** Import must be available only before go-live; all imported records must be dated before the go-live date.
-- **FR-9:** A committed batch must be discardable in full before go-live.
+- **FR-6:** The manager must finish the data entry to make the history effective. Finishing must create all records and journal entries in one transaction, marked with the import batch. Until then the history is a draft: owners and residents do not see it, and no balance changes. [Proposed] Finishing needs a TOTP code and no blocking errors.
+- **FR-7:** The auditor must be able to see the draft and the effective history: the trial balance of each period, a comparison from year to year, and the handovers between past managers (FR-15). The auditor may record an approval of the draft; it is optional, and the manager decides.
+- **FR-8:** Import must be available before the books start and afterwards (R-0032). All imported records must be dated before the go-live date. [Proposed] After the start it is available while the initial period is open.
+- **FR-9:** A draft must be discardable in full. [Proposed] Effective history is corrected by reversals, not discarded.
 - **FR-10:** For each tenure, either opening balances or detailed history may be imported, not both.
 - **FR-11:** Dates must be accepted as Jalali (`1402/07/15`) or Gregorian ISO (`2023-10-07`), as declared per column.
 - **FR-12:** A sheet's rows may reference records already committed or present in the same upload.
+- **FR-13:** The draft must be filled in several steps, each from a file or by hand in the browser, in any order: for example the ledger data from a file and the past managers by hand. The page shows what is entered, what is missing and which checks fail.
+- **FR-14:** The manager must be able to import one or more months before the start day, which extend the initial period to the past, and earlier fiscal years. [Proposed] Each import joins the existing periods without a hole, and may itself begin with opening balances.
+- **FR-15:** The manager must be able to enter past management terms and the handovers between them: the manager's name, the days, and the balances handed over. A past manager needs no account. [Proposed] These handovers are marked as entered later and are compared with the trial balance of their day.
+- **FR-16:** [Proposed] When the books have started, finishing must not change any balance from the start day on. Differences between the history and the opening balances are listed by tenure, fund and money account; each is corrected in the draft, or accepted by the manager with a reason and then kept visible (ADR 0026).
 
 ## Acceptance criteria
 
 - **AC-1 (FR-3):** Given a Residencies row for apartment "12" that does not exist, when validated, then an error `import.unknown_apartment` is shown at row and column.
 - **AC-2 (FR-10):** Given an opening balance and obligations for the same tenure, when validated, then an error `import.opening_and_history` is shown.
-- **AC-3 (FR-8):** Given the building went live, when the manager opens import, then the screen is disabled with an explanation.
+- **AC-3 (FR-8, error):** Given a closed initial period, when the manager finishes a draft, then it is refused with `ledger.period_closed`.
 - **AC-4 (FR-1):** Given the committed template, when ci.sh runs, then a test confirms it matches the generated template.
 - **AC-5 (FR-6):** Given a failure while committing row 900 of 1,000, when the commit ends, then nothing from the batch exists.
+- **AC-6 (FR-6):** Given a draft with an expense in 1404, when an owner opens the building's reports, then the expense is not in them; after the manager finishes the data entry, it is.
+- **AC-7 (FR-7):** Given a draft of 1403 and 1404, when the auditor opens it, then the trial balances of both years are shown side by side.
+- **AC-8 (FR-14):** Given an initial period from 1405/07/15, when the manager imports 1405/04/01 to 1405/07/14 and finishes, then the initial period starts on 1405/04/01.
+- **AC-9 (FR-16):** Given an opening debt of 3,000,000 IRR and imported history that ends with a debt of 2,800,000 for the same tenure, when the manager finishes without accepting the difference, then it is refused with `import.opening_differs`; once the difference of 200,000 is accepted with a reason, the tenure still owes 3,000,000 and the difference is shown.
 
 ## Non-functional requirements
 
@@ -41,7 +49,7 @@ Before launch, the manager imports past years from an Excel template, fixes ever
 
 ## Constraints
 
-- After go-live, missing history is entered as adjusting entries in a reopened past year (R-0007).
+- What is found after the initial period was closed is entered as adjusting entries (R-0007).
 
 ## Assumptions
 
@@ -62,3 +70,4 @@ Before launch, the manager imports past years from an Excel template, fixes ever
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-1: blocks | R-0028 | Project owner, 2026-12-22 |
+| 2026-12-24 | Import also after the start of the books; data entry in several steps from files and by hand, effective when the manager finishes it; months and years before the start day; past managers and their handovers; what the auditor sees. FR-6 to FR-9 and AC-3 changed, FR-13 to FR-16 and AC-6 to AC-9 added | Owner's request; ADR 0026 | Project owner, 2026-12-24; items marked [Proposed] on review |

@@ -17,7 +17,7 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0011](0011-backups-by-host-export-only.md) | Backups by the host; the app only exports | accepted; in-app backup exclusion superseded by 0022 |
 | [0012](0012-agpl-dco-trademark.md) | AGPL-3.0-only, DCO and a trademark policy | accepted |
 | [0013](0013-identity-cookie-totp.md) | ASP.NET Core Identity with same-site cookies and TOTP for privileged roles | accepted |
-| [0014](0014-historical-import-by-manager.md) | Historical import by the manager, before go-live | accepted |
+| [0014](0014-historical-import-by-manager.md) | Historical import by the manager, before go-live | accepted; "before go-live" replaced by 0026 |
 | [0015](0015-single-release-version.md) | One release version for the whole application | accepted |
 | [0016](0016-dependency-choices.md) | Approved dependencies and excluded libraries | accepted |
 | [0017](0017-windows-shared-hosting-sql-server.md) | Windows shared hosting as a second target, with SQL Server and job modes | accepted |
@@ -29,3 +29,4 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0023](0023-blocks-as-a-label.md) | Blocks as a label on records, with shared funds | accepted |
 | [0024](0024-personal-money-outside-the-ledger.md) | Bank accounts: personal money outside the ledger, projects as labels | accepted |
 | [0025](0025-ledger-seal.md) | A signed copy of every posted entry | accepted |
+| [0026](0026-start-of-the-books-and-history.md) | Books start with opening balances; history may follow | proposed |

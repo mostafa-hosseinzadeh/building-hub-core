@@ -33,7 +33,10 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Project | A large work with its own totals, for the building or one block; a label on records (R-0031, after release 1.0). |
 | Management term | The period one manager is active. |
 | Handover | The accepted snapshot that ends one term and starts the next. |
-| Go-live date | The date from which the system is the book of record; history before it is imported. |
+| Go-live date | The start day of the books: from this day the system is the book of record. Earlier history is imported, before or after the start (R-0015, R-0032). |
+| Initial period | The first period, from the start day to the end of that fiscal year; imported months extend it to the past (R-0032). |
+| Opening balance | The money, debts, credits and payables of each fund on the start day. |
+| History draft | Past data being entered. It becomes effective when the manager finishes it; until then no balance changes (R-0015). |
 | Fiscal year | Default 1 Farvardin to last day of Esfand; can be closed. Months, seasons and gap-filler periods are reporting boundaries only. |
 
 ## Feature areas
@@ -51,7 +54,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Bank import | `BankImportProfile`, `BankStatementImport`, `BankTransaction`, `ParsedMessage` | Unique dedupe hash per account; one match per transaction. |
 | Handover | `Handover`, `HandoverSnapshot` | No pending claims (unless forced); immutable after acceptance. |
 | Files | `StoredFile`; owners: `TicketAttachment`, `DecisionFile`, link columns on feedback and subscription claim, later on claim, expense, other income | One owner per file; access through the owner record only; an owned file is never deleted. |
-| Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Only before go-live; commit in one transaction. |
+| Import | `ImportBatch`, `ImportSheet`, `ImportRow`, `ImportIssue` | Dated before the go-live date; nothing effective until the manager finishes; finishing is one transaction and changes no balance from the start day on. |
 | Audit and system | `AuditEvent`, `JobLease`, `JobRun`, `IdempotencyRecord`, `DataExport`, `BackupVerification` | Audit is append-only with a hash chain. |
 
 ## Entity relationships
@@ -160,6 +163,8 @@ A building starts with the fiscal year of its go-live date. The next years open 
 - backward, to the year of the go-live date, when the manager moves that date earlier before the building is live.
 
 A date outside these years is refused with `ledger.no_fiscal_year`, a date in a closed year with `ledger.period_closed`. Years before the go-live date come with the historical import (M6).
+
+**Initial period** (R-0032, planned in step 3.5a). Until that step a building starts with the whole fiscal year of its go-live date. Then its first period starts on the go-live date itself, with one opening entry per fund: debit 1100, 1110 and 1200/1210 (tenure), credit 2100/2110 (tenure), 2200 (term) and, for the rest, 3900.
 
 **Start day.** The building keeps the start day of the years that are not open yet (R-0007 FR-5). When it differs from the day after the last open year, the next period is the gap-filler: from that day to the eve of the first new start, shorter than a year. The change can be cancelled until then; earlier years keep their own start.
 
