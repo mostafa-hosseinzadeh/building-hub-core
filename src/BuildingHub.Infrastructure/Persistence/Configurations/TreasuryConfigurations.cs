@@ -94,7 +94,7 @@ internal sealed class MoneyAccountNumberConfiguration : IEntityTypeConfiguration
         entity.ToTable("MoneyAccountNumber", "Treasury");
         entity.MapTenantOwned();
         entity.MapEnumAsText(n => n.Kind, nameof(MoneyAccountNumber.Kind));
-        entity.MapBankNumber(n => n.LookupKey, n => n.Value, n => n.Last4);
+        entity.Property(n => n.Value).HasMaxLength(BankNumbers.MaxLength).IsRequired();
         entity.HasOne<MoneyAccount>().WithMany()
             .HasForeignKey(n => new { n.TenantId, n.MoneyAccountId }).HasPrincipalKey(a => new { a.TenantId, a.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(n => new { n.TenantId, n.MoneyAccountId, n.Kind }).IsUnique().HasDatabaseName("IX_MoneyAccountNumber_Kind");
@@ -108,7 +108,7 @@ internal sealed class PaidToConfiguration : IEntityTypeConfiguration<PaidTo>
         entity.ToTable("PaidTo", "Treasury");
         entity.MapTenantOwned();
         entity.MapEnumAsText(p => p.Kind, nameof(PaidTo.Kind));
-        entity.MapBankNumber(p => p.LookupKey, p => p.Value, p => p.Last4);
+        entity.Property(p => p.Value).HasMaxLength(BankNumbers.MaxLength).IsRequired();
         entity.Property(p => p.BankName).HasMaxLength(PaymentDetail.BankNameMaxLength);
         entity.Property(p => p.HolderName).HasMaxLength(PaymentDetail.HolderNameMaxLength).IsRequired();
     }
@@ -241,15 +241,5 @@ internal static class TreasuryMapping
     {
         entity.HasOne<JournalEntry>().WithMany().HasForeignKey(entry).HasPrincipalKey(e => new { e.TenantId, e.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasIndex(entry).IsUnique().HasFilter("\"JournalEntryId\" IS NOT NULL").HasDatabaseName($"IX_{typeof(T).Name}_JournalEntryId");
-    }
-
-    /// <summary>A stored bank number: the number, or the hexadecimal HMAC-SHA256 of it; the encrypted value is longer.</summary>
-    public static void MapBankNumber<T>(
-        this EntityTypeBuilder<T> entity, Expression<Func<T, string>> lookupKey, Expression<Func<T, string>> value, Expression<Func<T, string>> last4)
-        where T : class, IHoldsBankNumber
-    {
-        entity.Property(lookupKey).HasMaxLength(64).IsRequired();
-        entity.Property(value).HasMaxLength(500).IsRequired();
-        entity.Property(last4).HasMaxLength(4).IsRequired();
     }
 }

@@ -16,7 +16,7 @@ The administrator can download a complete, documented export of all data.
 
 - **FR-1:** The administrator must be able to start an export, re-entering their TOTP code.
 - **FR-2:** The export must be a zip with `manifest.json` (app version, schema migration, creation time, row counts per table, SHA-256 per file), one JSON file per table, the uploaded files (optional, on by default), and CSV files for the ledger, trial balance, apartments, balances per tenure and payments.
-- **FR-3:** The administrator may set a passphrase that encrypts the zip with AES-256-GCM.
+- **FR-3:** The export must not be encrypted, and its CSV files must open in Excel with Persian text and amounts intact.
 - **FR-4:** Exports must be produced by a background job and be downloadable for 7 days, then deleted.
 - **FR-5:** Starting and downloading an export must be audited.
 
@@ -51,3 +51,4 @@ The administrator can download a complete, documented export of all data.
 | --- | --- | --- | --- |
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-24 | FR-3: no passphrase; the CSV files open in Excel | Owner's decision: the platform's operators are trusted (ADR 0027) | Project owner, 2026-12-24 |

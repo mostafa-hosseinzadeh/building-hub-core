@@ -32,6 +32,12 @@ public sealed class PaymentDetailTests
     public void Check_digits_are_told_apart(BankNumberKind kind, string number, bool valid) =>
         Assert.Equal(valid, BankNumbers.HasValidCheckDigits(kind, number));
 
+    [Theory]
+    [InlineData("IR590990000000000100200301", "0301")]
+    [InlineData("12345", "2345")]
+    public void The_last_four_characters_stand_for_a_masked_number(string number, string expected) =>
+        Assert.Equal(expected, BankNumbers.Last4(number));
+
     [Fact]
     public void An_account_number_needs_its_bank_and_the_others_take_none()
     {

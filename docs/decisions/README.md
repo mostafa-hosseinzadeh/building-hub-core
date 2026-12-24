@@ -28,5 +28,6 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0022](0022-building-backup-and-restore.md) | Building backups made and restored by the manager | accepted |
 | [0023](0023-blocks-as-a-label.md) | Blocks as a label on records, with shared funds | accepted |
 | [0024](0024-personal-money-outside-the-ledger.md) | Bank accounts: personal money outside the ledger, projects as labels | accepted |
-| [0025](0025-ledger-seal.md) | A signed copy of every posted entry | accepted |
+| [0025](0025-ledger-seal.md) | A signed copy of every posted entry | superseded by 0027 |
 | [0026](0026-start-of-the-books-and-history.md) | Books start with opening balances; history may follow | accepted |
+| [0027](0027-trusted-operators-no-encryption.md) | The platform's operators are trusted: no encryption of stored data, no ledger seal | accepted |

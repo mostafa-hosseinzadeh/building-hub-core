@@ -60,15 +60,15 @@ Target: OWASP ASVS 5.0 level 2 (`security.asvsLevel: 2`). Decisions: ADR 0010, 0
 
 ## Secrets and configuration
 
-Secrets come from environment variables or Docker secrets only (on Windows shared hosting, the panel's environment variables or `appsettings.Production.json`, which in-process hosting never serves): database connection string, SMTP password, bot tokens and webhook secrets, job trigger token, S3 keys, data protection key location. Data protection keys persist in the database. Nothing secret in the repository; ci.sh runs a secret scan.
+Secrets come from environment variables or Docker secrets only (on Windows shared hosting, the panel's environment variables or `appsettings.Production.json`, which in-process hosting never serves): database connection string, SMTP password, bot tokens and webhook secrets, job trigger token, S3 keys. Data protection keys persist in the database. Nothing secret in the repository; ci.sh runs a secret scan.
 
 ## Audit
 
 Append-only `Audit.AuditEvent` with one hash chain per building and one for the platform (ADR 0020); records user, role acted as, channel (`Web`, `Telegram`, `Bale`, `System`), action, entity, changes (personal data masked where not needed: phone changes keep the last four digits), correlation ID. The hash covers the channel from the AccountsAndScopes migration on; events stored before it, in development databases only, keep their earlier hashes. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
 
-## Ledger seal (R-0030, ADR 0025; step 3.3a)
+## Trust in the operators (ADR 0027)
 
-Every posted entry has a copy signed with HMAC-SHA256 and chained per building and fiscal year. The key comes from configuration, never from the database, where the Data Protection keys are. A nightly job compares entries with their copies and alerts. Whoever holds both the database and the key can forge entries; on shared hosting that is the host. Keep the key in a backup apart from the database's.
+The people who run the platform's infrastructure reach the database, the files and the backups directly, and they are trusted. Stored data is therefore not encrypted by the application, except the bot's secrets, and posted entries have no signed copies. The controls below protect against users and against mistakes, not against operators.
 
 ## Personal rows of the bank account (R-0029; M5)
 
@@ -81,8 +81,6 @@ Card numbers, account numbers and IBANs of people and providers are personal fin
 **Payment details** (R-0027; risk K28). Adding, changing, deleting or making one the default needs a current TOTP code each time, as does a merge that moves them. The change is audited in the building's chain and shown to the auditor for 30 days; the notice is read from the audit trail, so it cannot be edited or removed. A number that is also the manager's or a member's is marked, for the manager and the auditor. A manager's own details belong to their management term: the next manager does not get them, and a past manager sees their own masked.
 
 **The building's bank account** (R-0029 FR-4). Adding, changing or replacing it needs a current TOTP code. The change is audited with masked numbers and the names of the changed fields, never the holders' names, and is shown to the auditor for 30 days in the same way. The numbers an expense or reimbursement was paid to are copies with the same protection, and neither they nor their digits enter the stored answers for idempotency keys.
-
-**Encryption at rest** is optional (`Security:BankIdentifiers:EncryptAtRest`, default `false`). When on, values are encrypted with ASP.NET Data Protection using a key ring of its own in the mounted folder `DataProtection:KeyRingPath`, apart from the application's other keys, which are in the database; numbers are looked up by HMAC-SHA256 of the normalised value with `Security:BankIdentifiers:HmacKey` (at least 32 characters). The last four characters stay readable. The application does not start when a key is missing or the folder does not exist. The ring holds one key that does not expire, so one backup of the folder is enough; without it the numbers cannot be recovered. After the setting changes, the `BankIdentifierEncryption` job converts the stored numbers, which are read and matched meanwhile either way (docs/deployment).
 
 ## Privacy
 

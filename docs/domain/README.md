@@ -29,7 +29,6 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Reserve | What the bank keeps from the opening of the account; it belongs to the account's holder (R-0029). |
 | Personal balance | The holder's own withdrawable money in the building's account, kept beside the ledger. Below zero it is a shortage: building money was used. |
 | Building's money | Bank balance less reserve less personal balance; it should equal the ledger balance of the account. |
-| Seal | The signed copy of a posted entry that proves it was not changed (R-0030). |
 | Project | A large work with its own totals, for the building or one block; a label on records (R-0031, after release 1.0). |
 | Management term | The period one manager is active. |
 | Handover | The accepted snapshot that ends one term and starts the next. |

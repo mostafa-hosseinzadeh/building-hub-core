@@ -24,7 +24,6 @@ public sealed class PaymentDetails(
     TotpStepUp totp,
     IRequestContext request,
     IUserAccounts users,
-    IBankNumberProtector protector,
     TimeProvider clock)
 {
     /// <summary>How long a change is shown to the auditor (R-0027 FR-7).</summary>
@@ -48,10 +47,9 @@ public sealed class PaymentDetails(
             input,
             (owner, details, detail) =>
             {
-                var stored = protector.Protect(detail.Number);
                 var added = owner.PartyId is { } partyId
-                    ? PaymentDetail.ForParty(partyId, detail, stored)
-                    : PaymentDetail.ForTerm(owner.TermId!.Value, detail, stored);
+                    ? PaymentDetail.ForParty(partyId, detail)
+                    : PaymentDetail.ForTerm(owner.TermId!.Value, detail);
                 db.PaymentDetails.Add(added);
                 details.Add(added);
                 return (added, PaymentDetailAction.Added, null);
@@ -73,7 +71,7 @@ public sealed class PaymentDetails(
                 }
 
                 var before = Mask(changed);
-                changed.Change(detail, protector.Protect(detail.Number));
+                changed.Change(detail);
                 return (changed, PaymentDetailAction.Changed, before);
             },
             cancellationToken);
@@ -201,9 +199,8 @@ public sealed class PaymentDetails(
             return [.. details.Select(d => Item(d, null, []))];
         }
 
-        var numbers = details.ToDictionary(d => d, d => protector.Reveal(d.Value, d.IsEncrypted));
-        var keys = numbers.Values.OfType<string>().SelectMany(protector.LookupKeys).Distinct().ToList();
-        var same = await db.PaymentDetails.AsNoTracking().Where(d => keys.Contains(d.LookupKey)).ToListAsync(cancellationToken);
+        var numbers = details.Select(d => d.Value).Distinct().ToList();
+        var same = await db.PaymentDetails.AsNoTracking().Where(d => numbers.Contains(d.Value)).ToListAsync(cancellationToken);
 
         var partyIds = same.Select(d => d.PartyId).OfType<long>().Distinct().ToList();
         var parties = await db.Parties.AsNoTracking().Where(p => partyIds.Contains(p.Id))
@@ -219,18 +216,11 @@ public sealed class PaymentDetails(
         var termIds = same.Concat(details).Select(d => d.ManagementTermId).OfType<long>().Distinct().ToList();
         var terms = await db.ManagementTerms.AsNoTracking().Where(t => termIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, cancellationToken);
         var managers = await users.FindManyAsync([.. terms.Values.Select(t => t.UserId).Distinct()], cancellationToken);
-        return [.. details.Select(d => Item(d, numbers[d], SameAs(d)))];
+        return [.. details.Select(d => Item(d, d.Value, SameAs(d)))];
 
-        IReadOnlyList<SameNumberItem> SameAs(PaymentDetail detail)
-        {
-            if (numbers[detail] is not { } number)
-            {
-                return [];
-            }
-
-            var own = protector.LookupKeys(number);
-            return [.. same
-                .Where(d => d.Kind == detail.Kind && own.Contains(d.LookupKey) && !HasSameOwner(d, detail))
+        IReadOnlyList<SameNumberItem> SameAs(PaymentDetail detail) =>
+            [.. same
+                .Where(d => d.Kind == detail.Kind && d.Value == detail.Value && !HasSameOwner(d, detail))
                 .Select(d => d.PartyId is { } partyId
                     ? new SameNumberItem(parties[partyId].IsMember ? SameNumberOwner.Member : SameNumberOwner.Provider, partyId, parties[partyId].DisplayName)
                     : new SameNumberItem(
@@ -239,7 +229,6 @@ public sealed class PaymentDetails(
                         managers.GetValueOrDefault(terms[d.ManagementTermId.Value].UserId)?.DisplayName))
                 .Distinct()
                 .OrderBy(s => s.Owner).ThenBy(s => s.PartyId)];
-        }
 
         // Two terms of one manager may have the same account.
         bool HasSameOwner(PaymentDetail a, PaymentDetail b) => a.PartyId is not null || b.PartyId is not null
@@ -249,12 +238,12 @@ public sealed class PaymentDetails(
 
     /// <summary>The number of a detail in a list, under the same rule.</summary>
     internal DefaultPaymentDetail DescribeDefault(PaymentDetail detail) =>
-        new((BankNumberKind)detail.Kind, SeesNumbers ? protector.Reveal(detail.Value, detail.IsEncrypted) : null, detail.Last4);
+        new((BankNumberKind)detail.Kind, SeesNumbers ? detail.Value : null, detail.Last4);
 
     /// <summary>The number of a payment's copy of a detail, under the same rule (R-0027 FR-5, FR-9).</summary>
     internal PaidToItem DescribePaidTo(Domain.Treasury.PaidTo paidTo) => new(
         (BankNumberKind)paidTo.Kind,
-        SeesNumbers ? protector.Reveal(paidTo.Value, paidTo.IsEncrypted) : null,
+        SeesNumbers ? paidTo.Value : null,
         paidTo.Last4,
         paidTo.BankName,
         paidTo.HolderName);
@@ -264,11 +253,11 @@ public sealed class PaymentDetails(
     internal async Task MoveAsync(long fromPartyId, long toPartyId, CancellationToken cancellationToken)
     {
         var details = await db.PaymentDetails.Where(d => d.PartyId == fromPartyId || d.PartyId == toPartyId).OrderBy(d => d.Id).ToListAsync(cancellationToken);
-        var kept = details.Where(d => d.PartyId == toPartyId).Select(d => (d.Kind, Number: protector.Reveal(d.Value, d.IsEncrypted))).ToHashSet();
+        var kept = details.Where(d => d.PartyId == toPartyId).Select(d => (d.Kind, d.Value)).ToHashSet();
         var hasDefault = kept.Count > 0;
         foreach (var detail in details.Where(d => d.PartyId == fromPartyId))
         {
-            if (protector.Reveal(detail.Value, detail.IsEncrypted) is { } number && kept.Contains((detail.Kind, number)))
+            if (kept.Contains((detail.Kind, detail.Value)))
             {
                 db.PaymentDetails.Remove(detail);
                 continue;
@@ -307,8 +296,7 @@ public sealed class PaymentDetails(
                 }
 
                 others.Remove(detail);
-                var keys = protector.LookupKeys(check.Value.Number);
-                if (others.Exists(d => d.Kind == detail.Kind && keys.Contains(d.LookupKey)))
+                if (others.Exists(d => d.Kind == detail.Kind && d.Value == detail.Value))
                 {
                     return new DomainError(PeopleErrors.Duplicate, "number");
                 }

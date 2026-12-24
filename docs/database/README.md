@@ -39,14 +39,14 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `People.ServiceCategory` (central, step 3.2) | NameFa, NameEn (each unique); the migration adds the first twelve (R-0027 FR-1) |
 | `People.PartyServiceCategory` | PartyId, CategoryId (unique together): a record with at least one is a service provider |
 | `People.PartyContact` | PartyId, Name, Role, Phone: a company's contact people |
-| `People.PaymentDetail` | PartyId (a provider's) or ManagementTermId (a manager's own; one of the two, `CK_PaymentDetail_Owner`), Kind (Iban, Card, Account), LookupKey (normalised number, or its HMAC-SHA256 when encrypted), Value (plain or encrypted), IsEncrypted, Last4, BankName (Account only), HolderName, IsDefault (one per owner, `IX_PaymentDetail_Default_PartyId`, `IX_PaymentDetail_Default_ManagementTermId`) |
+| `People.PaymentDetail` | PartyId (a provider's) or ManagementTermId (a manager's own; one of the two, `CK_PaymentDetail_Owner`), Kind (Iban, Card, Account), Value (the normalised number, `IX_PaymentDetail_Value`), BankName (Account only), HolderName, IsDefault (one per owner, `IX_PaymentDetail_Default_PartyId`, `IX_PaymentDetail_Default_ManagementTermId`) |
 | `Identity.Person` (central) | Mobile (verified, unique when given; null after the number moved, with MobileReleasedAt, `CK_Person_Mobile`), FirstName, LastName, NationalCode (unique when given), UserAccountId (unique, nullable), VerifiedAt, Method (Messenger, Manual), MergedIntoId (the survivor of a merge; no mobile then, `CK_Person_MergedIntoId`) |
 | `Identity.PersonMerge` (central, step T.3c) | KeptPersonId, MergedPersonId, RequestedByUserId, RequestedAt, Status (Pending, Approved, Refused), DecidedAt, DecidedByUserId; one pending merge per pair (ADR 0021 point 9) |
 | `Tenancy.Membership` | UserId (unique per building), Status (Invited, Active, Declined, Removed): every account but the administrator needs an active membership to enter the building (ADR 0021) |
 | `Identity.MobileLookupDay` (central) | UserId, Day (platform date), Count: mobile lookups per manager per day (R-0023 AC-5) |
 | `People.Tenure` | ApartmentId, Kind (Ownership, Residency), FromDate, ToDate (inclusive), ContactPartyId (residency only), SettledAt (added with balances in M4) |
 | `People.CoOwner` | TenureId, PartyId (unique together), SharePercent (`numeric(5,2)`, shares of a tenure total 100) |
-| `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), LookupKey (normalised value, or its HMAC-SHA256 when encryption is on; unique), Value (plain or encrypted), IsEncrypted, Last4 |
+| `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), Value (normalised; unique) |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
 | `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building), MaxBuildings (null follows the platform), MergedIntoId (the account a merge kept; this one is locked, without password or TOTP) |
@@ -62,7 +62,6 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Ledger.FiscalYear` | StartDate, EndDate (inclusive), Status (Open, Closed), ClosedAt and ClosedByUserId (while closed, `CK_FiscalYear_Closed`) |
 | `Ledger.JournalEntry` | FiscalYearId, Number, EntryDate, Kind (Charge, Payment, Expense, CashDeposit, OtherIncome, Reimbursement, FundTransfer, AccountTransfer, Adjusting, Reversal, YearClose), Description, SourceType and SourceId (the record behind it, `CK_JournalEntry_Source`), ReversesEntryId (set exactly for a reversal, unique, `CK_JournalEntry_Reverses`), PostedAt, PostedByUserId, ManagementTermId (the term open when posted). ImportBatchId and IsHistorical join with the historical import (M6) |
 | `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023). MoneyAccountId (step 3.3), set exactly on lines of the bank and the cash box (ADR 0024; checked by the `LedgerConsistency` job) |
-| `Ledger.EntrySeal` (step 3.3a) | JournalEntryId (unique), FiscalYearId, Number, Format, KeyId, Content (exact text), PreviousSignature, Signature; one chain per building and fiscal year, never updated or deleted (ADR 0025) |
 | `Ledger.EntryNumberCounter` | FiscalYearId (the key), NextNumber |
 | `Charges.CostCategory` (step 3.3) | NameFa, NameEn (each unique per building), Payer (Resident, Owner), Fund, IncomeAccountId and ExpenseAccountId (at least one), Vacancy, VacancyPercent, IsActive; 14 are created with the building from `src/BuildingHub.Domain/Charges/CostCategories.csv` |
 | `Charges.ChargeBatch` / `ChargeLine` / `ChargeLineExemption` / `ChargeLineShare` | period, status / BlockId, method, amount, vacancy, proration, rounding, buffer, RuleVersionId, ExpenseId / ApartmentId / TenureId, weight inputs, share |
@@ -72,8 +71,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Payments.CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | amounts, tenures, journal entry |
 | `Treasury.Bank` (central, step 3.3) | NameFa, NameEn, MaxReserve (1,000,000); 29 seeded by the migration from the central bank's list (https://www.cbi.ir/BanksInstitutions/BankInstitute.aspx). Formats join in M8 |
 | `Treasury.MoneyAccount` (step 3.3) | Kind (Bank, CashBox), BankId, BranchName, BranchCode, HolderNames, Reserve, OpeningBankBalance and OpeningPersonalBalance (R-0029 FR-6), ActiveFrom, ActiveTo; the cash box has none of the bank's details |
-| `Treasury.MoneyAccountNumber` (step 3.3) | MoneyAccountId, Kind (Account, Iban, Card; one of each), Value, LookupKey, IsEncrypted, Last4, stored like the numbers of `PaymentDetail` |
-| `Treasury.PaidTo` (step 3.3) | The copy of the payment detail a payment was made to (R-0027 FR-5): Kind, Value, LookupKey, IsEncrypted, Last4, HolderName, BankName |
+| `Treasury.MoneyAccountNumber` (step 3.3) | MoneyAccountId, Kind (Account, Iban, Card; one of each), Value (the normalised number) |
+| `Treasury.PaidTo` (step 3.3) | The copy of the payment detail a payment was made to (R-0027 FR-5): Kind, Value, HolderName, BankName |
 | `Treasury.Expense` / `ExpenseFile` (step 3.3) | Date, CategoryId, Fund, BlockId, Amount, Description, PaidFrom (Bank, CashBox, Manager), ProviderId or PayeeName, PaidToId, JournalEntryId / ExpenseId, FileId (unique) |
 | `Treasury.OtherIncome` / `OtherIncomeFile` (step 3.3) | Date, AccountId, Fund, BlockId, Amount, Description, ReceivedIn (Bank, CashBox), JournalEntryId / OtherIncomeId, FileId (unique) |
 | `Treasury.Transfer`, `ManagerReimbursement` (step 3.3) | Kind (CashDeposit, BetweenFunds, AccountReplacement), Date, Amount, DecisionId (exactly between funds), JournalEntryId / ManagementTermId, Date, Amount, PaidFrom, PaidToId, JournalEntryId. Amounts by fund are read from the entry |

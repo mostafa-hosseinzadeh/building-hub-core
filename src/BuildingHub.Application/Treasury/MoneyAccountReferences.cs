@@ -19,11 +19,11 @@ internal static class MoneyAccountReferences
                     a.Id,
                     a.Kind,
                     Bank = db.Banks.Where(b => b.Id == a.BankId).Select(b => new { b.NameFa, b.NameEn }).FirstOrDefault(),
-                    Last4 = db.MoneyAccountNumbers.Where(n => n.MoneyAccountId == a.Id && n.Kind == BankNumberKind.Account).Select(n => n.Last4).FirstOrDefault(),
+                    Number = db.MoneyAccountNumbers.Where(n => n.MoneyAccountId == a.Id && n.Kind == BankNumberKind.Account).Select(n => n.Value).FirstOrDefault(),
                 })
                 .ToDictionaryAsync(
                     a => a.Id,
-                    a => new MoneyAccountReference(a.Id, (Contracts.Treasury.MoneyAccountKind)(int)a.Kind, a.Bank?.NameFa, a.Bank?.NameEn, a.Last4),
+                    a => new MoneyAccountReference(a.Id, (Contracts.Treasury.MoneyAccountKind)(int)a.Kind, a.Bank?.NameFa, a.Bank?.NameEn, a.Number is null ? null : BankNumbers.Last4(a.Number)),
                     cancellationToken);
     }
 }

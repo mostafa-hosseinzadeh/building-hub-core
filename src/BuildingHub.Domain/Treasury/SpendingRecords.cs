@@ -320,13 +320,11 @@ public sealed class ManagerReimbursement : TrackedEntity, ITenantOwned, ITreasur
 
 /// <summary>A payment detail as it was when money was paid to it (<c>Treasury.PaidTo</c>, R-0027 FR-5, AC-5): a copy, so
 /// later changes of the detail do not change past payments.</summary>
-public sealed class PaidTo : TrackedEntity, ITenantOwned, IHoldsBankNumber
+public sealed class PaidTo : TrackedEntity, ITenantOwned
 {
     private PaidTo()
     {
-        LookupKey = "";
         Value = "";
-        Last4 = "";
         HolderName = "";
     }
 
@@ -335,13 +333,9 @@ public sealed class PaidTo : TrackedEntity, ITenantOwned, IHoldsBankNumber
 
     public BankNumberKind Kind { get; private set; }
 
-    public string LookupKey { get; private set; }
-
     public string Value { get; private set; }
 
-    public bool IsEncrypted { get; private set; }
-
-    public string Last4 { get; private set; }
+    public string Last4 => BankNumbers.Last4(Value);
 
     public string? BankName { get; private set; }
 
@@ -353,10 +347,7 @@ public sealed class PaidTo : TrackedEntity, ITenantOwned, IHoldsBankNumber
         return new PaidTo
         {
             Kind = detail.Kind,
-            LookupKey = detail.LookupKey,
             Value = detail.Value,
-            IsEncrypted = detail.IsEncrypted,
-            Last4 = detail.Last4,
             BankName = detail.BankName,
             HolderName = detail.HolderName,
         };

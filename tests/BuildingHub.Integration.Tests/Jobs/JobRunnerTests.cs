@@ -72,7 +72,7 @@ public sealed class JobRunnerTests(DatabaseFixture database) : IAsyncLifetime
 
         // Every enabled job is due when first seen; the failing test job fails and is recorded too.
         Assert.Equal(
-            ["BankIdentifierEncryption", "ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "ReceivedUpdatesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
+            ["ChunkedTest", "FailingTest", "IdempotencyCleanup", "JobRunsCleanup", "LedgerConsistency", "ReceivedUpdatesCleanup", "SubscriptionCheck", "UnusedFilesCleanup"],
             ran.Runs.Select(r => r.Job).Order(StringComparer.Ordinal));
         Assert.All(ran.Runs, r => Assert.Equal(JobTrigger.Triggered, r.Trigger));
 

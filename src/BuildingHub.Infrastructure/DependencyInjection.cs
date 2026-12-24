@@ -31,7 +31,6 @@ public static class DependencyInjection
         services.AddScoped<IEmailNotices, EmailNotices>();
         services.AddHostedService<EmailOutboxWorker>();
         services.AddSingleton<IBotSecrets, DataProtectionBotSecrets>();
-        services.AddSingleton<Application.People.IBankNumberProtector, Security.BankNumberProtector>();
         services.AddSingleton<ISiteLinks, SiteLinks>();
         services.AddSingleton<BotHttpClients>();
         services.AddScoped<IMessengerChannel, BaleChannel>();
@@ -49,7 +48,6 @@ public static class DependencyInjection
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Files.UnusedFilesCleanupJob>();
-        services.AddScoped<Application.Jobs.IJob, Application.People.BankIdentifierEncryptionJob>();
         services.AddScoped<Application.Jobs.IJob, Jobs.JobRunsCleanupJob>();
         services.AddSingleton<Files.FileStorageOptions>();
         services.AddSingleton<Application.Files.IFileStore>(provider => provider.GetRequiredService<Files.FileStorageOptions>() is { S3: { } s3 }

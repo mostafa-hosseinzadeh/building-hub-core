@@ -227,15 +227,12 @@ public sealed class MoneyAccount : TrackedEntity, ITenantOwned
     public void Close(DateOnly day) => ActiveTo = day;
 }
 
-/// <summary>An account number, IBAN or card number of the building's bank account, at most one of each kind. Kept the way
-/// payment details are, so one setting encrypts both (R-0020 NFR-2).</summary>
-public sealed class MoneyAccountNumber : TrackedEntity, ITenantOwned, IHoldsBankNumber
+/// <summary>An account number, IBAN or card number of the building's bank account, at most one of each kind.</summary>
+public sealed class MoneyAccountNumber : TrackedEntity, ITenantOwned
 {
     private MoneyAccountNumber()
     {
-        LookupKey = "";
         Value = "";
-        Last4 = "";
     }
 
     /// <inheritdoc/>
@@ -245,24 +242,13 @@ public sealed class MoneyAccountNumber : TrackedEntity, ITenantOwned, IHoldsBank
 
     public BankNumberKind Kind { get; private set; }
 
-    public string LookupKey { get; private set; }
-
+    /// <summary>The normalised number.</summary>
     public string Value { get; private set; }
 
-    public bool IsEncrypted { get; private set; }
+    public string Last4 => BankNumbers.Last4(Value);
 
-    public string Last4 { get; private set; }
+    public static MoneyAccountNumber Of(long moneyAccountId, BankNumberKind kind, string number) =>
+        new() { MoneyAccountId = moneyAccountId, Kind = kind, Value = number };
 
-    public static MoneyAccountNumber Of(long moneyAccountId, BankNumberKind kind, StoredBankNumber stored)
-    {
-        var number = new MoneyAccountNumber { MoneyAccountId = moneyAccountId, Kind = kind };
-        number.Change(stored);
-        return number;
-    }
-
-    public void Change(StoredBankNumber stored)
-    {
-        ArgumentNullException.ThrowIfNull(stored);
-        (LookupKey, Value, IsEncrypted, Last4) = (stored.LookupKey, stored.Value, stored.IsEncrypted, stored.Last4);
-    }
+    public void Change(string number) => Value = number;
 }

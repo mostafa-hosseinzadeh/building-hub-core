@@ -28,7 +28,6 @@ public sealed class BankAccounts(
     AuditLog audit,
     TotpStepUp totp,
     IUserAccounts users,
-    IBankNumberProtector protector,
     PaymentDetails payments,
     TreasuryPosting treasury,
     ILedgerLocks locks,
@@ -74,7 +73,7 @@ public sealed class BankAccounts(
             balances.GetValueOrDefault(a.Id)))];
 
         BankAccountNumber? Number(long accountId, DomainNumberKind kind) => numbers[accountId].SingleOrDefault(n => n.Kind == kind) is { } number
-            ? new BankAccountNumber(payments.SeesNumbers ? protector.Reveal(number.Value, number.IsEncrypted) : null, number.Last4)
+            ? new BankAccountNumber(payments.SeesNumbers ? number.Value : null, number.Last4)
             : null;
     }
 
@@ -162,7 +161,7 @@ public sealed class BankAccounts(
 
         try
         {
-            // Neither the stored answer nor the fingerprint holds a number.
+            // The stored answer holds no number, and of these values only a hash is stored.
             var asked = new
             {
                 id,
@@ -174,7 +173,7 @@ public sealed class BankAccounts(
                 Reserve = check.Value.Reserve.Rials,
                 BankBalance = check.Value.BankBalance.Rials,
                 BuildingBalance = check.Value.BuildingBalance.Rials,
-                Numbers = check.Value.Numbers.OrderBy(n => n.Key).Select(n => $"{n.Key}:{protector.Protect(n.Value).LookupKey}"),
+                Numbers = check.Value.Numbers.OrderBy(n => n.Key).Select(n => $"{n.Key}:{n.Value}"),
             };
             var replaced = await idempotency.RunAsync(
                 "bank_account.replace",
@@ -261,7 +260,7 @@ public sealed class BankAccounts(
         {
             var known = numbers.Find(n => n.Kind == kind);
             var wanted = input.Numbers.GetValueOrDefault(kind);
-            if (known is not null && wanted is not null && protector.LookupKeys(wanted).Contains(known.LookupKey))
+            if (known is not null && known.Value == wanted)
             {
                 continue;
             }
@@ -278,11 +277,11 @@ public sealed class BankAccounts(
             }
             else if (known is null)
             {
-                db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(id, kind, protector.Protect(wanted)));
+                db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(id, kind, wanted));
             }
             else
             {
-                known.Change(protector.Protect(wanted));
+                known.Change(wanted);
             }
         }
 
@@ -371,7 +370,7 @@ public sealed class BankAccounts(
         var account = MoneyAccount.OpenBank(input, from);
         db.MoneyAccounts.Add(account);
         await db.SaveAsync(token);
-        db.MoneyAccountNumbers.AddRange(input.Numbers.Select(n => MoneyAccountNumber.Of(account.Id, n.Key, protector.Protect(n.Value))));
+        db.MoneyAccountNumbers.AddRange(input.Numbers.Select(n => MoneyAccountNumber.Of(account.Id, n.Key, n.Value)));
         await db.SaveAsync(token);
         return account;
     }
@@ -379,8 +378,8 @@ public sealed class BankAccounts(
     private void Record(BankAccountAction action, long id, IReadOnlyList<MaskedNumber> from, IReadOnlyList<MaskedNumber> to, IReadOnlyList<string> fields) =>
         audit.Record(ActionPrefix + action.ToString().ToLowerInvariant(), nameof(MoneyAccount), id, new AuditedChange(id, from, to, fields));
 
-    private List<MaskedNumber> Masked(CheckedBankAccount account) =>
-        [.. account.Numbers.OrderBy(n => n.Key).Select(n => new MaskedNumber((Contracts.People.BankNumberKind)n.Key, protector.Protect(n.Value).Last4))];
+    private static List<MaskedNumber> Masked(CheckedBankAccount account) =>
+        [.. account.Numbers.OrderBy(n => n.Key).Select(n => new MaskedNumber((Contracts.People.BankNumberKind)n.Key, BankNumbers.Last4(n.Value)))];
 
     private static List<MaskedNumber> Masked(IEnumerable<MoneyAccountNumber> numbers) =>
         [.. numbers.OrderBy(n => n.Kind).Select(n => new MaskedNumber((Contracts.People.BankNumberKind)n.Kind, n.Last4))];

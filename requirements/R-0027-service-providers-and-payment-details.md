@@ -34,7 +34,7 @@ Managers keep the contact and payment details of the parties their building pays
 
 ## Non-functional requirements
 
-- **NFR-1 (privacy and security):** Payment details follow R-0020 NFR-1 and NFR-2: never logged, masked in audit events, and encrypted at rest under the same setting.
+- **NFR-1 (privacy and security):** Payment details follow R-0020 NFR-1: never logged, and masked in audit events.
 
 ## Out of scope
 
@@ -50,3 +50,4 @@ Managers keep the contact and payment details of the parties their building pays
 | 2026-12-23 | FR-7: the code also for the default, deletion and merges, as proposed with the prototypes (question 12). Choices of step 3.2: the first detail is the default, and the default is deleted only as the last one; a manager's own details belong to their term; the warning also names past managers and other providers with the number; the administrator sees masked numbers; an account number has 5 to 24 digits, and its bank is text until the list of banks comes (R-0029) | Step 3.2 | Project owner, 2026-12-23 (merge of PR #42) |
 | 2026-12-23 | FR-3's letter normalisation applies to all stored free text and to every search, digits included; half-spaces stay in stored text and match a space in searches | Owner's request on review of step 3.2 | Project owner, 2026-12-23 (half-spaces: merge of PR #42) |
 | 2026-12-23 | Choices of step 3.3: an expense takes the provider's default detail unless another is chosen, and none when paid in cash; a manager's own details are needed for a cash reimbursement too, and an earlier term is paid to its own details | Step 3.3 | Project owner, 2026-12-23 (merge of PR #43) |
+| 2026-12-24 | NFR-1: no encryption at rest | Owner's decision: the platform's operators are trusted (ADR 0027) | Project owner, 2026-12-24 |
