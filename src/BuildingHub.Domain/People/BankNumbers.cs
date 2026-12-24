@@ -50,6 +50,13 @@ public static class BankNumbers
             : digits.Length is >= AccountMinLength and <= AccountMaxLength ? digits : null;
     }
 
+    /// <summary>What those who may not see a whole number get (R-0020 FR-9).</summary>
+    public static string Last4(string number)
+    {
+        ArgumentNullException.ThrowIfNull(number);
+        return number[^4..];
+    }
+
     /// <summary>False when the check digits of a normalised IBAN (ISO 13616) or card (Luhn) are wrong; account numbers
     /// have none. A warning, not an error (R-0020 FR-3).</summary>
     public static bool HasValidCheckDigits(BankNumberKind kind, string number)

@@ -2431,23 +2431,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<bool>("IsDefault")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsEncrypted")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
-
-                    b.Property<string>("Last4")
-                        .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
-
-                    b.Property<string>("LookupKey")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
 
                     b.Property<long?>("ManagementTermId")
                         .HasColumnType("bigint");
@@ -2466,8 +2453,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -2480,8 +2467,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("AK_PaymentDetail_TenantId_Id");
 
-                    b.HasIndex("TenantId", "LookupKey")
-                        .HasDatabaseName("IX_PaymentDetail_LookupKey");
+                    b.HasIndex("TenantId", "Value")
+                        .HasDatabaseName("IX_PaymentDetail_Value");
 
                     b.HasIndex(new[] { "TenantId", "ManagementTermId" }, "IX_PaymentDetail_Default_ManagementTermId")
                         .IsUnique()
@@ -3914,23 +3901,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                     b.Property<long?>("CreatedBy")
                         .HasColumnType("bigint");
 
-                    b.Property<bool>("IsEncrypted")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
-
-                    b.Property<string>("Last4")
-                        .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
-
-                    b.Property<string>("LookupKey")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
@@ -3946,8 +3920,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -4126,23 +4100,10 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<bool>("IsEncrypted")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
-
-                    b.Property<string>("Last4")
-                        .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
-
-                    b.Property<string>("LookupKey")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
@@ -4155,8 +4116,8 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(26)
+                        .HasColumnType("character varying(26)");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()

@@ -1,6 +1,6 @@
 # 0025 — A signed copy of every posted entry
 
-- **Status:** accepted
+- **Status:** superseded by ADR 0027 (2026-12-24), before it was built
 - **Date:** 2026-12-23
 - **Deciders:** Project owner
 - **Requirements:** R-0030, R-0007, R-0025

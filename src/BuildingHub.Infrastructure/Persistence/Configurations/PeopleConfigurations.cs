@@ -160,14 +160,14 @@ internal sealed class PaymentDetailConfiguration : IEntityTypeConfiguration<Paym
         entity.ToTable("PaymentDetail", "People");
         entity.MapTenantOwned();
         entity.MapEnumAsText(d => d.Kind, nameof(PaymentDetail.Kind));
-        entity.MapBankNumber(d => d.LookupKey, d => d.Value, d => d.Last4);
+        entity.Property(d => d.Value).HasMaxLength(BankNumbers.MaxLength).IsRequired();
         entity.Property(d => d.BankName).HasMaxLength(PaymentDetail.BankNameMaxLength);
         entity.Property(d => d.HolderName).HasMaxLength(PaymentDetail.HolderNameMaxLength).IsRequired();
         entity.HasOne<BuildingParty>().WithMany()
             .HasForeignKey(d => new { d.TenantId, d.PartyId }).HasPrincipalKey(p => new { p.TenantId, p.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Domain.Access.ManagementTerm>().WithMany()
             .HasForeignKey(d => new { d.TenantId, d.ManagementTermId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
-        entity.HasIndex(d => new { d.TenantId, d.LookupKey }).HasDatabaseName("IX_PaymentDetail_LookupKey");
+        entity.HasIndex(d => new { d.TenantId, d.Value }).HasDatabaseName("IX_PaymentDetail_Value");
         entity.ToTable(t =>
         {
             t.HasCheckConstraint("CK_PaymentDetail_Owner", "(\"PartyId\" IS NULL AND \"ManagementTermId\" IS NOT NULL) OR (\"PartyId\" IS NOT NULL AND \"ManagementTermId\" IS NULL)");

@@ -55,7 +55,7 @@ internal static class SetupData
                 MoneyAccount.Check(new BankAccountInput(bank.Id, "1002003001", null, null, ["Sample Holder"], null, null, 0, 0, 0), bank.MaxReserve).Value, from);
             db.MoneyAccounts.Add(account);
             await db.SaveChangesAsync();
-            db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(account.Id, BankNumberKind.Account, new StoredBankNumber("1002003001", "1002003001", false, "3001")));
+            db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(account.Id, BankNumberKind.Account, "1002003001"));
             await db.SaveChangesAsync();
             return account.Id;
         });

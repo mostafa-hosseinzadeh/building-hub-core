@@ -1,6 +1,6 @@
 # R-0030 — Proof that posted entries were not changed
 
-- **Status:** agreed
+- **Status:** withdrawn on 2026-12-24 (ADR 0027), before it was built
 - **Owner:** Project owner
 - **Related:** R-0007, R-0019, R-0025, ADR 0025
 
@@ -65,3 +65,4 @@ After release 1.0:
 | --- | --- | --- | --- |
 | 2026-12-23 | Created: sealing and nightly check in release 1.0, marking and repair later | Owner's request and answers | Project owner, 2026-12-23; items marked [Proposed] on review |
 | 2026-12-23 | Items marked [Proposed] accepted; marks removed | Merge of the pull request without comments (PR #41) | Project owner, 2026-12-23 |
+| 2026-12-24 | Withdrawn; the pull request of step 3.3a (PR #45) was closed without merging | Owner's decision: the platform's operators are trusted (ADR 0027) | Project owner, 2026-12-24 |

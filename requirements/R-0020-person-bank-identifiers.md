@@ -39,7 +39,7 @@ The manager keeps the bank identifiers of the people the building deals with, an
 ## Non-functional requirements
 
 - **NFR-1 (privacy and security):** Identifiers are personal financial data: never written to logs, masked in audit events, and included in the data export only when the admin includes them explicitly.
-- **NFR-2 (encryption at rest, optional):** Setting `Security:BankIdentifiers:EncryptAtRest` (default `false`). When `true`, values are encrypted with ASP.NET Data Protection using a key ring on a separate mounted secret, and looked up through an HMAC-SHA256 of the normalised value with a key from configuration. Changing the setting runs a background job that converts existing rows; matching keeps working during the change.
+- **NFR-2:** Withdrawn (encryption at rest); identifiers are stored as plain text (ADR 0027).
 - **NFR-3 (performance):** Matching a 1,000-row statement against 5,000 identifiers takes under 2 seconds.
 
 ## Constraints
@@ -65,3 +65,4 @@ The manager keeps the bank identifiers of the people the building deals with, an
 | 2026-12-11 | Created | Owner request | Project owner |
 | 2026-12-11 | One identifier per person; spelling variants merged, other conflicts are errors; encryption at rest optional | Owner decision | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
+| 2026-12-24 | NFR-2 withdrawn: no encryption at rest | Owner's decision: the platform's operators are trusted (ADR 0027) | Project owner, 2026-12-24 |
