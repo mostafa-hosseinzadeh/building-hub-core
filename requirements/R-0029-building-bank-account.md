@@ -90,3 +90,4 @@ After release 1.0:
 | --- | --- | --- | --- |
 | 2026-12-23 | Created: account details, reserve, personal use, reconciliation; split between release 1.0 and later | Owner's request and answers | Project owner, 2026-12-23; items marked [Proposed] on review |
 | 2026-12-23 | Items marked [Proposed] accepted; marks removed | Merge of the pull request without comments (PR #41) | Project owner, 2026-12-23 |
+| 2026-12-23 | FR-2: 29 banks from the central bank's list; Persian names as listed, English names partly from Wikipedia. FR-4: the code also for adding the account (question 12 of the M3 prototypes). FR-6: opening balances are kept with the account and not posted to the ledger | Step 3.3 | On review of the step's pull request, the bank names included |

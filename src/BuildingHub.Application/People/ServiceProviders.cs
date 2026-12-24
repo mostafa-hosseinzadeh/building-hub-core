@@ -108,7 +108,7 @@ public sealed class ServiceProviders(IAppDb db, AuditLog audit, PaymentDetails p
         }
     }
 
-    /// <summary>What a merge moves to the survivor (FR-3): the categories, contact people and payment details of the
+    /// <summary>What a merge moves to the survivor (FR-3): the categories, contact people, expenses and payment details of the
     /// duplicate, and its phone and address where the survivor has none. The caller saves.</summary>
     internal async Task MoveAsync(BuildingParty duplicate, BuildingParty survivor, CancellationToken cancellationToken)
     {
@@ -140,6 +140,11 @@ public sealed class ServiceProviders(IAppDb db, AuditLog audit, PaymentDetails p
         if (survivor.Kind == DomainPartyKind.Legal)
         {
             survivor.SetCompanyContact(survivor.Phone ?? duplicate.Phone, survivor.Address ?? duplicate.Address);
+        }
+
+        foreach (var expense in await db.Expenses.Where(e => e.ProviderId == duplicate.Id).ToListAsync(cancellationToken))
+        {
+            expense.MoveToProvider(survivor.Id);
         }
 
         await payments.MoveAsync(duplicate.Id, survivor.Id, cancellationToken);

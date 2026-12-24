@@ -22,12 +22,18 @@ internal static class LedgerData
     public static readonly DateOnly Last1405 = new(2027, 3, 20);
     public static readonly DateOnly First1406 = new(2027, 3, 21);
 
-    public static async Task<AppHost> StartAsync(DatabaseFixture database)
+    /// <summary>Starts the building, with a bank account unless <paramref name="bankAccount"/> is false.</summary>
+    public static async Task<AppHost> StartAsync(DatabaseFixture database, bool bankAccount = true)
     {
         var host = await AppHost.StartAsync(database);
         host.Clock.Advance(new DateTimeOffset(Today, new TimeOnly(8, 0), TimeSpan.Zero) - host.Clock.GetUtcNow());
         await SetupData.RunAsync(host);
         await host.WithDbAsync(db => db.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.GoLiveDate, First1403)));
+        if (bankAccount)
+        {
+            await SetupData.AddBankAccountAsync(host, First1403);
+        }
+
         return host;
     }
 

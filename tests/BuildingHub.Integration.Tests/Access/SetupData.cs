@@ -1,7 +1,10 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
+using BuildingHub.Domain.People;
+using BuildingHub.Domain.Treasury;
 using BuildingHub.Integration.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildingHub.Integration.Tests.Access;
@@ -38,6 +41,24 @@ internal static class SetupData
         var manager = administratorIsManager ? administrator : await CreateAccountAsync(host, Manager);
         var buildingId = await CreateBuildingAsync(host, manager, Building());
         return new SampleSetup(buildingId, Route, administrator, manager);
+    }
+
+    /// <summary>Gives the sample building a bank account from <paramref name="from"/> on, the way the manager would, without
+    /// the TOTP code. The account number is synthetic.</summary>
+    public static Task<long> AddBankAccountAsync(AppHost host, DateOnly from)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return host.WithDbAsync(async db =>
+        {
+            var bank = await db.Banks.OrderBy(b => b.Id).FirstAsync();
+            var account = MoneyAccount.OpenBank(
+                MoneyAccount.Check(new BankAccountInput(bank.Id, "1002003001", null, null, ["Sample Holder"], null, null, 0, 0, 0), bank.MaxReserve).Value, from);
+            db.MoneyAccounts.Add(account);
+            await db.SaveChangesAsync();
+            db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(account.Id, BankNumberKind.Account, new StoredBankNumber("1002003001", "1002003001", false, "3001")));
+            await db.SaveChangesAsync();
+            return account.Id;
+        });
     }
 
     /// <summary>Creates an account with a password and returns its id.</summary>

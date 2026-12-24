@@ -269,6 +269,52 @@ public static class ErrorCodes
     /// <summary>Another service category has the name (FR-1); a field error.</summary>
     public const string CategoryNameTaken = "people.category_name_taken";
 
+    // Money accounts and spending (R-0012, R-0027, R-0029)
+
+    /// <summary>The building has an active bank account already: replace it (R-0012 AC-2).</summary>
+    public const string OneActiveBankAccount = "treasury.one_active_bank_account";
+
+    /// <summary>Nothing is paid from or into the bank before the building's bank account is added (R-0029 FR-5).</summary>
+    public const string BankAccountRequired = "treasury.bank_account_required";
+
+    /// <summary>The bank account was replaced, so it no longer changes.</summary>
+    public const string BankAccountClosed = "treasury.bank_account_closed";
+
+    /// <summary>The check digits of the building's own IBAN are wrong (R-0029 AC-3); a field error.</summary>
+    public const string IbanInvalid = "treasury.iban_invalid";
+
+    /// <summary>The check digit of the building's own card number is wrong (R-0029 FR-3); a field error.</summary>
+    public const string CardInvalid = "treasury.card_invalid";
+
+    /// <summary>The reserve is above the bank's largest one (R-0029 AC-4); a field error.</summary>
+    public const string ReserveTooLarge = "treasury.reserve_too_large";
+
+    /// <summary>The manager of the term has no payment details of their own (R-0027 AC-4).</summary>
+    public const string ManagerPaymentDetailsRequired = "treasury.manager_payment_details_required";
+
+    /// <summary>More than the fund owes the manager (R-0012 FR-2); a field error.</summary>
+    public const string MoreThanOwed = "treasury.more_than_owed";
+
+    /// <summary>The manager was paid back for the expense: reverse the reimbursement first.</summary>
+    public const string ExpenseReimbursed = "treasury.expense_reimbursed";
+
+    /// <summary>The fund has less than that where the money leaves; a field error.</summary>
+    public const string BalanceTooLow = "treasury.balance_too_low";
+
+    /// <summary>A replacement of the bank account is not reversed: replace the account again.</summary>
+    public const string TransferNotReversible = "treasury.transfer_not_reversible";
+
+    // Cost categories (R-0008 FR-2)
+
+    /// <summary>A record uses the category, so its payer, fund and accounts stay.</summary>
+    public const string CostCategoryInUse = "charges.category_in_use";
+
+    /// <summary>Another cost category of the building has the name; a field error.</summary>
+    public const string CostCategoryNameTaken = "charges.category_name_taken";
+
+    /// <summary>The category is inactive or has no expense account; a field error.</summary>
+    public const string CostCategoryNotOffered = "charges.category_not_offered";
+
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";
     public const string TooLong = "validation.too_long";

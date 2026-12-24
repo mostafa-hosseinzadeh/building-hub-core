@@ -64,6 +64,14 @@ public static class DependencyInjection
         services.AddScoped<Ledger.Journal>();
         services.AddScoped<Ledger.LedgerConsistency>();
         services.AddScoped<Rules.Decisions>();
+        services.AddScoped<Charges.CostCategories>();
+        services.AddScoped<Treasury.TreasuryPosting>();
+        services.AddScoped<Treasury.BankAccounts>();
+        services.AddScoped<Treasury.MoneyOverviews>();
+        services.AddScoped<Treasury.Transfers>();
+        services.AddScoped<Treasury.Expenses>();
+        services.AddScoped<Treasury.OtherIncomes>();
+        services.AddScoped<Treasury.ManagerAccounts>();
         services.AddScoped<Rules.BuildingRules>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();

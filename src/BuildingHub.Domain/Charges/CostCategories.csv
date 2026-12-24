@@ -1,0 +1,15 @@
+NameFa,NameEn,Payer,Fund,IncomeAccount,ExpenseAccount,Vacancy
+شارژ ماهانه,Monthly charge,Resident,ResidentOperating,4100,,Full
+آب,Water,Resident,ResidentOperating,4210,5100,None
+گاز,Gas,Resident,ResidentOperating,4220,5110,None
+برق,Electricity,Resident,ResidentOperating,4230,5120,None
+نظافت,Cleaning,Resident,ResidentOperating,4290,5200,Full
+نگه‌داری آسانسور,Elevator maintenance,Resident,ResidentOperating,4290,5300,Full
+تعمیرهای جزئی,Minor repairs,Resident,ResidentOperating,4290,5400,Full
+سرایدار و کارکنان,Caretaker and staff,Resident,ResidentOperating,4290,5500,Full
+هزینه‌های جاری دیگر,Other operational,Resident,ResidentOperating,4290,5900,Full
+کارمزد بانکی,Bank fees,Resident,ResidentOperating,,5600,Full
+بهسازی ساختمان,Building improvements,Owner,Owner,4300,6100,Full
+تعمیرهای اساسی,Major repairs,Owner,Owner,4300,6200,Full
+تجهیزات,Equipment,Owner,Owner,4300,6300,Full
+واریز به صندوق ذخیره,Reserve contribution,Resident,Reserve,4400,,Full

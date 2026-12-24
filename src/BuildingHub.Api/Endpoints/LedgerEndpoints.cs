@@ -185,7 +185,8 @@ internal static class LedgerEndpoints
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 
-    private static async Task<IResult> WithKeyAsync<T>(string? header, Func<Guid, Task<Domain.Common.Result<T>>> run) =>
+    /// <summary>Runs a financial POST with the key of its header (ADR 0010).</summary>
+    internal static async Task<IResult> WithKeyAsync<T>(string? header, Func<Guid, Task<Domain.Common.Result<T>>> run) =>
         Guid.TryParse(header, out var key) && key != Guid.Empty
             ? Problems.From(await run(key))
             : Problems.Of(ErrorCodes.IdempotencyKeyRequired, "The Idempotency-Key header must be a UUID.");

@@ -131,6 +131,28 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Rules.RuleVersion> RuleVersions => Set<Domain.Rules.RuleVersion>();
 
+    public DbSet<Domain.Charges.CostCategory> CostCategories => Set<Domain.Charges.CostCategory>();
+
+    public DbSet<Domain.Treasury.Bank> Banks => Set<Domain.Treasury.Bank>();
+
+    public DbSet<Domain.Treasury.MoneyAccount> MoneyAccounts => Set<Domain.Treasury.MoneyAccount>();
+
+    public DbSet<Domain.Treasury.MoneyAccountNumber> MoneyAccountNumbers => Set<Domain.Treasury.MoneyAccountNumber>();
+
+    public DbSet<Domain.Treasury.Expense> Expenses => Set<Domain.Treasury.Expense>();
+
+    public DbSet<Domain.Treasury.ExpenseFile> ExpenseFiles => Set<Domain.Treasury.ExpenseFile>();
+
+    public DbSet<Domain.Treasury.OtherIncome> OtherIncomes => Set<Domain.Treasury.OtherIncome>();
+
+    public DbSet<Domain.Treasury.OtherIncomeFile> OtherIncomeFiles => Set<Domain.Treasury.OtherIncomeFile>();
+
+    public DbSet<Domain.Treasury.Transfer> Transfers => Set<Domain.Treasury.Transfer>();
+
+    public DbSet<Domain.Treasury.ManagerReimbursement> ManagerReimbursements => Set<Domain.Treasury.ManagerReimbursement>();
+
+    public DbSet<Domain.Treasury.PaidTo> PaidTo => Set<Domain.Treasury.PaidTo>();
+
     public DbSet<Domain.Idempotency.IdempotencyRecord> IdempotencyRecords => Set<Domain.Idempotency.IdempotencyRecord>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();

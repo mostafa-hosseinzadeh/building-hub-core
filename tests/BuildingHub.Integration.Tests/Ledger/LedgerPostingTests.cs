@@ -38,6 +38,7 @@ public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetim
         _host = await AppHost.StartAsync(database);
         _host.Clock.Advance(new DateTimeOffset(Azar30Of1405, new TimeOnly(8, 0), TimeSpan.Zero) - _host.Clock.GetUtcNow());
         _setup = await SetupData.RunAsync(_host);
+        await SetupData.AddBankAccountAsync(_host, Farvardin1405);
     }
 
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();

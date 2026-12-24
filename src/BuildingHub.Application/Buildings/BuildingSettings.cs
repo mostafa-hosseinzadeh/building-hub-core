@@ -42,6 +42,8 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
                     return Result.Failure<BuildingResponse>(errors);
                 }
 
+                building.SetMissingAttachmentWarning(request.WarnMissingAttachments ?? building.WarnMissingAttachments);
+
                 audit.Record("building.settings_changed", nameof(Building), building.Id, new { Before = before, After = Audited(building) });
                 await db.SaveAsync(token);
                 return ToResponse(building, await ShownBlocks.ListAsync(db, token));
@@ -64,7 +66,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
     };
 
     private static object Audited(Building b) =>
-        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString() };
+        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString(), b.WarnMissingAttachments };
 
     private static BuildingResponse ToResponse(Building b, IReadOnlyList<BlockReference> blocks) => new(
         b.Name,
@@ -76,5 +78,6 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
         b.DefaultCurrencyUnit == Domain.Buildings.CurrencyUnit.Irt ? Contracts.Building.CurrencyUnit.Irt : Contracts.Building.CurrencyUnit.Irr,
         b.DefaultDigits == Domain.Buildings.DigitStyle.Persian ? Contracts.Building.DigitStyle.Persian : Contracts.Building.DigitStyle.Western,
         b.IsLive,
-        blocks);
+        blocks,
+        b.WarnMissingAttachments);
 }

@@ -3,6 +3,7 @@ using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.System;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.Treasury;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -43,12 +44,20 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal((1, 1), await CheckAsync());
         await SkipNumberAsync(-1);
 
+        // A bank account marked as replaced while it still holds money (R-0029 AC-8).
+        await CloseBankAsync(Today);
+        Assert.Equal((1, 1), await CheckAsync());
+        await CloseBankAsync(null);
+
         async Task<(int Processed, int Failed)> CheckAsync()
         {
             using var admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
             var run = await admin.PostOkAsync<JobRunItem>("system/jobs/LedgerConsistency/run", null);
             return (run.Processed, run.Failed);
         }
+
+        Task<int> CloseBankAsync(DateOnly? day) => _host.WithDbAsync(db =>
+            db.Database.ExecuteSqlAsync($"""UPDATE "Treasury"."MoneyAccount" SET "ActiveTo" = {day} WHERE "Kind" = 'Bank'""", _token));
 
         Task<int> SkipNumberAsync(int by) => _host.WithDbAsync(db =>
             db.Database.ExecuteSqlAsync($"""UPDATE "Ledger"."EntryNumberCounter" SET "NextNumber" = "NextNumber" + {by}""", _token));
@@ -80,6 +89,7 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
     {
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Code, a => a.Id, _token);
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Code, f => f.Id, _token);
+        var money = await db.MoneyAccounts.AsNoTracking().ToDictionaryAsync(a => a.Kind.LedgerAccount(), a => a.Id, _token);
         var years = await db.FiscalYears.AsNoTracking().OrderBy(y => y.StartDate).ToListAsync(_token);
         var first = years[0].Id;
         var next = 2L; // Number 1 is the entry that opened the years.
@@ -111,8 +121,8 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
                     FROM "Ledger"."JournalEntry" WHERE "FiscalYearId" = {first} AND "Number" BETWEEN 2 AND {perMonth + 1}
                     """, _token);
                 await db.Database.ExecuteSqlAsync($"""
-                    INSERT INTO "Ledger"."JournalLine" ("TenantId", "JournalEntryId", "AccountId", "FundId", "Debit", "Credit")
-                    SELECT l."TenantId", copy."Id", l."AccountId", l."FundId", l."Debit", l."Credit"
+                    INSERT INTO "Ledger"."JournalLine" ("TenantId", "JournalEntryId", "AccountId", "FundId", "Debit", "Credit", "MoneyAccountId")
+                    SELECT l."TenantId", copy."Id", l."AccountId", l."FundId", l."Debit", l."Credit", l."MoneyAccountId"
                     FROM "Ledger"."JournalLine" l
                     JOIN "Ledger"."JournalEntry" source ON source."Id" = l."JournalEntryId"
                     JOIN "Ledger"."JournalEntry" copy ON copy."FiscalYearId" = {year.Id} AND copy."Number" = source."Number" + {shift}
@@ -129,6 +139,6 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
 
         void Add(JournalEntryKind kind, string debit, string credit, FundCode fund, long rials) => db.JournalEntries.Add(JournalEntry.Post(
             new JournalEntryDraft(First1401, kind, "Seeded", [JournalLineDraft.Debit(debit, fund, Money.FromRials(rials)), JournalLineDraft.Credit(credit, fund, Money.FromRials(rials))]),
-            first, next++, accounts, funds, _host.Clock.GetUtcNow(), null, null));
+            first, next++, accounts, funds, money, _host.Clock.GetUtcNow(), null, null));
     });
 }

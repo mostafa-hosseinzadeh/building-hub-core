@@ -50,23 +50,10 @@ public sealed record RuleSettings(
     internal void Validate(List<DomainError> errors)
     {
         Check(Enum.IsDefined(SplitMethod), TextRules.InvalidFormat, "splitMethod");
-        Check(Enum.IsDefined(Vacancy), TextRules.InvalidFormat, "vacancy");
         Check(Enum.IsDefined(Proration), TextRules.InvalidFormat, "proration");
         Check(RoundingUnits.Contains(RoundingUnit), PeopleErrors.OutOfRange, "roundingUnit");
         Check(BufferPercent is >= 0 and <= MaxBufferPercent && HasTwoDecimals(BufferPercent), PeopleErrors.OutOfRange, "bufferPercent");
-        if (Vacancy != VacancyTreatment.Percentage)
-        {
-            Check(VacancyPercent is null, PeopleErrors.NotApplicable, "vacancyPercent");
-        }
-        else if (VacancyPercent is not { } percent)
-        {
-            Check(false, PeopleErrors.Required, "vacancyPercent");
-        }
-        else
-        {
-            // Nothing and everything are treatments of their own.
-            Check(percent is > 0 and < 100 && HasTwoDecimals(percent), PeopleErrors.OutOfRange, "vacancyPercent");
-        }
+        errors.AddRange(CheckVacancy(Vacancy, VacancyPercent).Select(e => e with { Field = "settings." + e.Field }));
 
         void Check(bool valid, string code, string field)
         {
@@ -74,6 +61,33 @@ public sealed record RuleSettings(
             {
                 errors.Add(new DomainError(code, $"settings.{field}"));
             }
+        }
+    }
+
+    /// <summary>The errors of a vacancy treatment and its percentage, which a cost category has too (R-0008 FR-4), on
+    /// <c>vacancy</c> and <c>vacancyPercent</c>. Nothing and everything are treatments of their own, not
+    /// percentages.</summary>
+    public static IEnumerable<DomainError> CheckVacancy(VacancyTreatment vacancy, decimal? percent)
+    {
+        if (!Enum.IsDefined(vacancy))
+        {
+            yield return new DomainError(TextRules.InvalidFormat, "vacancy");
+        }
+
+        if (vacancy != VacancyTreatment.Percentage)
+        {
+            if (percent is not null)
+            {
+                yield return new DomainError(PeopleErrors.NotApplicable, "vacancyPercent");
+            }
+        }
+        else if (percent is null)
+        {
+            yield return new DomainError(PeopleErrors.Required, "vacancyPercent");
+        }
+        else if (percent is not (> 0 and < 100) || !HasTwoDecimals(percent.Value))
+        {
+            yield return new DomainError(PeopleErrors.OutOfRange, "vacancyPercent");
         }
     }
 

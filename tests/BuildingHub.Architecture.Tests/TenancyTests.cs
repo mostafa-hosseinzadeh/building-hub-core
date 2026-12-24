@@ -27,6 +27,7 @@ public sealed class TenancyTests
         [typeof(BuildingHub.Domain.Identity.VerifiedPerson)] = "a verified person is one person in every building (ADR 0021)",
         [typeof(BuildingHub.Domain.Identity.PersonMerge)] = "a merge joins two verified persons, who are central (ADR 0021 point 9)",
         [typeof(BuildingHub.Domain.People.ServiceCategory)] = "one list of services for every building, kept by the administrator (R-0027 FR-1)",
+        [typeof(BuildingHub.Domain.Treasury.Bank)] = "one list of banks for every building (R-0029 FR-2)",
         [typeof(BuildingHub.Domain.Identity.MobileLookupDay)] = "a manager's lookups are counted across buildings (R-0023 AC-5)",
         [typeof(IdentityUserClaim<long>)] = "part of the central account",
         [typeof(IdentityUserLogin<long>)] = "part of the central account",

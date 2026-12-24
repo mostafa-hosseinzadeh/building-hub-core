@@ -76,9 +76,11 @@ A bank row marked personal keeps no text and no other party. The auditor sees it
 
 ## Bank identifiers (R-0020, R-0027)
 
-Card numbers, account numbers and IBANs of people and providers are personal financial data. Full values are shown only to the active manager and the auditor, masked to the last four characters elsewhere, never logged, and masked in audit events.
+Card numbers, account numbers and IBANs of people and providers are personal financial data. Full values are shown only to the active manager and the auditor, masked to the last four characters elsewhere (the building's own account included), never logged, and masked in audit events.
 
 **Payment details** (R-0027; risk K28). Adding, changing, deleting or making one the default needs a current TOTP code each time, as does a merge that moves them. The change is audited in the building's chain and shown to the auditor for 30 days; the notice is read from the audit trail, so it cannot be edited or removed. A number that is also the manager's or a member's is marked, for the manager and the auditor. A manager's own details belong to their management term: the next manager does not get them, and a past manager sees their own masked.
+
+**The building's bank account** (R-0029 FR-4). Adding, changing or replacing it needs a current TOTP code. The change is audited with masked numbers and the names of the changed fields, never the holders' names, and is shown to the auditor for 30 days in the same way. The numbers an expense or reimbursement was paid to are copies with the same protection, and neither they nor their digits enter the stored answers for idempotency keys.
 
 **Encryption at rest** is optional (`Security:BankIdentifiers:EncryptAtRest`, default `false`). When on, values are encrypted with ASP.NET Data Protection using a key ring of its own in the mounted folder `DataProtection:KeyRingPath`, apart from the application's other keys, which are in the database; numbers are looked up by HMAC-SHA256 of the normalised value with `Security:BankIdentifiers:HmacKey` (at least 32 characters). The last four characters stay readable. The application does not start when a key is missing or the folder does not exist. The ring holds one key that does not expire, so one backup of the folder is enough; without it the numbers cannot be recovered. After the setting changes, the `BankIdentifierEncryption` job converts the stored numbers, which are read and matched meanwhile either way (docs/deployment).
 

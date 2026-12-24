@@ -50,7 +50,7 @@
           <dt>@L["Date"]</dt><dd>@DateText.Format(entry.Date)</dd>
           <dt>@L["FiscalYear"]</dt><dd>@entry.FiscalYearLabel</dd>
           <dt>@(entry.Kind is JournalEntryKind.Adjusting or JournalEntryKind.Reversal ? L["Reason"] : L["Description"])</dt>
-          <dd><bdi>@(entry.Kind == JournalEntryKind.YearClose ? L["CloseOfYear", entry.Description].Value : entry.Description)</bdi></dd>
+          <dd><bdi>@(entry.Kind == JournalEntryKind.YearClose ? L["CloseOfYear", entry.Description].Value : LedgerText.Description(entry.Kind, entry.Description, L))</bdi></dd>
           <dt>@L["PostedBy"]</dt>
           <dd>
             @if (entry.PostedBy is not null)
@@ -93,7 +93,7 @@
       {
         <p class="small muted">@L["CloseEntryNote"] <a href="@Session.Href("fiscal-years")">@L["NavFiscalYears"]</a></p>
       }
-      else if (entry.Kind is JournalEntryKind.Charge or JournalEntryKind.Payment or JournalEntryKind.Expense or JournalEntryKind.CashDeposit)
+      else if (entry.Kind is not (JournalEntryKind.Adjusting or JournalEntryKind.Reversal))
       {
         <p class="small muted">@L["RecordEntryNote"]</p>
       }

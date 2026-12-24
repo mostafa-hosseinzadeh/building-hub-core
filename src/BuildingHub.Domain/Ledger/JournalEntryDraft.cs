@@ -17,6 +17,10 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
     /// account may have been deactivated in between.</summary>
     public bool AllowsInactiveAccounts { get; init; }
 
+    /// <summary>Whether the kind says nothing by itself. A move of money between accounts and a reimbursement may go
+    /// without a description: their kind and lines say what happened.</summary>
+    public bool NeedsDescription => Kind is not (JournalEntryKind.CashDeposit or JournalEntryKind.AccountTransfer or JournalEntryKind.Reimbursement);
+
     /// <summary>The entry that takes <paramref name="entry"/> back (R-0007 FR-3): the same lines, block included, with
     /// debit and credit swapped, and the reason as its description.</summary>
     public static JournalEntryDraft ReversalOf(
@@ -46,7 +50,15 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
         }
 
         var errors = new List<DomainError>();
-        TextRules.RequiredText(Description, JournalEntry.DescriptionMaxLength, "description", errors);
+        if (NeedsDescription)
+        {
+            TextRules.RequiredText(Description, JournalEntry.DescriptionMaxLength, "description", errors);
+        }
+        else
+        {
+            TextRules.OptionalText(Description, JournalEntry.DescriptionMaxLength, "description", errors);
+        }
+
         if (Lines.Count == 0)
         {
             errors.Add(new DomainError(TextRules.Required, "lines"));
@@ -77,9 +89,15 @@ public sealed record JournalEntryDraft(DateOnly Date, JournalEntryKind Kind, str
 /// <paramref name="TenureId"/> and <paramref name="ManagementTermId"/> name the sub-ledger: whose receivable or
 /// advance, or which manager's term. <paramref name="BlockId"/> is the block of the record behind the line, or null for the
 /// whole building.</summary>
+/// <remarks>A line of the bank or the cash box goes to the open money account; only the entry that empties a replaced
+/// bank account names <see cref="MoneyAccountId"/>. A reversal does not copy it, so a replaced account stays at
+/// zero.</remarks>
 public sealed record JournalLineDraft(
     string AccountCode, FundCode Fund, bool IsDebit, Money Amount, long? TenureId = null, long? ManagementTermId = null, long? BlockId = null)
 {
+    /// <summary>The money account of the line when it is not the open one.</summary>
+    public long? MoneyAccountId { get; init; }
+
     public static JournalLineDraft Debit(
         string accountCode, FundCode fund, Money amount, long? tenureId = null, long? managementTermId = null, long? blockId = null) =>
         new(accountCode, fund, true, amount, tenureId, managementTermId, blockId);

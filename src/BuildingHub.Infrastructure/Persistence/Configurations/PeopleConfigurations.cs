@@ -160,10 +160,7 @@ internal sealed class PaymentDetailConfiguration : IEntityTypeConfiguration<Paym
         entity.ToTable("PaymentDetail", "People");
         entity.MapTenantOwned();
         entity.MapEnumAsText(d => d.Kind, nameof(PaymentDetail.Kind));
-        // The number, or the hexadecimal HMAC-SHA256 of it; the encrypted value is longer.
-        entity.Property(d => d.LookupKey).HasMaxLength(64).IsRequired();
-        entity.Property(d => d.Value).HasMaxLength(500).IsRequired();
-        entity.Property(d => d.Last4).HasMaxLength(4).IsRequired();
+        entity.MapBankNumber(d => d.LookupKey, d => d.Value, d => d.Last4);
         entity.Property(d => d.BankName).HasMaxLength(PaymentDetail.BankNameMaxLength);
         entity.Property(d => d.HolderName).HasMaxLength(PaymentDetail.HolderNameMaxLength).IsRequired();
         entity.HasOne<BuildingParty>().WithMany()

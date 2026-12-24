@@ -53,11 +53,13 @@ public sealed record UpdateApartmentRequest(string Number, int? Floor, string? N
 /// <summary>New attribute values from <c>EffectiveFrom</c> on; unchanged values keep their history (R-0001 FR-3).</summary>
 public sealed record SetApartmentAttributesRequest(decimal Area, int ParkingSpaces, int StorageUnits, DateOnly EffectiveFrom);
 
-/// <summary>The building settings the administrator edits. The fiscal-year start changes with the ledger (R-0007 FR-5).</summary>
+/// <summary>The building settings the administrator edits. The fiscal-year start changes with the ledger (R-0007 FR-5).
+/// Without <c>WarnMissingAttachments</c> that setting stays as it is.</summary>
 public sealed record UpdateBuildingSettingsRequest(
     string Name,
     string? Address,
     string? TimeZone,
     DateOnly GoLiveDate,
     CurrencyUnit DefaultCurrencyUnit,
-    DigitStyle DefaultDigits);
+    DigitStyle DefaultDigits,
+    bool? WarnMissingAttachments = null);

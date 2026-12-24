@@ -1,5 +1,6 @@
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Application.Ledger;
@@ -49,6 +50,23 @@ public sealed class LedgerConsistency(IAppDb db)
             .ToListAsync(cancellationToken);
         var yearly = (await db.Accounts.AsNoTracking().ToListAsync(cancellationToken)).Where(a => a.CountsWithinYear).Select(a => a.Id).ToHashSet();
         Add("closed_with_result", nameof(FiscalYear), results.Where(r => yearly.Contains(r.AccountId)).Select(r => r.FiscalYearId).Distinct());
+
+        // Lines of the bank and the cash box, and no others, name a money account of that kind, and a replaced bank account
+        // has nothing left (R-0029 FR-5, AC-8).
+        var (bank, cash) = (MoneyAccountKind.Bank, MoneyAccountKind.CashBox);
+        Add("money_account", nameof(JournalLine), await db.JournalLines.AsNoTracking()
+            .Where(l => db.Accounts.Any(a => a.Id == l.AccountId && a.Code == ChartOfAccounts.Bank)
+                ? !db.MoneyAccounts.Any(m => m.Id == l.MoneyAccountId && m.Kind == bank)
+                : db.Accounts.Any(a => a.Id == l.AccountId && a.Code == ChartOfAccounts.CashBox)
+                    ? !db.MoneyAccounts.Any(m => m.Id == l.MoneyAccountId && m.Kind == cash)
+                    : l.MoneyAccountId != null)
+            .Select(l => l.Id).ToListAsync(cancellationToken));
+        var replaced = await db.JournalLines.AsNoTracking()
+            .Where(l => db.MoneyAccounts.Any(m => m.Id == l.MoneyAccountId && m.ActiveTo != null))
+            .GroupBy(l => new { l.MoneyAccountId, l.FundId })
+            .Where(g => g.Sum(l => l.DebitRials) != g.Sum(l => l.CreditRials))
+            .Select(g => g.Key.MoneyAccountId!.Value).Distinct().ToListAsync(cancellationToken);
+        Add("replaced_account_not_empty", nameof(MoneyAccount), replaced);
         return findings;
 
         void Add(string rule, string type, IEnumerable<long> ids) => findings.AddRange(ids.Select(id => new LedgerFinding(rule, type, id)));

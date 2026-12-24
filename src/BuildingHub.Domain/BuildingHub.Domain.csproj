@@ -3,6 +3,7 @@
     <EmbeddedResource Include="Calendar/SolarHijriYears.csv" LogicalName="BuildingHub.Domain.Calendar.SolarHijriYears.csv" />
     <EmbeddedResource Include="Ledger/ChartOfAccounts.csv" LogicalName="BuildingHub.Domain.Ledger.ChartOfAccounts.csv" />
     <EmbeddedResource Include="Ledger/Funds.csv" LogicalName="BuildingHub.Domain.Ledger.Funds.csv" />
+    <EmbeddedResource Include="Charges/CostCategories.csv" LogicalName="BuildingHub.Domain.Charges.CostCategories.csv" />
     <None Include="Calendar/*.md;Calendar/DotNetPersianCalendarComparison.csv" />
     <InternalsVisibleTo Include="BuildingHub.Domain.Tests" />
   </ItemGroup>
