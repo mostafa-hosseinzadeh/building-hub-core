@@ -16,13 +16,13 @@ A manager starts using the system with a few known figures, and may add the hist
 
 - **FR-1:** The manager must be able to start the books in one of two ways: with opening balances on a start day (this requirement), or with imported history that becomes effective first (R-0015). A building that started with opening balances may still import its history later.
 - **FR-2:** The first period must run from the start day to the end of that fiscal year. It is called the initial period, may be shorter than a year, and has its own entry numbers and closing, like a gap-filler period (R-0007 FR-5).
-- **FR-3:** The manager must be able to enter, for the start day, the debt of each tenure as one sum. [Proposed] A sum belongs to one fund, by default the owner fund for owners and the resident operating fund for residents, and a tenure may have sums in several funds; it may have a day since when it is owed; and a credit of a tenure can be entered in the same way.
-- **FR-4:** The manager must be able to enter the initial value of each fund. [Proposed] It is entered as the fund's money in the bank and in the cash box, and what the fund owes to managers. The bank amounts of all funds must equal the building's part of the bank account's opening balance (R-0029 FR-6).
+- **FR-3:** The manager must be able to enter, for the start day, the debt of each tenure as one sum. A sum belongs to one fund, by default the owner fund for owners and the resident operating fund for residents, and a tenure may have sums in several funds; it may have a day since when it is owed; and a credit of a tenure can be entered in the same way.
+- **FR-4:** The manager must be able to enter the initial value of each fund. It is entered as the fund's money in the bank and in the cash box, and what the fund owes to managers. The bank amounts of all funds must equal the building's part of the bank account's opening balance (R-0029 FR-6).
 - **FR-5:** The system must calculate each fund's opening balance from these figures (money and debts, less credits and what is owed to managers) and post it as one balanced entry per fund on the start day. The manager sees this opening balance sheet before confirming it.
 - **FR-6:** Money received or spent before the start day must not be entered in the initial period. It comes only with imported history.
-- **FR-7:** The figures must stay a draft that can be filled in over several visits. [Proposed] Confirming them needs a TOTP code; until then nothing is posted, and charges, payments and expenses cannot be recorded.
+- **FR-7:** The figures must stay a draft that can be filled in over several visits. Confirming them needs a TOTP code; until then nothing is posted, and charges, payments and expenses cannot be recorded.
 - **FR-8:** After confirmation, owners and residents must see their opening debt, marked as such. They cannot accept or reject it. It is paid like any other debt.
-- **FR-9:** [Proposed] The manager must be able to correct a confirmed figure while the initial period is open, with a reason. The old entry is reversed and a new one posted, and the tenure sees the change. An opening debt is not reduced below what was already paid of it.
+- **FR-9:** The manager must be able to correct a confirmed figure while the initial period is open, with a reason. The old entry is reversed and a new one posted, and the tenure sees the change. An opening debt is not reduced below what was already paid of it.
 
 ## Acceptance criteria
 
@@ -57,4 +57,5 @@ A manager starts using the system with a few known figures, and may add the hist
 
 | Date | Change | Reason | Agreed by |
 | --- | --- | --- | --- |
-| 2026-12-24 | Created | Owner's answer to the question of step 3.3 (PR #43): how a building's first money enters the ledger | Project owner, 2026-12-24; items marked [Proposed] on review |
+| 2026-12-24 | Created | Owner's answer to the question of step 3.3 (PR #43): how a building's first money enters the ledger | Project owner, 2026-12-24 |
+| 2026-12-24 | Items marked [Proposed] accepted; marks removed | Owner's review of PR #44 | Project owner, 2026-12-24 |

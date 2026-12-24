@@ -1,6 +1,6 @@
 # 0026 — Books start with opening balances; history may follow
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-24
 - **Deciders:** Project owner
 - **Requirements:** R-0032, R-0015, R-0005, R-0007
@@ -22,12 +22,12 @@ The owner wants a building to start with a few opening figures and to add earlie
 Option 3.
 
 - **[C]** The draft takes rows from files and from forms. Its own trial balances and comparisons are calculated from the draft. The manager finishes it, and only then does it become effective.
-- **[R]** Finishing posts everything in one transaction. When the books had started already, the opening entries are reversed on the start day, so that the history before that day takes their place and nothing is counted twice.
-- **[R]** Balances from the start day on do not change. A difference between the history and the opening balance is shown by tenure, fund and money account. The manager corrects the draft, or accepts the difference with a reason; then it is posted on the start day against the opening balances account (3900) and stays visible.
-- **[R]** If the opening figure itself was wrong, it is corrected by its own form (R-0032 FR-9), not by the import.
+- **[C]** Finishing posts everything in one transaction. When the books had started already, the opening entries are reversed on the start day, so that the history before that day takes their place and nothing is counted twice.
+- **[C]** Balances from the start day on do not change. A difference between the history and the opening balance is shown by tenure, fund and money account. The manager corrects the draft, or accepts the difference with a reason; then it is posted on the start day against the opening balances account (3900) and stays visible.
+- **[C]** If the opening figure itself was wrong, it is corrected by its own form (R-0032 FR-9), not by the import.
 - **[C]** History of the same fiscal year extends the initial period to the past. Earlier fiscal years become years of their own before it.
-- **[R]** History can be added only while the initial period is open, because its start day gets new entries. Each time it must join what is there without a hole.
-- **[R]** Only a draft can be discarded. What became effective is corrected by reversals like everything else.
+- **[C]** History can be added only while the initial period is open, because its start day gets new entries. Each time it must join what is there without a hole.
+- **[C]** Only a draft can be discarded. What became effective is corrected by reversals like everything else.
 
 ## Consequences
 

@@ -22,3 +22,5 @@ Option 1. Password reset by email when SMTP is configured, or by a one-time code
 ## Consequences
 
 Owners and residents may use passwords only; privileged users cannot skip TOTP enrolment.
+
+Added 2026-12-24, on the owner's request: a signed-in manager may confirm an action with a one-time code from their linked chat instead of the authenticator app (R-0021 FR-16). The session was opened with the authenticator app, and so was the link of the chat. Signing in never takes a code from the bot, because the bot can already replace the password there: whoever holds the phone's chat would then need nothing else.

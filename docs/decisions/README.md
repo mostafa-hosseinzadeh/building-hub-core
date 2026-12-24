@@ -29,4 +29,4 @@ One record per significant decision (ARCH-01). Accepted records are never edited
 | [0023](0023-blocks-as-a-label.md) | Blocks as a label on records, with shared funds | accepted |
 | [0024](0024-personal-money-outside-the-ledger.md) | Bank accounts: personal money outside the ledger, projects as labels | accepted |
 | [0025](0025-ledger-seal.md) | A signed copy of every posted entry | accepted |
-| [0026](0026-start-of-the-books-and-history.md) | Books start with opening balances; history may follow | proposed |
+| [0026](0026-start-of-the-books-and-history.md) | Books start with opening balances; history may follow | accepted |

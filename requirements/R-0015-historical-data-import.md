@@ -19,17 +19,17 @@ The manager brings in past months and years, before the books start or later, fr
 - **FR-3:** The system must validate uploads and list errors (blocking) and warnings (acknowledgeable) per row and column.
 - **FR-4:** The manager must be able to correct rows in the browser or re-upload a sheet, then re-validate.
 - **FR-5:** A dry run must show counts, resulting balances per tenure and differences from ControlTotals.
-- **FR-6:** The manager must finish the data entry to make the history effective. Finishing must create all records and journal entries in one transaction, marked with the import batch. Until then the history is a draft: owners and residents do not see it, and no balance changes. [Proposed] Finishing needs a TOTP code and no blocking errors.
+- **FR-6:** The manager must finish the data entry to make the history effective. Finishing must create all records and journal entries in one transaction, marked with the import batch. Until then the history is a draft: owners and residents do not see it, and no balance changes. Finishing needs a TOTP code and no blocking errors.
 - **FR-7:** The auditor must be able to see the draft and the effective history: the trial balance of each period, a comparison from year to year, and the handovers between past managers (FR-15). The auditor may record an approval of the draft; it is optional, and the manager decides.
-- **FR-8:** Import must be available before the books start and afterwards (R-0032). All imported records must be dated before the go-live date. [Proposed] After the start it is available while the initial period is open.
-- **FR-9:** A draft must be discardable in full. [Proposed] Effective history is corrected by reversals, not discarded.
+- **FR-8:** Import must be available before the books start and afterwards (R-0032). All imported records must be dated before the go-live date. After the start it is available while the initial period is open.
+- **FR-9:** A draft must be discardable in full. Effective history is corrected by reversals, not discarded.
 - **FR-10:** For each tenure, either opening balances or detailed history may be imported, not both.
 - **FR-11:** Dates must be accepted as Jalali (`1402/07/15`) or Gregorian ISO (`2023-10-07`), as declared per column.
 - **FR-12:** A sheet's rows may reference records already committed or present in the same upload.
 - **FR-13:** The draft must be filled in several steps, each from a file or by hand in the browser, in any order: for example the ledger data from a file and the past managers by hand. The page shows what is entered, what is missing and which checks fail.
-- **FR-14:** The manager must be able to import one or more months before the start day, which extend the initial period to the past, and earlier fiscal years. [Proposed] Each import joins the existing periods without a hole, and may itself begin with opening balances.
-- **FR-15:** The manager must be able to enter past management terms and the handovers between them: the manager's name, the days, and the balances handed over. A past manager needs no account. [Proposed] These handovers are marked as entered later and are compared with the trial balance of their day.
-- **FR-16:** [Proposed] When the books have started, finishing must not change any balance from the start day on. Differences between the history and the opening balances are listed by tenure, fund and money account; each is corrected in the draft, or accepted by the manager with a reason and then kept visible (ADR 0026).
+- **FR-14:** The manager must be able to import one or more months before the start day, which extend the initial period to the past, and earlier fiscal years. Each import joins the existing periods without a hole, and may itself begin with opening balances.
+- **FR-15:** The manager must be able to enter past management terms and the handovers between them: the manager's name, the days, and the balances handed over. A past manager needs no account. These handovers are marked as entered later and are compared with the trial balance of their day.
+- **FR-16:** When the books have started, finishing must not change any balance from the start day on. Differences between the history and the opening balances are listed by tenure, fund and money account; each is corrected in the draft, or accepted by the manager with a reason and then kept visible (ADR 0026).
 
 ## Acceptance criteria
 
@@ -70,4 +70,5 @@ The manager brings in past months and years, before the books start or later, fr
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-1: blocks | R-0028 | Project owner, 2026-12-22 |
-| 2026-12-24 | Import also after the start of the books; data entry in several steps from files and by hand, effective when the manager finishes it; months and years before the start day; past managers and their handovers; what the auditor sees. FR-6 to FR-9 and AC-3 changed, FR-13 to FR-16 and AC-6 to AC-9 added | Owner's request; ADR 0026 | Project owner, 2026-12-24; items marked [Proposed] on review |
+| 2026-12-24 | Import also after the start of the books; data entry in several steps from files and by hand, effective when the manager finishes it; months and years before the start day; past managers and their handovers; what the auditor sees. FR-6 to FR-9 and AC-3 changed, FR-13 to FR-16 and AC-6 to AC-9 added | Owner's request; ADR 0026 | Project owner, 2026-12-24 |
+| 2026-12-24 | Items marked [Proposed] accepted; marks removed | Owner's review of PR #44 | Project owner, 2026-12-24 |
