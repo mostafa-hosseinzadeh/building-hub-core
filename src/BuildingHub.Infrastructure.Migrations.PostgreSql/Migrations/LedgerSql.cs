@@ -100,6 +100,14 @@ internal static class LedgerSql
         $$;
         """;
 
+    /// <summary>Of the migration EntrySeals: the triggers of the entry on its signed copy (ADR 0025).</summary>
+    public const string Seals = """
+        CREATE TRIGGER "TR_EntrySeal_NoChange" BEFORE UPDATE OR DELETE OR TRUNCATE ON "Ledger"."EntrySeal"
+            FOR EACH STATEMENT EXECUTE FUNCTION "Ledger"."RefuseJournalChange"();
+        CREATE TRIGGER "TR_EntrySeal_OpenYear" BEFORE INSERT ON "Ledger"."EntrySeal"
+            FOR EACH ROW EXECUTE FUNCTION "Ledger"."RequireOpenYear"();
+        """;
+
     /// <summary>Runs last on the way down: the triggers go with their tables, the functions stay behind.</summary>
     public const string Down = """
         DROP FUNCTION "Ledger"."RequireFundBalance"();

@@ -65,3 +65,4 @@ After release 1.0:
 | --- | --- | --- | --- |
 | 2026-12-23 | Created: sealing and nightly check in release 1.0, marking and repair later | Owner's request and answers | Project owner, 2026-12-23; items marked [Proposed] on review |
 | 2026-12-23 | Items marked [Proposed] accepted; marks removed | Merge of the pull request without comments (PR #41) | Project owner, 2026-12-23 |
+| 2026-12-24 | Choices of step 3.3a: the key is required in every environment, not only in production (FR-4); the check is a job of its own, `LedgerSeal`; what it saw last is kept in a file in the log folder; a finding at the end of a year comes back every night until the operator deletes that file | Implementation of FR-1 to FR-4 | On review of the pull request |

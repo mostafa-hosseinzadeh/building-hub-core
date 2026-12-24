@@ -28,6 +28,7 @@ var app = builder.Build();
 BuildingHub.Infrastructure.DependencyInjection.GetConnectionString(app.Configuration);
 app.Services.GetRequiredService<BuildingHub.Infrastructure.Files.FileStorageOptions>();
 app.Services.GetRequiredService<BuildingHub.Application.People.IBankNumberProtector>();
+app.Services.GetRequiredService<BuildingHub.Application.Ledger.ILedgerSealKeys>();
 
 if (args.Contains("--migrate"))
 {

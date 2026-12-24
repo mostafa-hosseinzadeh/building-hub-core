@@ -23,6 +23,22 @@ internal static class LedgerSql
     /// <summary>Runs first on the way down; the triggers go with their tables.</summary>
     public const string Down = """DROP TABLE "Ledger"."JournalLineTruncateGuard";""";
 
+    /// <summary>Of the migration EntrySeals: the triggers of the entry on its signed copy (ADR 0025).</summary>
+    public static string Seals => string.Join(
+        "\nGO\n",
+        NoChange("EntrySeal", SqlServerSafetyNets.EntrySealNoChangeTrigger),
+        """
+        CREATE TABLE "Ledger"."EntrySealTruncateGuard" (
+            "JournalEntryId" bigint NULL
+                CONSTRAINT "FK_EntrySealTruncateGuard_EntrySeal" REFERENCES "Ledger"."EntrySeal" ("JournalEntryId"),
+            CONSTRAINT "CK_EntrySealTruncateGuard_Empty" CHECK (1 = 0));
+        """,
+        OpenYear("EntrySeal", SqlServerSafetyNets.EntrySealOpenYearTrigger,
+            "inserted AS s JOIN \"Ledger\".\"JournalEntry\" AS e ON e.\"Id\" = s.\"JournalEntryId\""));
+
+    /// <summary>Runs first on the way down of EntrySeals.</summary>
+    public const string SealsDown = """DROP TABLE "Ledger"."EntrySealTruncateGuard";""";
+
     // TRUNCATE fires no trigger, but SQL Server refuses it on a table that a foreign key references. JournalLine
     // references JournalEntry already; nothing references JournalLine, so an always-empty table does.
     private const string TruncateGuard = """

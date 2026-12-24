@@ -123,6 +123,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
+    public DbSet<EntrySeal> EntrySeals => Set<EntrySeal>();
+
     public DbSet<Domain.Rules.Decision> Decisions => Set<Domain.Rules.Decision>();
 
     public DbSet<Domain.Rules.DecisionFile> DecisionFiles => Set<Domain.Rules.DecisionFile>();
@@ -374,6 +376,11 @@ public sealed class BuildingHubDbContext(
         {
             t.HasTrigger(SqlServerSafetyNets.JournalLineNoChangeTrigger);
             t.HasTrigger(SqlServerSafetyNets.JournalLineOpenYearTrigger);
+        });
+        builder.Entity<EntrySeal>().ToTable(t =>
+        {
+            t.HasTrigger(SqlServerSafetyNets.EntrySealNoChangeTrigger);
+            t.HasTrigger(SqlServerSafetyNets.EntrySealOpenYearTrigger);
         });
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));

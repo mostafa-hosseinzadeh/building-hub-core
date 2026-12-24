@@ -129,6 +129,9 @@ public interface IAppDb
 
     DbSet<JournalLine> JournalLines { get; }
 
+    /// <summary>The signed copies of posted entries (R-0030), which never change either.</summary>
+    DbSet<EntrySeal> EntrySeals { get; }
+
     /// <summary>Decisions of the building meeting and the manager (R-0006); building-owned, like the rules.</summary>
     DbSet<Domain.Rules.Decision> Decisions { get; }
 

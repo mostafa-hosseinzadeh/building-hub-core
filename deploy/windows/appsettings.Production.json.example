@@ -9,6 +9,11 @@
   "App": {
     "PublicBaseUrl": "https://<your-site>"
   },
+  "Ledger": {
+    "Seal": {
+      "Keys": ""
+    }
+  },
   "Jobs": {
     "Mode": "Manual",
     "TriggerToken": ""

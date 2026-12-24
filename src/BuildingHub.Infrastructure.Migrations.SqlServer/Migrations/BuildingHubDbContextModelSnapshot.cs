@@ -1625,6 +1625,60 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.EntrySeal", b =>
+                {
+                    b.Property<long>("JournalEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FiscalYearId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Format")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KeyId")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PreviousSignature")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Signature")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("JournalEntryId");
+
+                    b.HasIndex("TenantId", "JournalEntryId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "FiscalYearId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("IX_EntrySeal_Number");
+
+                    b.ToTable("EntrySeal", "Ledger", t =>
+                        {
+                            t.HasTrigger("TR_EntrySeal_NoChange");
+
+                            t.HasTrigger("TR_EntrySeal_OpenYear");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Ledger.FiscalYear", b =>
                 {
                     b.Property<long>("Id")
@@ -4804,6 +4858,29 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         .WithOne("Numbers")
                         .HasForeignKey("BuildingHub.Domain.Ledger.EntryNumberCounter", "TenantId", "FiscalYearId")
                         .HasPrincipalKey("BuildingHub.Domain.Ledger.FiscalYear", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Ledger.EntrySeal", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.FiscalYear", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FiscalYearId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithOne()
+                        .HasForeignKey("BuildingHub.Domain.Ledger.EntrySeal", "TenantId", "JournalEntryId")
+                        .HasPrincipalKey("BuildingHub.Domain.Ledger.JournalEntry", "TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

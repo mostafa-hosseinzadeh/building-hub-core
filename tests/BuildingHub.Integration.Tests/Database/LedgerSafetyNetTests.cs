@@ -50,7 +50,7 @@ public sealed class LedgerSafetyNetTests(DatabaseFixture database) : IAsyncLifet
     [Fact]
     public async Task Posted_entries_and_lines_are_never_changed_deleted_or_truncated()
     {
-        await InsertEntryAsync(1, Start, (_ownerFund, 100, 0), (_ownerFund, 0, 100));
+        await InsertSealAsync(await InsertEntryAsync(1, Start, (_ownerFund, 100, 0), (_ownerFund, 0, 100)), 1);
         if (database.OnSqlServer)
         {
             // There the foreign key of the lines refuses the delete before the trigger runs, so an entry without
@@ -65,6 +65,9 @@ public sealed class LedgerSafetyNetTests(DatabaseFixture database) : IAsyncLifet
             """UPDATE "Ledger"."JournalLine" SET "Debit" = "Debit" * 2, "Credit" = "Credit" * 2""",
             """DELETE FROM "Ledger"."JournalLine" """,
             """TRUNCATE TABLE "Ledger"."JournalLine" """,
+            """UPDATE "Ledger"."EntrySeal" SET "Content" = 'Other'""",
+            """DELETE FROM "Ledger"."EntrySeal" """,
+            """TRUNCATE TABLE "Ledger"."EntrySeal" """,
         ];
         foreach (var attempt in attempts)
         {
@@ -75,6 +78,7 @@ public sealed class LedgerSafetyNetTests(DatabaseFixture database) : IAsyncLifet
             database.OnSqlServer ? """TRUNCATE TABLE "Ledger"."JournalEntry" """ : """TRUNCATE TABLE "Ledger"."JournalEntry" CASCADE""", _token));
         DatabaseErrors.AssertAppendOnly(error);
         Assert.Equal(2, await _db.JournalLines.IgnoreQueryFilters().CountAsync(_token));
+        Assert.Equal("Sample", await _db.EntrySeals.IgnoreQueryFilters().Select(s => s.Content).SingleAsync(_token));
     }
 
     [Fact]
@@ -100,9 +104,11 @@ public sealed class LedgerSafetyNetTests(DatabaseFixture database) : IAsyncLifet
 
         var newEntry = await Assert.ThrowsAnyAsync<DbException>(() => InsertEntryAsync(2, Start, (_ownerFund, 100, 0), (_ownerFund, 0, 100)));
         var newLine = await Assert.ThrowsAnyAsync<DbException>(() => InsertLineAsync(entry, _ownerFund, 100, 0));
+        var newSeal = await Assert.ThrowsAnyAsync<DbException>(() => InsertSealAsync(entry, 1));
 
         DatabaseErrors.AssertRule(newEntry, "CK_JournalEntry_OpenYear");
         DatabaseErrors.AssertRule(newLine, "CK_JournalEntry_OpenYear");
+        DatabaseErrors.AssertRule(newSeal, "CK_JournalEntry_OpenYear");
     }
 
     /// <summary>SQL Server has no deferred triggers, so there the posting service alone keeps this rule
@@ -202,6 +208,11 @@ public sealed class LedgerSafetyNetTests(DatabaseFixture database) : IAsyncLifet
     private Task<int> InsertLineAsync(long entry, long fund, long debit, long credit) => _db.Database.ExecuteSqlAsync($"""
         INSERT INTO "Ledger"."JournalLine" ("TenantId", "JournalEntryId", "AccountId", "FundId", "Debit", "Credit")
         VALUES ({_tenant}, {entry}, {_account}, {fund}, {debit}, {credit})
+        """, _token);
+
+    private Task<int> InsertSealAsync(long entry, long number) => _db.Database.ExecuteSqlAsync($"""
+        INSERT INTO "Ledger"."EntrySeal" ("JournalEntryId", "TenantId", "FiscalYearId", "Number", "Format", "KeyId", "Content", "Signature")
+        VALUES ({entry}, {_tenant}, {_year}, {number}, 1, 'sample', 'Sample', 'sample')
         """, _token);
 
     private async Task<long> InsertYearAsync(long tenant, DateOnly start, DateOnly end)

@@ -32,6 +32,8 @@ public static class DependencyInjection
         services.AddHostedService<EmailOutboxWorker>();
         services.AddSingleton<IBotSecrets, DataProtectionBotSecrets>();
         services.AddSingleton<Application.People.IBankNumberProtector, Security.BankNumberProtector>();
+        services.AddSingleton<Application.Ledger.ILedgerSealKeys, Security.LedgerSealKeys>();
+        services.AddSingleton<Application.Ledger.ILedgerSealHeads, Logs.LedgerSealHeadsFile>();
         services.AddSingleton<ISiteLinks, SiteLinks>();
         services.AddSingleton<BotHttpClients>();
         services.AddScoped<IMessengerChannel, BaleChannel>();
@@ -47,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.SubscriptionCheckJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.ReceivedUpdatesCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.LedgerConsistencyJob>();
+        services.AddScoped<Application.Jobs.IJob, Application.Ledger.LedgerSealJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Jobs.IdempotencyCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.Files.UnusedFilesCleanupJob>();
         services.AddScoped<Application.Jobs.IJob, Application.People.BankIdentifierEncryptionJob>();

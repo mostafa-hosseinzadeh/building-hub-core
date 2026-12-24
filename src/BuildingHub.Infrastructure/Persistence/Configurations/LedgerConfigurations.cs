@@ -114,6 +114,28 @@ internal sealed class JournalEntryConfiguration : IEntityTypeConfiguration<Journ
     }
 }
 
+internal sealed class EntrySealConfiguration : IEntityTypeConfiguration<EntrySeal>
+{
+    public void Configure(EntityTypeBuilder<EntrySeal> entity)
+    {
+        entity.ToTable("EntrySeal", "Ledger");
+        entity.HasKey(s => s.JournalEntryId);
+        entity.Property(s => s.JournalEntryId).ValueGeneratedNever();
+        entity.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<JournalEntry>().WithOne()
+            .HasForeignKey<EntrySeal>(s => new { s.TenantId, s.JournalEntryId }).HasPrincipalKey<JournalEntry>(e => new { e.TenantId, e.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<FiscalYear>().WithMany()
+            .HasForeignKey(s => new { s.TenantId, s.FiscalYearId }).HasPrincipalKey(y => new { y.TenantId, y.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.Property(s => s.KeyId).HasMaxLength(EntrySeal.KeyIdMaxLength).IsRequired();
+        entity.Property(s => s.Content).IsRequired();
+        entity.Property(s => s.PreviousSignature).HasMaxLength(EntrySeal.SignatureLength);
+        entity.Property(s => s.Signature).HasMaxLength(EntrySeal.SignatureLength).IsRequired();
+        entity.Ignore(s => s.SignedText);
+        entity.HasIndex(s => new { s.TenantId, s.FiscalYearId, s.Number }).IsUnique().HasDatabaseName("IX_EntrySeal_Number");
+        // The migration adds the triggers of the entry: a copy never changes and joins only an open year.
+    }
+}
+
 internal sealed class JournalLineConfiguration : IEntityTypeConfiguration<JournalLine>
 {
     public void Configure(EntityTypeBuilder<JournalLine> entity)

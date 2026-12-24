@@ -13,11 +13,11 @@ namespace BuildingHub.Application.Ledger;
 /// that caused it. Call it inside <see cref="IAppDb.InTransactionAsync{T}"/> and return its errors from there, so a
 /// refused entry rolls back with everything else and leaves no gap in the entry numbers.
 /// </summary>
-public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLocks locks, IRequestContext request, TimeProvider clock)
+public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLocks locks, ILedgerSealKeys sealKeys, IRequestContext request, TimeProvider clock)
 {
     private const string ReversesIndex = "IX_JournalEntry_ReversesEntryId";
 
-    /// <summary>Posts <paramref name="draft"/> and saves it with the caller's pending changes. Refuses an entry that
+    /// <summary>Posts <paramref name="draft"/> and saves it, with its signed copy (R-0030 FR-1) and the caller's pending changes. Refuses an entry that
     /// does not balance within each fund (R-0007 AC-1), an unknown or inactive account, the bank while the building has
     /// no bank account, and a date without a fiscal year or in a closed one (AC-4). Lines of the bank and the cash box go to
     /// the money account that is open now, whatever the date (R-0029 FR-5).</summary>
@@ -61,6 +61,7 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
             draft, yearId, number, accounts.ToDictionary(a => a.Key, a => a.Value.Id), funds, money, clock.GetUtcNow(), request.UserId, term);
         db.JournalEntries.Add(entry);
         await db.SaveAsync(cancellationToken);
+        await SealAsync(entry, accounts.Values.ToDictionary(a => a.Id, a => a.Code), funds.ToDictionary(f => f.Value, f => f.Key), cancellationToken);
         return entry;
     }
 
@@ -95,6 +96,17 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
 
     /// <summary>True when someone else reversed the entry at the same moment.</summary>
     public bool IsReversedMeanwhile(DbUpdateException exception) => db.IsUniqueViolation(exception, ReversesIndex);
+
+    /// <summary>Stores the signed copy once the entry has its ids. The lock on the year's numbers keeps the chain in order. A
+    /// copy missing before this one does not stop the posting; the nightly check reports it.</summary>
+    private async Task SealAsync(
+        JournalEntry entry, Dictionary<long, string> accountCodes, Dictionary<long, FundCode> funds, CancellationToken cancellationToken)
+    {
+        var previous = await db.EntrySeals.AsNoTracking().Where(s => s.FiscalYearId == entry.FiscalYearId && s.Number == entry.Number - 1)
+            .Select(s => s.Signature).SingleOrDefaultAsync(cancellationToken);
+        db.EntrySeals.Add(EntrySeal.Of(entry, accountCodes, funds, sealKeys.CurrentKeyId, previous, sealKeys.Sign));
+        await db.SaveAsync(cancellationToken);
+    }
 
     private static List<DomainError> RefusedAccounts(JournalEntryDraft draft, Dictionary<string, Account> accounts, Dictionary<string, long> money)
     {

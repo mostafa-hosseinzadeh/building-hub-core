@@ -66,9 +66,9 @@ Secrets come from environment variables or Docker secrets only (on Windows share
 
 Append-only `Audit.AuditEvent` with one hash chain per building and one for the platform (ADR 0020); records user, role acted as, channel (`Web`, `Telegram`, `Bale`, `System`), action, entity, changes (personal data masked where not needed: phone changes keep the last four digits), correlation ID. The hash covers the channel from the AccountsAndScopes migration on; events stored before it, in development databases only, keep their earlier hashes. Login successes and failures, role changes, exports, closes, reopenings, imports and all financial actions are audited. Audit events are kept for the life of the installation.
 
-## Ledger seal (R-0030, ADR 0025; step 3.3a)
+## Ledger seal (R-0030, ADR 0025)
 
-Every posted entry has a copy signed with HMAC-SHA256 and chained per building and fiscal year. The key comes from configuration, never from the database, where the Data Protection keys are. A nightly job compares entries with their copies and alerts. Whoever holds both the database and the key can forge entries; on shared hosting that is the host. Keep the key in a backup apart from the database's.
+Every posted entry has a copy signed with HMAC-SHA256 and chained per building and fiscal year. The key comes from configuration, never from the database, where the Data Protection keys are. `Ledger:Seal:Keys` is required in every environment; development and tests have keys of their own in the repository, which protect nothing. A copy names its key by an ID derived from it, so keys can be replaced while earlier copies stay verifiable. The `LedgerSeal` job compares entries with their copies every night and logs each difference as an error. It keeps the end of each year's chain in a file in the log folder, outside the database, so entries removed from the end are found too. Whoever holds both the database and the key can forge entries; on shared hosting that is the host. Keep the key in a backup apart from the database's.
 
 ## Personal rows of the bank account (R-0029; M5)
 

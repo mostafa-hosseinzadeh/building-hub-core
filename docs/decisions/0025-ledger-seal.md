@@ -27,6 +27,12 @@ Option 3.
 - **[R]** Later columns, such as a project, make a new format version; older copies stay as they are.
 - **[C]** Marking changed rows in answers and the repair come after release 1.0. The repair needs a narrow exception in the immutability triggers, designed then.
 
+### As built (step 3.3a)
+
+- The content is JSON with the IDs, account codes and fund codes. The check compares its fields, not the text, so a later JSON writer changes nothing.
+- `Ledger__Seal__Keys` is one value with keys separated by commas, the first of which signs. A key's ID is derived from the key itself.
+- The last number and signature of each year are logged, and also kept in `ledger-seal-heads.json` beside the log files: log files are deleted after 14 days and are not made to be read back.
+
 ## Consequences
 
 Reports sum lines in the database and cannot check each one; they rely on the nightly job. A restore gives rows new IDs (ADR 0022): it verifies the copies in the backup first, then signs new ones, and audits that. Losing the key means earlier entries can no longer be proven, so the key belongs in the operator's backup, apart from the database's. Discarding a historical import (R-0015 FR-9) removes entries with their copies and has to leave an audit event that the check accepts; that is designed in M6.

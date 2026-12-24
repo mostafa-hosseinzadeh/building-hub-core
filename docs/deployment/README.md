@@ -59,7 +59,7 @@ Decisions: ADR 0006, 0007, 0011, 0015, 0017, 0018. Environments: `development` (
 | `Messengers__<Provider>__WebhookSecret` | — | Secret; checked on every update |
 | `Messengers__<Provider>__Proxy` | empty | Optional HTTP or SOCKS5 proxy, off by default |
 | `Scanning__ClamAv__Enabled` | `false` | Enables the ClamAV check (after release 1.0) |
-| `Ledger__Seal__Keys` | — | Secret; the keys that sign posted entries (R-0030, from step 3.3a). Keep them in a backup apart from the database's |
+| `Ledger__Seal__Keys` | — | Required, secret; without it the application does not start (R-0030). The keys that sign posted entries, each at least 32 characters (`openssl rand -base64 32`), separated by commas: the first signs, the others only verify what they signed. To replace the key, put the new one first and keep the old one. Keep them in a backup apart from the database's |
 | `Security__BankIdentifiers__EncryptAtRest` | `false` | Encrypts the bank numbers of people, providers and the building's own account (R-0020, R-0027, R-0029); needs the two keys below. To turn it off again, keep both keys set until the `BankIdentifierEncryption` job has converted the numbers back |
 | `Security__BankIdentifiers__HmacKey` | — | Secret, at least 32 characters (`openssl rand -base64 32`); required when encryption is on. To change it, turn encryption off, let the job run, then turn it on with the new key |
 | `DataProtection__KeyRingPath` | — | Mounted folder for the key ring used by identifier encryption; it must exist and be writable at the first start with encryption. Back it up apart from the database: without it the numbers are lost |
@@ -98,11 +98,28 @@ Scheduled jobs run in the mode of `Jobs__Mode` (ADR 0017): an in-process timer, 
 | --- | --- | --- | --- | --- |
 | `SubscriptionCheck` | hour | Starts the trial of buildings that reached the free limit; sends the 14-, 7- and 1-day subscription reminders, each once (R-0026) | Reminders come late; a building past its end still turns read-only on time, because the state is computed on each request | Run it; it is safe to repeat |
 | `LedgerConsistency` | day | Checks every building's ledger (R-0007 NFR-1): each entry has lines and balances in each fund, lies in its year, numbers have no gap, years follow each other, closed years hold no income or expenses, lines of the bank and the cash box name their account, a replaced bank account is empty | Tampering or a defect stays unnoticed | Run it. A run with failed items, or an error "The ledger of building … breaks the rule …" in the log, is an incident: keep the log and a backup, change nothing by hand, and report it |
+| `LedgerSeal` | day | Compares every posted entry with its signed copy and checks the signatures, their chain and the numbers (R-0030 FR-3). Keeps the last number and signature of each fiscal year in `ledger-seal-heads.json` in the log folder, and compares the next run with it | A change made around the application stays unnoticed | See "When the seal check finds something" below |
 | `BankIdentifierEncryption` | hour | Converts stored bank numbers to what `Security__BankIdentifiers__EncryptAtRest` says, after it changed (R-0020 NFR-2) | Numbers stay as they were stored; everything keeps working | Run it. Failed items are numbers whose keys are missing: put the key ring back and run it again |
 | `IdempotencyCleanup` | day | Forgets the answers of financial requests older than 24 hours | The table grows | Run it |
 | `UnusedFilesCleanup` | hour | Deletes uploads that no record took within 24 hours, with their content; never a file of a record (R-0017 FR-5) | Storage fills with abandoned uploads, and a user with 20 of them cannot upload more | Run it; after a storage error the file stays for the next run |
 | `ReceivedUpdatesCleanup` | day | Forgets bot updates handled more than 7 days ago | The de-duplication table grows | Run it |
 | `JobRunsCleanup` | day | Deletes job runs older than `Jobs__RunsRetentionDays`, 1,000 at a time | The run history grows | Run it; a large backlog continues on the next run |
+
+### When the seal check finds something
+
+Each finding is an error in the log that names the building, the fiscal year and the entry number, such as "Entry 12 of fiscal year 1405 of building 3 (sample-tower) fails the seal check: entry_changed." Except for `key_missing`, it is an incident: keep the log, `ledger-seal-heads.json` and a backup of the database, change nothing by hand, and report it. After 50 findings in one run the rest are only counted.
+
+| Rule | Meaning |
+| --- | --- |
+| `entry_changed` | The entry or a line differs from its signed copy, which shows the original (`Ledger.EntrySeal`, `Content`) |
+| `entry_missing`, `seal_missing` | The entry, or its copy, was deleted |
+| `number_gap` | This number, and perhaps ones after it, are gone with their copies |
+| `signature_broken` | The copy itself was changed, or written without the key |
+| `chain_broken` | The copy does not follow the one before it |
+| `end_removed`, `year_removed` | What the last check saw at the end of the year, or the whole year, is no longer there |
+| `key_missing` | The copy was signed with a key that is not configured: put the earlier key back after the current one in `Ledger__Seal__Keys` |
+
+After restoring an older backup of the database, `end_removed` is expected and comes back every night: delete `ledger-seal-heads.json`, and the next run records the restored state. Without a log folder (`Logging__File__Path`) entries removed from the end of a year cannot be noticed; the log then holds a warning.
 
 The bot's outbox (`Messaging__OutboxIntervalSeconds`) and email are queues, not scheduled jobs: they are sent while the application runs, in every mode.
 
@@ -112,6 +129,7 @@ Backups are the operator's responsibility (ADR 0011).
 
 - **Database:** nightly `pg_dump --format=custom` of the BuildingHub database, kept 30 daily and 12 monthly copies on a different disk or machine.
 - **Files:** nightly copy of the file storage directory (rsync with hard-link snapshots) or S3 bucket versioning.
+- **Keys:** a copy of `Ledger__Seal__Keys`, and of the bank identifier keys when they are used, kept apart from the database's backup. Losing the seal's key means that earlier entries can no longer be proven.
 - **Restore test, at least monthly:** restore the latest dump into a scratch database, start the app against it with a copy of the files, open a statement and the trial balance, then record the date in the admin screen "Backup verification". The dashboard warns when the last verification is older than 30 days.
 
 ## Development

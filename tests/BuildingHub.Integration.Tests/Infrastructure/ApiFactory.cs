@@ -18,6 +18,9 @@ public sealed class ApiFactory(
     /// <summary>A database address that refuses connections at once.</summary>
     public const string UnreachableDatabase = "Host=127.0.0.1;Port=1;Database=None;Username=none;Password=none;Timeout=2";
 
+    /// <summary>The key that signs posted entries in tests.</summary>
+    public const string SealKey = "test-only-key-for-sealing-the-ledger";
+
     /// <summary>The host's own file storage, deleted with it.</summary>
     public string FilesPath { get; } = Path.Combine(Path.GetTempPath(), "buildinghub-tests", Guid.NewGuid().ToString("N"));
 
@@ -35,6 +38,7 @@ public sealed class ApiFactory(
         builder.UseSetting("Messaging:OutboxIntervalSeconds", "0");
         builder.UseSetting("Jobs:Mode", "Manual");
         builder.UseSetting("FileStorage:LocalPath", FilesPath);
+        builder.UseSetting("Ledger:Seal:Keys", SealKey);
         builder.UseSetting("Jobs:CatchUpSeconds", "0");
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {

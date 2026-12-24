@@ -20,6 +20,10 @@ public sealed class AppHost : IAsyncDisposable
 
     public TestClock Clock { get; }
 
+    /// <summary>Set by a test that changes the ledger around the application for good; its ledger is then not checked at
+    /// the end.</summary>
+    public bool LedgerTampered { get; set; }
+
     /// <summary>Starts the API; <paramref name="settings"/> and <paramref name="services"/> add to the test defaults.</summary>
     public static async Task<AppHost> StartAsync(
         DatabaseFixture database,
@@ -83,20 +87,30 @@ public sealed class AppHost : IAsyncDisposable
         }
     }
 
-    /// <summary>Stops the API, after the checks of the nightly consistency job on every building's ledger (R-0007
-    /// NFR-1), whatever the tests of the class did.</summary>
+    /// <summary>Stops the API, after the checks of the nightly consistency and seal jobs on every building's ledger (R-0007
+    /// NFR-1, R-0030 FR-3), whatever the tests of the class did.</summary>
     public async ValueTask DisposeAsync()
     {
         var findings = new List<string>();
-        await using (var scope = Factory.Services.CreateAsyncScope())
+        if (!LedgerTampered)
         {
+            await using var scope = Factory.Services.CreateAsyncScope();
             var tenant = scope.ServiceProvider.GetRequiredService<TenantScope>();
             var consistency = scope.ServiceProvider.GetRequiredService<LedgerConsistency>();
+            var seals = scope.ServiceProvider.GetRequiredService<LedgerSealCheck>();
             foreach (var building in await scope.ServiceProvider.GetRequiredService<BuildingHubDbContext>().Tenants.Select(t => t.Id).ToListAsync())
             {
                 using (tenant.Visit(building))
                 {
                     findings.AddRange((await consistency.CheckAsync(CancellationToken.None)).Select(f => $"building {building}: {f}"));
+                    SealPosition? position = null;
+                    do
+                    {
+                        var step = await seals.StepAsync(position, CancellationToken.None);
+                        findings.AddRange(step.Findings.Select(f => $"building {building}: {f}"));
+                        position = step.Next;
+                    }
+                    while (position is not null);
                 }
             }
         }

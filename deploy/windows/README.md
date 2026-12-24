@@ -32,10 +32,11 @@ Requirement R-0022, ADR 0017. One IIS site runs the whole application (API and W
 3. Copy `appsettings.Production.json.example` to `appsettings.Production.json` and fill it in:
    - `ConnectionStrings:BuildingHub`: the database's connection string from the panel.
    - `App:PublicBaseUrl`: the site's address with `https://`.
+   - `Ledger:Seal:Keys`: required; a long random text of at least 32 characters without commas, which signs the posted entries of the ledger (R-0030). The application does not start without it. Keep a copy apart from the database and its backups: without the key, earlier entries can no longer be proven. To replace it later, put the new key first and keep the old one after a comma.
    - `Database:MigrateOnStartup`: `true` lets the application create and upgrade its tables itself; set `false` and run `migrations-sqlserver.sql` in the panel's database tool instead, if you prefer.
    - Email (`Email:From`, `Email:Smtp:*`): optional, for password reset links and notices.
 
-   If the panel can set environment variables, use them instead for the connection string and passwords (`ConnectionStrings__BuildingHub`, `Email__Smtp__Password`). Make the file readable only by the site's own account if the panel allows it.
+   If the panel can set environment variables, use them instead for the connection string and passwords (`ConnectionStrings__BuildingHub`, `Ledger__Seal__Keys`, `Email__Smtp__Password`). Make the file readable only by the site's own account if the panel allows it.
 4. Open the site. While the tables are created you see a short "Updating" page; then the installation wizard opens. Finish it at once: whoever completes it becomes the administrator (risk K29). To create the administrator without the wizard, set `Setup:WizardEnabled` to `false` and run `BuildingHub.Api.exe --create-admin --phone <mobile> --name "<full name>"` if the host gives you a console.
 5. Jobs (reminders, clean-ups) run when someone visits the site, at most once a minute, and from "Run now". For regular runs, set `Jobs:Mode` to `Triggered`, choose a long random `Jobs:TriggerToken`, and add a scheduled task in the panel, or an external scheduler, that calls every 15 minutes:
 
@@ -82,11 +83,12 @@ Rollback: deploy the previous package with the same command. Migrations only add
 
 ## Backups
 
-Use the host panel's database backups and file backups (ADR 0011); `App_Data/files` holds the uploaded files unless they are in S3 storage, so back it up together with the database; `App_Data/logs` holds only logs. Restore into a scratch database now and then, and check that the site opens on it.
+Use the host panel's database backups and file backups (ADR 0011); `App_Data/files` holds the uploaded files unless they are in S3 storage, so back it up together with the database; `App_Data/logs` holds the logs and `ledger-seal-heads.json`, which the nightly check of the ledger compares with (docs/deployment, jobs runbook). Restore into a scratch database now and then, and check that the site opens on it.
 
 ## Troubleshooting
 
 - **HTTP 500.30 or 500.31 at start-up:** the application did not start. Read the newest file in `App_Data/logs`; for errors before logging starts, set `stdoutLogEnabled="true"` in `web.config` for one start, then back to `false`.
+- **"Ledger:Seal:Keys is required" in the log:** the key of the ledger's seal is missing or shorter than 32 characters; see Install, step 3.
 - **"Updating" page that does not go away:** the migration failed; the log says why. Fix the cause (often the login's permissions) and recycle the application pool.
 - **Jobs overdue:** call the trigger URL by hand, or press "Run now"; check that the scheduled task sends the token.
 

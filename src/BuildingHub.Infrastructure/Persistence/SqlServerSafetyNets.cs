@@ -10,7 +10,7 @@ public static class SqlServerSafetyNets
     /// <summary>The error number a safety-net trigger raises; the message is the constraint's name.</summary>
     public const int ConstraintError = 51000;
 
-    /// <summary>The error number raised when audit events or posted journal entries would be changed or deleted.</summary>
+    /// <summary>The error number raised when audit events, posted journal entries or their signed copies would be changed or deleted.</summary>
     public const int AppendOnlyError = 51001;
 
     /// <summary>The application lock that orders one audit hash chain, as the advisory lock does on PostgreSQL: one
@@ -31,4 +31,6 @@ public static class SqlServerSafetyNets
     public const string JournalEntryOpenYearTrigger = "TR_JournalEntry_OpenYear";
     public const string JournalLineNoChangeTrigger = "TR_JournalLine_NoChange";
     public const string JournalLineOpenYearTrigger = "TR_JournalLine_OpenYear";
+    public const string EntrySealNoChangeTrigger = "TR_EntrySeal_NoChange";
+    public const string EntrySealOpenYearTrigger = "TR_EntrySeal_OpenYear";
 }
