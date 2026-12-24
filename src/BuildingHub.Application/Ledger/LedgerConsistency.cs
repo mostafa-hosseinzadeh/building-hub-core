@@ -1,5 +1,6 @@
 using BuildingHub.Application.Common;
 using BuildingHub.Domain.Ledger;
+using BuildingHub.Domain.People;
 using BuildingHub.Domain.Treasury;
 using Microsoft.EntityFrameworkCore;
 
@@ -67,6 +68,22 @@ public sealed class LedgerConsistency(IAppDb db)
             .Where(g => g.Sum(l => l.DebitRials) != g.Sum(l => l.CreditRials))
             .Select(g => g.Key.MoneyAccountId!.Value).Distinct().ToListAsync(cancellationToken);
         Add("replaced_account_not_empty", nameof(MoneyAccount), replaced);
+
+        // What each tenure owes in the ledger is the sum of its open debts, fund by fund (ADR 0005, R-0008 FR-9).
+        var owed = await db.JournalLines.AsNoTracking()
+            .Where(l => db.Accounts.Any(a => a.Id == l.AccountId && (a.Code == ChartOfAccounts.ReceivableFromResidents || a.Code == ChartOfAccounts.ReceivableFromOwners)))
+            .Join(db.Funds, l => l.FundId, f => f.Id, (l, f) => new { l.TenureId, Fund = f.Code, Net = l.DebitRials - l.CreditRials })
+            .GroupBy(l => new { l.TenureId, l.Fund })
+            .Select(g => new { g.Key.TenureId, g.Key.Fund, Net = g.Sum(l => l.Net) })
+            .ToListAsync(cancellationToken);
+        var debts = await db.Obligations.AsNoTracking().Where(o => !o.IsCancelled)
+            .GroupBy(o => new { o.TenureId, o.Fund })
+            .Select(g => new { TenureId = (long?)g.Key.TenureId, g.Key.Fund, Net = g.Sum(o => o.AmountRials - o.PaidRials) })
+            .ToListAsync(cancellationToken);
+        Add("debts_differ", nameof(Tenure), owed.Select(o => (o.TenureId, o.Fund, o.Net)).Concat(debts.Select(d => (d.TenureId, d.Fund, Net: -d.Net)))
+            .GroupBy(d => (d.TenureId, d.Fund))
+            .Where(g => g.Sum(d => d.Net) != 0)
+            .Select(g => g.Key.TenureId ?? 0).Distinct());
         return findings;
 
         void Add(string rule, string type, IEnumerable<long> ids) => findings.AddRange(ids.Select(id => new LedgerFinding(rule, type, id)));

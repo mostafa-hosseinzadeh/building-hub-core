@@ -48,6 +48,10 @@ public static class ErrorCodes
     public const string BuildingAlreadyDivided = "building.already_divided";
     public const string BuildingNotDivided = "building.not_divided";
     public const string BlockInUse = "building.block_in_use";
+
+    /// <summary>A charge for its block alone was issued to the apartment, so its block is fixed.</summary>
+    public const string ApartmentBlockInUse = "building.apartment_block_in_use";
+
     public const string EffectiveDateTooEarly = "building.effective_date_too_early";
 
     // Tenancy (R-0023, ADR 0020)
@@ -236,6 +240,9 @@ public static class ErrorCodes
     // Rules and decisions (R-0006)
 
     /// <summary>An issued charge follows the version, so it no longer changes (FR-5, AC-1; 409): add a new version.</summary>
+    /// <summary>A draft or a recurring charge follows the rule, so its only version stays.</summary>
+    public const string RuleInUse = "rules.rule_in_use";
+
     public const string RuleVersionInUse = "rules.version_in_use";
 
     /// <summary>An issued charge follows a rule version of the decision, which then only takes files (FR-1; 409).</summary>
@@ -323,6 +330,33 @@ public static class ErrorCodes
 
     /// <summary>No apartment is left to pay a charge line.</summary>
     public const string ChargeNobodyPays = "charges.nobody_pays";
+
+    /// <summary>No version of the rule a line follows is in force on the last day of the period.</summary>
+    public const string ChargeRuleNotInForce = "charges.rule_not_in_force";
+
+    /// <summary>The rule of a line asks for a manual list and the line has an amount, or the reverse.</summary>
+    public const string ChargeAmountMissing = "charges.amount_missing";
+
+    /// <summary>The expense a line recovers was reversed.</summary>
+    public const string ChargeExpenseReversed = "charges.expense_reversed";
+
+    /// <summary>The charge was issued, so it no longer changes.</summary>
+    public const string ChargeIssued = "charges.batch_issued";
+
+    /// <summary>Only an issued charge is reversed.</summary>
+    public const string ChargeNotIssued = "charges.batch_not_issued";
+
+    /// <summary>Payments were allocated to debts of the charge; <c>apartments</c> names whose.</summary>
+    public const string ChargeHasPayments = "charges.batch_has_payments";
+
+    /// <summary>The shares changed after the preview: look at a new one.</summary>
+    public const string ChargePreviewOutdated = "charges.preview_outdated";
+
+    /// <summary>The recurring charge was issued for days of the period already.</summary>
+    public const string ChargePeriodAlreadyIssued = "charges.period_already_issued";
+
+    /// <summary>The recurring charge is stopped.</summary>
+    public const string RecurringChargeStopped = "charges.recurring_stopped";
 
     // Field errors, in the errors array of a 400 response
     public const string Required = "validation.required";

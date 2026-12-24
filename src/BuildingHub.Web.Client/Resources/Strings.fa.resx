@@ -173,6 +173,15 @@
   <data name="Error.charges.no_payer" xml:space="preserve"><value>در بعضی روزهای دوره کسی بدهکار سهم یک واحد نیست. ساکن یا مالک آن روزها را ثبت کنید.</value></data>
   <data name="Error.charges.value_missing" xml:space="preserve"><value>متراژ، نسبت دلخواه یا تعداد ساکنان یک واحد در بعضی روزهای دوره ثبت نشده است.</value></data>
   <data name="Error.charges.nobody_pays" xml:space="preserve"><value>هیچ واحدی برای پرداخت سهم نمانده است.</value></data>
+  <data name="Error.charges.rule_not_in_force" xml:space="preserve"><value>هیچ نسخه‌ای از قاعده در روز پایان دوره برقرار نیست.</value></data>
+  <data name="Error.charges.amount_missing" xml:space="preserve"><value>قاعده یا برای هر واحد مبلغ می‌خواهد یا یک مبلغ برای ردیف. ردیف را اصلاح کنید.</value></data>
+  <data name="Error.charges.expense_reversed" xml:space="preserve"><value>هزینه‌ای که این ردیف جبران می‌کند برگشت خورده است.</value></data>
+  <data name="Error.charges.batch_issued" xml:space="preserve"><value>این شارژ صادر شده و دیگر تغییر نمی‌کند. آن را برگردانید و پیش‌نویس تازه‌ای بسازید.</value></data>
+  <data name="Error.charges.batch_not_issued" xml:space="preserve"><value>این شارژ صادر نشده است و چیزی برای برگرداندن ندارد.</value></data>
+  <data name="Error.charges.batch_has_payments" xml:space="preserve"><value>این شارژ پرداخت دارد. نخست پرداخت‌ها را برگردانید و سپس شارژ را.</value></data>
+  <data name="Error.charges.preview_outdated" xml:space="preserve"><value>پس از پیش‌نمایش چیزی تغییر کرده و سهم‌ها دیگر همان نیست. پیش‌نمایش تازه را ببینید و سپس صادر کنید.</value></data>
+  <data name="Error.charges.period_already_issued" xml:space="preserve"><value>این شارژ دوره‌ای پیش‌تر برای این دوره صادر شده است. برای صدور دوباره، نخست آن شارژ را برگردانید.</value></data>
+  <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>این شارژ دوره‌ای متوقف است. نخست آن را ادامه دهید.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>دستهٔ هزینهٔ دیگری همین نام را دارد.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>این دسته برای هزینه به کار نمی‌رود.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>
@@ -1041,6 +1050,7 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>در صفحهٔ اشتراک به مدیران ساختمان نشان داده می‌شود. برای نشان ندادن حساب، هر دو را خالی بگذارید.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>مدیر سامانه هنوز حسابی تعیین نکرده است؛ از او بپرسید به کجا واریز کنید.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>این کار اکنون در حال اجراست؛ پس از پایانش دوباره امتحان کنید.</value></data>
+  <data name="Error.rules.rule_in_use" xml:space="preserve"><value>یک پیش‌نویس یا شارژ دوره‌ای از این قاعده پیروی می‌کند. نخست ردیف‌های آن را تغییر دهید.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>شارژی که صادر شده از این نسخه پیروی می‌کند و دیگر تغییر نمی‌کند. نسخهٔ تازه‌ای بیفزایید.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>شارژهای صادرشده از این تصمیم پیروی می‌کنند و دیگر تغییر نمی‌کند. هنوز می‌توانید پرونده بیفزایید.</value></data>
   <data name="Field.rules.start_too_early" xml:space="preserve"><value>نسخه باید پس از آغاز نسخهٔ پیشین و پس از شارژهایی آغاز شود که از آن پیروی کرده‌اند.</value></data>
@@ -1370,5 +1380,6 @@
   <data name="Field.building.block_name_taken" xml:space="preserve"><value>بلوک دیگری این نام را دارد.</value></data>
   <data name="Error.building.already_divided" xml:space="preserve"><value>ساختمان از پیش چند بلوک دارد. صفحه را دوباره بارگیری کنید.</value></data>
   <data name="Error.building.not_divided" xml:space="preserve"><value>ساختمان اکنون یک بلوک دارد. صفحه را دوباره بارگیری کنید.</value></data>
-  <data name="Error.building.block_in_use" xml:space="preserve"><value>این بلوک حذف نشد: واحد، قاعده یا سند دارد.</value></data>
+  <data name="Error.building.apartment_block_in_use" xml:space="preserve"><value>برای این بلوک به‌تنهایی شارژی به واحد صادر شده است؛ واحد در همین بلوک می‌ماند.</value></data>
+  <data name="Error.building.block_in_use" xml:space="preserve"><value>این بلوک حذف نشد: واحد، قاعده، شارژ یا سند دارد.</value></data>
 </root>

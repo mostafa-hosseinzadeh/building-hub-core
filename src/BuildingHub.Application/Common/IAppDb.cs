@@ -141,6 +141,20 @@ public interface IAppDb
     /// <summary>The building's cost categories (R-0008 FR-2); building-owned, like the treasury below.</summary>
     DbSet<Domain.Charges.CostCategory> CostCategories { get; }
 
+    /// <summary>Charges (R-0008): drafts, issued and reversed ones; building-owned, like the next four.</summary>
+    DbSet<Domain.Charges.ChargeBatch> ChargeBatches { get; }
+
+    /// <summary>The lines of charges and of recurring charges.</summary>
+    DbSet<Domain.Charges.ChargeLine> ChargeLines { get; }
+
+    /// <summary>What each tenure was charged for a line, and why. Never changes.</summary>
+    DbSet<Domain.Charges.ChargeLineShare> ChargeLineShares { get; }
+
+    /// <summary>The debts of tenures.</summary>
+    DbSet<Domain.Charges.Obligation> Obligations { get; }
+
+    DbSet<Domain.Charges.RecurringCharge> RecurringCharges { get; }
+
     /// <summary>The installation's list of banks (R-0029 FR-2); central.</summary>
     DbSet<Domain.Treasury.Bank> Banks { get; }
 

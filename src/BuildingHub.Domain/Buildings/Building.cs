@@ -12,6 +12,8 @@ public sealed class Building : TrackedEntity, ITenantOwned
     public const string DefaultTimeZone = "Asia/Tehran";
     public const int NameMaxLength = 200;
     public const int AddressMaxLength = 500;
+    public const int DefaultChargeDueDays = 10;
+    public const int MaxChargeDueDays = 365;
 
     private Building()
     {
@@ -40,6 +42,9 @@ public sealed class Building : TrackedEntity, ITenantOwned
 
     /// <summary>Whether an expense without an attachment gives a warning (R-0012 FR-5).</summary>
     public bool WarnMissingAttachments { get; private set; } = true;
+
+    /// <summary>The days from issuing a charge to its due date, unless the manager enters another date (R-0008).</summary>
+    public int ChargeDueDays { get; private set; } = DefaultChargeDueDays;
 
     /// <summary>False until the go-live switch after historical import (R-0015).</summary>
     public bool IsLive { get; private set; }
@@ -83,6 +88,17 @@ public sealed class Building : TrackedEntity, ITenantOwned
     }
 
     public void SetMissingAttachmentWarning(bool warn) => WarnMissingAttachments = warn;
+
+    public IReadOnlyList<DomainError> SetChargeDueDays(int days)
+    {
+        if (days is < 0 or > MaxChargeDueDays)
+        {
+            return [new DomainError(BuildingErrors.OutOfRange, "chargeDueDays")];
+        }
+
+        ChargeDueDays = days;
+        return [];
+    }
 
     /// <summary>Changes the day later fiscal years start on (R-0007 FR-5); years opened already keep their dates.</summary>
     public IReadOnlyList<DomainError> ChangeFiscalYearStart(int month, int day)

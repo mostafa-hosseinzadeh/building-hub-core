@@ -28,4 +28,7 @@ public static class BuildingErrors
 
     public const string MustBePositive = "validation.must_be_positive";
     public const string OutOfRange = "validation.out_of_range";
+
+    /// <summary>A charge for its block alone was issued to the apartment, so its block is fixed (R-0028 FR-5, AC-5).</summary>
+    public const string ApartmentBlockInUse = "building.apartment_block_in_use";
 }

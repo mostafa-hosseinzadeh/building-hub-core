@@ -13,8 +13,20 @@ public static class ChartOfAccounts
     /// <summary>The cash box.</summary>
     public const string CashBox = "1110";
 
+    /// <summary>What residencies owe, by tenure.</summary>
+    public const string ReceivableFromResidents = "1200";
+
+    /// <summary>What ownerships owe, by tenure.</summary>
+    public const string ReceivableFromOwners = "1210";
+
     /// <summary>What the building owes its managers, by term.</summary>
     public const string PayableToManager = "2200";
+
+    /// <summary>The collection buffer of charges (R-0008 FR-7).</summary>
+    public const string BufferContributions = "4500";
+
+    /// <summary>What rounding shares up adds (R-0008 FR-6).</summary>
+    public const string RoundingDifferences = "4900";
 
     /// <summary>Whether lines of the account name a money account (R-0029 FR-5).</summary>
     public static bool HoldsMoney(string accountCode) => accountCode is Bank or CashBox;

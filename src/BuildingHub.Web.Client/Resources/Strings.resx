@@ -173,6 +173,15 @@
   <data name="Error.charges.no_payer" xml:space="preserve"><value>Nobody owes the share of an apartment on some days of the period. Record its resident or owner for those days.</value></data>
   <data name="Error.charges.value_missing" xml:space="preserve"><value>The area, custom ratio or number of residents of an apartment is missing for some days of the period.</value></data>
   <data name="Error.charges.nobody_pays" xml:space="preserve"><value>No apartment is left to pay a share.</value></data>
+  <data name="Error.charges.rule_not_in_force" xml:space="preserve"><value>No version of the rule is in force on the last day of the period.</value></data>
+  <data name="Error.charges.amount_missing" xml:space="preserve"><value>The rule needs an amount for each apartment, or one amount for the line. Correct the line.</value></data>
+  <data name="Error.charges.expense_reversed" xml:space="preserve"><value>The expense this line recovers was reversed.</value></data>
+  <data name="Error.charges.batch_issued" xml:space="preserve"><value>This charge was issued, so it no longer changes. Reverse it and make a new draft.</value></data>
+  <data name="Error.charges.batch_not_issued" xml:space="preserve"><value>This charge was not issued, so there is nothing to reverse.</value></data>
+  <data name="Error.charges.batch_has_payments" xml:space="preserve"><value>This charge has payments. Reverse the payments first, then the charge.</value></data>
+  <data name="Error.charges.preview_outdated" xml:space="preserve"><value>Something changed after the preview, so the shares are not the same. Look at the new preview, then issue.</value></data>
+  <data name="Error.charges.period_already_issued" xml:space="preserve"><value>This recurring charge was issued for this period already. To issue it again, reverse that charge first.</value></data>
+  <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>This recurring charge is stopped. Resume it first.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>Another cost category has this name.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>This category is not used for expenses.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>Needed because the merge can change where the building pays.</value></data>
@@ -1041,6 +1050,7 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>Shown to managers on their subscription page. Leave both fields empty to show no account.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>The administrator has not set an account yet; ask them where to pay.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>The job is running now; try again when it ends.</value></data>
+  <data name="Error.rules.rule_in_use" xml:space="preserve"><value>A draft or a recurring charge follows this rule. Change its lines first.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>An issued charge follows this version, so it cannot be changed. Add a new version instead.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>Issued charges follow this decision, so it no longer changes. You can still add files.</value></data>
   <data name="Field.rules.start_too_early" xml:space="preserve"><value>The version must start after the one before it and after the charges that already follow that one.</value></data>
@@ -1370,5 +1380,6 @@
   <data name="Field.building.block_name_taken" xml:space="preserve"><value>Another block has this name.</value></data>
   <data name="Error.building.already_divided" xml:space="preserve"><value>The building already has several blocks. Reload the page.</value></data>
   <data name="Error.building.not_divided" xml:space="preserve"><value>The building has one block now. Reload the page.</value></data>
-  <data name="Error.building.block_in_use" xml:space="preserve"><value>This block was not removed: it has apartments, rules or journal entries.</value></data>
+  <data name="Error.building.apartment_block_in_use" xml:space="preserve"><value>A charge for this block alone was issued to the apartment, so it stays in the block.</value></data>
+  <data name="Error.building.block_in_use" xml:space="preserve"><value>This block was not removed: it has apartments, rules, charges or journal entries.</value></data>
 </root>

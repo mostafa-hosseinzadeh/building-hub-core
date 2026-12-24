@@ -927,6 +927,9 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<int>("ChargeDueDays")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1001,6 +1004,357 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                             t.HasCheckConstraint("CK_Building_FiscalYearStartDay", "\"FiscalYearStartDay\" BETWEEN 1 AND 29");
 
                             t.HasCheckConstraint("CK_Building_FiscalYearStartMonth", "\"FiscalYearStartMonth\" BETWEEN 1 AND 12");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeBatch", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("JournalEntryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date");
+
+                    b.Property<long?>("RecurringChargeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("Total")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_ChargeBatch_TenantId_Id");
+
+                    b.HasIndex("TenantId", "JournalEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ChargeBatch_JournalEntryId")
+                        .HasFilter("\"JournalEntryId\" IS NOT NULL");
+
+                    b.HasIndex("TenantId", "PeriodFrom");
+
+                    b.HasIndex("TenantId", "RecurringChargeId");
+
+                    b.ToTable("ChargeBatch", "Charges", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChargeBatch_Issued", "(\"State\" = 'Draft' AND \"IssueDate\" IS NULL AND \"DueDate\" IS NULL AND \"Total\" IS NULL AND \"JournalEntryId\" IS NULL) OR (\"State\" <> 'Draft' AND \"IssueDate\" IS NOT NULL AND \"DueDate\" IS NOT NULL AND \"DueDate\" >= \"IssueDate\" AND \"Total\" IS NOT NULL AND \"Total\" > 0)");
+
+                            t.HasCheckConstraint("CK_ChargeBatch_Period", "\"PeriodTo\" >= \"PeriodFrom\"");
+
+                            t.HasCheckConstraint("CK_ChargeBatch_State", "\"State\" IN ('Draft', 'Issued', 'Reversed')");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("Amount")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("BatchId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("BlockId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ExpenseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("RecurringChargeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("RuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("RuleVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Settings", "BuildingHub.Domain.Charges.ChargeLine.Settings#RuleSettings", b1 =>
+                        {
+                            b1.Property<decimal>("BufferPercent")
+                                .HasPrecision(5, 2)
+                                .HasColumnType("numeric(5,2)")
+                                .HasColumnName("BufferPercent");
+
+                            b1.Property<string>("Proration")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("character varying(40)")
+                                .HasColumnName("Proration");
+
+                            b1.Property<long>("RoundingUnit")
+                                .HasColumnType("bigint")
+                                .HasColumnName("RoundingUnit");
+
+                            b1.Property<string>("SplitMethod")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("character varying(40)")
+                                .HasColumnName("SplitMethod");
+
+                            b1.Property<string>("Vacancy")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("character varying(40)")
+                                .HasColumnName("Vacancy");
+
+                            b1.Property<decimal?>("VacancyPercent")
+                                .HasPrecision(5, 2)
+                                .HasColumnType("numeric(5,2)")
+                                .HasColumnName("VacancyPercent");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_ChargeLine_TenantId_Id");
+
+                    b.HasIndex("TenantId", "BatchId");
+
+                    b.HasIndex("TenantId", "BlockId");
+
+                    b.HasIndex("TenantId", "CategoryId");
+
+                    b.HasIndex("TenantId", "ExpenseId");
+
+                    b.HasIndex("TenantId", "RecurringChargeId");
+
+                    b.HasIndex("TenantId", "RuleId");
+
+                    b.HasIndex("TenantId", "RuleVersionId");
+
+                    b.ToTable("ChargeLine", "Charges", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChargeLine_Amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_ChargeLine_BufferPercent", "\"BufferPercent\" BETWEEN 0 AND 10");
+
+                            t.HasCheckConstraint("CK_ChargeLine_Owner", "(\"BatchId\" IS NULL AND \"RecurringChargeId\" IS NOT NULL) OR (\"BatchId\" IS NOT NULL AND \"RecurringChargeId\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_ChargeLine_Proration", "\"Proration\" IN ('DayBased', 'PeriodEnd')");
+
+                            t.HasCheckConstraint("CK_ChargeLine_RoundingUnit", "\"RoundingUnit\" IN (0, 1000, 10000, 100000)");
+
+                            t.HasCheckConstraint("CK_ChargeLine_Rule", "(\"RuleId\" IS NOT NULL OR \"SplitMethod\" IS NOT NULL) AND (\"RuleVersionId\" IS NULL OR (\"RuleId\" IS NOT NULL AND \"SplitMethod\" IS NOT NULL))");
+
+                            t.HasCheckConstraint("CK_ChargeLine_Settings", "(\"SplitMethod\" IS NULL AND \"Vacancy\" IS NULL AND \"VacancyPercent\" IS NULL AND \"Proration\" IS NULL AND \"RoundingUnit\" IS NULL AND \"BufferPercent\" IS NULL) OR (\"SplitMethod\" IS NOT NULL AND \"Vacancy\" IS NOT NULL AND \"Proration\" IS NOT NULL AND \"RoundingUnit\" IS NOT NULL AND \"BufferPercent\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ChargeLine_SplitMethod", "\"SplitMethod\" IN ('Equal', 'Area', 'Residents', 'Ratio', 'Fixed', 'ManualList')");
+
+                            t.HasCheckConstraint("CK_ChargeLine_Vacancy", "\"Vacancy\" IN ('Full', 'Percentage', 'None')");
+
+                            t.HasCheckConstraint("CK_ChargeLine_VacancyPercent", "(\"Vacancy\" = 'Percentage' AND \"VacancyPercent\" IS NOT NULL AND \"VacancyPercent\" > 0 AND \"VacancyPercent\" < 100) OR ((\"Vacancy\" IS NULL OR \"Vacancy\" <> 'Percentage') AND \"VacancyPercent\" IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLineApartment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("Amount")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ApartmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ChargeLineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_ChargeLineApartment_TenantId_Id");
+
+                    b.HasIndex("TenantId", "ApartmentId");
+
+                    b.HasIndex("TenantId", "ChargeLineId", "ApartmentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ChargeLineApartment_Apartment");
+
+                    b.ToTable("ChargeLineApartment", "Charges", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChargeLineApartment_Amount", "\"Amount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLineShare", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ApartmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Buffer")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ChargeLineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Rounding")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Share")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(28, 8)
+                        .HasColumnType("numeric(28,8)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_ChargeLineShare_TenantId_Id");
+
+                    b.HasIndex("TenantId", "ApartmentId");
+
+                    b.HasIndex("TenantId", "TenureId");
+
+                    b.HasIndex("TenantId", "ChargeLineId", "TenureId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ChargeLineShare_Tenure");
+
+                    b.ToTable("ChargeLineShare", "Charges", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChargeLineShare_Amounts", "\"Weight\" >= 0 AND \"Share\" >= 0 AND \"Rounding\" >= 0 AND \"Buffer\" >= 0");
                         });
                 });
 
@@ -1100,6 +1454,137 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                             t.HasCheckConstraint("CK_CostCategory_VacancyPercent", "(\"Vacancy\" = 'Percentage' AND \"VacancyPercent\" IS NOT NULL AND \"VacancyPercent\" > 0 AND \"VacancyPercent\" < 100) OR (\"Vacancy\" <> 'Percentage' AND \"VacancyPercent\" IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.Obligation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AmountRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Amount");
+
+                    b.Property<long>("ChargeLineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Fund")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PaidRials")
+                        .HasColumnType("bigint")
+                        .HasColumnName("PaidAmount");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_Obligation_TenantId_Id");
+
+                    b.HasIndex("TenantId", "DueDate");
+
+                    b.HasIndex("TenantId", "TenureId");
+
+                    b.HasIndex("TenantId", "ChargeLineId", "TenureId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Obligation_Line");
+
+                    b.ToTable("Obligation", "Charges", t =>
+                        {
+                            t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR \"PaidAmount\" = 0");
+
+                            t.HasCheckConstraint("CK_Obligation_Fund", "\"Fund\" IN ('Owner', 'ResidentOperating', 'Reserve', 'ShortfallCoverage')");
+
+                            t.HasCheckConstraint("CK_Obligation_Kind", "\"Kind\" IN ('Charge', 'Buffer')");
+
+                            t.HasCheckConstraint("CK_Obligation_PaidAmount", "\"PaidAmount\" BETWEEN 0 AND \"Amount\"");
+                        });
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.RecurringCharge", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("AK_RecurringCharge_TenantId_Id");
+
+                    b.ToTable("RecurringCharge", "Charges");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Files.StoredFile", b =>
@@ -4589,6 +5074,132 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeBatch", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "JournalEntryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Charges.RecurringCharge", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RecurringChargeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLine", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.ChargeBatch", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("TenantId", "BatchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("BuildingHub.Domain.Buildings.Block", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BlockId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Charges.CostCategory", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CategoryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Treasury.Expense", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ExpenseId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Charges.RecurringCharge", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("TenantId", "RecurringChargeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("BuildingHub.Domain.Rules.Rule", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RuleId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BuildingHub.Domain.Rules.RuleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RuleVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLineApartment", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Buildings.Apartment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ApartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.ChargeLine", null)
+                        .WithMany("Apartments")
+                        .HasForeignKey("TenantId", "ChargeLineId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLineShare", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Buildings.Apartment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ApartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.ChargeLine", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChargeLineId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Charges.CostCategory", b =>
                 {
                     b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
@@ -4608,6 +5219,38 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
                         .HasForeignKey("TenantId", "IncomeAccountId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.Obligation", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Charges.ChargeLine", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChargeLineId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.People.Tenure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TenureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.RecurringCharge", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Files.StoredFile", b =>
@@ -5406,6 +6049,21 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
             modelBuilder.Entity("BuildingHub.Domain.Buildings.Apartment", b =>
                 {
                     b.Navigation("AttributeValues");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeBatch", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.ChargeLine", b =>
+                {
+                    b.Navigation("Apartments");
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Charges.RecurringCharge", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("BuildingHub.Domain.Ledger.FiscalYear", b =>

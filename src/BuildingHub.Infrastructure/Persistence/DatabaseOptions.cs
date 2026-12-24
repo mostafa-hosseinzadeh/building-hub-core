@@ -74,6 +74,9 @@ public static class DatabaseOptions
         npgsql.MigrationsAssembly(PostgreSqlMigrationsAssembly);
         npgsql.MigrationsHistoryTable("MigrationHistory", "System");
         npgsql.EnableRetryOnFailure(maxRetryCount: 3);
+
+        // One query reads one state of the data. Collections are loaded along one path, so rows do not multiply.
+        npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
     }
 
     private static void ConfigureSqlServer(SqlServerDbContextOptionsBuilder sqlServer)
@@ -81,6 +84,7 @@ public static class DatabaseOptions
         sqlServer.MigrationsAssembly(SqlServerMigrationsAssembly);
         sqlServer.MigrationsHistoryTable("MigrationHistory", "System");
         sqlServer.EnableRetryOnFailure(maxRetryCount: 3);
+        sqlServer.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
         sqlServer.UseCompatibilityLevel(SqlServerCompatibilityLevel);
     }
 }

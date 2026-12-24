@@ -12,7 +12,7 @@ using static BuildingHub.Integration.Tests.People.PeopleData;
 namespace BuildingHub.Integration.Tests.Rules;
 
 /// <summary>Decisions with their files, rules and versions, and the rules every member reads (R-0006), on 1405/09/30.
-/// Issuing charges comes in M3, so the tests set the use of a version themselves. Runs on both engines. Synthetic data
+/// The tests set the use of a version themselves; <see cref="Charges.ChargeTests"/> issues a charge that follows one. Runs on both engines. Synthetic data
 /// only.</summary>
 public sealed class RuleTests(DatabaseFixture database) : IAsyncLifetime
 {

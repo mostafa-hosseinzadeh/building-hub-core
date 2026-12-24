@@ -31,7 +31,7 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | Schema.Table | Key columns |
 | --- | --- |
 | `Tenancy.Tenant` | Route (unique, lower case), Status (`Active`, `Suspended`, `Archived`), StatusReason, SuspendedAt and ReadOnlyUntil (the end of a suspension's read-only period), ArchivedAt, DeleteAfter, MaxFileKilobytes (the building's own file limit, 100 to 5120; null for 512) |
-| `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, WarnMissingAttachments (step 3.3, default true), BotStepUpMinutes (0–60, default 15) |
+| `Building.Building` | Name, Address, TimeZone, FiscalYearStartMonth, FiscalYearStartDay, GoLiveDate, DefaultCurrencyUnit, DefaultDigits, IsLive, WarnMissingAttachments (step 3.3, default true), ChargeDueDays (step 3.5, default 10), BotStepUpMinutes (0–60, default 15) |
 | `Building.Block` (step 3.1) | Name (unique per building, `IX_Block_Name`; null only for the first block of an undivided building), SortOrder |
 | `Building.Apartment` | BlockId, Number (unique per block, `IX_Apartment_Number`; trimmed, Western digits, upper case), Floor, Note, IsActive |
 | `Building.ApartmentAttributeValue` | ApartmentId, Attribute (Area, ParkingSpaces, StorageUnits, Ratio), Value (`numeric(12,2)`), EffectiveFrom, EffectiveTo (inclusive) |
@@ -64,8 +64,12 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `Ledger.JournalLine` | JournalEntryId, AccountId, FundId, Debit, Credit (rials), TenureId, ManagementTermId (the sub-ledgers), BlockId (step 3.1), null for the whole building (ADR 0023). MoneyAccountId (step 3.3), set exactly on lines of the bank and the cash box (ADR 0024; checked by the `LedgerConsistency` job) |
 | `Ledger.EntryNumberCounter` | FiscalYearId (the key), NextNumber |
 | `Charges.CostCategory` (step 3.3) | NameFa, NameEn (each unique per building), Payer (Resident, Owner), Fund, IncomeAccountId and ExpenseAccountId (at least one), Vacancy, VacancyPercent, IsActive; 14 are created with the building from `src/BuildingHub.Domain/Charges/CostCategories.csv` |
-| `Charges.ChargeBatch` / `ChargeLine` / `ChargeLineExemption` / `ChargeLineShare` | period, status / BlockId, method, amount, vacancy, proration, rounding, buffer, RuleVersionId, ExpenseId / ApartmentId / TenureId, weight inputs, share |
-| `Charges.Obligation` | TenureId, ChargeLineId, Amount, PaidAmount, DueDate, Kind (Charge, Buffer, Manual, Imported) |
+| `Charges.ChargeBatch` (step 3.5) | Name, PeriodFrom, PeriodTo (inclusive), State (Draft, Issued, Reversed), RecurringChargeId (made from it); IssueDate, DueDate, Total and JournalEntryId once issued (`CK_ChargeBatch_Issued`) |
+| `Charges.RecurringCharge` (step 3.5) | Name, IsActive |
+| `Charges.ChargeLine` (step 3.5) | BatchId or RecurringChargeId (`CK_ChargeLine_Owner`), Position, CategoryId, BlockId (null for the whole building), Amount (null for a manual list), RuleId and, once issued, RuleVersionId; the settings, of the line itself or copied from the version when issued (as in `RuleVersion`); ExpenseId, Note |
+| `Charges.ChargeLineApartment` (step 3.5) | ChargeLineId, ApartmentId (unique per line), Amount in a manual list; null: exempt |
+| `Charges.ChargeLineShare` (step 3.5) | ChargeLineId, TenureId (unique per line), ApartmentId, Weight, Basis (the days and values behind it, JSON as text), Share, Rounding, Buffer. Never changes |
+| `Charges.Obligation` (step 3.5) | TenureId, ChargeLineId, Kind (Charge, Buffer), Fund, Amount, PaidAmount, DueDate, IsCancelled (its charge was reversed). Opening debts join in step 3.5a, deactivated ones in M4 |
 | `Payments.PaymentClaim` / `ClaimReview` | TenureId, Amount, PaidOn, Method, Reference, ReceiptFileId, ReceiptText, Status / Action, ApprovedAmount, Reason |
 | `Payments.Payment` / `PaymentAllocation` | ClaimId, MoneyAccountId, Amount, JournalEntryId / PaymentId, ObligationId, Amount |
 | `Payments.CreditApplication`, `CreditTransfer`, `Refund`, `WriteOff` | amounts, tenures, journal entry |
@@ -119,7 +123,8 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | Phone numbers in international form | `CHECK ("PhoneNumber" LIKE '+%')` on `Access.UserAccount` |
 | One open management term per building | Unique index `IX_ManagementTerm_Open` on `"TenantId"` `WHERE "EndedAt" IS NULL` |
 | One active bank account | Partial unique index on `Kind = 'Bank' AND "ActiveTo" IS NULL` |
-| Paid ≤ amount | `CHECK ("PaidAmount" <= "Amount")` |
+| Paid ≤ amount | `CHECK ("PaidAmount" BETWEEN 0 AND "Amount")`; a cancelled debt has nothing paid (`CK_Obligation_Cancelled`) |
+| Issued shares never change | Trigger `TR_ChargeLineShare_NoChange` against update and delete, on PostgreSQL also truncate (R-0008 FR-8) |
 | Bank transaction dedupe | `UNIQUE ("MoneyAccountId", "DedupeHash")` |
 
 With one database user, these triggers are the main protection against direct tampering; the audit hash chain and nightly consistency job detect what they cannot prevent.
@@ -127,7 +132,7 @@ With one database user, these triggers are the main protection against direct ta
 ## Indexes
 
 - `JournalLine ("TenantId", "AccountId", "FundId") INCLUDE ("Debit", "Credit", "JournalEntryId")`, `JournalLine ("TenantId", "TenureId")`, `JournalEntry ("TenantId", "EntryDate")`
-- `Obligation ("TenureId") WHERE "PaidAmount" < "Amount"`, `Obligation ("DueDate")`
+- `Obligation ("TenantId", "TenureId")`, `Obligation ("TenantId", "DueDate")`, `Obligation ("TenantId", "ChargeLineId", "TenureId", "Kind")` unique
 - `PaymentClaim ("Status", "CreatedAt")`, `BankTransaction ("Status", "TransactionDate")`
 - `AuditEvent ("EntityType", "EntityId")`, `AuditEvent ("OccurredAt")`
 - `Tenure ("ApartmentId", "Kind", "FromDate")`
@@ -156,6 +161,6 @@ With one database user, these triggers are the main protection against direct ta
 | Partial unique index | Filtered unique index |
 | `"Route" = LOWER("Route")` | The same with `COLLATE Latin1_General_100_BIN2`: the default collation ignores case |
 | Deferred constraint trigger (fund balance) | No deferred triggers (decided in step 1.6): the posting service checks that each fund balances before it commits, in the same transaction; an unbalanced entry found by the nightly consistency job is an incident |
-| Triggers against changing posted entries | After update and delete triggers raising error 51001. `JournalLine` refers to `JournalEntry`, so SQL Server refuses to truncate the latter; the always-empty table `Ledger.JournalLineTruncateGuard` does the same for `JournalLine` |
+| Triggers against changing posted entries and issued shares | After update and delete triggers raising error 51001. `JournalLine` refers to `JournalEntry`, so SQL Server refuses to truncate the latter; the always-empty table `Ledger.JournalLineTruncateGuard` does the same for `JournalLine` |
 | Trigger against posting to a closed year (`FOR SHARE`) | After insert triggers reading the year with `HOLDLOCK`, raising error 51000 with the rule's name |
 | `UPDATE ... RETURNING` on the entry counter; `FOR UPDATE` on the building row while fiscal years open, close, reopen or move, then on a year's counter while it closes or an account is deactivated | `UPDATE ... OUTPUT`; `UPDLOCK, ROWLOCK` |

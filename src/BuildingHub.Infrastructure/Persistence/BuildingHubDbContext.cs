@@ -133,6 +133,16 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<Domain.Charges.CostCategory> CostCategories => Set<Domain.Charges.CostCategory>();
 
+    public DbSet<Domain.Charges.ChargeBatch> ChargeBatches => Set<Domain.Charges.ChargeBatch>();
+
+    public DbSet<Domain.Charges.ChargeLine> ChargeLines => Set<Domain.Charges.ChargeLine>();
+
+    public DbSet<Domain.Charges.ChargeLineShare> ChargeLineShares => Set<Domain.Charges.ChargeLineShare>();
+
+    public DbSet<Domain.Charges.Obligation> Obligations => Set<Domain.Charges.Obligation>();
+
+    public DbSet<Domain.Charges.RecurringCharge> RecurringCharges => Set<Domain.Charges.RecurringCharge>();
+
     public DbSet<Domain.Treasury.Bank> Banks => Set<Domain.Treasury.Bank>();
 
     public DbSet<Domain.Treasury.MoneyAccount> MoneyAccounts => Set<Domain.Treasury.MoneyAccount>();
@@ -375,6 +385,7 @@ public sealed class BuildingHubDbContext(
             t.HasTrigger(SqlServerSafetyNets.JournalLineNoChangeTrigger);
             t.HasTrigger(SqlServerSafetyNets.JournalLineOpenYearTrigger);
         });
+        builder.Entity<Domain.Charges.ChargeLineShare>().ToTable(t => t.HasTrigger(SqlServerSafetyNets.ChargeLineShareNoChangeTrigger));
         SqlServerIndexBuilderExtensions.IncludeProperties(
             JournalLineConfiguration.BalanceIndex(builder.Entity<JournalLine>()), nameof(JournalLine.DebitRials), nameof(JournalLine.CreditRials), nameof(JournalLine.JournalEntryId));
     }
