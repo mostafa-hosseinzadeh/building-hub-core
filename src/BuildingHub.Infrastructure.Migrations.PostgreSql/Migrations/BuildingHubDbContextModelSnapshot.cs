@@ -859,7 +859,7 @@ namespace BuildingHub.Infrastructure.Migrations.PostgreSql.Migrations
 
                     b.ToTable("ApartmentAttributeValue", "Building", t =>
                         {
-                            t.HasCheckConstraint("CK_ApartmentAttributeValue_Attribute", "\"Attribute\" IN ('Area', 'ParkingSpaces', 'StorageUnits')");
+                            t.HasCheckConstraint("CK_ApartmentAttributeValue_Attribute", "\"Attribute\" IN ('Area', 'ParkingSpaces', 'StorageUnits', 'Ratio')");
 
                             t.HasCheckConstraint("CK_ApartmentAttributeValue_Dates", "\"EffectiveTo\" IS NULL OR \"EffectiveTo\" >= \"EffectiveFrom\"");
 

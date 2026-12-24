@@ -12,7 +12,7 @@ namespace BuildingHub.Web.Client.Tests.Pages;
 /// <summary>People and occupancy (R-0002; prototypes/m1/people.html, apartment.html, my-home.html).</summary>
 public sealed class PeoplePagesTests() : ClientTestContext("en")
 {
-    private static readonly ApartmentSummary Five = new(5, "5", null, null, true, 120m, 1, 0);
+    private static readonly ApartmentSummary Five = new(5, "5", null, null, true, 120m, 1, 0, 1m);
     private static readonly PartySummary Maryam = new(11, PartyKind.Real, "Maryam", "Sample", null, "Maryam Sample", "+989120000102", null, null, true, true);
     private static readonly DateOnly Start = new(2026, 3, 21);
 

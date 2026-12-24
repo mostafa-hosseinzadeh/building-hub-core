@@ -212,7 +212,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
         Assert.NotEmpty((await resident.GetOkAsync<Contracts.Common.PagedList<TenureSummary>>($"{Building}/people/tenures")).Items);
 
         // AC-2: a write answers 402; a subscription claim and a ticket go through.
-        using (var write = await _manager.PostAsync($"{Building}/apartments", new CreateApartmentRequest("6", 1, null, 80, 1, 1, PeopleData.Farvardin1403)))
+        using (var write = await _manager.PostAsync($"{Building}/apartments", new CreateApartmentRequest("6", 1, null, 80, 1, 1, 1m, PeopleData.Farvardin1403)))
         {
             await ApiClient.AssertProblemAsync(write, HttpStatusCode.PaymentRequired, "billing.subscription_inactive");
         }
@@ -223,7 +223,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
 
         // Writing returns as soon as the administrator frees the building, or accepts a period.
         await _admin.PostOkAsync<BuildingSubscriptionResponse>($"platform/billing/buildings/{_setup.BuildingId}/requirement", new SetSubscriptionRequirementRequest(false));
-        await _manager.PostOkAsync<ApartmentDetails>($"{Building}/apartments", new CreateApartmentRequest("6", 1, null, 80, 1, 1, PeopleData.Farvardin1403));
+        await _manager.PostOkAsync<ApartmentDetails>($"{Building}/apartments", new CreateApartmentRequest("6", 1, null, 80, 1, 1, 1m, PeopleData.Farvardin1403));
         Assert.Null((await SessionAsync(_manager)).Subscription);
         resident.Dispose();
     }
@@ -285,7 +285,7 @@ public sealed class SubscriptionTests(DatabaseFixture database) : IAsyncLifetime
     {
         for (var number = from; number <= to; number++)
         {
-            await _manager.PostOkAsync<ApartmentDetails>($"{Building}/apartments", new CreateApartmentRequest(number.ToString(System.Globalization.CultureInfo.InvariantCulture), 1, null, 80, 1, 1, PeopleData.Farvardin1403));
+            await _manager.PostOkAsync<ApartmentDetails>($"{Building}/apartments", new CreateApartmentRequest(number.ToString(System.Globalization.CultureInfo.InvariantCulture), 1, null, 80, 1, 1, 1m, PeopleData.Farvardin1403));
         }
     }
 

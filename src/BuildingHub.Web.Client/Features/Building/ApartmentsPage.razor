@@ -54,6 +54,7 @@
             <th scope="col">@L["Apartment"]</th>
             <th scope="col" class="num">@L["Floor"]</th>
             <th scope="col" class="num">@L["AreaM2"]</th>
+            <th scope="col" class="num">@L["CustomRatio"]</th>
             <th scope="col" class="num">@L["ParkingSpaces"]</th>
             <th scope="col" class="num">@L["StorageUnits"]</th>
             <th scope="col">@L["Status"]</th>
@@ -65,12 +66,13 @@
             var apartment = _list.Items[i];
             @if (apartment.Block is { } block && (i == 0 || _list.Items[i - 1].Block?.Id != block.Id))
             {
-              <tr class="group"><th colspan="6" scope="colgroup">@L["BlockN", block.Name]</th></tr>
+              <tr class="group"><th colspan="7" scope="colgroup">@L["BlockN", block.Name]</th></tr>
             }
             <tr>
               <td data-label="@L["Apartment"]"><a href="@Session.Href($"apartments/{apartment.Id}")" class="nowrap"><bdi>@apartment.Label</bdi></a></td>
               <td class="num" data-label="@L["Floor"]">@NumberText.Format(apartment.Floor)</td>
               <td class="num" data-label="@L["AreaM2"]">@NumberText.Format(apartment.Area)</td>
+              <td class="num" data-label="@L["CustomRatio"]">@NumberText.Format(apartment.Ratio)</td>
               <td class="num" data-label="@L["ParkingSpaces"]">@NumberText.Format(apartment.ParkingSpaces)</td>
               <td class="num" data-label="@L["StorageUnits"]">@NumberText.Format(apartment.StorageUnits)</td>
               <td data-label="@L["Status"]"><span class="badge @(apartment.IsActive ? "ok" : "off")">@(apartment.IsActive ? L["Active"] : L["Inactive"])</span></td>

@@ -40,7 +40,7 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
         await StaffAccounts.CreateAsync(_host, "auditor", Role.Auditor);
         await StaffAccounts.CreateAsync(_host, "plainuser", null);
         using var manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
-        _apartmentId = (await manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest("1", 1, null, 80, 1, 1, Start))).Apartment.Id;
+        _apartmentId = (await manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest("1", 1, null, 80, 1, 1, 1m, Start))).Apartment.Id;
     }
 
     public async ValueTask DisposeAsync() => await _host.DisposeAsync();
@@ -129,9 +129,9 @@ public sealed class BuildingAccessTests(DatabaseFixture database) : IAsyncLifeti
     private object? Body(string kind) => kind switch
     {
         "settings" => new UpdateBuildingSettingsRequest("Sample Tower", null, null, new DateOnly(2026, 3, 21), CurrencyUnit.Irt, DigitStyle.Western),
-        "create" => new CreateApartmentRequest("N" + Guid.NewGuid().ToString("N")[..8], 2, null, 70, 0, 0, Start, _blocks[0].Id),
+        "create" => new CreateApartmentRequest("N" + Guid.NewGuid().ToString("N")[..8], 2, null, 70, 0, 0, 1m, Start, _blocks[0].Id),
         "update" => new UpdateApartmentRequest("1", 1, "note"),
-        "attributes" => new SetApartmentAttributesRequest(80, 1, 1, Start),
+        "attributes" => new SetApartmentAttributesRequest(80, 1, 1, 1m, Start),
         "move" => new MoveApartmentRequest(_blocks[1].Id, "1"),
         "divide" => new DivideBuildingRequest("A", "B", [_apartmentId]),
         "block" => new SaveBlockRequest("D"),

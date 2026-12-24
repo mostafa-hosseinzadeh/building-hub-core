@@ -2,11 +2,11 @@ using BuildingHub.Contracts.Building;
 
 namespace BuildingHub.Web.Client.Features.Building;
 
-/// <summary>One period in which area, parking and storage all stayed the same.</summary>
-public sealed record AttributeRow(DateOnly From, DateOnly? To, decimal? Area, decimal? ParkingSpaces, decimal? StorageUnits);
+/// <summary>One period in which area, ratio, parking and storage all stayed the same.</summary>
+public sealed record AttributeRow(DateOnly From, DateOnly? To, decimal? Area, decimal? Ratio, decimal? ParkingSpaces, decimal? StorageUnits);
 
 /// <summary>
-/// Joins the separate histories of the three dated attributes into one table: a row starts wherever any of them
+/// Joins the separate histories of the dated attributes into one table: a row starts wherever any of them
 /// changes (R-0001 FR-3, AC-4).
 /// </summary>
 public static class AttributeHistory
@@ -20,7 +20,7 @@ public static class AttributeHistory
         {
             var from = starts[i];
             DateOnly? to = i + 1 < starts.Count ? starts[i + 1].AddDays(-1) : LastEnd(history, from);
-            rows.Add(new(from, to, ValueOn(history, ApartmentMeasure.Area, from), ValueOn(history, ApartmentMeasure.ParkingSpaces, from), ValueOn(history, ApartmentMeasure.StorageUnits, from)));
+            rows.Add(new(from, to, ValueOn(history, ApartmentMeasure.Area, from), ValueOn(history, ApartmentMeasure.Ratio, from), ValueOn(history, ApartmentMeasure.ParkingSpaces, from), ValueOn(history, ApartmentMeasure.StorageUnits, from)));
         }
 
         return rows;

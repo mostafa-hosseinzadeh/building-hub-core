@@ -4,7 +4,7 @@ namespace BuildingHub.Domain.Buildings;
 
 /// <summary>
 /// An apartment of the building (R-0001 FR-2). Number, floor and note are plain fields; the attributes charge rules
-/// use (area, parking spaces, storage units) are dated values, so a past period uses the value valid then (FR-3).
+/// use (area, parking spaces, storage units, custom ratio) are dated values, so a past period uses the value valid then (FR-3).
 /// </summary>
 public sealed class Apartment : TrackedEntity, ITenantOwned
 {
@@ -17,6 +17,7 @@ public sealed class Apartment : TrackedEntity, ITenantOwned
     public const int MaxFloor = 300;
     public const decimal MaxArea = 100_000m;
     public const int MaxCount = 100;
+    public const decimal MaxRatio = 10_000m;
 
     private readonly List<ApartmentAttributeValue> _attributeValues = [];
 
@@ -158,23 +159,18 @@ public enum ApartmentMeasure
     Area,
     ParkingSpaces,
     StorageUnits,
+    Ratio,
 }
 
-/// <summary>A set of attribute values entered together. Area is in square metres with at most two decimals.</summary>
-public sealed record ApartmentAttributes(decimal Area, int ParkingSpaces, int StorageUnits)
+/// <summary>A set of attribute values entered together. Area is in square metres. Area and ratio have at most two
+/// decimals; the ratio is what costs split by custom ratio use (R-0008 FR-3).</summary>
+public sealed record ApartmentAttributes(decimal Area, int ParkingSpaces, int StorageUnits, decimal Ratio)
 {
     public List<DomainError> Validate()
     {
         var errors = new List<DomainError>();
-        if (Area <= 0)
-        {
-            errors.Add(new DomainError(BuildingErrors.MustBePositive, "area"));
-        }
-        else if (Area > Apartment.MaxArea || decimal.Round(Area, 2) != Area)
-        {
-            errors.Add(new DomainError(BuildingErrors.OutOfRange, "area"));
-        }
-
+        CheckMeasure(Area, Apartment.MaxArea, "area");
+        CheckMeasure(Ratio, Apartment.MaxRatio, "ratio");
         if (ParkingSpaces is < 0 or > Apartment.MaxCount)
         {
             errors.Add(new DomainError(BuildingErrors.OutOfRange, "parkingSpaces"));
@@ -186,6 +182,18 @@ public sealed record ApartmentAttributes(decimal Area, int ParkingSpaces, int St
         }
 
         return errors;
+
+        void CheckMeasure(decimal value, decimal max, string field)
+        {
+            if (value <= 0)
+            {
+                errors.Add(new DomainError(BuildingErrors.MustBePositive, field));
+            }
+            else if (value > max || decimal.Round(value, 2) != value)
+            {
+                errors.Add(new DomainError(BuildingErrors.OutOfRange, field));
+            }
+        }
     }
 
     public IEnumerable<(ApartmentMeasure Attribute, decimal Value)> Values()
@@ -193,6 +201,7 @@ public sealed record ApartmentAttributes(decimal Area, int ParkingSpaces, int St
         yield return (ApartmentMeasure.Area, Area);
         yield return (ApartmentMeasure.ParkingSpaces, ParkingSpaces);
         yield return (ApartmentMeasure.StorageUnits, StorageUnits);
+        yield return (ApartmentMeasure.Ratio, Ratio);
     }
 }
 

@@ -93,7 +93,7 @@ public sealed class BlockTests(DatabaseFixture database) : IAsyncLifetime
 
         var moved = await _manager.PostOkAsync<ApartmentDetails>($"{Apartments}/{second.Apartment.Id}/move", new MoveApartmentRequest(a, "6"));
 
-        Assert.Equal(("A-6", 3), (moved.Apartment.Label, moved.History.Count));
+        Assert.Equal(("A-6", 4), (moved.Apartment.Label, moved.History.Count));
         Assert.Equal(["A-5", "A-6"], await LabelsAsync("sort=number"));
         Assert.True(await AuditedAsync(_host, "building.apartment_moved"));
     }
@@ -211,7 +211,7 @@ public sealed class BlockTests(DatabaseFixture database) : IAsyncLifetime
     private static PostAdjustingEntryRequest OfBlocks(long rials, long? expense, long? bank) => new(Today, "Lift", [
         new AdjustingLine("5200", FundCode.ResidentOperating, rials, 0, expense), new AdjustingLine("1100", FundCode.ResidentOperating, 0, rials, bank)]);
 
-    private static CreateApartmentRequest Apartment(string number, long? block, decimal area = 80) => new(number, 1, null, area, 1, 0, First1404, block);
+    private static CreateApartmentRequest Apartment(string number, long? block, decimal area = 80) => new(number, 1, null, area, 1, 0, 1m, First1404, block);
 
     private Task<ApartmentDetails> CreateAsync(string number, long? block = null, decimal area = 80) =>
         _manager.PostOkAsync<ApartmentDetails>(Apartments, Apartment(number, block, area));

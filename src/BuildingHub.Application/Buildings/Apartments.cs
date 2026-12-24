@@ -94,7 +94,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                     request.Number,
                     request.Floor,
                     request.Note,
-                    new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits),
+                    new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits, request.Ratio),
                     request.EffectiveFrom);
                 if (!block.IsSuccess || !created.IsSuccess)
                 {
@@ -116,6 +116,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                     request.Area,
                     request.ParkingSpaces,
                     request.StorageUnits,
+                    request.Ratio,
                     request.EffectiveFrom,
                 }, token);
             },
@@ -200,7 +201,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                 }
 
                 var errors = apartment.SetAttributes(
-                    new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits),
+                    new ApartmentAttributes(request.Area, request.ParkingSpaces, request.StorageUnits, request.Ratio),
                     request.EffectiveFrom);
                 if (errors.Count > 0)
                 {
@@ -212,6 +213,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                     request.Area,
                     request.ParkingSpaces,
                     request.StorageUnits,
+                    request.Ratio,
                     request.EffectiveFrom,
                 }, token);
             },
@@ -261,6 +263,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             area,
             parking is null ? null : (int)parking.Value,
             storage is null ? null : (int)storage.Value,
+            apartment.ValueOn(ApartmentMeasure.Ratio, date),
             blocks.Find(apartment.BlockId));
     }
 
@@ -276,6 +279,7 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
         ApartmentMeasure.Area => Contracts.Building.ApartmentMeasure.Area,
         ApartmentMeasure.ParkingSpaces => Contracts.Building.ApartmentMeasure.ParkingSpaces,
         ApartmentMeasure.StorageUnits => Contracts.Building.ApartmentMeasure.StorageUnits,
+        ApartmentMeasure.Ratio => Contracts.Building.ApartmentMeasure.Ratio,
         _ => throw new ArgumentOutOfRangeException(nameof(measure), measure, null),
     };
 

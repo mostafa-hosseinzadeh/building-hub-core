@@ -170,6 +170,9 @@
   <data name="Field.treasury.balance_too_low" xml:space="preserve"><value>صندوق این مقدار پول در آنجا ندارد.</value></data>
   <data name="Error.treasury.transfer_not_reversible" xml:space="preserve"><value>انتقال به حساب بانکی جدید برگردانده نمی‌شود. اگر لازم است حساب را دوباره عوض کنید.</value></data>
   <data name="Error.charges.category_in_use" xml:space="preserve"><value>شارژها یا هزینه‌ها از این دسته استفاده کرده‌اند؛ پرداخت‌کننده، صندوق و حساب‌های آن تغییر نمی‌کند. دستهٔ تازه‌ای بسازید.</value></data>
+  <data name="Error.charges.no_payer" xml:space="preserve"><value>در بعضی روزهای دوره کسی بدهکار سهم یک واحد نیست. ساکن یا مالک آن روزها را ثبت کنید.</value></data>
+  <data name="Error.charges.value_missing" xml:space="preserve"><value>متراژ، نسبت دلخواه یا تعداد ساکنان یک واحد در بعضی روزهای دوره ثبت نشده است.</value></data>
+  <data name="Error.charges.nobody_pays" xml:space="preserve"><value>هیچ واحدی برای پرداخت سهم نمانده است.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>دستهٔ هزینهٔ دیگری همین نام را دارد.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>این دسته برای هزینه به کار نمی‌رود.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>
@@ -321,6 +324,8 @@
   <data name="AreaM2" xml:space="preserve"><value>متراژ (متر مربع)</value></data>
   <data name="ParkingSpaces" xml:space="preserve"><value>پارکینگ</value></data>
   <data name="StorageUnits" xml:space="preserve"><value>انباری</value></data>
+  <data name="CustomRatio" xml:space="preserve"><value>نسبت دلخواه</value></data>
+  <data name="CustomRatioHint" xml:space="preserve"><value>فقط برای هزینه‌هایی که «به نسبت دلخواه» تقسیم می‌شوند.</value></data>
   <data name="NotANumber" xml:space="preserve"><value>عدد نیست.</value></data>
   <data name="NotAWholeNumber" xml:space="preserve"><value>عدد درست نیست.</value></data>
   <data name="Note" xml:space="preserve"><value>یادداشت</value></data>
@@ -333,7 +338,7 @@
   <data name="ConfirmDeactivate" xml:space="preserve"><value>واحد {0} غیرفعال شود؟ پیشینه‌اش می‌ماند و سهم هزینهٔ تازه نمی‌گیرد.</value></data>
   <data name="ApartmentActivated" xml:space="preserve"><value>واحد دوباره فعال شد.</value></data>
   <data name="ApartmentDeactivated" xml:space="preserve"><value>واحد غیرفعال شد.</value></data>
-  <data name="AreaParkingStorage" xml:space="preserve"><value>متراژ، پارکینگ و انباری</value></data>
+  <data name="AreaRatioParkingStorage" xml:space="preserve"><value>متراژ، نسبت، پارکینگ و انباری</value></data>
   <data name="HistoryNotRewritten" xml:space="preserve"><value>مقدار تازه از تاریخ خودش به بعد اعمال می‌شود؛ دوره‌های پیشین دست نمی‌خورند.</value></data>
   <data name="NewValues" xml:space="preserve"><value>مقدارهای تازه</value></data>
   <data name="ValidFrom" xml:space="preserve"><value>از تاریخ</value></data>
@@ -1247,7 +1252,7 @@
   <data name="Split.Equal" xml:space="preserve"><value>برابر</value></data>
   <data name="Split.Area" xml:space="preserve"><value>بر پایهٔ متراژ</value></data>
   <data name="Split.Residents" xml:space="preserve"><value>بر پایهٔ تعداد ساکنان</value></data>
-  <data name="Split.Ratio" xml:space="preserve"><value>با ضریب هر واحد</value></data>
+  <data name="Split.Ratio" xml:space="preserve"><value>به نسبت دلخواه</value></data>
   <data name="Split.Fixed" xml:space="preserve"><value>مبلغ ثابت هر واحد</value></data>
   <data name="Split.ManualList" xml:space="preserve"><value>فهرست دستی</value></data>
   <data name="VacantApartments" xml:space="preserve"><value>واحد خالی</value></data>

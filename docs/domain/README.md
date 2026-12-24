@@ -7,7 +7,7 @@ Status: accepted in planning, 2026-12-11. Decisions: ADR 0004, 0005, 0009, 0014.
 | Term | Meaning |
 | --- | --- |
 | Building | The single building or community of this installation. |
-| Apartment | A unit with number, floor, area, parking spaces, storage. Attribute values have effective dates. |
+| Apartment | A unit with number, floor, area, parking spaces, storage and custom ratio. Attribute values have effective dates. |
 | Block | A part of the building with its own apartments. Every building has at least one; with only one, it is never shown (R-0028). |
 | Person | Someone known to the system (owner, resident, contractor, company); name required, contact optional. |
 | Bank identifier | A card number, account number, IBAN or name alias a person uses in bank transactions; used to suggest who a transaction belongs to. |
@@ -248,9 +248,11 @@ stateDiagram-v2
 
 ## Allocation algorithm
 
-1. For each apartment of the line's block, or of the building, compute the weight for the line's method over the period: equal 1; area (value valid on each day); resident-days (headcount × days); custom ratio; fixed amounts bypass weights.
-2. Apply exemptions (weight 0) and vacancy treatment (full, percentage of weight, or 0) per day.
-3. Split each apartment's weight among tenures by days (day-based) or give it to the tenure at period end. A resident cost goes to the ownership tenure where no residency runs (R-0008 FR-13).
-4. Share = total × weight / total weight, floored to whole rials; distribute the remaining rials one by one to the largest fractional remainders, ties broken by apartment number (deterministic).
-5. Optional rounding up to the unit; the total difference goes to 4900.
-6. Optional buffer: separate share = round(share × buffer%) per tenure, to the shortfall fund.
+`AllocationEngine` (`src/BuildingHub.Domain/Charges/Allocation/`) splits one line. It gets the facts of each active apartment for the period (`ApartmentFacts`), worked out once for all lines of a batch, and only calculates. Weights are whole numbers (area and ratio in hundredths, percentages in hundredths of a percent), so nothing is lost before the split.
+
+1. For each apartment of the line's block, or of the building, compute the weight for the line's method over the period: equal 1; area (value valid on each day); resident-days (headcount × days); custom ratio. With period-end proration only the last day of the period counts, for every value. A fixed or manual amount is split within its own apartment only: a fixed amount is reduced for vacant days, to the nearest rial, and a manual amount is charged as entered. A value that was not recorded for a day that costs something stops the line (`charges.value_missing`); a vacant apartment without a headcount counts as nobody.
+2. Apply exemptions (weight 0) and vacancy treatment (full, percentage of weight, or 0) per day. If no weight is left, the line is refused (`charges.nobody_pays`).
+3. Split each apartment's weight among tenures by days (day-based) or give it to the tenure at period end. A resident cost goes to the ownership tenure where no residency runs (R-0008 FR-13). Where nobody owes a day with a weight, the line is refused with the apartments and days (`charges.no_payer`).
+4. Share of a tenure = total × weight / total weight, floored to whole rials; distribute the remaining rials one by one to the largest fractional remainders, ties broken by apartment number (2 before 10), then block, then the earlier tenure (deterministic).
+5. Optional rounding of each tenure's share up to the unit; the total difference goes to 4900.
+6. Optional buffer: separate share = round(share after rounding up × buffer%) per tenure, half a rial up, to the shortfall fund.

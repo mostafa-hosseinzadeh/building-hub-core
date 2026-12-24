@@ -170,6 +170,9 @@
   <data name="Field.treasury.balance_too_low" xml:space="preserve"><value>The fund does not have this much there.</value></data>
   <data name="Error.treasury.transfer_not_reversible" xml:space="preserve"><value>The move to a new bank account is not reversed. Replace the account again if needed.</value></data>
   <data name="Error.charges.category_in_use" xml:space="preserve"><value>Charges or expenses use this category, so its payer, fund and accounts cannot change. Add a new category instead.</value></data>
+  <data name="Error.charges.no_payer" xml:space="preserve"><value>Nobody owes the share of an apartment on some days of the period. Record its resident or owner for those days.</value></data>
+  <data name="Error.charges.value_missing" xml:space="preserve"><value>The area, custom ratio or number of residents of an apartment is missing for some days of the period.</value></data>
+  <data name="Error.charges.nobody_pays" xml:space="preserve"><value>No apartment is left to pay a share.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>Another cost category has this name.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>This category is not used for expenses.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>Needed because the merge can change where the building pays.</value></data>
@@ -321,6 +324,8 @@
   <data name="AreaM2" xml:space="preserve"><value>Area (m²)</value></data>
   <data name="ParkingSpaces" xml:space="preserve"><value>Parking spaces</value></data>
   <data name="StorageUnits" xml:space="preserve"><value>Storage units</value></data>
+  <data name="CustomRatio" xml:space="preserve"><value>Custom ratio</value></data>
+  <data name="CustomRatioHint" xml:space="preserve"><value>Only for costs split by custom ratio.</value></data>
   <data name="NotANumber" xml:space="preserve"><value>Not a number.</value></data>
   <data name="NotAWholeNumber" xml:space="preserve"><value>Not a whole number.</value></data>
   <data name="Note" xml:space="preserve"><value>Note</value></data>
@@ -333,7 +338,7 @@
   <data name="ConfirmDeactivate" xml:space="preserve"><value>Deactivate apartment {0}? It keeps its history and no longer receives new charges.</value></data>
   <data name="ApartmentActivated" xml:space="preserve"><value>The apartment is active again.</value></data>
   <data name="ApartmentDeactivated" xml:space="preserve"><value>The apartment is deactivated.</value></data>
-  <data name="AreaParkingStorage" xml:space="preserve"><value>Area, parking and storage</value></data>
+  <data name="AreaRatioParkingStorage" xml:space="preserve"><value>Area, ratio, parking and storage</value></data>
   <data name="HistoryNotRewritten" xml:space="preserve"><value>A new value applies from its date on; earlier periods stay as they were.</value></data>
   <data name="NewValues" xml:space="preserve"><value>New values</value></data>
   <data name="ValidFrom" xml:space="preserve"><value>Valid from</value></data>
@@ -1247,7 +1252,7 @@
   <data name="Split.Equal" xml:space="preserve"><value>Equal shares</value></data>
   <data name="Split.Area" xml:space="preserve"><value>By area</value></data>
   <data name="Split.Residents" xml:space="preserve"><value>By number of residents</value></data>
-  <data name="Split.Ratio" xml:space="preserve"><value>By a ratio per apartment</value></data>
+  <data name="Split.Ratio" xml:space="preserve"><value>By custom ratio</value></data>
   <data name="Split.Fixed" xml:space="preserve"><value>Fixed amount per apartment</value></data>
   <data name="Split.ManualList" xml:space="preserve"><value>Manual list</value></data>
   <data name="VacantApartments" xml:space="preserve"><value>Vacant apartments</value></data>

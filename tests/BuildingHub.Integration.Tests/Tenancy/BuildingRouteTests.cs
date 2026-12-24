@@ -88,7 +88,7 @@ public sealed class BuildingRouteTests(DatabaseFixture database) : IAsyncLifetim
         Assert.Equal(HttpStatusCode.PermanentRedirect, read.StatusCode);
         Assert.Equal("/api/buildinghub/v1/buildings/sample-tower-2/apartments?page=1", read.Headers.Location!.OriginalString);
 
-        using var write = await _manager.PostAsync("buildings/sample-tower/apartments", new CreateApartmentRequest("7", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
+        using var write = await _manager.PostAsync("buildings/sample-tower/apartments", new CreateApartmentRequest("7", 1, null, 80m, 1, 0, 1m, new DateOnly(2026, 3, 21)));
         Assert.Equal(HttpStatusCode.PermanentRedirect, write.StatusCode);
         Assert.Equal("/api/buildinghub/v1/buildings/sample-tower-2/apartments", write.Headers.Location!.OriginalString);
 

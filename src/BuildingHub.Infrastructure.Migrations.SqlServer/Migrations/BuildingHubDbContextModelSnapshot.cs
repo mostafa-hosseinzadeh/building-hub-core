@@ -876,7 +876,7 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         {
                             t.HasTrigger("TR_ApartmentAttributeValue_NoOverlap");
 
-                            t.HasCheckConstraint("CK_ApartmentAttributeValue_Attribute", "\"Attribute\" IN ('Area', 'ParkingSpaces', 'StorageUnits')");
+                            t.HasCheckConstraint("CK_ApartmentAttributeValue_Attribute", "\"Attribute\" IN ('Area', 'ParkingSpaces', 'StorageUnits', 'Ratio')");
 
                             t.HasCheckConstraint("CK_ApartmentAttributeValue_Dates", "\"EffectiveTo\" IS NULL OR \"EffectiveTo\" >= \"EffectiveFrom\"");
 

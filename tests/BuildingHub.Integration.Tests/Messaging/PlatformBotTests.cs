@@ -432,7 +432,7 @@ public sealed partial class PlatformBotTests(DatabaseFixture database) : IAsyncL
     private async Task<long> ResidentAsync(string name, string mobile)
     {
         var number = Interlocked.Increment(ref _apartments).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var apartment = (await _manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, From))).Apartment.Id;
+        var apartment = (await _manager.PostOkAsync<ApartmentDetails>("buildings/sample-tower/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, 1m, From))).Apartment.Id;
         var party = (await _manager.PostOkAsync<SavePartyResponse>(PeopleData.Parties, PeopleData.Real(name, mobile))).Party.Id;
         await _manager.PostOkAsync<CreateTenureResponse>("buildings/sample-tower/people/tenures", PeopleData.Residency(apartment, From, null, party));
         return party;

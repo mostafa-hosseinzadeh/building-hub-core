@@ -38,13 +38,13 @@ public sealed class BlockTests
     [Fact]
     public void A_moved_apartment_keeps_its_details_and_history()
     {
-        var apartment = Apartment.Create(1, "5", 2, "Corner", new ApartmentAttributes(80, 1, 0), new DateOnly(2025, 3, 21)).Value;
+        var apartment = Apartment.Create(1, "5", 2, "Corner", new ApartmentAttributes(80, 1, 0, 1m), new DateOnly(2025, 3, 21)).Value;
 
         Assert.NotEmpty(apartment.MoveTo(2, " "));
         Assert.Equal((1L, "5"), (apartment.BlockId, apartment.Number));
         Assert.Empty(apartment.MoveTo(2, "۷"));
 
-        Assert.Equal((2L, "7", 2, "Corner", 3), (apartment.BlockId, apartment.Number, apartment.Floor, apartment.Note, apartment.AttributeValues.Count));
+        Assert.Equal((2L, "7", 2, "Corner", 4), (apartment.BlockId, apartment.Number, apartment.Floor, apartment.Note, apartment.AttributeValues.Count));
     }
 
     [Fact]

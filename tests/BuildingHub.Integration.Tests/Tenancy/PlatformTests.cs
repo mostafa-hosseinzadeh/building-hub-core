@@ -35,8 +35,8 @@ public sealed class PlatformTests(DatabaseFixture database) : IAsyncLifetime
     [Fact]
     public async Task The_list_shows_every_building_with_its_manager_and_counts_and_those_without_a_route()
     {
-        await _manager.PostOkAsync<ApartmentDetails>($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("1", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
-        await _manager.PostOkAsync<ApartmentDetails>($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("2", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
+        await _manager.PostOkAsync<ApartmentDetails>($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("1", 1, null, 80m, 1, 0, 1m, new DateOnly(2026, 3, 21)));
+        await _manager.PostOkAsync<ApartmentDetails>($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("2", 1, null, 80m, 1, 0, 1m, new DateOnly(2026, 3, 21)));
         var newId = await SetupData.CreateBuildingAsync(_host, _setup.ManagerUserId, SetupData.Building(route: null, name: "New Tower"));
 
         var list = await _admin.GetOkAsync<PagedList<PlatformBuildingSummary>>("platform/buildings");
@@ -59,7 +59,7 @@ public sealed class PlatformTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal((BuildingStatus.Suspended, "Requested by the manager"), (suspended.Building.Status, suspended.StatusReason));
         Assert.Equal(suspended.SuspendedAt!.Value.AddDays(30), suspended.ReadOnlyUntil);
         Assert.Equal(HttpStatusCode.OK, (await _manager.GetAsync($"buildings/{SetupData.Route}/apartments")).StatusCode);
-        using var write = await _manager.PostAsync($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("9", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
+        using var write = await _manager.PostAsync($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("9", 1, null, 80m, 1, 0, 1m, new DateOnly(2026, 3, 21)));
         await ApiClient.AssertProblemAsync(write, HttpStatusCode.Forbidden, "tenancy.building_read_only");
         var session = await _manager.GetOkAsync<BuildingSessionResponse>($"buildings/{SetupData.Route}/access/session");
         Assert.Equal((true, "Requested by the manager", suspended.ReadOnlyUntil), (session.ReadOnly, session.StatusReason, session.ReadOnlyUntil));
@@ -98,7 +98,7 @@ public sealed class PlatformTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(BuildingStatus.Archived, archived.Building.Status);
         Assert.Equal(archived.ArchivedAt!.Value.AddYears(2), archived.DeleteAfter);
         Assert.Equal(HttpStatusCode.OK, (await _manager.GetAsync($"buildings/{SetupData.Route}/apartments")).StatusCode);
-        using var write = await _manager.PostAsync($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("9", 1, null, 80m, 1, 0, new DateOnly(2026, 3, 21)));
+        using var write = await _manager.PostAsync($"buildings/{SetupData.Route}/apartments", new CreateApartmentRequest("9", 1, null, 80m, 1, 0, 1m, new DateOnly(2026, 3, 21)));
         await ApiClient.AssertProblemAsync(write, HttpStatusCode.Forbidden, "tenancy.building_read_only");
         var session = await _manager.GetOkAsync<BuildingSessionResponse>($"buildings/{SetupData.Route}/access/session");
         Assert.True(session.ReadOnly);

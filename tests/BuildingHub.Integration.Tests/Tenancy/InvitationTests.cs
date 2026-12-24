@@ -269,7 +269,7 @@ public sealed class InvitationTests(DatabaseFixture database) : IAsyncLifetime
     {
         var building = parties[..parties.IndexOf("/people/", StringComparison.Ordinal)];
         var number = Interlocked.Increment(ref _apartments).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var apartment = (await manager.PostOkAsync<ApartmentDetails>($"{building}/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, From))).Apartment.Id;
+        var apartment = (await manager.PostOkAsync<ApartmentDetails>($"{building}/apartments", new CreateApartmentRequest(number, 1, null, 80, 1, 1, 1m, From))).Apartment.Id;
         var party = (await manager.PostOkAsync<SavePartyResponse>(parties, PeopleData.Real(name, mobile))).Party.Id;
         await manager.PostOkAsync<CreateTenureResponse>($"{building}/people/tenures", PeopleData.Residency(apartment, From, null, party));
         return party;
