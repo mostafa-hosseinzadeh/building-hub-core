@@ -24,6 +24,7 @@ Every rial received is either settling an obligation or held as credit on a tenu
 - **FR-8:** After a residency has ended, the manager must be able to move its whole unpaid debt, with a reason, to the ownership tenure or, by agreement, to the running residency of the same apartment. Only the unpaid part moves; it keeps its due dates, the original debts keep their history and are marked as moved, and the receiver sees where the debt came from. It is audited, refused while a claim on the debt is pending, and can be taken back until something is paid on it.
 - **FR-9:** A move to the new resident must wait for their answer. Until then the debt stays with the former resident and is not counted as the new resident's. If they accept, it moves to them; if they deny it, it moves to the ownership tenure. The manager may withdraw the request before the answer. For a resident without an account, the manager records the answer, with a note or a signed file. Each request and answer is kept and audited.
 - **FR-10:** The manager must be able to deactivate a debt whose due date is more than two years past, and make it effective again, with a reason each time. Debts stay effective until the manager deactivates them. A deactivated debt is not counted as owed or overdue, takes no payment or credit and is not moved; it stays in the ledger and its history, and reports show such debts on a line of their own. It is not a write-off (FR-7). It is audited, and refused while a claim on the debt is pending.
+- **FR-11:** An opening debt (R-0032) must be paid, credited, moved and deactivated like any other debt. Its due date is the day since when it is owed, or the start day if none was entered.
 
 ## Acceptance criteria
 
@@ -64,3 +65,4 @@ Every rial received is either settling an obligation or held as credit on a tenu
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-22 | FR-8, AC-4, AC-5: moving a former resident's debt | Owner's decisions on the steps of M3 | Project owner, 2026-12-22 |
 | 2026-12-22 | FR-8, FR-9, AC-6: a move to the new resident needs their agreement, and a denied debt goes to the owner; FR-10, AC-7, AC-8: debts over two years old can be deactivated and made effective again | Owner's review of the steps of M3 | Project owner, 2026-12-22 |
+| 2026-12-24 | FR-11: opening debts | R-0032 | Project owner, 2026-12-24 |

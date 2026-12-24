@@ -29,6 +29,7 @@ Managers and users can do most everyday work through a Telegram bot, a Bale bot,
 - **FR-13:** Operations alerts (R-0019 FR-3) must be able to go to a Telegram or Bale channel through the same bot connection.
 - **FR-14:** A verified person must be able to change their own first and last name in the bot (and on the site). When asked to (by the person in the bot, or by the manager or administrator inviting a correction), the bot sends a message to the person's chat; the person answers with the new name and confirms it. The change goes to the verified person (ADR 0021), is audited, and is shown to the linked buildings for 30 days.
 - **FR-15:** The verification part of the bot comes first, in milestone M1T (ADR 0021 point 2): one platform bot on Bale (owner's decision, 2026-12-14); contact-share verification (FR-2); listing, accepting and declining building invitations; one-time sign-in links to the web app (15 minutes); password reset links. The other features stay in M4B.
+- **FR-16:** When the site needs a second factor, to sign in or to confirm an action, every user must be able to have an approval request sent to their linked chat and approve or reject it there with a button (R-0003 FR-11). The page then continues by itself. The bot sends no codes; the authenticator app remains the other way. [Proposed] The request names the action, the building and the time, and for a sign-in the kind of device. It is valid once, for that sign-in or action of that browser session only, for five minutes, and a new one replaces it. At sign-in the page shows a number that the user picks among three in the chat, so that a request somebody else caused is not approved by habit. A rejection ends the sign-in or action and counts as a failed sign-in (R-0003 AC-4), as does a wrong number. Requests are limited in number, and each request and answer is audited. Linking a chat and financial actions in the bot itself (FR-5) keep the authenticator code, because a tap in the same chat proves nothing there.
 
 ## Acceptance criteria
 
@@ -43,6 +44,11 @@ Release 1.0 proves AC-4 with a Bale account, and AC-6 with Bale disabled; both a
 - **AC-5 (FR-9, idempotency):** Given the manager taps "Approve" twice on the same claim, then exactly one payment and one journal entry are created.
 - **AC-6 (FR-1):** Given only Telegram is enabled, when Bale sends an update to the Bale endpoint, then it returns 404 and nothing is processed.
 - **AC-7 (FR-4):** Given a link code older than 15 minutes, when it is sent to the bot, then it is refused with `messaging.link_code_expired`.
+- **AC-10 (FR-16):** Given a manager with a linked chat who closes a fiscal year on the site, when they approve the request in the bot within five minutes, then the year is closed without a code; when they reject it, then the year stays open and the page says so.
+- **AC-11 (FR-16, security):** Given an approved request for a change of the bank account, when its approval is used to close a fiscal year, to sign in, from another session or a second time, then it is refused.
+- **AC-12 (FR-16):** Given a user without a linked chat, when the site asks for a second factor, then only the authenticator app is offered.
+- **AC-13 (FR-16):** Given an auditor who entered their password on the site, when they pick the number shown on the page in the bot within five minutes, then they are signed in; with another number they are not.
+- **AC-14 (FR-16, security):** Given a manager who opened a sign-in link from the bot, when the site asks for the second factor, then only the authenticator app is offered.
 
 ## Non-functional requirements
 
@@ -77,3 +83,4 @@ Release 1.0 proves AC-4 with a Bale account, and AC-6 with Bale disabled; both a
 | 2026-12-14 | FR-14: name change by the person in the bot | Owner's decision (parties, ADR 0021) | Project owner, 2026-12-14 |
 | 2026-12-14 | FR-3 superseded, FR-6 and FR-14 revised, FR-15 added: verification through one platform bot first, in M1T | Owner's prototype review (ADR 0021 revision); Bale first | Project owner, 2026-12-14 |
 | 2026-12-23 | FR-1: Bale only in release 1.0, Telegram after it | Owner: postpone what release 1.0 does not need | Project owner, 2026-12-23 |
+| 2026-12-24 | FR-16, AC-10 to AC-14: approve or reject sign-ins and actions in the bot, for every user | Owner's requests | Project owner, 2026-12-24; items marked [Proposed] on review |

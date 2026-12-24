@@ -1,6 +1,6 @@
 # 0014 — Historical import by the manager, before go-live, through an Excel template
 
-- **Status:** accepted
+- **Status:** accepted; "only before go-live" and the consequence below are replaced by [ADR 0026](0026-start-of-the-books-and-history.md)
 - **Date:** 2026-12-11
 - **Deciders:** Project owner
 - **Requirements:** R-0015

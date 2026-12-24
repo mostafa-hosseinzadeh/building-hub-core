@@ -22,6 +22,7 @@ Every change of manager produces an immutable, accepted snapshot of all balances
 - **FR-6:** Acceptance must end the outgoing term, start the incoming term and freeze the snapshot (stored with a SHA-256 hash) in one transaction.
 - **FR-7:** The administrator must be able to start a forced handover when the outgoing manager is unreachable: the snapshot is generated automatically, pending claims move to the new manager, any payable to the outgoing manager is carried over as an open liability, a reason is required, and the handover is permanently labelled "forced".
 - **FR-8:** The handover report must be exportable as an A4 PDF.
+- **FR-9:** The auditor must be able to see handovers from before the building joined the system, entered with its history and marked so (R-0015 FR-15). They have no acceptance and no snapshot of their own.
 
 ## Acceptance criteria
 
@@ -57,3 +58,4 @@ Every change of manager produces an immutable, accepted snapshot of all balances
 | 2026-12-11 | Created | Planning interview | Project owner |
 | 2026-12-11 | Status agreed | Implementation plan accepted | Project owner |
 | 2026-12-23 | FR-4: the building's money, not the raw bank balance, is compared; a personal shortage is shown | R-0029, ADR 0024 | Project owner, 2026-12-23 |
+| 2026-12-24 | FR-9: handovers entered with the history | Owner's request; R-0015 | Project owner, 2026-12-24 |
