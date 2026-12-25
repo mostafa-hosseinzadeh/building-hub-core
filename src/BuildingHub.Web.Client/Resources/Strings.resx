@@ -1401,4 +1401,292 @@
   <data name="ApprovalRejected" xml:space="preserve"><value>The request was rejected in the bot. Nothing was done.</value></data>
   <data name="ApprovalExpired" xml:space="preserve"><value>The request is no longer valid. Send a new one, or enter the code.</value></data>
   <data name="SignInRejected" xml:space="preserve"><value>The sign-in was rejected in the bot, or another number was picked there. Enter your password to start again.</value></data>
+  <data name="MenuSpending" xml:space="preserve"><value>Charges and spending</value></data>
+  <data name="NavExpenses" xml:space="preserve"><value>Expenses</value></data>
+  <data name="NavIncome" xml:space="preserve"><value>Other income</value></data>
+  <data name="NavMoney" xml:space="preserve"><value>Bank and cash</value></data>
+  <data name="NavManagerAccount" xml:space="preserve"><value>Manager's account</value></data>
+  <data name="NavProviders" xml:space="preserve"><value>Providers</value></data>
+  <data name="NavCostCategories" xml:space="preserve"><value>Cost categories</value></data>
+  <data name="WarnMissingAttachments" xml:space="preserve"><value>Warn when an expense has no attachment</value></data>
+  <data name="OpenExpense" xml:space="preserve"><value>Open the expense</value></data>
+  <data name="OpenIncome" xml:space="preserve"><value>Open the income</value></data>
+  <data name="OpenMoney" xml:space="preserve"><value>Open bank and cash</value></data>
+  <data name="OpenManagerAccount" xml:space="preserve"><value>Open the manager's account</value></data>
+  <data name="OpenEntry" xml:space="preserve"><value>Entry</value></data>
+  <data name="JournalEntry" xml:space="preserve"><value>Journal entry</value></data>
+  <data name="ChooseOne" xml:space="preserve"><value>Choose…</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="TotalRials" xml:space="preserve"><value>Total (rials)</value></data>
+  <data name="ForLabel" xml:space="preserve"><value>For</value></data>
+  <data name="ShowLabel" xml:space="preserve"><value>Show</value></data>
+  <data name="RecordBlockHint" xml:space="preserve"><value>The whole building, or one block only.</value></data>
+  <data name="RecordFilesStay" xml:space="preserve"><value>Files added here cannot be removed later.</value></data>
+  <data name="ReverseRecord" xml:space="preserve"><value>Reverse</value></data>
+  <data name="RecordReversed" xml:space="preserve"><value>The record was reversed.</value></data>
+  <data name="RecordReversedOn" xml:space="preserve"><value>Reversed on {0}:</value></data>
+  <data name="RecordReversalDateHint" xml:space="preserve"><value>On or after {0}, in an open fiscal year.</value></data>
+  <data name="AmountOfFund" xml:space="preserve"><value>From the {0} (rials)</value></data>
+  <data name="MoneyIn.Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="MoneyIn.CashBox" xml:space="preserve"><value>Cash box</value></data>
+  <data name="PaidFrom.Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="PaidFrom.CashBox" xml:space="preserve"><value>Cash box</value></data>
+  <data name="PaidFrom.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="PaidFromLong.Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="PaidFromLong.CashBox" xml:space="preserve"><value>Cash box</value></data>
+  <data name="PaidFromLong.Manager" xml:space="preserve"><value>Manager's own pocket</value></data>
+  <data name="PaidFromLabel" xml:space="preserve"><value>Paid from</value></data>
+  <data name="ExpenseKind.OperationalExpense" xml:space="preserve"><value>Operational</value></data>
+  <data name="ExpenseKind.CapitalExpense" xml:space="preserve"><value>Capital</value></data>
+  <data name="ExpenseKind.ExceptionalExpense" xml:space="preserve"><value>Exceptional</value></data>
+  <data name="ExpenseKindHint.OperationalExpense" xml:space="preserve"><value>Operational cost.</value></data>
+  <data name="ExpenseKindHint.CapitalExpense" xml:space="preserve"><value>Capital; reported apart from operational costs.</value></data>
+  <data name="ExpenseKindHint.ExceptionalExpense" xml:space="preserve"><value>Exceptional; reported apart from operational costs.</value></data>
+  <data name="BankNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="BankNumberKind.Iban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="BankNumberKind.Card" xml:space="preserve"><value>Card number</value></data>
+  <data name="BankNumberKind.Account" xml:space="preserve"><value>Account number</value></data>
+  <data name="AccountHolder" xml:space="preserve"><value>Account holder</value></data>
+  <data name="PaymentDetails" xml:space="preserve"><value>Payment details</value></data>
+  <data name="NoPaymentDetails" xml:space="preserve"><value>No payment details yet.</value></data>
+  <data name="CheckDigitsWrong" xml:space="preserve"><value>The check digits are wrong; a digit may be mistyped.</value></data>
+  <data name="CheckDigitsWrongHint" xml:space="preserve"><value>The check digits of this number are wrong; a digit may be mistyped. You can still save it.</value></data>
+  <data name="SameNumber.Manager" xml:space="preserve"><value>This is also a number of the manager, {0}.</value></data>
+  <data name="SameNumber.PastManager" xml:space="preserve"><value>This is also a number of an earlier manager, {0}.</value></data>
+  <data name="SameNumber.Member" xml:space="preserve"><value>This is also a number of {0}, a member of this building.</value></data>
+  <data name="SameNumber.Provider" xml:space="preserve"><value>This is also a number of {0}, another provider.</value></data>
+  <data name="DefaultDetail" xml:space="preserve"><value>Default</value></data>
+  <data name="MakeDefault" xml:space="preserve"><value>Make default</value></data>
+  <data name="MakeDefaultN" xml:space="preserve"><value>Make {0} the default</value></data>
+  <data name="RemoveDetailN" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="AddPaymentDetails" xml:space="preserve"><value>Add payment details</value></data>
+  <data name="EditPaymentDetailsOf" xml:space="preserve"><value>Edit the payment details of {0}</value></data>
+  <data name="PaymentDetailsOf" xml:space="preserve"><value>Payment details of {0}</value></data>
+  <data name="BankName" xml:space="preserve"><value>Bank</value></data>
+  <data name="UseByDefault" xml:space="preserve"><value>Use by default</value></data>
+  <data name="RemoveDetailTitle" xml:space="preserve"><value>Remove these payment details?</value></data>
+  <data name="MakeDefaultTitle" xml:space="preserve"><value>Make these payment details the default?</value></data>
+  <data name="RemoveDetailText" xml:space="preserve"><value>New expenses can no longer use them. Expenses already recorded keep the number they were paid to.</value></data>
+  <data name="MakeDefaultText" xml:space="preserve"><value>New expenses suggest them first.</value></data>
+  <data name="PaymentDetailsChanged" xml:space="preserve"><value>The payment details were changed. The auditor sees a notice about it for 30 days.</value></data>
+  <data name="PaymentDetailsAdded" xml:space="preserve"><value>The payment details were added. The auditor sees a notice about it for 30 days.</value></data>
+  <data name="PaymentDetailsRemoved" xml:space="preserve"><value>The payment details were removed. The auditor sees a notice about it for 30 days.</value></data>
+  <data name="RemovedRecord" xml:space="preserve"><value>a removed record</value></data>
+  <data name="DetailChange.Added" xml:space="preserve"><value>payment details added:</value></data>
+  <data name="DetailChange.Changed" xml:space="preserve"><value>payment details changed:</value></data>
+  <data name="DetailChange.MadeDefault" xml:space="preserve"><value>default payment details changed:</value></data>
+  <data name="DetailChange.Deleted" xml:space="preserve"><value>payment details removed:</value></data>
+  <data name="DetailChange.Moved" xml:space="preserve"><value>payment details came from a merged record:</value></data>
+  <data name="ChangedByOn" xml:space="preserve"><value>By {0}, {1}.</value></data>
+  <data name="NoticeUntil" xml:space="preserve"><value>This notice stays until {0}.</value></data>
+  <data name="BackToProviders" xml:space="preserve"><value>← Providers</value></data>
+  <data name="NewCompany" xml:space="preserve"><value>New company</value></data>
+  <data name="NewPerson" xml:space="preserve"><value>New person</value></data>
+  <data name="ProvidersIntro" xml:space="preserve"><value>The people and companies the building pays, with their contact and payment details.</value></data>
+  <data name="NoProviders" xml:space="preserve"><value>No providers yet.</value></data>
+  <data name="NoProvidersHint" xml:space="preserve"><value>Not needed for one-off payments; write the payee's name on the expense itself.</value></data>
+  <data name="SearchByName" xml:space="preserve"><value>Search by name</value></data>
+  <data name="Service" xml:space="preserve"><value>Service</value></data>
+  <data name="Services" xml:space="preserve"><value>Services</value></data>
+  <data name="DefaultPaymentDetail" xml:space="preserve"><value>Default payment details</value></data>
+  <data name="ThisPerson" xml:space="preserve"><value>This person</value></data>
+  <data name="ThisCompany" xml:space="preserve"><value>This company</value></data>
+  <data name="IsNew" xml:space="preserve"><value>Is new</value></data>
+  <data name="IsRecordedAlready" xml:space="preserve"><value>Is already recorded in this building</value></data>
+  <data name="ChooseRecordFirst" xml:space="preserve"><value>Search and choose a record first.</value></data>
+  <data name="ChooseService" xml:space="preserve"><value>Choose at least one service.</value></data>
+  <data name="PhoneOptional" xml:space="preserve"><value>Phone (optional)</value></data>
+  <data name="ContactPeople" xml:space="preserve"><value>Contact people</value></data>
+  <data name="ContactRole" xml:space="preserve"><value>Role (optional)</value></data>
+  <data name="AddContact" xml:space="preserve"><value>Add contact person</value></data>
+  <data name="RemoveContactN" xml:space="preserve"><value>Remove contact {0}</value></data>
+  <data name="NationalCode" xml:space="preserve"><value>National code</value></data>
+  <data name="LegalId" xml:space="preserve"><value>National ID</value></data>
+  <data name="SameProviders" xml:space="preserve"><value>Other records may be the same one: {0}. If so, merge them.</value></data>
+  <data name="OpenRecord" xml:space="preserve"><value>Open the record under People</value></data>
+  <data name="MergeCompany" xml:space="preserve"><value>Merge with another company</value></data>
+  <data name="MergeCompanyTitle" xml:space="preserve"><value>Merge two companies</value></data>
+  <data name="NoOtherCompany" xml:space="preserve"><value>There is no other company to merge.</value></data>
+  <data name="OtherCompany" xml:space="preserve"><value>The other company</value></data>
+  <data name="MergeCompanyText" xml:space="preserve"><value>Its payments, contact people and payment details move to “{0}” and it leaves the list. This cannot be undone.</value></data>
+  <data name="CompaniesMerged" xml:space="preserve"><value>“{0}” was merged into this company.</value></data>
+  <data name="ProviderPayments" xml:space="preserve"><value>Payments</value></data>
+  <data name="NoProviderPayments" xml:space="preserve"><value>Nothing was paid yet.</value></data>
+  <data name="NumbersOfTheDay" xml:space="preserve"><value>Each payment shows the number used that day, even if it changed later.</value></data>
+  <data name="Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="PaidTo" xml:space="preserve"><value>Paid to</value></data>
+  <data name="TotalWithoutReversed" xml:space="preserve"><value>Total, without reversed ones</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>New category</value></data>
+  <data name="ActivateCategory" xml:space="preserve"><value>Activate</value></data>
+  <data name="PaidBy" xml:space="preserve"><value>Paid by</value></data>
+  <data name="WhoPays" xml:space="preserve"><value>Who pays</value></data>
+  <data name="PayerRole.Resident" xml:space="preserve"><value>Resident</value></data>
+  <data name="PayerRole.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="IncomeAccount" xml:space="preserve"><value>Income account</value></data>
+  <data name="ExpenseAccount" xml:space="preserve"><value>Expense account</value></data>
+  <data name="NoIncomeAccount" xml:space="preserve"><value>None; not offered in charges</value></data>
+  <data name="NoExpenseAccount" xml:space="preserve"><value>None; not offered in expenses</value></data>
+  <data name="IncomeAccountHint" xml:space="preserve"><value>Used when it is charged.</value></data>
+  <data name="ExpenseAccountHint" xml:space="preserve"><value>It decides whether the expense is operational or capital.</value></data>
+  <data name="OneAccountNeeded" xml:space="preserve"><value>Choose an income account, an expense account, or both.</value></data>
+  <data name="CategoryVacancyHint" xml:space="preserve"><value>Suggested on each charge line, where you can change it. A rule takes precedence.</value></data>
+  <data name="CostCategoriesNote" xml:space="preserve"><value>A category without an income account is not offered in charges; one without an expense account is not offered in expenses.</value></data>
+  <data name="NewExpense" xml:space="preserve"><value>New expense</value></data>
+  <data name="BackToExpenses" xml:space="preserve"><value>← Expenses</value></data>
+  <data name="NoExpenses" xml:space="preserve"><value>No expenses yet.</value></data>
+  <data name="NoExpensesHint" xml:space="preserve"><value>Record everything the building spends here, even if you paid it yourself.</value></data>
+  <data name="NoExpenseMatches" xml:space="preserve"><value>No expense matches these filters.</value></data>
+  <data name="ExpenseFilter.All" xml:space="preserve"><value>All</value></data>
+  <data name="ExpenseFilter.WithoutAttachment" xml:space="preserve"><value>Without attachment</value></data>
+  <data name="ExpenseFilter.PaidByManager" xml:space="preserve"><value>Paid by the manager</value></data>
+  <data name="NoAttachment" xml:space="preserve"><value>No attachment</value></data>
+  <data name="Payee" xml:space="preserve"><value>Payee</value></data>
+  <data name="PayeeName" xml:space="preserve"><value>Payee's name</value></data>
+  <data name="FromFund" xml:space="preserve"><value>From fund</value></data>
+  <data name="FundHint" xml:space="preserve"><value>Suggested by the category; you can change it.</value></data>
+  <data name="PaidByManagerHint" xml:space="preserve"><value>It is added to what the {0} owes you; the bank does not change.</value></data>
+  <data name="ProviderPayee" xml:space="preserve"><value>A provider</value></data>
+  <data name="OneOffPayee" xml:space="preserve"><value>One-off</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="NoProvidersYet" xml:space="preserve"><value>No providers yet. Add one, or choose “One-off”.</value></data>
+  <data name="PaidToHint" xml:space="preserve"><value>This number stays on the expense even if it changes later.</value></data>
+  <data name="ProviderWithoutDetails" xml:space="preserve"><value>This provider has no payment details; the expense will not show where the money went.</value></data>
+  <data name="RecordExpense" xml:space="preserve"><value>Record expense</value></data>
+  <data name="RecordMyDetails" xml:space="preserve"><value>Record my details</value></data>
+  <data name="NoAttachmentWarning" xml:space="preserve"><value>This expense has no attachment. You can save it and add one later.</value></data>
+  <data name="TurnWarningOff" xml:space="preserve"><value>Turn this warning off in the settings</value></data>
+  <data name="BlockShortWarning" xml:space="preserve"><value>Block {0} has {2} rials in the {1}; this expense leaves it {3} rials short, paid from the shared money. You can still save it.</value></data>
+  <data name="BlockEmptyWarning" xml:space="preserve"><value>Block {0} has nothing left in the {1}; this expense leaves it {2} rials short, paid from the shared money. You can still save it.</value></data>
+  <data name="FundShortWarning" xml:space="preserve"><value>The {0} has {1} rials; this expense leaves it {2} rials short, paid from the other funds' money. You can still save it.</value></data>
+  <data name="FundEmptyWarning" xml:space="preserve"><value>The {0} has no money left; this expense leaves it {1} rials short, paid from the other funds' money. You can still save it.</value></data>
+  <data name="ExpenseRecorded" xml:space="preserve"><value>The expense was recorded.</value></data>
+  <data name="NoAttachmentAfter" xml:space="preserve"><value>It has no attachment yet.</value></data>
+  <data name="BlockIsShort" xml:space="preserve"><value>Block {0} is now {2} rials short in the {1}. The shared money covered it.</value></data>
+  <data name="FundIsShort" xml:space="preserve"><value>The {0} is now {1} rials short. The other funds' money covered it.</value></data>
+  <data name="AsItWasThatDay" xml:space="preserve"><value>as it was that day</value></data>
+  <data name="ReverseExpense" xml:space="preserve"><value>Reverse expense</value></data>
+  <data name="ReverseExpenseTitle" xml:space="preserve"><value>Reverse this expense</value></data>
+  <data name="ReverseExpenseText.Bank" xml:space="preserve"><value>{0} rials go back to the bank. The expense stays, marked as reversed.</value></data>
+  <data name="ReverseExpenseText.CashBox" xml:space="preserve"><value>{0} rials go back to the cash box. The expense stays, marked as reversed.</value></data>
+  <data name="ReverseExpenseText.Manager" xml:space="preserve"><value>{0} rials are taken off what is owed to the manager. The expense stays, marked as reversed.</value></data>
+  <data name="NewIncome" xml:space="preserve"><value>New income</value></data>
+  <data name="BackToIncome" xml:space="preserve"><value>← Other income</value></data>
+  <data name="NoIncome" xml:space="preserve"><value>No other income here.</value></data>
+  <data name="NoIncomeHint" xml:space="preserve"><value>Apartment charges are not other income; they are issued as charges.</value></data>
+  <data name="ReceivedIn" xml:space="preserve"><value>Received in</value></data>
+  <data name="IncomeRecorded" xml:space="preserve"><value>The income was recorded.</value></data>
+  <data name="ReverseIncome" xml:space="preserve"><value>Reverse income</value></data>
+  <data name="ReverseIncomeTitle" xml:space="preserve"><value>Reverse this income</value></data>
+  <data name="ReverseIncomeText.Bank" xml:space="preserve"><value>{0} rials are taken off the bank and the {1}. Both entries stay in the journal.</value></data>
+  <data name="ReverseIncomeText.CashBox" xml:space="preserve"><value>{0} rials are taken off the cash box and the {1}. Both entries stay in the journal.</value></data>
+  <data name="KeptByManager" xml:space="preserve"><value>Kept by the manager</value></data>
+  <data name="OwedToManagers" xml:space="preserve"><value>Owed to managers</value></data>
+  <data name="DepositCash" xml:space="preserve"><value>Deposit cash</value></data>
+  <data name="CashOfFund" xml:space="preserve"><value>In the cash box: {0} rials</value></data>
+  <data name="MoreThanCash" xml:space="preserve"><value>More than the {0} rials in the cash box.</value></data>
+  <data name="DepositCashNote" xml:space="preserve"><value>Fund balances do not change.</value></data>
+  <data name="CashDeposited" xml:space="preserve"><value>{0} rials were deposited.</value></data>
+  <data name="MoveBetweenFunds" xml:space="preserve"><value>Move between funds</value></data>
+  <data name="MoveNeedsDecision" xml:space="preserve"><value>Money cannot move between funds without a decision. Record the decision first.</value></data>
+  <data name="FundHasThere" xml:space="preserve"><value>It has {0} rials there.</value></data>
+  <data name="ChooseAnotherFund" xml:space="preserve"><value>Choose another fund.</value></data>
+  <data name="MoveDateHint" xml:space="preserve"><value>On or after the decision's date.</value></data>
+  <data name="MoneyHeldIn" xml:space="preserve"><value>Money held in</value></data>
+  <data name="MoveBetweenFundsNote" xml:space="preserve"><value>No money leaves the bank or the cash box; only the funds' shares of it change.</value></data>
+  <data name="FundsMoved" xml:space="preserve"><value>{0} rials were moved.</value></data>
+  <data name="BuildingBankAccount" xml:space="preserve"><value>The building's bank account</value></data>
+  <data name="NoBankAccount" xml:space="preserve"><value>The building has no bank account yet.</value></data>
+  <data name="NoBankAccountHint" xml:space="preserve"><value>You can already record cash. To record payments from the bank, add the building's account.</value></data>
+  <data name="AddBankAccount" xml:space="preserve"><value>Add bank account</value></data>
+  <data name="EditBankAccount" xml:space="preserve"><value>Edit bank account</value></data>
+  <data name="ReplaceBankAccount" xml:space="preserve"><value>Replace bank account</value></data>
+  <data name="Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="ReplaceBankAccountText" xml:space="preserve"><value>The current balance of {0} rials moves to the new account on this date, with each fund's share. The current account is closed and stays in the history.</value></data>
+  <data name="ReplaceFrom" xml:space="preserve"><value>In use from</value></data>
+  <data name="ReplaceFromHint" xml:space="preserve"><value>Not before the last entry of the current account.</value></data>
+  <data name="Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="IbanOptional" xml:space="preserve"><value>IBAN (optional)</value></data>
+  <data name="CardOptional" xml:space="preserve"><value>Card number (optional)</value></data>
+  <data name="BranchNameOptional" xml:space="preserve"><value>Branch name (optional)</value></data>
+  <data name="BranchCodeOptional" xml:space="preserve"><value>Branch code (optional)</value></data>
+  <data name="AccountHolders" xml:space="preserve"><value>Account holders</value></data>
+  <data name="AddHolder" xml:space="preserve"><value>Add holder</value></data>
+  <data name="RemoveHolderN" xml:space="preserve"><value>Remove holder {0}</value></data>
+  <data name="UsedSince" xml:space="preserve"><value>Used since</value></data>
+  <data name="BalancesOfFirstDay" xml:space="preserve"><value>Balances on the first day, {0}</value></data>
+  <data name="BalancesOfThatDay" xml:space="preserve"><value>Balances on that day</value></data>
+  <data name="BankBalance" xml:space="preserve"><value>Balance shown by the bank</value></data>
+  <data name="BankBalanceRials" xml:space="preserve"><value>Balance shown by the bank (rials)</value></data>
+  <data name="BankBalanceHint" xml:space="preserve"><value>All the money in the account.</value></data>
+  <data name="BuildingBalance" xml:space="preserve"><value>The building's part</value></data>
+  <data name="BuildingBalanceRials" xml:space="preserve"><value>The building's part (rials)</value></data>
+  <data name="BuildingBalanceHint" xml:space="preserve"><value>How much of it belongs to the building.</value></data>
+  <data name="Reserve" xml:space="preserve"><value>Kept by the bank</value></data>
+  <data name="ReserveRials" xml:space="preserve"><value>Kept by the bank (rials)</value></data>
+  <data name="ReserveHint" xml:space="preserve"><value>What the bank does not pay out.</value></data>
+  <data name="ReserveHintMax" xml:space="preserve"><value>What the bank does not pay out, at most {0}.</value></data>
+  <data name="PersonalBalance" xml:space="preserve"><value>The holder's own money</value></data>
+  <data name="PersonalRest" xml:space="preserve"><value>The rest, {0} rials, is the holder's own money and stays out of the books.</value></data>
+  <data name="PersonalShort" xml:space="preserve"><value>The account lacks {0} rials of the building's money.</value></data>
+  <data name="EarlierBankAccounts" xml:space="preserve"><value>Earlier bank accounts ({0})</value></data>
+  <data name="BankAccountSaved.Added" xml:space="preserve"><value>The bank account was added.</value></data>
+  <data name="BankAccountSaved.Changed" xml:space="preserve"><value>The bank account was changed.</value></data>
+  <data name="BankAccountSaved.Replaced" xml:space="preserve"><value>The bank account was replaced and its money moved to the new one. The old account stays in the history.</value></data>
+  <data name="BankAccountAction.Added" xml:space="preserve"><value>The building's bank account was added:</value></data>
+  <data name="BankAccountAction.Changed" xml:space="preserve"><value>The building's bank account was changed:</value></data>
+  <data name="BankAccountAction.Replaced" xml:space="preserve"><value>The building's bank account was replaced:</value></data>
+  <data name="ChangedFields" xml:space="preserve"><value>Changed: {0}.</value></data>
+  <data name="BankField.bank" xml:space="preserve"><value>bank</value></data>
+  <data name="BankField.accountNumber" xml:space="preserve"><value>account number</value></data>
+  <data name="BankField.iban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="BankField.cardNumber" xml:space="preserve"><value>card number</value></data>
+  <data name="BankField.branchName" xml:space="preserve"><value>branch name</value></data>
+  <data name="BankField.branchCode" xml:space="preserve"><value>branch code</value></data>
+  <data name="BankField.holderNames" xml:space="preserve"><value>holders</value></data>
+  <data name="BankField.reserve" xml:space="preserve"><value>amount kept by the bank</value></data>
+  <data name="BankField.bankBalance" xml:space="preserve"><value>balance shown by the bank</value></data>
+  <data name="BankField.buildingBalance" xml:space="preserve"><value>the building's part</value></data>
+  <data name="ShareOfFunds" xml:space="preserve"><value>Share of each fund</value></data>
+  <data name="ShareOfBlocks" xml:space="preserve"><value>Share of each block</value></data>
+  <data name="ShareOfBlocksNote" xml:space="preserve"><value>The blocks share one bank account. This table counts only records made for one block, over all years. “Left” is charged less spent, whether collected or not.</value></data>
+  <data name="NothingForOneBlock" xml:space="preserve"><value>Nothing was recorded for one block only.</value></data>
+  <data name="BlockAndFund" xml:space="preserve"><value>Block and fund</value></data>
+  <data name="Charged" xml:space="preserve"><value>Charged</value></data>
+  <data name="Collected" xml:space="preserve"><value>Collected</value></data>
+  <data name="Spent" xml:space="preserve"><value>Spent</value></data>
+  <data name="LeftRials" xml:space="preserve"><value>Left (rials)</value></data>
+  <data name="Transfers" xml:space="preserve"><value>Transfers</value></data>
+  <data name="NoTransfers" xml:space="preserve"><value>No transfers yet.</value></data>
+  <data name="TransferKind.CashDeposit" xml:space="preserve"><value>Cash to bank</value></data>
+  <data name="TransferKind.BetweenFunds" xml:space="preserve"><value>Between funds</value></data>
+  <data name="TransferKind.AccountReplacement" xml:space="preserve"><value>To the new bank account</value></data>
+  <data name="FromFundToFund" xml:space="preserve"><value>From the {0} to the {1}</value></data>
+  <data name="ReverseTransferN" xml:space="preserve"><value>Reverse “{0}” of {1}</value></data>
+  <data name="ReverseTransferTitle" xml:space="preserve"><value>Reverse this transfer</value></data>
+  <data name="ReverseTransferText.CashDeposit" xml:space="preserve"><value>{0} rials go back from the bank to the cash box. Both entries stay in the journal.</value></data>
+  <data name="ReverseTransferText.BetweenFunds" xml:space="preserve"><value>{0} rials go back to the fund they came from. Both entries stay in the journal.</value></data>
+  <data name="NoManagerTerms" xml:space="preserve"><value>No manager's term to show.</value></data>
+  <data name="NoManagerLines" xml:space="preserve"><value>The manager paid nothing for the building in this term.</value></data>
+  <data name="OwnDetailsMissing" xml:space="preserve"><value>Record your own payment details first. Until then, expenses you pay yourself and reimbursements cannot be recorded. The details of earlier managers are never used for you.</value></data>
+  <data name="OwedToThisManager" xml:space="preserve"><value>Owed to the manager</value></data>
+  <data name="ReimbursedTo" xml:space="preserve"><value>Reimbursed to</value></data>
+  <data name="RecordReimbursement" xml:space="preserve"><value>Record reimbursement</value></data>
+  <data name="PaidByManager" xml:space="preserve"><value>Paid by manager</value></data>
+  <data name="Reimbursed" xml:space="preserve"><value>Reimbursed</value></data>
+  <data name="OwedRials" xml:space="preserve"><value>Owed (rials)</value></data>
+  <data name="ReversalWithReason" xml:space="preserve"><value>Reversal: {0}</value></data>
+  <data name="ReverseReimbursementOf" xml:space="preserve"><value>Reverse the reimbursement of {0}</value></data>
+  <data name="ReverseReimbursementTitle" xml:space="preserve"><value>Reverse this reimbursement</value></data>
+  <data name="ReverseReimbursementText" xml:space="preserve"><value>{0} rials are owed to the manager again. Both entries stay in the journal.</value></data>
+  <data name="MyPaymentDetails" xml:space="preserve"><value>My payment details</value></data>
+  <data name="MyPaymentDetailsNote" xml:space="preserve"><value>Only you and the auditor see the full number. It does not pass to the next manager when your term ends.</value></data>
+  <data name="ReimburseTitle" xml:space="preserve"><value>Reimburse {0}</value></data>
+  <data name="OwedByFund" xml:space="preserve"><value>Owed by the {1}: {0} rials</value></data>
+  <data name="MoreThanOwed" xml:space="preserve"><value>More than the {0} rials owed.</value></data>
+  <data name="ReimbursementRecorded" xml:space="preserve"><value>The reimbursement of {0} rials was recorded.</value></data>
+  <data name="Field.ledger.books_started" xml:space="preserve"><value>The books started with this amount, so it no longer changes.</value></data>
 </root>

@@ -1,0 +1,103 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Rules
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Moves money from one fund to another by a recorded decision (R-0007 FR-8), from prototypes/m3/money.html. *@
+<ModalDialog Open="Open" Title="@L["MoveBetweenFunds"]" OnClose="OnClose" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <ChoiceField TValue="long" Label="@L["Decision"]" Value="@(_decision ?? None)" ValueChanged="@(id => _decision = id == None ? null : id)" Items="@Decisions.Select(d => d.Id).Prepend(None)"
+                 Text="@(id => id == None ? L["ChooseOne"].Value : Decisions.Where(d => d.Id == id).Select(d => RulesText.Option(d, L)).FirstOrDefault())" Required="true" Id="move-decision"
+                 Error="@(_tried && _decision is null ? L["MoveNeedsDecision"].Value : ProblemText.ForField(_problem, "decisionId", L))" />
+    <p class="small muted">@L["DecisionNotRecorded"] <a href="@Session.Href("decisions")">@L["NavDecisions"]</a></p>
+    <div class="row">
+      <ChoiceField TValue="FundCode" Label="@L["From"]" @bind-Value="_from" Items="Enum.GetValues<FundCode>()" Text="@(f => L["Fund." + f])" Id="move-from" Hint="@L["FundHasThere", MoneyText.Format(Has(_from))]" Error="@ProblemText.ForField(_problem, "from", L)" />
+      <ChoiceField TValue="FundCode" Label="@L["To"]" @bind-Value="_to" Items="Enum.GetValues<FundCode>()" Text="@(f => L["Fund." + f])" Id="move-to"
+                   Error="@(_tried && _from == _to ? L["ChooseAnotherFund"].Value : ProblemText.ForField(_problem, "to", L))" />
+    </div>
+    <div class="row">
+      <DateField Label="@L["Date"]" @bind-Value="_date" Required="true" Today="Today" InputId="move-date" Hint="@L["MoveDateHint"]"
+                 Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+      <MoneyInput Label="@L["AmountRials"]" @bind-Value="_amount" Required="true" InputId="move-amount"
+                  Error="@(ProblemText.Required(_tried, _amount, L) ?? (_tried && _amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+      <ChoiceField TValue="MoneyAccountKind" Label="@L["MoneyHeldIn"]" @bind-Value="_heldIn" Items="Enum.GetValues<MoneyAccountKind>()" Text="@(k => L["MoneyIn." + k])" Id="move-held" Error="@ProblemText.ForField(_problem, "heldIn", L)" />
+    </div>
+    <TextField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="500" Id="move-note" Error="@ProblemText.ForField(_problem, "note", L)" />
+    <p class="muted small">@L["MoveBetweenFundsNote"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Record"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private const long None = 0;
+
+    private long? _decision;
+    private FundCode _from;
+    private FundCode _to;
+    private MoneyAccountKind _heldIn;
+    private DateOnly? _date;
+    private long? _amount;
+    private string? _note;
+    private Guid _key;
+    private bool _wasOpen;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<DecisionItem> Decisions { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<FundMoney> Funds { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public EventCallback<TransferItem> OnSaved { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            (_decision, _amount, _note, _key, _tried, _problem) = (null, null, null, Guid.NewGuid(), false, null);
+            (_from, _to, _heldIn, _date) = (FundCode.Reserve, FundCode.Owner, MoneyAccountKind.Bank, Today);
+        }
+
+        _wasOpen = Open;
+    }
+
+    private long Has(FundCode fund) => Funds.Where(f => f.Fund == fund).Sum(f => _heldIn == MoneyAccountKind.Bank ? f.Bank : f.Cash);
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _decision is not { } decision || _date is not { } date || _amount is not > 0 || _from == _to)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.MoveBetweenFundsAsync(
+            new MoveBetweenFundsRequest(date, decision, _from, _to, _amount.Value, _heldIn, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()), _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } transfer)
+        {
+            await OnSaved.InvokeAsync(transfer);
+        }
+    }
+}

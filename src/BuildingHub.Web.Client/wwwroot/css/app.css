@@ -415,3 +415,19 @@ ul.entry-lines li > .link-button { margin-block-start: 1.9rem; }
   table.accounts td.state { grid-area: 2 / 2; }
   table.accounts td.row-actions { grid-area: 2 / 3; }
 }
+
+/* Bank numbers keep their order inside a Persian line, and break only when they have to. */
+.iban { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The totals at the top of the money pages. */
+.sum { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-block-end: 1rem; }
+.sum > div { flex: 1 1 10rem; background: var(--colorNeutralBackground1); border-radius: var(--borderRadiusMedium); box-shadow: var(--shadow4); padding: 0.6rem 1rem; }
+.sum strong { display: block; font-size: 16px; }
+.sum span.muted { font-size: 12px; }
+.actions.start { justify-content: start; margin-block-end: 1rem; }
+ul.notices { list-style: none; padding: 0; margin: 0; }
+ul.notices li + li { margin-block-start: 0.35rem; }
+
+@media (max-width: 720px) {
+  .sum { gap: 0.5rem; }
+  .sum > div { flex: 1 1 9rem; padding: 0.5rem 0.75rem; }
+}

@@ -2,6 +2,7 @@
 @using BuildingHub.Contracts.Access
 @using BuildingHub.Contracts.Ledger
 @using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Treasury
 @using BuildingHub.Web.Client.Formatting
 @using BuildingHub.Web.Client.Resources
 @using BuildingHub.Web.Client.Session
@@ -75,7 +76,7 @@
               @foreach (var line in fund)
               {
                 <tr>
-                  <td>@LedgerText.Account(line.AccountCode, line.NameFa, line.NameEn) <BlockBadge Block="line.Block" /></td>
+                  <td>@LedgerText.Account(line.AccountCode, line.NameFa, line.NameEn) @if (line.MoneyAccount is { Last4: { } last4 } bank) { <span class="small muted">@(bank.BankNameFa is { } bankName ? LocalText.Of(bankName, bank.BankNameEn) : null) <BankNumber Last4="@last4" /></span> } <BlockBadge Block="line.Block" /></td>
                   <td class="num" data-label="@L["DebitRials"]">@Amount(line.Debit)</td>
                   <td class="num" data-label="@L["CreditRials"]">@Amount(line.Credit)</td>
                 </tr>
@@ -95,7 +96,7 @@
       }
       else if (entry.Kind is not (JournalEntryKind.Adjusting or JournalEntryKind.Reversal))
       {
-        <p class="small muted">@L["RecordEntryNote"]</p>
+        <p class="small muted">@L["RecordEntryNote"] @if (TreasuryText.RecordOf(entry.SourceType, entry.SourceId, Session.Roles) is { } record) { <a href="@Session.Href(record.Path)">@L[record.TextKey]</a> }</p>
       }
       else if (entry.CanReverse && Session.CanChange(Role.Manager))
       {

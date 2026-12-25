@@ -1,0 +1,9 @@
+@* A bank number, whole or masked, read left to right (R-0027 FR-9, R-0029 FR-1). *@
+<span class="iban">@TreasuryText.Number(Number, Last4)</span>
+
+@code {
+    /// <summary>Null when the user may not see it.</summary>
+    [Parameter] public string? Number { get; set; }
+
+    [Parameter, EditorRequired] public string Last4 { get; set; } = string.Empty;
+}

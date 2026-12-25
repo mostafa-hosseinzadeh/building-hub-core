@@ -1,0 +1,157 @@
+@page "/{Building}/expenses/{Id:long}"
+@using System.Globalization
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* One expense (R-0012 FR-1, FR-5; R-0027 AC-5), from prototypes/m3/expenses.html: the number it was paid to as it was that
+   day, its attachments and its journal entry. *@
+<PageTitle>@(_details?.Expense.Description ?? L["NavExpenses"])</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("expenses")">@L["BackToExpenses"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Expense: var expense } details)
+    {
+      <h1><bdi>@expense.Description</bdi> @if (expense.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</h1>
+      @if (Recorded && !expense.IsReversed)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["ExpenseRecorded"]</FluentMessageBar></div>
+        @foreach (var warning in _warnings)
+        {
+          @if (warning.Kind != ExpenseWarningKind.NoAttachment || details.Files.Count == 0)
+          {
+            <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Warning">@Text(warning, expense)</FluentMessageBar></div>
+          }
+        }
+      }
+      @if (details.Reversal is { } reversal)
+      {
+        <ReversalNote Reversal="reversal" />
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Date"]</dt><dd>@DateText.Format(expense.Date)</dd>
+          <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(expense.Amount)]</dd>
+          <dt>@L["Category"]</dt><dd>@LocalText.Of(expense.Category.NameFa, expense.Category.NameEn)</dd>
+          <dt>@L["Kind"]</dt><dd>@TreasuryText.ExpenseKind(expense.Kind, L)</dd>
+          <dt>@L["Fund"]</dt><dd>@L["Fund." + expense.Fund]</dd>
+          @if (Session.Blocks.Count > 0)
+          {
+            <dt>@L["ForLabel"]</dt><dd>@(expense.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</dd>
+          }
+          <dt>@L["PaidFromLabel"]</dt>
+          <dd>
+            @if (expense.PaidFrom == PaidFrom.Manager)
+            {
+              @L["PaidFromLong.Manager"]
+              if (details.PaidBy is not null) { @(" (")<bdi>@details.PaidBy</bdi>@(")") }
+              @(" · ")<a href="@Session.Href("manager-account")">@L["NavManagerAccount"]</a>
+            }
+            else
+            {
+              @L["PaidFromLong." + expense.PaidFrom]
+            }
+          </dd>
+          <dt>@L["Payee"]</dt>
+          <dd>
+            @if (expense.ProviderId is { } provider)
+            {
+              <a href="@Session.Href($"providers/{provider}")"><bdi>@expense.Payee</bdi></a>
+            }
+            else
+            {
+              <bdi>@expense.Payee</bdi>
+            }
+          </dd>
+          @if (expense.PaidTo is { } paidTo)
+          {
+            <dt>@L["PaidTo"]</dt>
+            <dd>
+              @L["BankNumberKind." + paidTo.Kind] <BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" />
+              @if (paidTo.BankName is not null) { <bdi>@paidTo.BankName</bdi> }
+              <span class="small muted"><bdi>@paidTo.HolderName</bdi> · @L["AsItWasThatDay"]</span>
+            </dd>
+          }
+          <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{expense.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+        </dl>
+        @if (Session.CanChange(Role.Manager) && !expense.IsReversed)
+        {
+          <div class="actions start"><FluentButton OnClick="() => _reversing = true">@L["ReverseExpense"]</FluentButton></div>
+        }
+      </div>
+      <RecordFilesCard Files="details.Files" Send="AddFilesAsync" />
+      <ReverseDialog Open="_reversing" Title="@L["ReverseExpenseTitle"]" RecordDate="expense.Date" Send="ReverseAsync" OnClose="() => _reversing = false">
+        <p>@L["ReverseExpenseText." + expense.PaidFrom, MoneyText.Format(expense.Amount)]</p>
+      </ReverseDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private ExpenseDetails? _details;
+    private IReadOnlyList<ExpenseWarning> _warnings = [];
+    private long _loaded;
+    private bool _reversing;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set by the form that recorded the expense, which hands over the server's warnings too.</summary>
+    [SupplyParameterFromQuery(Name = "recorded")] public bool Recorded { get; set; }
+
+    /// <summary>The warnings as the page's history state: they belong to this one visit, not to the address.</summary>
+    public static string StateOf(IEnumerable<ExpenseWarning> warnings) =>
+        string.Join(';', warnings.Select(w => string.Create(CultureInfo.InvariantCulture, $"{w.Kind}:{w.Amount}")));
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private static IReadOnlyList<ExpenseWarning> Read(string? state) =>
+        [.. (state ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split(':'))
+            .Where(p => p.Length == 2 && Enum.TryParse<ExpenseWarningKind>(p[0], out _))
+            .Select(p => new ExpenseWarning(Enum.Parse<ExpenseWarningKind>(p[0]), long.TryParse(p[1], NumberStyles.None, CultureInfo.InvariantCulture, out var amount) ? amount : null))];
+
+    private string Text(ExpenseWarning warning, ExpenseItem expense) => warning.Kind switch
+    {
+        ExpenseWarningKind.BlockShort => L["BlockIsShort", expense.Block?.Name ?? string.Empty, L["Fund." + expense.Fund].Value, MoneyText.Format(warning.Amount ?? 0)],
+        ExpenseWarningKind.FundShort => L["FundIsShort", L["Fund." + expense.Fund].Value, MoneyText.Format(warning.Amount ?? 0)],
+        _ => L["NoAttachmentAfter"],
+    };
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _details, _reversing, _warnings) = (true, null, false, Read(Navigation.HistoryEntryState));
+        var result = await Api.GetExpenseAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _details) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private async Task<ApiProblem?> AddFilesAsync(AddRecordFilesRequest request)
+    {
+        var result = await Api.AddExpenseFilesAsync(Id, request);
+        _details = result.Value ?? _details;
+        StateHasChanged();
+        return result.Problem;
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReverseExpenseAsync(Id, request, key);
+        _details = result.Value ?? _details;
+        _reversing = !result.IsSuccess;
+        StateHasChanged();
+        return result.Problem;
+    }
+}

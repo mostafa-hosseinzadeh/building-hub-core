@@ -1,0 +1,52 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What changed in the payment details of the last 30 days, for the auditor (R-0027 FR-7). *@
+<ProblemBar Problem="_problem" />
+@if (_changes.Count > 0)
+{
+  <div class="message-block" role="note">
+    <FluentMessageBar Intent="MessageBarIntent.Info">
+      <ul class="notices">
+        @foreach (var change in _changes)
+        {
+          <li>
+            <bdi>@(change.OwnerName ?? L["RemovedRecord"])</bdi>:
+            @L["DetailChange." + change.Action]
+            @if (change.From is { } from) { <Masked Value="from" /> }
+            @if (change.From is not null && change.To is not null) { @(" → ") }
+            @if (change.To is { } to) { <Masked Value="to" /> }
+            <span class="small muted">@L["ChangedByOn", change.ChangedByName ?? DateText.Missing, DateText.Format(change.ChangedAt, Session.Building?.TimeZone)] @L["NoticeUntil", Day(change.ShownUntil)]</span>
+          </li>
+        }
+      </ul>
+    </FluentMessageBar>
+  </div>
+}
+
+@code {
+    private IReadOnlyList<PaymentDetailChange> _changes = [];
+    private ApiProblem? _problem;
+
+    /// <summary>Whether a change belongs on the page.</summary>
+    [Parameter, EditorRequired] public Func<PaymentDetailChange, bool> Shown { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.Has(Role.Auditor))
+        {
+            var result = await Api.ListPaymentDetailChangesAsync();
+            _problem = result.Problem;
+            _changes = [.. (result.Value ?? []).Where(Shown)];
+        }
+    }
+
+    private string Day(DateTimeOffset moment) => DateText.Format(moment, Session.Building?.TimeZone).Split(' ')[0];
+}

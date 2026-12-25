@@ -1,0 +1,98 @@
+@page "/{Building}/income/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Ledger
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* One record of other income (R-0012 FR-3), laid out as an expense is: the page its journal entry leads to. *@
+<PageTitle>@(_income?.Description ?? L["NavIncome"])</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("income")">@L["BackToIncome"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_income is { } income)
+    {
+      <h1><bdi>@income.Description</bdi> @if (income.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }</h1>
+      @if (Recorded && income.Reversal is null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["IncomeRecorded"]</FluentMessageBar></div>
+      }
+      @if (income.Reversal is { } reversal)
+      {
+        <ReversalNote Reversal="reversal" />
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Date"]</dt><dd>@DateText.Format(income.Date)</dd>
+          <dt>@L["Amount"]</dt><dd>@L["AmountInRials", MoneyText.Format(income.Amount)]</dd>
+          <dt>@L["Category"]</dt><dd>@LedgerText.Account(income.Category.Code, income.Category.NameFa, income.Category.NameEn)</dd>
+          <dt>@L["Fund"]</dt><dd>@L["Fund." + income.Fund]</dd>
+          @if (Session.Blocks.Count > 0)
+          {
+            <dt>@L["ForLabel"]</dt><dd>@(income.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</dd>
+          }
+          <dt>@L["ReceivedIn"]</dt><dd>@L["MoneyIn." + income.ReceivedIn]</dd>
+          <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{income.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+        </dl>
+        @if (Session.CanChange(Role.Manager) && income.Reversal is null)
+        {
+          <div class="actions start"><FluentButton OnClick="() => _reversing = true">@L["ReverseIncome"]</FluentButton></div>
+        }
+      </div>
+      <RecordFilesCard Files="income.Files" Send="AddFilesAsync" />
+      <ReverseDialog Open="_reversing" Title="@L["ReverseIncomeTitle"]" RecordDate="income.Date" Send="ReverseAsync" OnClose="() => _reversing = false">
+        <p>@L["ReverseIncomeText." + income.ReceivedIn, MoneyText.Format(income.Amount), L["Fund." + income.Fund].Value]</p>
+      </ReverseDialog>
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private OtherIncomeItem? _income;
+    private long _loaded;
+    private bool _reversing;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set by the form that recorded the income.</summary>
+    [SupplyParameterFromQuery(Name = "recorded")] public bool Recorded { get; set; }
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _income, _reversing) = (true, null, false);
+        var result = await Api.GetOtherIncomeAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem, _income) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private async Task<ApiProblem?> AddFilesAsync(AddRecordFilesRequest request)
+    {
+        var result = await Api.AddOtherIncomeFilesAsync(Id, request);
+        _income = result.Value ?? _income;
+        StateHasChanged();
+        return result.Problem;
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReverseOtherIncomeAsync(Id, request, key);
+        _income = result.Value ?? _income;
+        _reversing = !result.IsSuccess;
+        StateHasChanged();
+        return result.Problem;
+    }
+}

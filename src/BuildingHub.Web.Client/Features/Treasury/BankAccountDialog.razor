@@ -1,0 +1,169 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Adds, corrects or replaces the building's bank account (R-0012 FR-4, R-0029 FR-1 to FR-4, FR-6), from
+   prototypes/m3/money.html. The account usually is a person's, so the form asks how much of the bank balance is the
+   building's; the rest is the holder's own and stays out of the books. *@
+<ModalDialog Open="Open" Title="@L[Purpose switch { BankAccountAction.Added => "AddBankAccount", BankAccountAction.Changed => "EditBankAccount", _ => "ReplaceBankAccount" }]" OnClose="OnClose" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    @if (Purpose == BankAccountAction.Replaced && Current is { } current)
+    {
+      <p>@L["ReplaceBankAccountText", MoneyText.Format(current.Balance)]</p>
+      <DateField Label="@L["ReplaceFrom"]" @bind-Value="_date" Required="true" Today="Today" InputId="bank-date" Hint="@L["ReplaceFromHint"]"
+                 Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+    }
+    <div class="row">
+      <ChoiceField TValue="long" Label="@L["Bank"]" Value="@(_draft.BankId ?? None)" ValueChanged="@(id => _draft.BankId = id == None ? null : id)" Items="@Banks.Select(b => b.Id).Prepend(None)"
+                   Text="@(id => id == None ? L["ChooseOne"].Value : Banks.Where(b => b.Id == id).Select(TreasuryText.Bank).FirstOrDefault())" Required="true" Id="bank-bank"
+                   Error="@(ProblemText.Required(_tried, _draft.BankId, L) ?? ProblemText.ForField(_problem, "bankId", L))" />
+      <TextField Label="@L["BankNumberKind.Account"]" @bind-Value="_draft.AccountNumber" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" Id="bank-account"
+                 Error="@(ProblemText.Required(_tried, _draft.AccountNumber, L) ?? ProblemText.ForField(_problem, "accountNumber", L))" />
+    </div>
+    <div class="row">
+      <TextField Label="@L["IbanOptional"]" @bind-Value="_draft.Iban" Ltr="true" Id="bank-iban" Error="@ProblemText.ForField(_problem, "iban", L)" />
+      <TextField Label="@L["CardOptional"]" @bind-Value="_draft.CardNumber" Ltr="true" InputMode="TextInputMode.Numeric" Id="bank-card" Error="@ProblemText.ForField(_problem, "cardNumber", L)" />
+    </div>
+    <div class="row">
+      <TextField Label="@L["BranchNameOptional"]" @bind-Value="_draft.BranchName" MaxLength="60" Id="bank-branch" Error="@ProblemText.ForField(_problem, "branchName", L)" />
+      <TextField Label="@L["BranchCodeOptional"]" @bind-Value="_draft.BranchCode" MaxLength="10" Ltr="true" InputMode="TextInputMode.Numeric" Id="bank-branch-code" Error="@ProblemText.ForField(_problem, "branchCode", L)" />
+    </div>
+    <fieldset class="plain">
+      <legend>@L["AccountHolders"]</legend>
+      @foreach (var holder in _draft.Holders)
+      {
+        <div class="row co-owner" @key="holder">
+          <TextField Label="@L["Name"]" @bind-Value="holder.Name" Required="@(_draft.Holders.Count == 1)" Error="@HolderError(holder)" />
+          @if (_draft.Holders.Count > 1)
+          {
+            <button type="button" class="link-button danger" aria-label="@L["RemoveHolderN", holder.Name ?? string.Empty]" disabled="@_busy" @onclick="() => _draft.Holders.Remove(holder)">@L["Remove"]</button>
+          }
+        </div>
+      }
+      @if (_draft.Holders.Count < BankAccountDraft.MaxHolders)
+      {
+        <p><button type="button" class="link-button" disabled="@_busy" @onclick="() => _draft.Holders.Add(new HolderDraft())">@L["AddHolder"]</button></p>
+      }
+    </fieldset>
+    <h3>@(Purpose == BankAccountAction.Changed ? L["BalancesOfFirstDay", DateText.Format(Current?.ActiveFrom)] : L["BalancesOfThatDay"])</h3>
+    <div class="row">
+      <MoneyInput Label="@L["BankBalanceRials"]" @bind-Value="_draft.BankBalance" Required="true" InputId="bank-balance" Hint="@L["BankBalanceHint"]"
+                  Error="@(ProblemText.Required(_tried, _draft.BankBalance, L) ?? ProblemText.ForField(_problem, "bankBalance", L))" />
+      <MoneyInput Label="@L["BuildingBalanceRials"]" @bind-Value="_draft.BuildingBalance" Required="true" InputId="bank-building-balance" Hint="@L["BuildingBalanceHint"]"
+                  Error="@(ProblemText.Required(_tried, _draft.BuildingBalance, L) ?? ProblemText.ForField(_problem, "buildingBalance", L))" />
+      <MoneyInput Label="@L["ReserveRials"]" @bind-Value="_draft.Reserve" Required="true" InputId="bank-reserve"
+                  Hint="@(Bank is { } bank ? L["ReserveHintMax", MoneyText.Format(bank.MaxReserve)] : L["ReserveHint"])"
+                  Error="@(ProblemText.Required(_tried, _draft.Reserve, L) ?? ProblemText.ForField(_problem, "reserve", L))" />
+    </div>
+    @if (_draft.PersonalBalance is { } personal)
+    {
+      <p class="@(personal < 0 ? "error-text" : "small muted")" role="status">
+        @(personal < 0 ? L["PersonalShort", MoneyText.Format(-personal)] : L["PersonalRest", MoneyText.Format(personal)])
+      </p>
+    }
+    <SecondFactorField Action="@(Purpose switch { BankAccountAction.Added => ApprovalAction.AddBankAccount, BankAccountAction.Changed => ApprovalAction.UpdateBankAccount, _ => ApprovalAction.ReplaceBankAccount })"
+                       TargetId="@(Purpose == BankAccountAction.Added ? null : Current?.Id)" @bind-Code="_code" Id="bank-code" Tried="_codeTried" Problem="_problem" Ready="IsReady" Busy="_busy" OnApproved="id => SaveAsync(id)" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => SaveAsync(null)" Loading="_busy" Disabled="_busy">@L[Purpose == BankAccountAction.Replaced ? "Replace" : "Save"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private const long None = 0;
+
+    private BankAccountDraft _draft = BankAccountDraft.New();
+    private DateOnly? _date;
+    private string? _code;
+    private Guid _key;
+    private bool _wasOpen;
+    private bool _busy;
+    private bool _tried;
+    private bool _codeTried;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>What the dialog is opened for.</summary>
+    [Parameter] public BankAccountAction Purpose { get; set; }
+
+    /// <summary>The account in use, or null before the first one.</summary>
+    [Parameter] public BankAccountItem? Current { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<BankItem> Banks { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public EventCallback<IReadOnlyList<BankAccountItem>> OnSaved { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private BankItem? Bank => Banks.FirstOrDefault(b => b.Id == _draft.BankId);
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            (_date, _code, _key, _tried, _codeTried, _problem) = (Today, null, Guid.NewGuid(), false, false, null);
+            _draft = Purpose == BankAccountAction.Changed && Current is not null ? BankAccountDraft.From(Current) : BankAccountDraft.New();
+            if (Purpose == BankAccountAction.Replaced)
+            {
+                // All of the building's money in the old account moves to the new one.
+                _draft.BuildingBalance = Current?.Balance is >= 0 and var balance ? balance : null;
+            }
+        }
+
+        _wasOpen = Open;
+    }
+
+    private string? HolderError(HolderDraft holder)
+    {
+        if (_draft.IndexOf(holder) is >= 0 and var index && ProblemText.ForField(_problem, $"holderNames[{index}]", L) is { } wrong)
+        {
+            return wrong;
+        }
+
+        return holder != _draft.Holders[0] ? null : _tried && !_draft.HasHolder ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "holderNames", L);
+    }
+
+    private bool IsReady()
+    {
+        _tried = true;
+        StateHasChanged();
+        return _draft.IsComplete && (Purpose != BankAccountAction.Replaced || _date is not null);
+    }
+
+    private async Task SaveAsync(long? approvalId)
+    {
+        _codeTried = approvalId is null;
+        if (!IsReady() || _busy || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var request = _draft.ToRequest(approvalId is null ? _code : null, approvalId);
+        var result = Purpose switch
+        {
+            BankAccountAction.Added => await Api.AddBankAccountAsync(request),
+            BankAccountAction.Changed => await Api.UpdateBankAccountAsync(Current!.Id, request),
+            _ => await Api.ReplaceBankAccountAsync(Current!.Id, new ReplaceBankAccountRequest(_date!.Value, request), _key),
+        };
+        (_busy, _problem) = (false, result.Problem?.Within("account"));
+        if (result.Value is { } accounts)
+        {
+            await OnSaved.InvokeAsync(accounts);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* A number in a notice: its kind and last four characters, to everyone. *@
+@L["BankNumberKind." + Value.Kind] <BankNumber Last4="@Value.Last4" />
+
+@code {
+    [Parameter, EditorRequired] public MaskedNumber Value { get; set; } = null!;
+}

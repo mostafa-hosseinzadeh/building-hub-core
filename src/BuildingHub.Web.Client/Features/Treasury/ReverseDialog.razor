@@ -1,0 +1,78 @@
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Takes a record of the treasury back with an entry of its own day (R-0012 FR-1 to FR-3, R-0007 FR-3). *@
+<ModalDialog Open="Open" Title="@Title" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    @ChildContent
+    <DateField Label="@L["ReversalDate"]" @bind-Value="_date" Required="true" Today="Today" InputId="reverse-date"
+               Hint="@L["RecordReversalDateHint", DateText.Format(RecordDate)]"
+               Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+    <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="reverse-reason"
+                   Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="_busy">@L["ReverseRecord"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private bool _wasOpen;
+    private bool _busy;
+    private bool _tried;
+    private Guid _key;
+    private DateOnly? _date;
+    private string? _reason;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>What the reversal does.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The day of the record; the reversal is not before it.</summary>
+    [Parameter] public DateOnly RecordDate { get; set; }
+
+    /// <summary>Sends the reversal with the key of this dialog; the page closes the dialog when it returns null.</summary>
+    [Parameter, EditorRequired] public Func<ReverseRecordRequest, Guid, Task<ApiProblem?>> Send { get; set; } = null!;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            (_tried, _problem, _reason, _key) = (false, null, null, Guid.NewGuid());
+            _date = Today < RecordDate ? RecordDate : Today;
+        }
+
+        _wasOpen = Open;
+    }
+
+    private async Task SendAsync()
+    {
+        _tried = true;
+        if (_busy || _date is not { } date || string.IsNullOrWhiteSpace(_reason))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Send(new ReverseRecordRequest(date, _reason.Trim()), _key);
+        _busy = false;
+    }
+}

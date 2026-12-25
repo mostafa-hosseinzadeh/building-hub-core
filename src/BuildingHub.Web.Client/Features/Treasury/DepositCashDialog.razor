@@ -1,0 +1,76 @@
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* Cash put in the bank, fund by fund (R-0011 FR-6), from prototypes/m3/money.html. *@
+<ModalDialog Open="Open" Title="@L["DepositCash"]" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <DateField Label="@L["Date"]" @bind-Value="_date" Required="true" Today="Today" InputId="deposit-date"
+               Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+    <FundAmountFields Amounts="_amounts" LimitKey="CashOfFund" OverKey="MoreThanCash" Tried="_tried" Problem="_problem" />
+    <TextField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="500" Id="deposit-note" Error="@ProblemText.ForField(_problem, "note", L)" />
+    <p class="muted small">@L["DepositCashNote"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Record"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private FundAmounts _amounts = new([]);
+    private DateOnly? _date;
+    private string? _note;
+    private Guid _key;
+    private bool _wasOpen;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<FundMoney> Funds { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public EventCallback<TransferItem> OnSaved { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            (_date, _note, _key, _tried, _problem) = (Today, null, Guid.NewGuid(), false, null);
+            _amounts = new FundAmounts(Funds.Select(f => new FundAmount(f.Fund, f.Cash)));
+        }
+
+        _wasOpen = Open;
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _date is not { } date || !_amounts.IsReady)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.DepositCashAsync(new DepositCashRequest(date, _amounts.Chosen, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()), _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } transfer)
+        {
+            await OnSaved.InvokeAsync(transfer);
+        }
+    }
+}

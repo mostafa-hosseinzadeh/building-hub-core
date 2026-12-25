@@ -1,0 +1,226 @@
+@page "/{Building}/cost-categories"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Ledger
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The cost categories (R-0008 FR-2, FR-4; R-0012 FR-1), from prototypes/m3/cost-categories.html: who pays, from which
+   fund and on which accounts. The payer, fund and accounts of one in use stay, so the past stays readable. *@
+<PageTitle>@L["NavCostCategories"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavCostCategories"]</h1>
+    @if (CanChange && _categories is not null)
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenAsync(null)" Loading="@(_busy && !_open)" Disabled="_busy">@L["NewCategory"]</FluentButton>
+    }
+  </div>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  @if (!_open)
+  {
+    <ProblemBar Problem="_problem" />
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    <table class="data responsive">
+      <thead>
+        <tr>
+          <th scope="col">@L["Category"]</th>
+          <th scope="col">@L["PaidBy"]</th>
+          <th scope="col">@L["Fund"]</th>
+          <th scope="col">@L["IncomeAccount"]</th>
+          <th scope="col">@L["ExpenseAccount"]</th>
+          <th scope="col">@L["VacantApartments"]</th>
+          @if (CanChange) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var category in _categories!.OrderByDescending(c => c.IsActive))
+        {
+          <tr @key="category.Id" class="@(category.IsActive ? null : "muted")">
+            <td data-label="@L["Category"]"><span><bdi>@TreasuryText.Category(category)</bdi> @if (!category.IsActive) { <span class="badge">@L["Inactive"]</span> }</span></td>
+            <td data-label="@L["PaidBy"]">@L["PayerRole." + category.Payer]</td>
+            <td data-label="@L["Fund"]">@L["Fund." + category.Fund]</td>
+            <td data-label="@L["IncomeAccount"]">@Name(category.IncomeAccount)</td>
+            <td data-label="@L["ExpenseAccount"]">@Name(category.ExpenseAccount)</td>
+            <td data-label="@L["VacantApartments"]">@(category.IncomeAccount is null ? DateText.Missing : Vacancy(category))</td>
+            @if (CanChange)
+            {
+              <td class="row-actions"><button type="button" class="link-button" aria-label="@L["EditN", TreasuryText.Category(category)]" disabled="@_busy" @onclick="() => OpenAsync(category)">@L["Edit"]</button></td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="muted small">@L["CostCategoriesNote"]</p>
+  </LoadView>
+
+  <ModalDialog Open="_open" Title="@(_category is { } edited ? L["EditN", TreasuryText.Category(edited)] : L["NewCategory"])" OnClose="() => _open = false" Busy="_busy" Wide="true">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="row">
+        <TextField Label="@L["PersianName"]" @bind-Value="_draft.NameFa" Required="true" MaxLength="60" Id="category-fa"
+                   Error="@(ProblemText.Required(_tried, _draft.NameFa, L) ?? ProblemText.ForField(_problem, "nameFa", L))" />
+        <TextField Label="@L["EnglishName"]" @bind-Value="_draft.NameEn" Required="true" MaxLength="60" Ltr="true" Id="category-en"
+                   Error="@(ProblemText.Required(_tried, _draft.NameEn, L) ?? ProblemText.ForField(_problem, "nameEn", L))" />
+      </div>
+      @if (_category is { IsInUse: true } used)
+      {
+        <dl class="facts">
+          <dt>@L["PaidBy"]</dt><dd>@L["PayerRole." + used.Payer]</dd>
+          <dt>@L["Fund"]</dt><dd>@L["Fund." + used.Fund]</dd>
+          <dt>@L["IncomeAccount"]</dt><dd>@Name(used.IncomeAccount)</dd>
+          <dt>@L["ExpenseAccount"]</dt><dd>@Name(used.ExpenseAccount)</dd>
+        </dl>
+        <p class="muted small">@L["Error." + ErrorCodes.CostCategoryInUse]</p>
+      }
+      else
+      {
+        <div class="row">
+          <ChoiceField TValue="PayerRole" Label="@L["WhoPays"]" @bind-Value="_draft.Payer" Items="Enum.GetValues<PayerRole>()" Text="@(p => L["PayerRole." + p])" Id="category-payer" Error="@ProblemText.ForField(_problem, "payer", L)" />
+          <ChoiceField TValue="FundCode" Label="@L["Fund"]" @bind-Value="_draft.Fund" Items="Funds" Text="@(f => L["Fund." + f])" Id="category-fund" Error="@ProblemText.ForField(_problem, "fund", L)" />
+        </div>
+        <div class="row">
+          <ChoiceField TValue="long" Label="@L["IncomeAccount"]" Value="@(_draft.IncomeAccountId ?? NoAccount)" ValueChanged="@(id => _draft.IncomeAccountId = id == NoAccount ? null : id)"
+                       Items="@Accounts(IsForCharges, _category?.IncomeAccount)" Text="@(id => id == NoAccount ? L["NoIncomeAccount"] : AccountName(id))" Id="category-income" Hint="@L["IncomeAccountHint"]"
+                       Error="@ProblemText.ForField(_problem, "incomeAccountId", L)" />
+          <ChoiceField TValue="long" Label="@L["ExpenseAccount"]" Value="@(_draft.ExpenseAccountId ?? NoAccount)" ValueChanged="@(id => _draft.ExpenseAccountId = id == NoAccount ? null : id)"
+                       Items="@Accounts(IsForExpenses, _category?.ExpenseAccount)" Text="@(id => id == NoAccount ? L["NoExpenseAccount"] : AccountName(id))" Id="category-expense" Hint="@L["ExpenseAccountHint"]"
+                       Error="@(_tried && !_draft.HasAccount ? L["OneAccountNeeded"].Value : ProblemText.ForField(_problem, "expenseAccountId", L))" />
+        </div>
+      }
+      <div class="row">
+        <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" @bind-Value="_draft.Vacancy" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v])" Id="category-vacancy"
+                     Hint="@L["CategoryVacancyHint"]" Error="@ProblemText.ForField(_problem, "vacancy", L)" />
+        @if (_draft.Vacancy == VacancyTreatment.Percentage)
+        {
+          <TextField Label="@L["VacancyPercentLabel"]" @bind-Value="_draft.VacancyPercent" Required="true" Ltr="true" InputMode="TextInputMode.Decimal" Id="category-percent" Hint="@L["VacancyPercentHint"]"
+                     Error="@(_tried && _draft.Percent is null ? L["VacancyPercentHint"].Value : ProblemText.ForField(_problem, "vacancyPercent", L))" />
+        }
+      </div>
+    </ChildContent>
+    <Actions>
+      @if (_category is { } known)
+      {
+        <span class="grow"><FluentButton OnClick="() => SetActiveAsync(known)" Disabled="_busy">@L[known.IsActive ? "Deactivate" : "ActivateCategory"]</FluentButton></span>
+      }
+      <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const long NoAccount = 0;
+    private const string BufferContributions = "4500";
+    private const string RoundingDifferences = "4900";
+    private const string WriteOffs = "6900";
+
+    private IReadOnlyList<CostCategoryItem>? _categories;
+    private IReadOnlyList<AccountItem> _accounts = [];
+    private CostCategoryItem? _category;
+    private CostCategoryDraft _draft = new();
+    private bool _open;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private string? _done;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    /// <summary>The usual funds, and the one the category has.</summary>
+    private IEnumerable<FundCode> Funds => TreasuryText.SpendingFunds.Append(_draft.Fund).Distinct().Order();
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private static string Name(AccountReference? account) =>
+        account is null ? DateText.Missing : LedgerText.Account(account.Code, account.NameFa, account.NameEn);
+
+    private string Vacancy(CostCategoryItem category) => category.Vacancy == VacancyTreatment.Percentage
+        ? L["VacancyPays", NumberText.Format(category.VacancyPercent)]
+        : L["Vacancy." + category.Vacancy];
+
+    /// <summary>The accounts the server takes for charges: not the two it posts the buffer and rounding to.</summary>
+    private static bool IsForCharges(AccountItem account) => account.Type == AccountType.Income && account.Code is not (BufferContributions or RoundingDifferences);
+
+    /// <summary>The accounts the server takes for expenses: not the write-offs of debts, which have no payee.</summary>
+    private static bool IsForExpenses(AccountItem account) =>
+        (account.Type is AccountType.OperationalExpense or AccountType.CapitalExpense or AccountType.ExceptionalExpense) && account.Code != WriteOffs;
+
+    /// <summary>Active accounts, and the one the category has even when it was deactivated since.</summary>
+    private IEnumerable<long> Accounts(Func<AccountItem, bool> allowed, AccountReference? current) =>
+        _accounts.Where(a => allowed(a) && (a.IsActive || a.Id == current?.Id)).Select(a => a.Id).Append(NoAccount);
+
+    private string? AccountName(long id) => _accounts.Where(a => a.Id == id).Select(a => LedgerText.Account(a.Code, a.NameFa, a.NameEn)).FirstOrDefault();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var result = await Api.ListCostCategoriesAsync();
+        (_loading, _loadProblem, _categories) = (false, result.Problem, result.Value);
+    }
+
+    private async Task OpenAsync(CostCategoryItem? category)
+    {
+        (_problem, _done) = (null, null);
+        if (_accounts.Count == 0)
+        {
+            _busy = true;
+            var accounts = await Api.ListAccountsAsync(null);
+            (_busy, _problem, _accounts) = (false, accounts.Problem, accounts.Value?.Items ?? []);
+            if (_problem is not null)
+            {
+                return;
+            }
+        }
+
+        (_category, _tried, _open) = (category, false, true);
+        _draft = category is null ? new CostCategoryDraft() : CostCategoryDraft.From(category);
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_draft.IsComplete)
+        {
+            var request = _draft.ToRequest();
+            await RunAsync(() => _category is { } category ? Api.UpdateCostCategoryAsync(category.Id, request) : Api.AddCostCategoryAsync(request));
+        }
+    }
+
+    private Task SetActiveAsync(CostCategoryItem category) => RunAsync(() => Api.SetCostCategoryActiveAsync(category.Id, !category.IsActive));
+
+    private async Task RunAsync(Func<Task<ApiResult<IReadOnlyList<CostCategoryItem>>>> call)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await call();
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } categories)
+        {
+            (_categories, _open, _done) = (categories, false, L["Saved"]);
+        }
+    }
+}

@@ -1,0 +1,407 @@
+@page "/{Building}/money"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The building's money (R-0012 FR-4, AC-2; R-0029 FR-1, FR-4, FR-6; R-0028 FR-7), from prototypes/m3/money.html: bank and
+   cash box, the share of each fund and, in a building with several blocks, of each block, and the moves of money. *@
+<PageTitle>@L["NavMoney"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <h1>@L["NavMoney"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status">
+      <FluentMessageBar Intent="MessageBarIntent.Success">@_done @if (_entry is { } entry) { <a href="@Session.Href($"journal/{entry}")">@L["OpenEntry"]</a> }</FluentMessageBar>
+    </div>
+  }
+  @if (_dialog is null)
+  {
+    <ProblemBar Problem="_problem" />
+  }
+  <LoadView Loading="@(_loading && _money is null)" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_money is { } money)
+    {
+      @if (_changes.Count > 0)
+      {
+        <div class="message-block" role="note">
+          <FluentMessageBar Intent="MessageBarIntent.Info">
+            <ul class="notices">
+              @foreach (var change in _changes)
+              {
+                <li>
+                  @L["BankAccountAction." + change.Action]
+                  @foreach (var number in change.To) { <Masked @key="number" Value="number" />@(" ") }
+                  @if (change.Fields.Count > 0) { @L["ChangedFields", string.Join(L["ListSeparator"], change.Fields.Select(f => L["BankField." + f].Value))] }
+                  <span class="small muted">@L["ChangedByOn", change.ChangedBy ?? DateText.Missing, DateText.Format(change.ChangedAt, TimeZone)] @L["NoticeUntil", DateText.Format(change.ShownUntil, TimeZone).Split(' ')[0]]</span>
+                </li>
+              }
+            </ul>
+          </FluentMessageBar>
+        </div>
+      }
+      <div class="sum">
+        <div>
+          <span class="muted">@L["MoneyIn.Bank"]</span>
+          <strong>@Rials(money.BankBalance)</strong>
+          @if (money.BankAccount is { } used)
+          {
+            <span class="muted">@TreasuryText.Bank(used.Bank) <BankNumber Last4="@used.AccountNumber.Last4" /></span>
+          }
+        </div>
+        <div>
+          <span class="muted">@L["MoneyIn.CashBox"]</span>
+          <strong>@Rials(money.CashBalance)</strong>
+          <span class="muted">@L["KeptByManager"]</span>
+        </div>
+        <div>
+          <span class="muted">@L["OwedToManagers"]</span>
+          <strong>@Rials(money.OwedToManagers)</strong>
+          <a class="small" href="@Session.Href("manager-account")">@L["NavManagerAccount"]</a>
+        </div>
+      </div>
+      @if (CanChange && money.BankAccount is not null)
+      {
+        <div class="actions start">
+          @if (money.CashBalance > 0)
+          {
+            <FluentButton OnClick="() => Open(Dialog.Deposit)">@L["DepositCash"]</FluentButton>
+          }
+          <FluentButton OnClick="OpenMoveAsync" Loading="@(_busy && _dialog is null)" Disabled="_busy">@L["MoveBetweenFunds"]</FluentButton>
+        </div>
+      }
+
+      <section class="card" aria-labelledby="bank-title">
+        <h2 id="bank-title" class="dialog-title">@L["BuildingBankAccount"]</h2>
+        @if (money.BankAccount is { } account)
+        {
+          <dl class="facts">
+            <dt>@L["Bank"]</dt><dd>@TreasuryText.Bank(account.Bank)</dd>
+            <dt>@L["BankNumberKind.Account"]</dt><dd><BankNumber Number="@account.AccountNumber.Number" Last4="@account.AccountNumber.Last4" /></dd>
+            @if (account.Iban is { } iban)
+            {
+              <dt>@L["BankNumberKind.Iban"]</dt><dd><BankNumber Number="@iban.Number" Last4="@iban.Last4" /></dd>
+            }
+            @if (account.CardNumber is { } card)
+            {
+              <dt>@L["BankNumberKind.Card"]</dt><dd><BankNumber Number="@card.Number" Last4="@card.Last4" /></dd>
+            }
+            @if ((account.BranchName ?? account.BranchCode) is not null)
+            {
+              <dt>@L["Branch"]</dt><dd><bdi>@account.BranchName</bdi> @account.BranchCode</dd>
+            }
+            <dt>@L["AccountHolders"]</dt><dd>@string.Join(L["ListSeparator"], account.HolderNames)</dd>
+            <dt>@L["UsedSince"]</dt><dd>@DateText.Format(account.ActiveFrom)</dd>
+            <dt>@L["Reserve"]</dt><dd>@Rials(account.Reserve)</dd>
+          </dl>
+          <details class="history">
+            <summary>@L["BalancesOfFirstDay", DateText.Format(account.ActiveFrom)]</summary>
+            <dl class="facts">
+              <dt>@L["BankBalance"]</dt><dd>@Rials(account.OpeningBankBalance)</dd>
+              <dt>@L["BuildingBalance"]</dt><dd>@Rials(account.OpeningBuildingBalance)</dd>
+              <dt>@L["PersonalBalance"]</dt><dd>@Rials(account.OpeningPersonalBalance)</dd>
+            </dl>
+          </details>
+          @if (CanChange)
+          {
+            <div class="actions start">
+              <FluentButton OnClick="() => OpenBankAsync(BankAccountAction.Changed)" Disabled="_busy">@L["EditBankAccount"]</FluentButton>
+              <FluentButton OnClick="() => OpenBankAsync(BankAccountAction.Replaced)" Disabled="_busy">@L["ReplaceBankAccount"]</FluentButton>
+            </div>
+          }
+        }
+        else
+        {
+          <p><strong>@L["NoBankAccount"]</strong></p>
+          <p class="muted">@L["NoBankAccountHint"]</p>
+          @if (CanChange)
+          {
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenBankAsync(BankAccountAction.Added)" Loading="@(_busy && _dialog is null)" Disabled="_busy">@L["AddBankAccount"]</FluentButton>
+          }
+        }
+        @if (_earlier.Count > 0)
+        {
+          <details class="history">
+            <summary>@L["EarlierBankAccounts", _earlier.Count]</summary>
+            <ul class="links">
+              @foreach (var earlier in _earlier)
+              {
+                <li>@TreasuryText.Bank(earlier.Bank) <BankNumber Number="@earlier.AccountNumber.Number" Last4="@earlier.AccountNumber.Last4" /> @L["FromTo", DateText.Format(earlier.ActiveFrom), DateText.Format(earlier.ActiveTo)]</li>
+              }
+            </ul>
+          </details>
+        }
+      </section>
+
+      <h2 id="fund-shares">@L["ShareOfFunds"]</h2>
+      <table class="data responsive" aria-labelledby="fund-shares">
+        <thead>
+          <tr>
+            <th scope="col">@L["Fund"]</th>
+            <th scope="col" class="num">@L["MoneyIn.Bank"]</th>
+            <th scope="col" class="num">@L["Cash"]</th>
+            <th scope="col" class="num">@L["TotalRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var fund in money.Funds)
+          {
+            <tr @key="fund.Fund">
+              <td data-label="@L["Fund"]">@L["Fund." + fund.Fund]</td>
+              <Amount Label="@L["MoneyIn.Bank"]" Value="fund.Bank" />
+              <Amount Label="@L["Cash"]" Value="fund.Cash" />
+              <Amount Label="@L["TotalRials"]" Value="fund.Bank + fund.Cash" />
+            </tr>
+          }
+          <tr class="total">
+            <td>@L["Total"]</td>
+            <Amount Label="@L["MoneyIn.Bank"]" Value="money.BankBalance" />
+            <Amount Label="@L["Cash"]" Value="money.CashBalance" />
+            <Amount Label="@L["TotalRials"]" Value="money.BankBalance + money.CashBalance" />
+          </tr>
+        </tbody>
+      </table>
+
+      @if (Session.Blocks.Count > 0)
+      {
+        <h2 id="block-shares">@L["ShareOfBlocks"]</h2>
+        <p class="muted small">@L["ShareOfBlocksNote"]</p>
+        @if (money.Blocks.Count == 0)
+        {
+          <p class="muted">@L["NothingForOneBlock"]</p>
+        }
+        else
+        {
+          <table class="data responsive" aria-labelledby="block-shares">
+            <thead>
+              <tr>
+                <th scope="col">@L["BlockAndFund"]</th>
+                <th scope="col" class="num">@L["Charged"]</th>
+                <th scope="col" class="num">@L["Collected"]</th>
+                <th scope="col" class="num">@L["Spent"]</th>
+                <th scope="col" class="num">@L["LeftRials"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var block in money.Blocks.GroupBy(b => b.Block))
+              {
+                <tr class="group"><th colspan="5" scope="colgroup">@L["BlockN", block.Key.Name]</th></tr>
+                @foreach (var share in block)
+                {
+                  <tr>
+                    <td data-label="@L["Fund"]">@L["Fund." + share.Fund]</td>
+                    <Amount Label="@L["Charged"]" Value="share.Charged" />
+                    <Amount Label="@L["Collected"]" Value="share.Collected" />
+                    <Amount Label="@L["Spent"]" Value="share.Spent" />
+                    <Amount Label="@L["LeftRials"]" Value="share.Left" />
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        }
+      }
+
+      <h2 id="transfers">@L["Transfers"]</h2>
+      <LoadView Problem="_transfersProblem" OnRetry="LoadTransfersAsync" IsEmpty="@(_transfers is null or { Items.Count: 0 })">
+        <Empty><p class="muted">@L["NoTransfers"]</p></Empty>
+        <ChildContent>
+          <table class="data responsive" aria-labelledby="transfers">
+            <thead>
+              <tr>
+                <th scope="col">@L["Date"]</th>
+                <th scope="col">@L["Description"]</th>
+                <th scope="col">@L["Fund"]</th>
+                <th scope="col" class="num">@L["AmountRials"]</th>
+                @if (CanChange) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var transfer in _transfers!.Items)
+              {
+                <tr @key="transfer.Id">
+                  <td data-label="@L["Date"]">@DateText.Format(transfer.Date)</td>
+                  <td data-label="@L["Description"]">
+                    <span>
+                      <a href="@Session.Href($"journal/{transfer.JournalEntryId}")">@L["TransferKind." + transfer.Kind]</a>
+                      @if (transfer.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }
+                      @if (transfer.DecisionId is { } decision)
+                      {
+                        <span class="small">· <a href="@Session.Href($"decisions/{decision}")"><bdi>@transfer.Description</bdi></a></span>
+                      }
+                      else if (transfer.Description.Length > 0)
+                      {
+                        <span class="small muted">· <bdi>@transfer.Description</bdi></span>
+                      }
+                    </span>
+                  </td>
+                  <td data-label="@L["Fund"]">@Funds(transfer)</td>
+                  <Amount Label="@L["AmountRials"]" Value="transfer.Amount" />
+                  @if (CanChange)
+                  {
+                    <td class="row-actions">
+                      @if (transfer.Reversal is null && transfer.Kind != TransferKind.AccountReplacement)
+                      {
+                        <button type="button" class="link-button" aria-label="@L["ReverseTransferN", L["TransferKind." + transfer.Kind].Value, DateText.Format(transfer.Date)]" @onclick="() => OpenReverse(transfer)">@L["ReverseRecord"]</button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          <Pager Page="_page" PageSize="PageSize" Total="_transfers.Total" PageChanged="PageChangedAsync" />
+        </ChildContent>
+      </LoadView>
+    }
+  </LoadView>
+
+  <DepositCashDialog Open="@(_dialog == Dialog.Deposit)" Funds="_money?.Funds ?? []" OnClose="Close" OnSaved="@(t => MovedAsync(t, L["CashDeposited", MoneyText.Format(t.Amount)]))" />
+  <MoveFundsDialog Open="@(_dialog == Dialog.Move)" Decisions="_decisions" Funds="_money?.Funds ?? []" OnClose="Close" OnSaved="@(t => MovedAsync(t, L["FundsMoved", MoneyText.Format(t.Amount)]))" />
+  <BankAccountDialog Open="@(_dialog == Dialog.Bank)" Purpose="_purpose" Current="_money?.BankAccount" Banks="_banks" OnClose="Close" OnSaved="BankSavedAsync" />
+  <ReverseDialog Open="@(_dialog == Dialog.Reverse)" Title="@L["ReverseTransferTitle"]" RecordDate="_transfer?.Date ?? default" Send="ReverseAsync" OnClose="Close">
+    @if (_transfer is { } reversed)
+    {
+      <p>@L["ReverseTransferText." + reversed.Kind, MoneyText.Format(reversed.Amount)]</p>
+    }
+  </ReverseDialog>
+</RequireRole>
+
+@code {
+    private enum Dialog
+    {
+        Deposit,
+        Move,
+        Bank,
+        Reverse,
+    }
+
+    private const int PageSize = 20;
+
+    private MoneyOverview? _money;
+    private IReadOnlyList<BankAccountItem> _earlier = [];
+    private IReadOnlyList<BankAccountChange> _changes = [];
+    private IReadOnlyList<BankItem> _banks = [];
+    private IReadOnlyList<DecisionItem> _decisions = [];
+    private PagedList<TransferItem>? _transfers;
+    private TransferItem? _transfer;
+    private BankAccountAction _purpose;
+    private Dialog? _dialog;
+    private int _page = 1;
+    private string? _done;
+    private long? _entry;
+    private bool _loading = true;
+    private bool _busy;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _transfersProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    private string? TimeZone => Session.Building?.TimeZone;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private string Rials(long amount) => L["AmountInRials", "\u2066" + MoneyText.Format(amount) + "\u2069"];
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (money, accounts) = (Api.GetMoneyAsync(), Api.ListBankAccountsAsync());
+        var changes = Session.Has(Role.Auditor) ? Api.ListBankAccountChangesAsync() : null;
+        await Task.WhenAll(money, accounts, LoadTransfersAsync(), changes ?? Task.CompletedTask);
+        (_loading, _loadProblem) = (false, (await money).Problem ?? (await accounts).Problem ?? (changes is null ? null : (await changes).Problem));
+        if (_loadProblem is null)
+        {
+            (_money, _earlier) = ((await money).Value, [.. (await accounts).Value!.Where(a => a.ActiveTo is not null)]);
+            _changes = changes is null ? [] : (await changes).Value!;
+        }
+    }
+
+    private async Task LoadTransfersAsync()
+    {
+        var result = await Api.ListTransfersAsync(_page, PageSize);
+        (_transfers, _transfersProblem) = (result.Value, result.Problem);
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadTransfersAsync();
+    }
+
+    /// <summary>The funds of a move: from one to the other, or all that had money moved.</summary>
+    private string Funds(TransferItem transfer)
+    {
+        string Names(IEnumerable<FundAmount> amounts) => string.Join(L["ListSeparator"], amounts.Select(a => L["Fund." + a.Fund].Value));
+        return transfer.Kind == TransferKind.BetweenFunds
+            ? L["FromFundToFund", Names(transfer.Amounts.Where(a => a.Amount < 0)), Names(transfer.Amounts.Where(a => a.Amount > 0))]
+            : Names(transfer.Amounts);
+    }
+
+    private void Open(Dialog dialog) => (_dialog, _problem, _done, _entry) = (dialog, null, null, null);
+
+    private void OpenReverse(TransferItem transfer)
+    {
+        _transfer = transfer;
+        Open(Dialog.Reverse);
+    }
+
+    private void Close() => _dialog = null;
+
+    private async Task OpenMoveAsync()
+    {
+        (_busy, _problem, _done) = (true, null, null);
+        var result = await Api.ListDecisionsAsync();
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } decisions)
+        {
+            _decisions = decisions;
+            Open(Dialog.Move);
+        }
+    }
+
+    private async Task OpenBankAsync(BankAccountAction purpose)
+    {
+        (_busy, _problem, _done) = (true, null, null);
+        var result = _banks.Count > 0 ? ApiResult.Success(_banks) : await Api.ListBanksAsync();
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } banks)
+        {
+            (_banks, _purpose) = (banks, purpose);
+            Open(Dialog.Bank);
+        }
+    }
+
+    private Task MovedAsync(TransferItem transfer, string done) => ReloadAsync(done, transfer.JournalEntryId);
+
+    private Task BankSavedAsync() => ReloadAsync(L["BankAccountSaved." + _purpose], null);
+
+    private async Task ReloadAsync(string done, long? entry)
+    {
+        (_dialog, _page) = (null, 1);
+        await LoadAsync();
+        (_done, _entry) = (done, entry);
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReverseTransferAsync(_transfer!.Id, request, key);
+        if (result.Value is { } reversed)
+        {
+            await ReloadAsync(L["RecordReversed"], reversed.Reversal?.JournalEntryId);
+        }
+
+        StateHasChanged();
+        return result.Problem;
+    }
+}

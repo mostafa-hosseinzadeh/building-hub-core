@@ -1,0 +1,180 @@
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.People
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* Records or changes a provider (R-0027 FR-1 to FR-3), from prototypes/m3/providers.html. A new one is a new record, or a
+   record the building has already, such as an owner who also repairs things. *@
+<ModalDialog Open="Open" Title="@Title" OnClose="OnClose" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    @if (Existing is null)
+    {
+      <RadioField TValue="bool" Label="@L[_draft.IsCompany ? "ThisCompany" : "ThisPerson"]" Items="[false, true]" Value="_known" ValueChanged="ChooseKnown" Text="@(k => L[k ? "IsRecordedAlready" : "IsNew"])" Disabled="_busy" />
+    }
+    @if (_known && _draft.Id is null)
+    {
+      <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+        <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["PeopleSearchHint"]" Id="known-search" /></div>
+        <FluentButton Type="ButtonType.Submit" Loading="_searching" Disabled="_searching">@L["Search"]</FluentButton>
+      </form>
+      @if (_found is { } found)
+      {
+        @if (found.Count == 0)
+        {
+          <p class="muted" role="status">@L["NoSearchResults"]</p>
+        }
+        <ul class="links">
+          @foreach (var party in found)
+          {
+            <li><button type="button" class="link-button" @onclick="() => Choose(party)"><bdi>@party.DisplayName</bdi></button> <span class="small muted ltr">@party.Mobile</span></li>
+          }
+        </ul>
+      }
+      @if (_tried)
+      {
+        <p class="error-text" role="alert">@L["ChooseRecordFirst"]</p>
+      }
+    }
+    else
+    {
+      <PersonFields Draft="_draft.Party" Problem="@_problem?.Within("party")" Tried="_tried" Disabled="_busy" Linked="_draft.Linked" Changed="StateHasChanged" FixedKind="true" />
+      @if (_draft.IsCompany)
+      {
+        <div class="row">
+          <TextField Label="@L["PhoneOptional"]" @bind-Value="_draft.Phone" Ltr="true" Type="TextInputType.Telephone" Id="provider-phone" Error="@ProblemText.ForField(_problem, "phone", L)" />
+          <TextField Label="@L["AddressOptional"]" @bind-Value="_draft.Address" Id="provider-address" Error="@ProblemText.ForField(_problem, "address", L)" />
+        </div>
+        <fieldset class="plain">
+          <legend>@L["ContactPeople"]</legend>
+          @foreach (var contact in _draft.Contacts)
+          {
+            <div class="row co-owner" @key="contact">
+              <TextField Label="@L["Name"]" @bind-Value="contact.Name" Error="@ContactError(contact, "name")" />
+              <TextField Label="@L["ContactRole"]" @bind-Value="contact.Role" Error="@ContactError(contact, "role")" />
+              <TextField Label="@L["Phone"]" @bind-Value="contact.Phone" Ltr="true" Type="TextInputType.Telephone" Error="@ContactError(contact, "phone")" />
+              <button type="button" class="link-button danger" aria-label="@L["RemoveContactN", contact.Name ?? string.Empty]" disabled="@_busy" @onclick="() => _draft.Contacts.Remove(contact)">@L["Remove"]</button>
+            </div>
+          }
+          @if (_draft.Contacts.Count < ProviderDraft.MaxContacts)
+          {
+            <p><button type="button" class="link-button" disabled="@_busy" @onclick="() => _draft.Contacts.Add(new ContactDraft())">@L["AddContact"]</button></p>
+          }
+        </fieldset>
+      }
+    }
+    <fieldset class="checks" aria-describedby="@(ServicesError is null ? null : "services-error")">
+      <legend>@L["Services"]</legend>
+      @foreach (var service in Services)
+      {
+        <FluentCheckbox @key="service.Id" Value="_draft.HasService(service.Id)" ValueChanged="@(on => _draft.SetService(service.Id, on))" Label="@LocalText.Of(service.NameFa, service.NameEn)" />
+      }
+    </fieldset>
+    @if (ServicesError is { } wrong)
+    {
+      <p class="error-text" id="services-error" role="alert">@wrong</p>
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private ProviderDraft _draft = new();
+    private IReadOnlyList<PartySummary>? _found;
+    private string? _search;
+    private bool _wasOpen;
+    private bool _known;
+    private bool _searching;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>The kind of a new provider.</summary>
+    [Parameter] public PartyKind Kind { get; set; }
+
+    /// <summary>The provider to change, or null for a new one.</summary>
+    [Parameter] public ProviderDetails? Existing { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<ServiceCategoryItem> Services { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public EventCallback<SaveProviderResponse> OnSaved { get; set; }
+
+    private string Title => Existing is { } provider ? L["EditN", provider.Party.DisplayName] : L[Kind == PartyKind.Legal ? "NewCompany" : "NewPerson"];
+
+    private string? ServicesError => _tried && !_draft.HasServices ? L["ChooseService"].Value : ProblemText.ForField(_problem, "categoryIds", L);
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            _draft = Existing is null ? ProviderDraft.New(Kind) : ProviderDraft.Of(Existing);
+            (_known, _found, _search, _tried, _problem) = (false, null, null, false, null);
+        }
+
+        _wasOpen = Open;
+    }
+
+    private void ChooseKnown(bool known)
+    {
+        // The services chosen so far stay chosen.
+        _draft = _draft.Again(Kind);
+        (_known, _found, _tried, _problem) = (known, null, false, null);
+    }
+
+    private async Task SearchAsync()
+    {
+        if (_searching)
+        {
+            return;
+        }
+
+        (_searching, _problem) = (true, null);
+        var result = await Api.ListPersonsAsync(_search, 1, 50);
+        (_searching, _problem) = (false, result.Problem);
+        _found = result.Value is { } list ? [.. list.Items.Where(p => p.Kind == Kind)] : null;
+    }
+
+    private void Choose(PartySummary party) => (_draft, _tried) = (_draft.With(party), false);
+
+    private string? ContactError(ContactDraft contact, string field)
+    {
+        if (_tried && field == "name" && !contact.IsEmpty && string.IsNullOrWhiteSpace(contact.Name))
+        {
+            return L["Field.validation.required"];
+        }
+
+        return _draft.IndexOf(contact) is >= 0 and var index ? ProblemText.ForField(_problem, $"contacts[{index}].{field}", L) : null;
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || !_draft.IsComplete || (_known && _draft.Id is null))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var request = _draft.ToRequest();
+        var result = _draft.Id is { } id ? await Api.UpdateProviderAsync(id, request) : await Api.AddProviderAsync(request);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } saved)
+        {
+            await OnSaved.InvokeAsync(saved);
+        }
+    }
+}

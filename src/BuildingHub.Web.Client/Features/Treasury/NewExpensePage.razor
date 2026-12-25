@@ -1,0 +1,219 @@
+@page "/{Building}/expenses/new"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* A new expense (R-0012 FR-1, FR-2, FR-5; R-0027 FR-5, FR-6; R-0028 FR-6, FR-7, AC-4), from
+   prototypes/m3/expenses.html. What is missing or short is a warning before saving; none of it stops the expense. *@
+<PageTitle>@L["NewExpense"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("expenses")">@L["BackToExpenses"]</a></p>
+  <h1>@L["NewExpense"]</h1>
+  <UnsavedChangesGuard Dirty="@(!_recorded && (_draft.IsDirty || _files.Files.Count > 0))" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem">
+        @if (_problem?.Code == ErrorCodes.ManagerPaymentDetailsRequired)
+        {
+          <a href="@Session.Href("manager-account")">@L["RecordMyDetails"]</a>
+        }
+      </ProblemBar>
+    }
+    <div class="card">
+      <div class="row">
+        <DateField Label="@L["Date"]" @bind-Value="_draft.Date" Required="true" Today="Today" InputId="expense-date"
+                   Error="@(ProblemText.Required(_tried, _draft.Date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+        <MoneyInput Label="@L["AmountRials"]" @bind-Value="_draft.Amount" Required="true" InputId="expense-amount"
+                    Error="@(ProblemText.Required(_tried, _draft.Amount, L) ?? (_tried && _draft.Amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+      </div>
+      <div class="row">
+        <ChoiceField TValue="long" Label="@L["Category"]" Value="@(_draft.CategoryId ?? None)" ValueChanged="ChooseCategory" Items="@_categories.Select(c => c.Id).Prepend(None)" Text="CategoryName" Required="true" Id="expense-category"
+                     Hint="@(Category?.ExpenseAccount is { } account ? L["ExpenseKindHint." + account.Type].Value : null)"
+                     Error="@(ProblemText.Required(_tried, _draft.CategoryId, L) ?? ProblemText.ForField(_problem, "categoryId", L))" />
+        <ChoiceField TValue="FundCode" Label="@L["FromFund"]" @bind-Value="_draft.Fund" Items="@TreasuryText.SpendingFunds.Append(_draft.Fund).Distinct().Order()" Text="@(f => L["Fund." + f])" Required="true" Id="expense-fund"
+                     Hint="@L["FundHint"]" Error="@ProblemText.ForField(_problem, "fund", L)" />
+        <BlockField @bind-Value="_draft.BlockId" Id="expense-block" Hint="@L["RecordBlockHint"]" Error="@ProblemText.ForField(_problem, "blockId", L)" />
+      </div>
+      <TextField Label="@L["Description"]" @bind-Value="_draft.Description" Required="true" MaxLength="500" Id="expense-description"
+                 Error="@(ProblemText.Required(_tried, _draft.Description, L) ?? ProblemText.ForField(_problem, "description", L))" />
+      <RadioField TValue="PaidFrom" Label="@L["PaidFromLabel"]" Items="Enum.GetValues<PaidFrom>()" @bind-Value="_draft.PaidFrom" Text="@(p => L["PaidFromLong." + p])" Error="@ProblemText.ForField(_problem, "paidFrom", L)" />
+      @if (_draft.PaidFrom == PaidFrom.Manager)
+      {
+        <p class="muted small">@L["PaidByManagerHint", L["Fund." + _draft.Fund].Value]</p>
+      }
+      <RadioField TValue="bool" Label="@L["Payee"]" Items="[false, true]" @bind-Value="_draft.IsOneOff" Text="@(o => L[o ? "OneOffPayee" : "ProviderPayee"])" />
+      @if (_draft.IsOneOff)
+      {
+        <TextField Label="@L["PayeeName"]" @bind-Value="_draft.PayeeName" Required="true" MaxLength="TreasuryText.PayeeNameMaxLength" Id="expense-payee"
+                   Error="@(ProblemText.Required(_tried, _draft.PayeeName, L) ?? ProblemText.ForField(_problem, "payeeName", L))" />
+      }
+      else
+      {
+        <div class="row">
+          <ChoiceField TValue="long" Label="@L["Provider"]" Value="@(_draft.ProviderId ?? None)" ValueChanged="ChooseProviderAsync" Items="@_providers.Select(p => p.Id).Prepend(None)" Text="ProviderName" Required="true" Id="expense-provider"
+                       Hint="@(_providers.Count == 0 ? L["NoProvidersYet"].Value : null)"
+                       Error="@(ProblemText.Required(_tried, _draft.ProviderId, L) ?? ProblemText.ForField(_problem, "providerId", L))" />
+          @if (_draft.PaidFrom != PaidFrom.CashBox && _draft.ProviderId is not null)
+          {
+            @if (_details is { Count: > 0 } details)
+            {
+              <ChoiceField TValue="long" Label="@L["PaidTo"]" Value="@(_draft.PaymentDetailId ?? None)" ValueChanged="@(id => _draft.PaymentDetailId = id)" Items="@details.Select(d => d.Id)"
+                           Text="@(id => details.Where(d => d.Id == id).Select(d => TreasuryText.Option(d, L)).FirstOrDefault())" Id="expense-detail"
+                           Hint="@L["PaidToHint"]" Error="@ProblemText.ForField(_problem, "paymentDetailId", L)" />
+            }
+            else if (_details is not null)
+            {
+              <p class="muted small">@L["ProviderWithoutDetails"] <a href="@Session.Href($"providers/{_draft.ProviderId}")">@L["AddPaymentDetails"]</a></p>
+            }
+          }
+        </div>
+        <ProblemBar Problem="_detailsProblem" />
+      }
+      <FileField Label="@L["Attachments"]" Id="expense-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="TreasuryText.MaxFiles" Changed="StateHasChanged" Disabled="_busy"
+                 Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+      <div aria-live="polite">
+        @if (Session.Building?.WarnMissingAttachments != false && _files.Files.Count == 0 && _draft.IsComplete)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["NoAttachmentWarning"] <a href="@Session.Href("settings")">@L["TurnWarningOff"]</a></FluentMessageBar></div>
+        }
+        @if (_money is { } money)
+        {
+          @if (_draft.BlockShortage(money, Session.Blocks) is { } block)
+          {
+            <div class="message-block">
+              <FluentMessageBar Intent="MessageBarIntent.Warning">
+                @(block.Available > 0
+                    ? L["BlockShortWarning", BlockName, FundName, MoneyText.Format(block.Available), MoneyText.Format(block.Missing)]
+                    : L["BlockEmptyWarning", BlockName, FundName, MoneyText.Format(block.Missing)])
+              </FluentMessageBar>
+            </div>
+          }
+          @if (_draft.FundShortage(money) is { } fund)
+          {
+            <div class="message-block">
+              <FluentMessageBar Intent="MessageBarIntent.Warning">
+                @(fund.Available > 0
+                    ? L["FundShortWarning", FundName, MoneyText.Format(fund.Available), MoneyText.Format(fund.Missing)]
+                    : L["FundEmptyWarning", FundName, MoneyText.Format(fund.Missing)])
+              </FluentMessageBar>
+            </div>
+          }
+        }
+      </div>
+      <div class="actions">
+        <FluentAnchorButton Href="@Session.Href("expenses")">@L["Cancel"]</FluentAnchorButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading || !Session.CanChange(Role.Manager))">@L["RecordExpense"]</FluentButton>
+      </div>
+    </div>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const long None = 0;
+
+    /// <summary>The most providers the form offers: the largest page of the API. More than any building has.</summary>
+    private const int MostProviders = 200;
+
+    private readonly Guid _key = Guid.NewGuid();
+    private readonly ExpenseDraft _draft = new();
+    private readonly FileSelection _files = new();
+    private IReadOnlyList<CostCategoryItem> _categories = [];
+    private IReadOnlyList<ProviderSummary> _providers = [];
+    private IReadOnlyList<PaymentDetailItem>? _details;
+    private MoneyOverview? _money;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private bool _recorded;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _detailsProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private CostCategoryItem? Category => _categories.FirstOrDefault(c => c.Id == _draft.CategoryId);
+
+    private string BlockName => Session.Blocks.FirstOrDefault(b => b.Id == _draft.BlockId)?.Name ?? string.Empty;
+
+    private string FundName => L["Fund." + _draft.Fund];
+
+    protected override Task OnInitializedAsync()
+    {
+        _draft.Date = Today;
+        return Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (categories, providers, money) = (Api.ListCostCategoriesAsync(), Api.ListProvidersAsync(null, null, 1, MostProviders), Api.GetMoneyAsync());
+        await Task.WhenAll(categories, providers, money);
+        (_loading, _loadProblem) = (false, (await categories).Problem ?? (await providers).Problem ?? (await money).Problem);
+        if (_loadProblem is null)
+        {
+            _categories = [.. (await categories).Value!.Where(c => c.IsActive && c.ExpenseAccount is not null)];
+            (_providers, _money) = ((await providers).Value!.Items, (await money).Value);
+        }
+    }
+
+    private string? CategoryName(long id) => id == None ? L["ChooseOne"].Value : _categories.Where(c => c.Id == id).Select(TreasuryText.Category).FirstOrDefault();
+
+    private string? ProviderName(long id) => id == None ? L["ChooseOne"].Value : _providers.FirstOrDefault(p => p.Id == id)?.DisplayName;
+
+    private void ChooseCategory(long id)
+    {
+        _draft.CategoryId = id == None ? null : id;
+        _draft.Fund = Category?.Fund ?? _draft.Fund;
+    }
+
+    private async Task ChooseProviderAsync(long id)
+    {
+        (_draft.ProviderId, _draft.PaymentDetailId, _details, _detailsProblem) = (id == None ? null : id, null, null, null);
+        if (id == None)
+        {
+            return;
+        }
+
+        var result = await Api.GetProviderAsync(id);
+        if (_draft.ProviderId == id)
+        {
+            (_details, _detailsProblem) = (result.Value?.PaymentDetails, result.Problem);
+            _draft.PaymentDetailId = _details?.FirstOrDefault(d => d.IsDefault)?.Id;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || !_draft.IsComplete)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.RecordExpenseAsync(_draft.ToRequest(_files.Ids), _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } recorded)
+        {
+            _recorded = true;
+            StateHasChanged();
+            Navigation.NavigateTo(
+                Session.Href($"expenses/{recorded.Expense.Expense.Id}?recorded=true"),
+                new NavigationOptions { HistoryEntryState = ExpensePage.StateOf(recorded.Warnings) });
+        }
+    }
+}

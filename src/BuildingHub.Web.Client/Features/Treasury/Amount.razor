@@ -1,0 +1,10 @@
+@using BuildingHub.Web.Client.Formatting
+
+@* An amount in a table cell. The number is isolated, so the minus sign stays before it on a Persian page. *@
+<td class="num" data-label="@Label"><span class="ltr">@MoneyText.Format(Value)</span></td>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public long Value { get; set; }
+}

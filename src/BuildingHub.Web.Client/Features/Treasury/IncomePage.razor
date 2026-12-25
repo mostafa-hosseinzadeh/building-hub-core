@@ -1,0 +1,196 @@
+@page "/{Building}/income"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Ledger
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* Income other than charges (R-0012 FR-3), from prototypes/m3/income.html, by fiscal year. Its categories are the income
+   accounts the system does not post to itself. *@
+<PageTitle>@L["NavIncome"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavIncome"]</h1>
+    @if (Session.CanChange(Role.Manager) && _ready)
+    {
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenNew">@L["NewIncome"]</FluentButton>
+    }
+  </div>
+  @if (_ready)
+  {
+    <div class="toolbar">
+      <div><ChoiceField TValue="long" Label="@L["FiscalYear"]" Value="_year" ValueChanged="@(y => FilterAsync(() => _year = y))" Items="@_years.Keys.Prepend(AllYears)" Text="@(y => y == AllYears ? L["All"].Value : _years[y])" Id="income-year" /></div>
+      <BlockFilter Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Id="income-filter-block" />
+    </div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        <p><strong>@L["NoIncome"]</strong></p>
+        <p class="muted">@L["NoIncomeHint"]</p>
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["Description"]</th>
+            <th scope="col">@L["Category"]</th>
+            @if (Session.Blocks.Count > 0) { <th scope="col">@L["ForLabel"]</th> }
+            <th scope="col">@L["Fund"]</th>
+            <th scope="col">@L["ReceivedIn"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var income in _list!.Items)
+          {
+            <tr @key="income.Id">
+              <td data-label="@L["Date"]">@DateText.Format(income.Date)</td>
+              <td data-label="@L["Description"]">
+                <span><a href="@Session.Href($"income/{income.Id}")"><bdi>@income.Description</bdi></a> @if (income.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }</span>
+              </td>
+              <td data-label="@L["Category"]">@LocalText.Of(income.Category.NameFa, income.Category.NameEn)</td>
+              @if (Session.Blocks.Count > 0) { <td data-label="@L["ForLabel"]">@(income.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</td> }
+              <td data-label="@L["Fund"]">@L["Fund." + income.Fund]</td>
+              <td data-label="@L["ReceivedIn"]">@L["PaidFrom." + income.ReceivedIn]</td>
+              <Amount Label="@L["AmountRials"]" Value="income.Amount" />
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ModalDialog Open="_open" Title="@L["NewIncome"]" OnClose="() => _open = false" Busy="_busy" Wide="true">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <div class="row">
+        <DateField Label="@L["Date"]" @bind-Value="_draft.Date" Required="true" Today="Today" InputId="income-date"
+                   Error="@(ProblemText.Required(_tried, _draft.Date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+        <MoneyInput Label="@L["AmountRials"]" @bind-Value="_draft.Amount" Required="true" InputId="income-amount"
+                    Error="@(ProblemText.Required(_tried, _draft.Amount, L) ?? (_tried && _draft.Amount <= 0 ? L["Field.validation.must_be_positive"].Value : ProblemText.ForField(_problem, "amount", L)))" />
+      </div>
+      <div class="row">
+        <ChoiceField TValue="long" Label="@L["Category"]" Value="@(_draft.AccountId ?? 0)" ValueChanged="@(id => _draft.AccountId = id)" Items="_accounts.Keys" Text="@(id => _accounts.GetValueOrDefault(id))" Required="true" Id="income-account"
+                     Error="@(ProblemText.Required(_tried, _draft.AccountId, L) ?? ProblemText.ForField(_problem, "accountId", L))" />
+        <ChoiceField TValue="FundCode" Label="@L["Fund"]" @bind-Value="_draft.Fund" Items="TreasuryText.SpendingFunds" Text="@(f => L["Fund." + f])" Required="true" Id="income-fund" Error="@ProblemText.ForField(_problem, "fund", L)" />
+        <BlockField @bind-Value="_draft.BlockId" Id="income-block" Hint="@L["RecordBlockHint"]" Error="@ProblemText.ForField(_problem, "blockId", L)" />
+      </div>
+      <TextField Label="@L["Description"]" @bind-Value="_draft.Description" Required="true" MaxLength="500" Id="income-description"
+                 Error="@(ProblemText.Required(_tried, _draft.Description, L) ?? ProblemText.ForField(_problem, "description", L))" />
+      <RadioField TValue="MoneyAccountKind" Label="@L["ReceivedIn"]" Items="Enum.GetValues<MoneyAccountKind>()" @bind-Value="_draft.ReceivedIn" Text="@(k => L["MoneyIn." + k])" Error="@ProblemText.ForField(_problem, "receivedIn", L)" />
+      <FileField Label="@L["Attachments"]" Id="income-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="TreasuryText.MaxFiles" Changed="StateHasChanged" Disabled="_busy" Error="@ProblemText.ForField(_problem, "fileIds", L)" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["Record"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const long AllYears = 0;
+
+    private Dictionary<long, string> _years = [];
+    private Dictionary<long, string> _accounts = [];
+    private PagedList<OtherIncomeItem>? _list;
+    private OtherIncomeDraft _draft = new();
+    private FileSelection _files = new();
+    private Guid _key;
+    private long _year;
+    private long _block;
+    private int _page = 1;
+    private int _request;
+    private bool _ready;
+    private bool _open;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (!_ready)
+        {
+            var (years, accounts) = (Api.ListFiscalYearsAsync(), Api.ListAccountsAsync(null));
+            await Task.WhenAll(years, accounts);
+            if ((await years).Value is not { } yearList || (await accounts).Value is not { } chart)
+            {
+                (_loading, _loadProblem) = (false, (await years).Problem ?? (await accounts).Problem);
+                return;
+            }
+
+            _years = yearList.Items.Where(y => y.Id is not null).ToDictionary(y => y.Id!.Value, y => LedgerText.Year(y, L));
+            _year = yearList.Items.FirstOrDefault(y => y.IsCurrent)?.Id ?? AllYears;
+            _accounts = chart.Items.Where(a => a.Type == AccountType.Income && a.IsActive && !a.IsSystem).ToDictionary(a => a.Id, a => LedgerText.Account(a.Code, a.NameFa, a.NameEn));
+            _ready = true;
+        }
+
+        var request = ++_request;
+        var result = await Api.ListOtherIncomeAsync(_year == AllYears ? null : _year, BlockFilter.IdOf(_block), BlockFilter.IsWholeBuilding(_block) ? true : null, _page, PageSize);
+        if (request == _request)
+        {
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+
+    private void OpenNew()
+    {
+        (_open, _tried, _problem, _key, _files) = (true, false, null, Guid.NewGuid(), new FileSelection());
+        _draft = new OtherIncomeDraft { Date = Today, AccountId = _accounts.Count > 0 ? _accounts.Keys.First() : null };
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || !_draft.IsComplete)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.RecordOtherIncomeAsync(_draft.ToRequest(_files.Ids), _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } income)
+        {
+            _open = false;
+            Navigation.NavigateTo(Session.Href($"income/{income.Id}?recorded=true"));
+        }
+    }
+}

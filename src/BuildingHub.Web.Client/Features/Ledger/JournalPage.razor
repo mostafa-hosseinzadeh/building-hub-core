@@ -30,10 +30,7 @@
       <div><ChoiceField TValue="string" Label="@L["Kind"]" Value="_kind" ValueChanged="@(k => FilterAsync(() => _kind = k ?? All))" Items="Kinds" Text="@(k => k == All ? L["All"].Value : L["EntryKind." + k].Value)" Id="journal-kind" /></div>
       <div><ChoiceField TValue="string" Label="@L["Fund"]" Value="_fund" ValueChanged="@(f => FilterAsync(() => _fund = f ?? All))" Items="Funds" Text="@(f => f == All ? L["All"].Value : L["Fund." + f].Value)" Id="journal-fund" /></div>
       <div><ChoiceField TValue="string" Label="@L["Account"]" Value="_account" ValueChanged="@(a => FilterAsync(() => _account = a ?? All))" Items="@_accounts.Keys.Prepend(All)" Text="@(a => a == All ? L["All"].Value : _accounts[a])" Id="journal-account" /></div>
-      @if (Session.Blocks.Count > 0)
-      {
-        <div><ChoiceField TValue="long" Label="@L["Block"]" Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Items="@Session.Blocks.Select(b => b.Id).Prepend(WholeBuilding).Prepend(AllBlocks)" Text="BlockName" Id="journal-block" /></div>
-      }
+      <BlockFilter Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Id="journal-block" />
       <div class="grow"><TextField Label="@L["Search"]" @bind-Value="_search" Type="TextInputType.Search" Placeholder="@L["JournalSearchHint"]" Id="journal-search" /></div>
       <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
     </form>
@@ -92,8 +89,6 @@
 @code {
     private const int PageSize = 50;
     private const long AllYears = 0;
-    private const long AllBlocks = 0;
-    private const long WholeBuilding = -1;
     private const string All = "all";
 
     private static readonly string[] Kinds = [All, .. Enum.GetNames<JournalEntryKind>()];
@@ -117,7 +112,7 @@
 
     [Parameter] public string Building { get; set; } = string.Empty;
 
-    private bool HasFilter => _kind != All || _fund != All || _account != All || _block != AllBlocks || !string.IsNullOrWhiteSpace(_searched);
+    private bool HasFilter => _kind != All || _fund != All || _account != All || _block != BlockFilter.AllBlocks || !string.IsNullOrWhiteSpace(_searched);
 
     protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
 
@@ -149,8 +144,8 @@
             _searched,
             _page,
             PageSize,
-            _block > 0 ? _block : null,
-            _block == WholeBuilding ? true : null);
+            BlockFilter.IdOf(_block),
+            BlockFilter.IsWholeBuilding(_block) ? true : null);
         if (request != _request)
         {
             // The filters changed meanwhile; the later answer counts.
@@ -169,16 +164,9 @@
         return LoadAsync();
     }
 
-    private string? BlockName(long id) => id switch
-    {
-        AllBlocks => L["All"].Value,
-        WholeBuilding => L["WholeBuilding"].Value,
-        _ => Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name,
-    };
-
     private Task SearchAsync() => FilterAsync(() => _searched = _search?.Trim());
 
-    private Task ClearAsync() => FilterAsync(() => (_kind, _fund, _account, _block, _search, _searched) = (All, All, All, AllBlocks, null, null));
+    private Task ClearAsync() => FilterAsync(() => (_kind, _fund, _account, _block, _search, _searched) = (All, All, All, BlockFilter.AllBlocks, null, null));
 
     private Task PageChangedAsync(int page)
     {

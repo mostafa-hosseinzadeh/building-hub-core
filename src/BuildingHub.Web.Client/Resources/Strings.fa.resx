@@ -1401,4 +1401,292 @@
   <data name="ApprovalRejected" xml:space="preserve"><value>درخواست در ربات رد شد. کاری انجام نشد.</value></data>
   <data name="ApprovalExpired" xml:space="preserve"><value>درخواست دیگر معتبر نیست. درخواست تازه‌ای بفرستید یا کد را وارد کنید.</value></data>
   <data name="SignInRejected" xml:space="preserve"><value>ورود در ربات رد شد یا عدد دیگری آنجا انتخاب شد. برای شروع دوباره گذرواژه را وارد کنید.</value></data>
+  <data name="MenuSpending" xml:space="preserve"><value>شارژ و هزینه</value></data>
+  <data name="NavExpenses" xml:space="preserve"><value>هزینه‌ها</value></data>
+  <data name="NavIncome" xml:space="preserve"><value>درآمدهای دیگر</value></data>
+  <data name="NavMoney" xml:space="preserve"><value>بانک و صندوق نقدی</value></data>
+  <data name="NavManagerAccount" xml:space="preserve"><value>حساب مدیر</value></data>
+  <data name="NavProviders" xml:space="preserve"><value>طرف‌های پرداخت</value></data>
+  <data name="NavCostCategories" xml:space="preserve"><value>دسته‌های هزینه</value></data>
+  <data name="WarnMissingAttachments" xml:space="preserve"><value>اگر هزینه‌ای پیوست ندارد هشدار بده</value></data>
+  <data name="OpenExpense" xml:space="preserve"><value>باز کردن هزینه</value></data>
+  <data name="OpenIncome" xml:space="preserve"><value>باز کردن درآمد</value></data>
+  <data name="OpenMoney" xml:space="preserve"><value>باز کردن بانک و صندوق نقدی</value></data>
+  <data name="OpenManagerAccount" xml:space="preserve"><value>باز کردن حساب مدیر</value></data>
+  <data name="OpenEntry" xml:space="preserve"><value>سند</value></data>
+  <data name="JournalEntry" xml:space="preserve"><value>سند حسابداری</value></data>
+  <data name="ChooseOne" xml:space="preserve"><value>انتخاب کنید…</value></data>
+  <data name="Amount" xml:space="preserve"><value>مبلغ</value></data>
+  <data name="Category" xml:space="preserve"><value>دسته</value></data>
+  <data name="Address" xml:space="preserve"><value>نشانی</value></data>
+  <data name="Cash" xml:space="preserve"><value>نقد</value></data>
+  <data name="TotalRials" xml:space="preserve"><value>جمع (ریال)</value></data>
+  <data name="ForLabel" xml:space="preserve"><value>برای</value></data>
+  <data name="ShowLabel" xml:space="preserve"><value>نمایش</value></data>
+  <data name="RecordBlockHint" xml:space="preserve"><value>کل ساختمان، یا فقط یک بلوک.</value></data>
+  <data name="RecordFilesStay" xml:space="preserve"><value>پرونده‌هایی که اینجا افزوده می‌شوند بعداً برداشته نمی‌شوند.</value></data>
+  <data name="ReverseRecord" xml:space="preserve"><value>برگشت زدن</value></data>
+  <data name="RecordReversed" xml:space="preserve"><value>برگشت ثبت شد.</value></data>
+  <data name="RecordReversedOn" xml:space="preserve"><value>در {0} برگشت خورد:</value></data>
+  <data name="RecordReversalDateHint" xml:space="preserve"><value>{0} یا پس از آن، در سال مالی باز.</value></data>
+  <data name="AmountOfFund" xml:space="preserve"><value>از {0} (ریال)</value></data>
+  <data name="MoneyIn.Bank" xml:space="preserve"><value>بانک</value></data>
+  <data name="MoneyIn.CashBox" xml:space="preserve"><value>صندوق نقدی</value></data>
+  <data name="PaidFrom.Bank" xml:space="preserve"><value>بانک</value></data>
+  <data name="PaidFrom.CashBox" xml:space="preserve"><value>صندوق نقدی</value></data>
+  <data name="PaidFrom.Manager" xml:space="preserve"><value>مدیر</value></data>
+  <data name="PaidFromLong.Bank" xml:space="preserve"><value>بانک</value></data>
+  <data name="PaidFromLong.CashBox" xml:space="preserve"><value>صندوق نقدی</value></data>
+  <data name="PaidFromLong.Manager" xml:space="preserve"><value>جیب مدیر</value></data>
+  <data name="PaidFromLabel" xml:space="preserve"><value>پرداخت از</value></data>
+  <data name="ExpenseKind.OperationalExpense" xml:space="preserve"><value>جاری</value></data>
+  <data name="ExpenseKind.CapitalExpense" xml:space="preserve"><value>سرمایه‌ای</value></data>
+  <data name="ExpenseKind.ExceptionalExpense" xml:space="preserve"><value>استثنایی</value></data>
+  <data name="ExpenseKindHint.OperationalExpense" xml:space="preserve"><value>هزینهٔ جاری.</value></data>
+  <data name="ExpenseKindHint.CapitalExpense" xml:space="preserve"><value>سرمایه‌ای؛ جدا از هزینه‌های جاری گزارش می‌شود.</value></data>
+  <data name="ExpenseKindHint.ExceptionalExpense" xml:space="preserve"><value>استثنایی؛ جدا از هزینه‌های جاری گزارش می‌شود.</value></data>
+  <data name="BankNumber" xml:space="preserve"><value>شماره</value></data>
+  <data name="BankNumberKind.Iban" xml:space="preserve"><value>شبا</value></data>
+  <data name="BankNumberKind.Card" xml:space="preserve"><value>شمارهٔ کارت</value></data>
+  <data name="BankNumberKind.Account" xml:space="preserve"><value>شمارهٔ حساب</value></data>
+  <data name="AccountHolder" xml:space="preserve"><value>به نام</value></data>
+  <data name="PaymentDetails" xml:space="preserve"><value>مشخصات پرداخت</value></data>
+  <data name="NoPaymentDetails" xml:space="preserve"><value>هنوز مشخصات پرداختی ثبت نشده است.</value></data>
+  <data name="CheckDigitsWrong" xml:space="preserve"><value>رقم‌های کنترل درست نیست؛ شاید رقمی اشتباه باشد.</value></data>
+  <data name="CheckDigitsWrongHint" xml:space="preserve"><value>رقم‌های کنترل این شماره درست نیست؛ شاید رقمی اشتباه باشد. با این حال می‌توانید ذخیره‌اش کنید.</value></data>
+  <data name="SameNumber.Manager" xml:space="preserve"><value>این شماره از آنِ مدیر، {0}، هم هست.</value></data>
+  <data name="SameNumber.PastManager" xml:space="preserve"><value>این شماره از آنِ مدیر پیشین، {0}، هم هست.</value></data>
+  <data name="SameNumber.Member" xml:space="preserve"><value>این شماره از آنِ {0}، عضو همین ساختمان، هم هست.</value></data>
+  <data name="SameNumber.Provider" xml:space="preserve"><value>این شماره از آنِ {0}، طرف پرداخت دیگر، هم هست.</value></data>
+  <data name="DefaultDetail" xml:space="preserve"><value>پیش‌فرض</value></data>
+  <data name="MakeDefault" xml:space="preserve"><value>پیش‌فرض شود</value></data>
+  <data name="MakeDefaultN" xml:space="preserve"><value>پیش‌فرض کردن {0}</value></data>
+  <data name="RemoveDetailN" xml:space="preserve"><value>حذف {0}</value></data>
+  <data name="AddPaymentDetails" xml:space="preserve"><value>افزودن مشخصات پرداخت</value></data>
+  <data name="EditPaymentDetailsOf" xml:space="preserve"><value>ویرایش مشخصات پرداخت {0}</value></data>
+  <data name="PaymentDetailsOf" xml:space="preserve"><value>مشخصات پرداخت {0}</value></data>
+  <data name="BankName" xml:space="preserve"><value>بانک</value></data>
+  <data name="UseByDefault" xml:space="preserve"><value>پیش‌فرض باشد</value></data>
+  <data name="RemoveDetailTitle" xml:space="preserve"><value>این مشخصات پرداخت حذف شود؟</value></data>
+  <data name="MakeDefaultTitle" xml:space="preserve"><value>این مشخصات پرداخت پیش‌فرض شود؟</value></data>
+  <data name="RemoveDetailText" xml:space="preserve"><value>هزینه‌های تازه دیگر با آن ثبت نمی‌شوند. هزینه‌های ثبت‌شده شماره‌ای را که به آن پرداخت شده‌اند نگه می‌دارند.</value></data>
+  <data name="MakeDefaultText" xml:space="preserve"><value>در هزینه‌های تازه نخست همین پیشنهاد می‌شود.</value></data>
+  <data name="PaymentDetailsChanged" xml:space="preserve"><value>مشخصات پرداخت تغییر کرد و تا 30 روز به حسابرس یادآوری می‌شود.</value></data>
+  <data name="PaymentDetailsAdded" xml:space="preserve"><value>مشخصات پرداخت افزوده شد و تا 30 روز به حسابرس یادآوری می‌شود.</value></data>
+  <data name="PaymentDetailsRemoved" xml:space="preserve"><value>مشخصات پرداخت حذف شد و تا 30 روز به حسابرس یادآوری می‌شود.</value></data>
+  <data name="RemovedRecord" xml:space="preserve"><value>پرونده‌ای که حذف شده است</value></data>
+  <data name="DetailChange.Added" xml:space="preserve"><value>مشخصات پرداخت افزوده شد:</value></data>
+  <data name="DetailChange.Changed" xml:space="preserve"><value>مشخصات پرداخت تغییر کرد:</value></data>
+  <data name="DetailChange.MadeDefault" xml:space="preserve"><value>مشخصات پیش‌فرض عوض شد:</value></data>
+  <data name="DetailChange.Deleted" xml:space="preserve"><value>مشخصات پرداخت حذف شد:</value></data>
+  <data name="DetailChange.Moved" xml:space="preserve"><value>مشخصات پرداخت از پروندهٔ یکی‌شده آمد:</value></data>
+  <data name="ChangedByOn" xml:space="preserve"><value>{0}، {1}.</value></data>
+  <data name="NoticeUntil" xml:space="preserve"><value>این یادآوری تا {0} می‌ماند.</value></data>
+  <data name="BackToProviders" xml:space="preserve"><value>→ طرف‌های پرداخت</value></data>
+  <data name="NewCompany" xml:space="preserve"><value>شرکت تازه</value></data>
+  <data name="NewPerson" xml:space="preserve"><value>شخص تازه</value></data>
+  <data name="ProvidersIntro" xml:space="preserve"><value>کسانی که ساختمان به آن‌ها پول می‌دهد، با راه تماس و مشخصات پرداختشان.</value></data>
+  <data name="NoProviders" xml:space="preserve"><value>هنوز کسی ثبت نشده است.</value></data>
+  <data name="NoProvidersHint" xml:space="preserve"><value>برای پرداخت‌های یک‌باره لازم نیست؛ نام گیرنده را در خود هزینه بنویسید.</value></data>
+  <data name="SearchByName" xml:space="preserve"><value>جست‌وجوی نام</value></data>
+  <data name="Service" xml:space="preserve"><value>خدمت</value></data>
+  <data name="Services" xml:space="preserve"><value>خدمات</value></data>
+  <data name="DefaultPaymentDetail" xml:space="preserve"><value>مشخصات پیش‌فرض</value></data>
+  <data name="ThisPerson" xml:space="preserve"><value>این شخص</value></data>
+  <data name="ThisCompany" xml:space="preserve"><value>این شرکت</value></data>
+  <data name="IsNew" xml:space="preserve"><value>تازه است</value></data>
+  <data name="IsRecordedAlready" xml:space="preserve"><value>در همین ساختمان ثبت شده است</value></data>
+  <data name="ChooseRecordFirst" xml:space="preserve"><value>نخست پرونده‌ای را بجویید و انتخاب کنید.</value></data>
+  <data name="ChooseService" xml:space="preserve"><value>دست‌کم یک خدمت را انتخاب کنید.</value></data>
+  <data name="PhoneOptional" xml:space="preserve"><value>تلفن (اختیاری)</value></data>
+  <data name="ContactPeople" xml:space="preserve"><value>افراد تماس</value></data>
+  <data name="ContactRole" xml:space="preserve"><value>سمت (اختیاری)</value></data>
+  <data name="AddContact" xml:space="preserve"><value>افزودن فرد تماس</value></data>
+  <data name="RemoveContactN" xml:space="preserve"><value>برداشتن {0} از افراد تماس</value></data>
+  <data name="NationalCode" xml:space="preserve"><value>کد ملی</value></data>
+  <data name="LegalId" xml:space="preserve"><value>شناسهٔ ملی</value></data>
+  <data name="SameProviders" xml:space="preserve"><value>شاید این پرونده‌ها همین باشند: {0}. اگر چنین است، یکی‌شان کنید.</value></data>
+  <data name="OpenRecord" xml:space="preserve"><value>باز کردن پرونده در اشخاص</value></data>
+  <data name="MergeCompany" xml:space="preserve"><value>یکی کردن با شرکت دیگر</value></data>
+  <data name="MergeCompanyTitle" xml:space="preserve"><value>یکی کردن دو شرکت</value></data>
+  <data name="NoOtherCompany" xml:space="preserve"><value>شرکت دیگری برای یکی کردن نیست.</value></data>
+  <data name="OtherCompany" xml:space="preserve"><value>شرکت دیگر</value></data>
+  <data name="MergeCompanyText" xml:space="preserve"><value>پرداخت‌ها، افراد تماس و مشخصات پرداختِ آن به «{0}» می‌رود و از فهرست حذف می‌شود. این کار برگشت ندارد.</value></data>
+  <data name="CompaniesMerged" xml:space="preserve"><value>«{0}» با این شرکت یکی شد.</value></data>
+  <data name="ProviderPayments" xml:space="preserve"><value>پرداخت‌ها</value></data>
+  <data name="NoProviderPayments" xml:space="preserve"><value>هنوز پرداختی ثبت نشده است.</value></data>
+  <data name="NumbersOfTheDay" xml:space="preserve"><value>هر پرداخت شماره‌ای را نشان می‌دهد که آن روز به کار رفته است، حتی اگر بعداً عوض شده باشد.</value></data>
+  <data name="Expense" xml:space="preserve"><value>هزینه</value></data>
+  <data name="PaidTo" xml:space="preserve"><value>پرداخت به</value></data>
+  <data name="TotalWithoutReversed" xml:space="preserve"><value>جمع، بی برگشت‌خورده‌ها</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>دستهٔ تازه</value></data>
+  <data name="ActivateCategory" xml:space="preserve"><value>فعال کردن</value></data>
+  <data name="PaidBy" xml:space="preserve"><value>پرداخت با</value></data>
+  <data name="WhoPays" xml:space="preserve"><value>چه کسی می‌پردازد</value></data>
+  <data name="PayerRole.Resident" xml:space="preserve"><value>ساکن</value></data>
+  <data name="PayerRole.Owner" xml:space="preserve"><value>مالک</value></data>
+  <data name="IncomeAccount" xml:space="preserve"><value>حساب درآمد</value></data>
+  <data name="ExpenseAccount" xml:space="preserve"><value>حساب هزینه</value></data>
+  <data name="NoIncomeAccount" xml:space="preserve"><value>ندارد؛ در شارژ نمی‌آید</value></data>
+  <data name="NoExpenseAccount" xml:space="preserve"><value>ندارد؛ در هزینه نمی‌آید</value></data>
+  <data name="IncomeAccountHint" xml:space="preserve"><value>هنگام صدور شارژ به کار می‌رود.</value></data>
+  <data name="ExpenseAccountHint" xml:space="preserve"><value>نوع هزینه، جاری یا سرمایه‌ای، از همین حساب می‌آید.</value></data>
+  <data name="OneAccountNeeded" xml:space="preserve"><value>حساب درآمد، حساب هزینه یا هر دو را انتخاب کنید.</value></data>
+  <data name="CategoryVacancyHint" xml:space="preserve"><value>پیشنهاد هر سطر شارژ است و در سطر عوض می‌شود. قاعده بر آن مقدم است.</value></data>
+  <data name="CostCategoriesNote" xml:space="preserve"><value>دسته‌ای که حساب درآمد ندارد در شارژ نمی‌آید و دسته‌ای که حساب هزینه ندارد در هزینه.</value></data>
+  <data name="NewExpense" xml:space="preserve"><value>هزینهٔ تازه</value></data>
+  <data name="BackToExpenses" xml:space="preserve"><value>→ هزینه‌ها</value></data>
+  <data name="NoExpenses" xml:space="preserve"><value>هنوز هزینه‌ای ثبت نشده است.</value></data>
+  <data name="NoExpensesHint" xml:space="preserve"><value>هر پولی که ساختمان خرج می‌کند اینجا ثبت می‌شود، حتی اگر خودتان پرداخته باشید.</value></data>
+  <data name="NoExpenseMatches" xml:space="preserve"><value>هزینه‌ای با این فیلترها نیست.</value></data>
+  <data name="ExpenseFilter.All" xml:space="preserve"><value>همه</value></data>
+  <data name="ExpenseFilter.WithoutAttachment" xml:space="preserve"><value>بی پیوست</value></data>
+  <data name="ExpenseFilter.PaidByManager" xml:space="preserve"><value>پرداختِ مدیر</value></data>
+  <data name="NoAttachment" xml:space="preserve"><value>بی پیوست</value></data>
+  <data name="Payee" xml:space="preserve"><value>گیرنده</value></data>
+  <data name="PayeeName" xml:space="preserve"><value>نام گیرنده</value></data>
+  <data name="FromFund" xml:space="preserve"><value>از صندوق</value></data>
+  <data name="FundHint" xml:space="preserve"><value>پیشنهاد دسته است و عوض می‌شود.</value></data>
+  <data name="PaidByManagerHint" xml:space="preserve"><value>به طلب شما از {0} افزوده می‌شود؛ بانک عوض نمی‌شود.</value></data>
+  <data name="ProviderPayee" xml:space="preserve"><value>از طرف‌های پرداخت</value></data>
+  <data name="OneOffPayee" xml:space="preserve"><value>یک‌باره</value></data>
+  <data name="Provider" xml:space="preserve"><value>طرف پرداخت</value></data>
+  <data name="NoProvidersYet" xml:space="preserve"><value>هنوز طرف پرداختی ثبت نشده است. یکی بیفزایید یا «یک‌باره» را انتخاب کنید.</value></data>
+  <data name="PaidToHint" xml:space="preserve"><value>همین شماره در هزینه می‌ماند، حتی اگر بعداً عوض شود.</value></data>
+  <data name="ProviderWithoutDetails" xml:space="preserve"><value>این طرف پرداخت مشخصات پرداخت ندارد؛ هزینه نشان نمی‌دهد پول به کجا رفته است.</value></data>
+  <data name="RecordExpense" xml:space="preserve"><value>ثبت هزینه</value></data>
+  <data name="RecordMyDetails" xml:space="preserve"><value>ثبت مشخصات من</value></data>
+  <data name="NoAttachmentWarning" xml:space="preserve"><value>این هزینه پیوست ندارد. می‌توانید ذخیره کنید و بعداً بیفزایید.</value></data>
+  <data name="TurnWarningOff" xml:space="preserve"><value>خاموش کردن این هشدار در تنظیمات</value></data>
+  <data name="BlockShortWarning" xml:space="preserve"><value>بلوک {0} در {1} {2} ریال دارد؛ با این هزینه {3} ریال کم می‌آورد و از پول مشترک پرداخت می‌شود. می‌توانید ذخیره کنید.</value></data>
+  <data name="BlockEmptyWarning" xml:space="preserve"><value>بلوک {0} در {1} چیزی ندارد؛ با این هزینه {2} ریال کم می‌آورد و از پول مشترک پرداخت می‌شود. می‌توانید ذخیره کنید.</value></data>
+  <data name="FundShortWarning" xml:space="preserve"><value>{0} {1} ریال دارد؛ با این هزینه {2} ریال کم می‌آورد و از پول صندوق‌های دیگر پرداخت می‌شود. می‌توانید ذخیره کنید.</value></data>
+  <data name="FundEmptyWarning" xml:space="preserve"><value>{0} پولی ندارد؛ با این هزینه {1} ریال کم می‌آورد و از پول صندوق‌های دیگر پرداخت می‌شود. می‌توانید ذخیره کنید.</value></data>
+  <data name="ExpenseRecorded" xml:space="preserve"><value>هزینه ثبت شد.</value></data>
+  <data name="NoAttachmentAfter" xml:space="preserve"><value>هنوز پیوست ندارد.</value></data>
+  <data name="BlockIsShort" xml:space="preserve"><value>بلوک {0} اکنون در {1} {2} ریال کم دارد که از پول مشترک پرداخت شد.</value></data>
+  <data name="FundIsShort" xml:space="preserve"><value>{0} اکنون {1} ریال کم دارد که از پول صندوق‌های دیگر پرداخت شد.</value></data>
+  <data name="AsItWasThatDay" xml:space="preserve"><value>همان‌گونه که آن روز بود</value></data>
+  <data name="ReverseExpense" xml:space="preserve"><value>برگشت زدن هزینه</value></data>
+  <data name="ReverseExpenseTitle" xml:space="preserve"><value>برگشت زدن این هزینه</value></data>
+  <data name="ReverseExpenseText.Bank" xml:space="preserve"><value>{0} ریال به بانک برمی‌گردد. هزینه با نشان «برگشت خورده» می‌ماند.</value></data>
+  <data name="ReverseExpenseText.CashBox" xml:space="preserve"><value>{0} ریال به صندوق نقدی برمی‌گردد. هزینه با نشان «برگشت خورده» می‌ماند.</value></data>
+  <data name="ReverseExpenseText.Manager" xml:space="preserve"><value>{0} ریال از طلب مدیر کم می‌شود. هزینه با نشان «برگشت خورده» می‌ماند.</value></data>
+  <data name="NewIncome" xml:space="preserve"><value>درآمد تازه</value></data>
+  <data name="BackToIncome" xml:space="preserve"><value>→ درآمدهای دیگر</value></data>
+  <data name="NoIncome" xml:space="preserve"><value>درآمد دیگری اینجا نیست.</value></data>
+  <data name="NoIncomeHint" xml:space="preserve"><value>شارژ واحدها درآمد دیگر نیست؛ در شارژها صادر می‌شود.</value></data>
+  <data name="ReceivedIn" xml:space="preserve"><value>دریافت در</value></data>
+  <data name="IncomeRecorded" xml:space="preserve"><value>درآمد ثبت شد.</value></data>
+  <data name="ReverseIncome" xml:space="preserve"><value>برگشت زدن درآمد</value></data>
+  <data name="ReverseIncomeTitle" xml:space="preserve"><value>برگشت زدن این درآمد</value></data>
+  <data name="ReverseIncomeText.Bank" xml:space="preserve"><value>{0} ریال از بانک و {1} کم می‌شود. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="ReverseIncomeText.CashBox" xml:space="preserve"><value>{0} ریال از صندوق نقدی و {1} کم می‌شود. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="KeptByManager" xml:space="preserve"><value>نزد مدیر</value></data>
+  <data name="OwedToManagers" xml:space="preserve"><value>طلب مدیران</value></data>
+  <data name="DepositCash" xml:space="preserve"><value>واریز نقد به بانک</value></data>
+  <data name="CashOfFund" xml:space="preserve"><value>در صندوق نقدی: {0} ریال</value></data>
+  <data name="MoreThanCash" xml:space="preserve"><value>بیش از {0} ریالِ صندوق نقدی است.</value></data>
+  <data name="DepositCashNote" xml:space="preserve"><value>ماندهٔ صندوق‌ها عوض نمی‌شود.</value></data>
+  <data name="CashDeposited" xml:space="preserve"><value>{0} ریال به بانک واریز شد.</value></data>
+  <data name="MoveBetweenFunds" xml:space="preserve"><value>جابه‌جایی میان صندوق‌ها</value></data>
+  <data name="MoveNeedsDecision" xml:space="preserve"><value>جابه‌جایی پول میان صندوق‌ها بی تصمیم ثبت نمی‌شود. نخست تصمیم را ثبت کنید.</value></data>
+  <data name="FundHasThere" xml:space="preserve"><value>آنجا {0} ریال دارد.</value></data>
+  <data name="ChooseAnotherFund" xml:space="preserve"><value>صندوق دیگری را انتخاب کنید.</value></data>
+  <data name="MoveDateHint" xml:space="preserve"><value>در تاریخ تصمیم یا پس از آن.</value></data>
+  <data name="MoneyHeldIn" xml:space="preserve"><value>پول در</value></data>
+  <data name="MoveBetweenFundsNote" xml:space="preserve"><value>پول از بانک یا صندوق نقدی بیرون نمی‌رود؛ فقط سهم صندوق‌ها از آن عوض می‌شود.</value></data>
+  <data name="FundsMoved" xml:space="preserve"><value>{0} ریال جابه‌جا شد.</value></data>
+  <data name="BuildingBankAccount" xml:space="preserve"><value>حساب بانکی ساختمان</value></data>
+  <data name="NoBankAccount" xml:space="preserve"><value>ساختمان هنوز حساب بانکی ندارد.</value></data>
+  <data name="NoBankAccountHint" xml:space="preserve"><value>پول نقد را از همین حالا می‌توانید ثبت کنید. برای پرداخت از بانک، حساب ساختمان را بیفزایید.</value></data>
+  <data name="AddBankAccount" xml:space="preserve"><value>افزودن حساب بانکی</value></data>
+  <data name="EditBankAccount" xml:space="preserve"><value>ویرایش حساب بانکی</value></data>
+  <data name="ReplaceBankAccount" xml:space="preserve"><value>تغییر حساب بانکی</value></data>
+  <data name="Replace" xml:space="preserve"><value>تغییر حساب</value></data>
+  <data name="ReplaceBankAccountText" xml:space="preserve"><value>{0} ریال ماندهٔ حساب کنونی، با سهم هر صندوق، در همین تاریخ به حساب تازه می‌رود. حساب کنونی بسته می‌شود و در تاریخچه می‌ماند.</value></data>
+  <data name="ReplaceFrom" xml:space="preserve"><value>به کار می‌رود از تاریخ</value></data>
+  <data name="ReplaceFromHint" xml:space="preserve"><value>پیش از آخرین سند حساب کنونی نباشد.</value></data>
+  <data name="Bank" xml:space="preserve"><value>بانک</value></data>
+  <data name="Branch" xml:space="preserve"><value>شعبه</value></data>
+  <data name="IbanOptional" xml:space="preserve"><value>شبا (اختیاری)</value></data>
+  <data name="CardOptional" xml:space="preserve"><value>شمارهٔ کارت (اختیاری)</value></data>
+  <data name="BranchNameOptional" xml:space="preserve"><value>نام شعبه (اختیاری)</value></data>
+  <data name="BranchCodeOptional" xml:space="preserve"><value>کد شعبه (اختیاری)</value></data>
+  <data name="AccountHolders" xml:space="preserve"><value>صاحبان حساب</value></data>
+  <data name="AddHolder" xml:space="preserve"><value>افزودن صاحب حساب</value></data>
+  <data name="RemoveHolderN" xml:space="preserve"><value>برداشتن {0} از صاحبان حساب</value></data>
+  <data name="UsedSince" xml:space="preserve"><value>به کار رفته از</value></data>
+  <data name="BalancesOfFirstDay" xml:space="preserve"><value>موجودی روز نخست، {0}</value></data>
+  <data name="BalancesOfThatDay" xml:space="preserve"><value>موجودی همان روز</value></data>
+  <data name="BankBalance" xml:space="preserve"><value>موجودی‌ای که بانک نشان می‌دهد</value></data>
+  <data name="BankBalanceRials" xml:space="preserve"><value>موجودی‌ای که بانک نشان می‌دهد (ریال)</value></data>
+  <data name="BankBalanceHint" xml:space="preserve"><value>همهٔ پولِ حساب.</value></data>
+  <data name="BuildingBalance" xml:space="preserve"><value>سهم ساختمان</value></data>
+  <data name="BuildingBalanceRials" xml:space="preserve"><value>سهم ساختمان (ریال)</value></data>
+  <data name="BuildingBalanceHint" xml:space="preserve"><value>چه مقدار از آن از ساختمان است.</value></data>
+  <data name="Reserve" xml:space="preserve"><value>مبلغی که بانک نگه می‌دارد</value></data>
+  <data name="ReserveRials" xml:space="preserve"><value>مبلغی که بانک نگه می‌دارد (ریال)</value></data>
+  <data name="ReserveHint" xml:space="preserve"><value>پولی که بانک پس نمی‌دهد.</value></data>
+  <data name="ReserveHintMax" xml:space="preserve"><value>پولی که بانک پس نمی‌دهد، حداکثر {0}.</value></data>
+  <data name="PersonalBalance" xml:space="preserve"><value>پول شخصی صاحب حساب</value></data>
+  <data name="PersonalRest" xml:space="preserve"><value>باقی، {0} ریال، پول شخصی صاحب حساب است و به دفتر نمی‌آید.</value></data>
+  <data name="PersonalShort" xml:space="preserve"><value>در حساب {0} ریال از پول ساختمان کم است.</value></data>
+  <data name="EarlierBankAccounts" xml:space="preserve"><value>حساب‌های بانکی پیشین ({0})</value></data>
+  <data name="BankAccountSaved.Added" xml:space="preserve"><value>حساب بانکی افزوده شد.</value></data>
+  <data name="BankAccountSaved.Changed" xml:space="preserve"><value>حساب بانکی ویرایش شد.</value></data>
+  <data name="BankAccountSaved.Replaced" xml:space="preserve"><value>حساب بانکی عوض شد و پولش به حساب تازه رفت. حساب پیشین در تاریخچه می‌ماند.</value></data>
+  <data name="BankAccountAction.Added" xml:space="preserve"><value>حساب بانکی ساختمان افزوده شد:</value></data>
+  <data name="BankAccountAction.Changed" xml:space="preserve"><value>حساب بانکی ساختمان ویرایش شد:</value></data>
+  <data name="BankAccountAction.Replaced" xml:space="preserve"><value>حساب بانکی ساختمان عوض شد:</value></data>
+  <data name="ChangedFields" xml:space="preserve"><value>آنچه تغییر کرد: {0}.</value></data>
+  <data name="BankField.bank" xml:space="preserve"><value>بانک</value></data>
+  <data name="BankField.accountNumber" xml:space="preserve"><value>شمارهٔ حساب</value></data>
+  <data name="BankField.iban" xml:space="preserve"><value>شبا</value></data>
+  <data name="BankField.cardNumber" xml:space="preserve"><value>شمارهٔ کارت</value></data>
+  <data name="BankField.branchName" xml:space="preserve"><value>نام شعبه</value></data>
+  <data name="BankField.branchCode" xml:space="preserve"><value>کد شعبه</value></data>
+  <data name="BankField.holderNames" xml:space="preserve"><value>صاحبان حساب</value></data>
+  <data name="BankField.reserve" xml:space="preserve"><value>مبلغی که بانک نگه می‌دارد</value></data>
+  <data name="BankField.bankBalance" xml:space="preserve"><value>موجودی بانک</value></data>
+  <data name="BankField.buildingBalance" xml:space="preserve"><value>سهم ساختمان</value></data>
+  <data name="ShareOfFunds" xml:space="preserve"><value>سهم هر صندوق</value></data>
+  <data name="ShareOfBlocks" xml:space="preserve"><value>سهم هر بلوک</value></data>
+  <data name="ShareOfBlocksNote" xml:space="preserve"><value>پول بلوک‌ها در یک حساب است. این جدول فقط رکوردهای مخصوص هر بلوک را می‌شمارد، از همهٔ سال‌ها. «مانده» شارژ منهای هزینه است، چه وصول شده باشد چه نه.</value></data>
+  <data name="NothingForOneBlock" xml:space="preserve"><value>هنوز چیزی فقط برای یک بلوک ثبت نشده است.</value></data>
+  <data name="BlockAndFund" xml:space="preserve"><value>بلوک و صندوق</value></data>
+  <data name="Charged" xml:space="preserve"><value>شارژ شده</value></data>
+  <data name="Collected" xml:space="preserve"><value>وصول شده</value></data>
+  <data name="Spent" xml:space="preserve"><value>هزینه شده</value></data>
+  <data name="LeftRials" xml:space="preserve"><value>مانده (ریال)</value></data>
+  <data name="Transfers" xml:space="preserve"><value>انتقال‌ها</value></data>
+  <data name="NoTransfers" xml:space="preserve"><value>هنوز انتقالی ثبت نشده است.</value></data>
+  <data name="TransferKind.CashDeposit" xml:space="preserve"><value>نقد به بانک</value></data>
+  <data name="TransferKind.BetweenFunds" xml:space="preserve"><value>میان صندوق‌ها</value></data>
+  <data name="TransferKind.AccountReplacement" xml:space="preserve"><value>به حساب بانکی تازه</value></data>
+  <data name="FromFundToFund" xml:space="preserve"><value>از {0} به {1}</value></data>
+  <data name="ReverseTransferN" xml:space="preserve"><value>برگشت زدن «{0}» در {1}</value></data>
+  <data name="ReverseTransferTitle" xml:space="preserve"><value>برگشت زدن این انتقال</value></data>
+  <data name="ReverseTransferText.CashDeposit" xml:space="preserve"><value>{0} ریال از بانک به صندوق نقدی برمی‌گردد. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="ReverseTransferText.BetweenFunds" xml:space="preserve"><value>{0} ریال به صندوقی که از آن آمده بود برمی‌گردد. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="NoManagerTerms" xml:space="preserve"><value>دورهٔ مدیریتی برای نمایش نیست.</value></data>
+  <data name="NoManagerLines" xml:space="preserve"><value>مدیر در این دوره چیزی برای ساختمان نپرداخته است.</value></data>
+  <data name="OwnDetailsMissing" xml:space="preserve"><value>نخست مشخصات پرداخت خودتان را ثبت کنید. تا آن زمان هزینه‌ای که خودتان پرداخته‌اید و بازپرداخت آن ثبت نمی‌شود. مشخصات مدیران پیشین هرگز برای شما به کار نمی‌رود.</value></data>
+  <data name="OwedToThisManager" xml:space="preserve"><value>طلب مدیر</value></data>
+  <data name="ReimbursedTo" xml:space="preserve"><value>بازپرداخت به</value></data>
+  <data name="RecordReimbursement" xml:space="preserve"><value>ثبت بازپرداخت</value></data>
+  <data name="PaidByManager" xml:space="preserve"><value>پرداخت مدیر</value></data>
+  <data name="Reimbursed" xml:space="preserve"><value>بازپرداخت</value></data>
+  <data name="OwedRials" xml:space="preserve"><value>طلب (ریال)</value></data>
+  <data name="ReversalWithReason" xml:space="preserve"><value>برگشت: {0}</value></data>
+  <data name="ReverseReimbursementOf" xml:space="preserve"><value>برگشت زدن بازپرداخت {0}</value></data>
+  <data name="ReverseReimbursementTitle" xml:space="preserve"><value>برگشت زدن این بازپرداخت</value></data>
+  <data name="ReverseReimbursementText" xml:space="preserve"><value>مدیر دوباره {0} ریال طلب دارد. هر دو سند در دفتر می‌مانند.</value></data>
+  <data name="MyPaymentDetails" xml:space="preserve"><value>مشخصات پرداخت من</value></data>
+  <data name="MyPaymentDetailsNote" xml:space="preserve"><value>فقط شما و حسابرس شمارهٔ کامل را می‌بینید. پس از پایان دورهٔ شما به مدیر بعدی نمی‌رسد.</value></data>
+  <data name="ReimburseTitle" xml:space="preserve"><value>بازپرداخت به {0}</value></data>
+  <data name="OwedByFund" xml:space="preserve"><value>طلب از {1}: {0} ریال</value></data>
+  <data name="MoreThanOwed" xml:space="preserve"><value>بیش از {0} ریالِ طلب است.</value></data>
+  <data name="ReimbursementRecorded" xml:space="preserve"><value>بازپرداخت {0} ریال ثبت شد.</value></data>
+  <data name="Field.ledger.books_started" xml:space="preserve"><value>دفتر با همین مبلغ آغاز شده است و دیگر عوض نمی‌شود.</value></data>
 </root>

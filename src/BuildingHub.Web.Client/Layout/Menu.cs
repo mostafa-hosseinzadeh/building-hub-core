@@ -39,10 +39,22 @@ public static class Menu
         if (route is not null && (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.PastManager) || roles.Contains(Role.Administrator)))
         {
             groups.Add(new("MenuDailyWork", [new(In("people"), "NavPeople"), new(In("occupancy"), "NavOccupancy")]));
-            groups.Add(new("MenuAccounting", [new(In("journal"), "NavJournal"), new(In("accounts"), "NavAccounts"), new(In("fiscal-years"), "NavFiscalYears")]));
+            var reads = roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.Administrator);
+            var spending = new List<MenuLink> { new(In("manager-account"), "NavManagerAccount") };
+            var accounting = new List<MenuLink> { new(In("journal"), "NavJournal"), new(In("accounts"), "NavAccounts"), new(In("fiscal-years"), "NavFiscalYears") };
+            if (reads)
+            {
+                // A past manager reads only what the building owes them (R-0027 FR-6).
+                spending.InsertRange(0, [new(In("expenses"), "NavExpenses"), new(In("income"), "NavIncome"), new(In("money"), "NavMoney")]);
+                spending.Add(new(In("providers"), "NavProviders"));
+                accounting.Insert(0, new(In("cost-categories"), "NavCostCategories"));
+            }
+
+            groups.Add(new("MenuSpending", spending));
+            groups.Add(new("MenuAccounting", accounting));
             // Tickets are the active manager's (R-0024 FR-1); the administrator answers them on the platform's desk.
             var building = new List<MenuLink> { new(In("apartments"), "NavApartments"), new(In("rules-in-force"), "NavRulesInForce") };
-            if (roles.Contains(Role.Manager) || roles.Contains(Role.Auditor) || roles.Contains(Role.Administrator))
+            if (reads)
             {
                 if (hasBlocks)
                 {

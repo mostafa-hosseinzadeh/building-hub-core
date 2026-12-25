@@ -21,6 +21,11 @@
     <Compile Include="../BuildingHub.Domain/Calendar/*.cs" LinkBase="Calendar" />
     <EmbeddedResource Include="../BuildingHub.Domain/Calendar/SolarHijriYears.csv" LogicalName="BuildingHub.Domain.Calendar.SolarHijriYears.csv" LinkBase="Calendar" />
   </ItemGroup>
+  <ItemGroup Label="Bank numbers shared with the server">
+    <!-- The form warns about wrong check digits exactly as the server does (R-0020 FR-3). -->
+    <Compile Include="../BuildingHub.Domain/People/BankNumbers.cs" LinkBase="BankNumbers" />
+    <Compile Include="../BuildingHub.Domain/Common/Iban.cs" LinkBase="BankNumbers" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BuildingHub.Web.Client.Tests" />
   </ItemGroup>
