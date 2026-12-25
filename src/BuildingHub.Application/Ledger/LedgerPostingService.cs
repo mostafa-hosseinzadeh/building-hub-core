@@ -18,9 +18,10 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
     private const string ReversesIndex = "IX_JournalEntry_ReversesEntryId";
 
     /// <summary>Posts <paramref name="draft"/> and saves it with the caller's pending changes. Refuses an entry that
-    /// does not balance within each fund (R-0007 AC-1), an unknown or inactive account, the bank while the building has
-    /// no bank account, and a date without a fiscal year or in a closed one (AC-4). Lines of the bank and the cash box go to
-    /// the money account that is open now, whatever the date (R-0029 FR-5).</summary>
+    /// does not balance within each fund (R-0007 AC-1), any entry before the books started (R-0032 FR-7), an unknown or
+    /// inactive account, the bank while the building has no bank account, and a date without a fiscal year or in a closed
+    /// one (AC-4). Lines of the bank and the cash box go to the money account that is open now, whatever the date (R-0029
+    /// FR-5).</summary>
     public async Task<Result<JournalEntry>> PostAsync(JournalEntryDraft draft, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -28,6 +29,11 @@ public sealed class LedgerPostingService(IAppDb db, FiscalYears years, ILedgerLo
         if (invalid.Count > 0)
         {
             return Result.Failure<JournalEntry>(invalid);
+        }
+
+        if (!await db.Buildings.AnyAsync(b => b.IsLive, cancellationToken))
+        {
+            return new DomainError(LedgerErrors.BooksNotStarted);
         }
 
         var year = await years.ForDateAsync(draft.Date, cancellationToken);

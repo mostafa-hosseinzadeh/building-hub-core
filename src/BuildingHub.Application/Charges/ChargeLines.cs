@@ -1,5 +1,6 @@
 using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.People;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Treasury;
@@ -127,7 +128,7 @@ public sealed class ChargeLines(IAppDb db)
 
     internal async Task<ChargePreview> PreviewAsync(ChargeCalculation calculation, CancellationToken cancellationToken)
     {
-        var tenures = await TenuresAsync(calculation.Lines.SelectMany(l => l.Allocation.Shares).Select(s => s.TenureId), cancellationToken);
+        var tenures = await PayingTenure.FindAsync(db, calculation.Lines.SelectMany(l => l.Allocation.Shares).Select(s => s.TenureId), cancellationToken);
         var apartments = await ApartmentsAsync(cancellationToken);
         var rules = await RulesAsync(calculation.Lines.Select(l => (l.Line.RuleId, l.Version?.Id)), cancellationToken);
         List<ChargeLineShares> lines = [.. calculation.Lines.Select(l => new ChargeLineShares(
@@ -162,7 +163,7 @@ public sealed class ChargeLines(IAppDb db)
             .ToLookup(s => s.ChargeLineId);
         var categoryIds = ordered.ConvertAll(l => l.CategoryId);
         var funds = await db.CostCategories.AsNoTracking().Where(c => categoryIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Fund, cancellationToken);
-        var tenures = await TenuresAsync(shares.SelectMany(s => s).Select(s => s.TenureId), cancellationToken);
+        var tenures = await PayingTenure.FindAsync(db, shares.SelectMany(s => s).Select(s => s.TenureId), cancellationToken);
         var apartments = await ApartmentsAsync(cancellationToken);
         var rules = await RulesAsync(ordered.Select(l => (l.RuleId, l.RuleVersionId)), cancellationToken);
         var lines = ordered.ConvertAll(l =>
@@ -218,19 +219,6 @@ public sealed class ChargeLines(IAppDb db)
         rounding.Rials,
         buffer.Rials);
 
-    private async Task<Dictionary<long, PayingTenure>> TenuresAsync(IEnumerable<long> ids, CancellationToken cancellationToken)
-    {
-        var wanted = ids.Distinct().ToList();
-        var tenures = await db.Tenures.AsNoTracking().Include(t => t.CoOwners).Where(t => wanted.Contains(t.Id)).ToListAsync(cancellationToken);
-        var partyIds = tenures.SelectMany(PartiesOf).Distinct().ToList();
-        var names = await db.Parties.AsNoTracking().Where(p => partyIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.DisplayName, cancellationToken);
-        return tenures.ToDictionary(t => t.Id, t => new PayingTenure(t.Id, t.Kind, [.. PartiesOf(t).Select(id => names[id])]));
-
-        static IEnumerable<long> PartiesOf(Tenure tenure) => tenure.Kind == TenureKind.Ownership
-            ? tenure.CoOwners.OrderByDescending(c => c.SharePercent).ThenBy(c => c.PartyId).Select(c => c.PartyId)
-            : tenure.ContactPartyId is { } contact ? [contact] : [];
-    }
-
     private async Task<Func<long?, long?, ChargeRuleReference?>> RulesAsync(IEnumerable<(long? RuleId, long? VersionId)> wanted, CancellationToken cancellationToken)
     {
         var all = wanted.ToList();
@@ -255,6 +243,4 @@ public sealed class ChargeLines(IAppDb db)
         [.. (line.ApartmentAmounts ?? []).Select(a => new Domain.Charges.ApartmentAmount(a?.ApartmentId ?? 0, a?.Amount ?? 0))]);
 
     private static Contracts.Rules.RuleSettings? Settings(RuleSettings? settings) => Rules.BuildingRules.Settings(settings);
-
-    private sealed record PayingTenure(long Id, TenureKind Kind, IReadOnlyList<string> Payers);
 }

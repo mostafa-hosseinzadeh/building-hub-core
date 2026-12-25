@@ -152,10 +152,18 @@ internal sealed class ObligationConfiguration : IEntityTypeConfiguration<Obligat
             .HasForeignKey(o => new { o.TenantId, o.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<ChargeLine>().WithMany()
             .HasForeignKey(o => new { o.TenantId, o.ChargeLineId }).HasPrincipalKey(l => new { l.TenantId, l.Id }).OnDelete(DeleteBehavior.Restrict);
-        entity.HasIndex(o => new { o.TenantId, o.ChargeLineId, o.TenureId, o.Kind }).IsUnique().HasDatabaseName("IX_Obligation_Line");
+        entity.HasIndex(o => new { o.TenantId, o.ChargeLineId, o.TenureId, o.Kind }).IsUnique().HasDatabaseName("IX_Obligation_Line")
+            .HasFilter("\"ChargeLineId\" IS NOT NULL");
+
+        // One opening debt per fund (R-0032 FR-3); corrections may leave cancelled ones.
+        entity.HasIndex(o => new { o.TenantId, o.TenureId, o.Fund }).IsUnique().HasDatabaseName("IX_Obligation_Opening")
+            .HasFilter("\"Kind\" = 'Opening' AND \"IsCancelled\" = 'false'");
+        entity.HasIndex(o => new { o.TenantId, o.TenureId });
         entity.HasIndex(o => new { o.TenantId, o.DueDate });
         entity.ToTable(t =>
         {
+            t.HasCheckConstraint(
+                "CK_Obligation_Opening", "(\"Kind\" = 'Opening' AND \"ChargeLineId\" IS NULL) OR (\"Kind\" <> 'Opening' AND \"ChargeLineId\" IS NOT NULL)");
             t.HasCheckConstraint("CK_Obligation_Amount", "\"Amount\" > 0");
             t.HasCheckConstraint("CK_Obligation_PaidAmount", "\"PaidAmount\" BETWEEN 0 AND \"Amount\"");
             t.HasCheckConstraint("CK_Obligation_Cancelled", "\"IsCancelled\" = 'false' OR \"PaidAmount\" = 0");

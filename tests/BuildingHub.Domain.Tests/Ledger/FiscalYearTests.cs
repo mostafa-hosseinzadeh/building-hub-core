@@ -15,11 +15,26 @@ public sealed class FiscalYearTests
     {
         foreach (var day in new[] { Jalali(solarYear, 1, 1), Jalali(solarYear, 7, 15), Jalali(solarYear, 12, lastDay) })
         {
-            var year = FiscalYear.OpenFor(day, 1, 1);
+            var year = FiscalYear.Containing(day, 1, 1);
 
-            Assert.Equal((Jalali(solarYear, 1, 1), Jalali(solarYear, 12, lastDay)), (year.StartDate, year.EndDate));
-            Assert.Equal((FiscalYearStatus.Open, 1L), (year.Status, year.Numbers.NextNumber));
+            Assert.Equal((Jalali(solarYear, 1, 1), Jalali(solarYear, 12, lastDay)), (year.Start, year.End));
         }
+    }
+
+    [Fact]
+    [Trait("AC", "R-0032.AC-3")]
+    public void The_initial_period_runs_from_the_start_day_to_the_end_of_that_year()
+    {
+        var first = FiscalYear.OpenFirst(Jalali(1405, 7, 15), 1, 1);
+        var next = FiscalYear.OpenAfter(first.EndDate, 1, 1);
+
+        Assert.Equal((Jalali(1405, 7, 15), Jalali(1405, 12, 29), "1405"), (first.StartDate, first.EndDate, first.Label));
+        Assert.Equal((FiscalYearStatus.Open, 1L), (first.Status, first.Numbers.NextNumber));
+        Assert.Equal((Jalali(1406, 1, 1), Jalali(1406, 12, 29)), (next.StartDate, next.EndDate));
+
+        // Years from 1 Mehr on: it ends on the last day of Shahrivar, and moves with the start day.
+        first.StartOn(Jalali(1405, 2, 1), 7, 1);
+        Assert.Equal((Jalali(1405, 2, 1), Jalali(1405, 6, 31)), (first.StartDate, first.EndDate));
     }
 
     [Fact]

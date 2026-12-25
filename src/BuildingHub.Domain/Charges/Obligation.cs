@@ -11,6 +11,9 @@ public enum ObligationKind
 
     /// <summary>The collection buffer on a share, owed to the shortfall coverage reserve (R-0008 FR-7).</summary>
     Buffer,
+
+    /// <summary>What the tenure owed a fund on the start day of the books (R-0032 FR-3).</summary>
+    Opening,
 }
 
 /// <summary>A debt of one tenure (<c>Charges.Obligation</c>, ADR 0005). What is open on the receivables of the ledger is the
@@ -26,7 +29,8 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
 
     public long TenureId { get; private set; }
 
-    public long ChargeLineId { get; private set; }
+    /// <summary>The line it comes from; null exactly for an opening debt.</summary>
+    public long? ChargeLineId { get; private set; }
 
     public ObligationKind Kind { get; private set; }
 
@@ -40,7 +44,7 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
 
     public DateOnly DueDate { get; private set; }
 
-    /// <summary>True when its charge was reversed.</summary>
+    /// <summary>True when its charge was reversed, or a correction took the opening debt back.</summary>
     public bool IsCancelled { get; private set; }
 
     public Money Amount => Money.FromRials(AmountRials);
@@ -69,6 +73,28 @@ public sealed class Obligation : TrackedEntity, ITenantOwned
             AmountRials = amount.Rials,
             DueDate = dueDate,
         };
+    }
+
+    /// <summary>An opening debt, due since the day it is owed.</summary>
+    internal static Obligation OfOpening(OpeningFigure debt, DateOnly startDay) => new()
+    {
+        TenureId = debt.TenureId!.Value,
+        Kind = ObligationKind.Opening,
+        Fund = debt.Fund,
+        AmountRials = debt.AmountRials,
+        DueDate = debt.OwedSince ?? startDay,
+    };
+
+    /// <summary>Corrects an opening debt (R-0032 FR-9). The caller checked that no more than <paramref name="debt"/> was
+    /// paid.</summary>
+    internal void Correct(OpeningFigure debt, DateOnly startDay)
+    {
+        if (Kind != ObligationKind.Opening || debt.AmountRials < PaidRials)
+        {
+            throw new InvalidOperationException("Only an opening debt is corrected, down to what was paid.");
+        }
+
+        (AmountRials, DueDate) = (debt.AmountRials, debt.OwedSince ?? startDay);
     }
 
     internal void Cancel()

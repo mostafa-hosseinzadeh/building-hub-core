@@ -24,7 +24,7 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _host = await StartAsync(database);
+        _host = await StartAsync(database, from: First1401);
         _manager = await ManagerAsync(_host);
     }
 
@@ -67,7 +67,6 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
     [Trait("NFR", "R-0007.NFR-2")]
     public async Task The_trial_balance_of_five_years_and_a_hundred_apartments_takes_under_two_seconds()
     {
-        await _host.WithDbAsync(db => db.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.GoLiveDate, First1401), _token));
         await PostAsync(_manager, Expense(First1401, 1_000));
         var lines = await SeedAsync();
         Assert.True(lines >= 48_000, $"{lines} lines");

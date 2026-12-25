@@ -12,10 +12,10 @@ public sealed class FiscalYears(IAppDb db, ILedgerLocks locks, TimeProvider cloc
 {
     /// <summary>
     /// The fiscal year that contains <paramref name="date"/>. Runs in the caller's transaction. A missing year is
-    /// opened with every year between it and the ones there are, so years follow each other without a hole: forward
-    /// once the year before it has started, so a mistyped date opens nothing far ahead; and backward to the year of
-    /// the go-live date, which the manager may move before the building is live. Any other date has no fiscal year.
-    /// When the building's start day changed, the first year opened after that is the gap-filler period.
+    /// opened with every year between it and the last one there is, so years follow each other without a hole, once the
+    /// year before it has started, so a mistyped date opens nothing far ahead. Any other date has no fiscal year, such
+    /// as one before the start day of the books (R-0032 FR-6). When the building's start day changed, the first year
+    /// opened after that is the gap-filler period.
     /// </summary>
     public async Task<Result<FiscalYear>> ForDateAsync(DateOnly date, CancellationToken cancellationToken)
     {
@@ -33,32 +33,31 @@ public sealed class FiscalYears(IAppDb db, ILedgerLocks locks, TimeProvider cloc
 
         var building = await db.Buildings.AsNoTracking().SingleAsync(cancellationToken);
         var today = building.DateOf(clock.GetUtcNow());
-        var (first, last) = (years[0], years[^1]);
+        var last = years[^1];
         FiscalYear? year = null;
         while (date > last.EndDate && last.StartDate <= today)
         {
-            last = year = Open(FiscalYear.OpenAfter(last.EndDate, building.FiscalYearStartMonth, building.FiscalYearStartDay));
+            last = year = FiscalYear.OpenAfter(last.EndDate, building.FiscalYearStartMonth, building.FiscalYearStartDay);
+            db.FiscalYears.Add(year);
         }
 
-        while (date < first.StartDate && building.GoLiveDate < first.StartDate && first.Status == FiscalYearStatus.Open)
-        {
-            // Earlier years start on the day the first one does, whatever later years do.
-            var (month, day) = FiscalYear.StartOf(first.StartDate);
-            first = year = Open(FiscalYear.OpenFor(first.StartDate.AddDays(-1), month, day));
-        }
-
-        if (year is null || date < year.StartDate || date > year.EndDate)
+        if (year is null || date > year.EndDate)
         {
             return new DomainError(LedgerErrors.NoFiscalYear);
         }
 
         await db.SaveAsync(cancellationToken);
         return year;
+    }
 
-        FiscalYear Open(FiscalYear next)
+    /// <summary>Brings the initial period in line with the start day and the fiscal-year start of
+    /// <paramref name="building"/> while its books have not started. Call it under the building's lock; the caller
+    /// saves.</summary>
+    internal async Task MoveFirstAsync(Building building, CancellationToken cancellationToken)
+    {
+        if (!building.IsLive)
         {
-            db.FiscalYears.Add(next);
-            return next;
+            (await db.FiscalYears.SingleAsync(cancellationToken)).StartOn(building.GoLiveDate, building.FiscalYearStartMonth, building.FiscalYearStartDay);
         }
     }
 

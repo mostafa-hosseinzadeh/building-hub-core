@@ -697,6 +697,11 @@
   <data name="Error.ledger.year_not_closed" xml:space="preserve"><value>این سال مالی باز است.</value></data>
   <data name="Error.ledger.start_unchanged" xml:space="preserve"><value>سال‌های مالی همین حالا از این روز آغاز می‌شوند.</value></data>
   <data name="Error.ledger.no_planned_change" xml:space="preserve"><value>تغییری برای لغو نیست یا دورهٔ میانی آن آغاز شده است.</value></data>
+  <data name="Error.ledger.books_not_started" xml:space="preserve"><value>حساب‌ها هنوز آغاز نشده است. نخست مانده‌های آغازین را وارد و تأیید کنید.</value></data>
+  <data name="Error.ledger.books_started" xml:space="preserve"><value>حساب‌ها پیش‌تر آغاز شده است. ماندهٔ آغازین فقط با اصلاح و نوشتن دلیل عوض می‌شود.</value></data>
+  <data name="Error.ledger.opening_bank_differs" xml:space="preserve"><value>پول صندوق‌ها در بانک با سهم ساختمان از حساب بانکی برابر نیست.</value></data>
+  <data name="Error.ledger.opening_balances_changed" xml:space="preserve"><value>مانده‌های آغازین پس از نمایش تغییر کرده است. دوباره آن‌ها را ببینید و سپس ادامه دهید.</value></data>
+  <data name="Field.ledger.opening_debt_paid" xml:space="preserve"><value>از این بدهی آغازین بیش از این مبلغ پرداخت شده است.</value></data>
   <data name="Error.idempotency.key_required" xml:space="preserve"><value>درخواست کامل نبود. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
   <data name="Error.idempotency.key_reused" xml:space="preserve"><value>این درخواست پیش‌تر با اطلاعات دیگری فرستاده شده است. صفحه را دوباره بار کنید و دوباره تلاش کنید.</value></data>
   <data name="Field.access.totp_invalid" xml:space="preserve"><value>کد نادرست است یا زمانش گذشته است. کد کنونی برنامه را بنویسید.</value></data>
@@ -1157,6 +1162,7 @@
   <data name="EntryKind.Reimbursement" xml:space="preserve"><value>بازپرداخت به مدیر</value></data>
   <data name="EntryKind.FundTransfer" xml:space="preserve"><value>جابه‌جایی بین صندوق‌ها</value></data>
   <data name="EntryKind.AccountTransfer" xml:space="preserve"><value>انتقال به حساب بانکی جدید</value></data>
+  <data name="EntryKind.Opening" xml:space="preserve"><value>ماندهٔ آغازین</value></data>
   <data name="Reversed" xml:space="preserve"><value>برگشت خورده</value></data>
   <data name="JournalSearchHint" xml:space="preserve"><value>شماره یا شرح</value></data>
   <data name="NoEntriesYet" xml:space="preserve"><value>هنوز سندی ثبت نشده است.</value></data>

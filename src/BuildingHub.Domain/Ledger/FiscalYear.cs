@@ -11,8 +11,9 @@ public enum FiscalYearStatus
 }
 
 /// <summary>A fiscal year of the building (<c>Ledger.FiscalYear</c>, R-0007 FR-5 to FR-7): the boundary of entry
-/// numbers and of closing. By default 1 Farvardin to the last day of Esfand of the official calendar. Years never
-/// overlap and follow each other without a hole.</summary>
+/// numbers and of closing. By default 1 Farvardin to the last day of Esfand of the official calendar. The first one is
+/// the initial period, from the start day of the books on (R-0032 FR-2). Years never overlap and follow each other
+/// without a hole.</summary>
 public sealed class FiscalYear : TrackedEntity, ITenantOwned
 {
     /// <summary>The last day of a month a year may start on (R-0007 FR-5): every month of every year has it.</summary>
@@ -48,7 +49,8 @@ public sealed class FiscalYear : TrackedEntity, ITenantOwned
         return first == last ? first.ToString(CultureInfo.InvariantCulture) : string.Create(CultureInfo.InvariantCulture, $"{first}-{last}");
     }
 
-    /// <summary>True for a gap-filler period (R-0007 FR-5): shorter than the year that starts on its first day.</summary>
+    /// <summary>True for a period shorter than the year that starts on its first day: a gap-filler period (R-0007 FR-5), or an
+    /// initial period that starts within a year.</summary>
     public static bool IsGap(DateRange period)
     {
         var start = StartOf(period.Start);
@@ -99,13 +101,18 @@ public sealed class FiscalYear : TrackedEntity, ITenantOwned
         (Status, ClosedAt, ClosedByUserId) = (FiscalYearStatus.Open, null, null);
     }
 
-    /// <summary>Opens the year that contains <paramref name="date"/>, when years start on day
-    /// <paramref name="startDay"/> of Solar Hijri month <paramref name="startMonth"/>.</summary>
-    public static FiscalYear OpenFor(DateOnly date, int startMonth, int startDay)
+    /// <summary>Opens the initial period (R-0032 FR-2): from <paramref name="firstDay"/> to the end of the year that contains
+    /// it, when years start on day <paramref name="startDay"/> of Solar Hijri month <paramref name="startMonth"/>.</summary>
+    public static FiscalYear OpenFirst(DateOnly firstDay, int startMonth, int startDay)
     {
-        var period = Containing(date, startMonth, startDay);
-        return new FiscalYear { StartDate = period.Start, EndDate = period.End };
+        var year = new FiscalYear();
+        year.StartOn(firstDay, startMonth, startDay);
+        return year;
     }
+
+    /// <summary>Moves the initial period while the books have not started, so nothing is posted in it.</summary>
+    public void StartOn(DateOnly firstDay, int startMonth, int startDay) =>
+        (StartDate, EndDate) = (firstDay, Containing(firstDay, startMonth, startDay).End);
 
     /// <summary>The first and last day of the fiscal year that contains <paramref name="date"/>.</summary>
     public static DateRange Containing(DateOnly date, int startMonth, int startDay)

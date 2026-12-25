@@ -223,6 +223,14 @@ public sealed class MoneyAccount : TrackedEntity, ITenantOwned
         OpeningPersonalBalance = account.BankBalance - account.Reserve - account.BuildingBalance;
     }
 
+    /// <summary>The opening balances are those of the start day of the books (R-0029 FR-6, R-0032 FR-4), whatever day the
+    /// account was entered on.</summary>
+    public void StartOn(DateOnly day) => ActiveFrom = day;
+
+    /// <summary>Corrects the building's part of the opening balance with the opening balances of the books (R-0032 FR-9), also
+    /// after another account replaced this one. The rest is the holder's.</summary>
+    public void CorrectOpeningBuildingBalance(Money part) => OpeningPersonalBalance = OpeningBankBalance - Reserve - part;
+
     /// <summary>Another bank account takes over on <paramref name="day"/>.</summary>
     public void Close(DateOnly day) => ActiveTo = day;
 }

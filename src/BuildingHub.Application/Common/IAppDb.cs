@@ -129,6 +129,9 @@ public interface IAppDb
 
     DbSet<JournalLine> JournalLines { get; }
 
+    /// <summary>The opening balances of the books with their figures (R-0032), one per building.</summary>
+    DbSet<OpeningBalances> OpeningBalances { get; }
+
     /// <summary>Decisions of the building meeting and the manager (R-0006); building-owned, like the rules.</summary>
     DbSet<Domain.Rules.Decision> Decisions { get; }
 

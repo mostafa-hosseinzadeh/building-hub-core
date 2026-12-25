@@ -27,6 +27,7 @@ public sealed class PersianTextSearchTests(DatabaseFixture database) : IAsyncLif
     {
         _host = await AppHost.StartAsync(database);
         await SetupData.RunAsync(_host);
+        await SetupData.StartBooksAsync(_host, new DateOnly(2026, 3, 21));
         _manager = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
         _admin = await StaffAccounts.SignInAsync(_host, "admin", SetupData.AdminPassword);
     }

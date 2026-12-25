@@ -137,13 +137,13 @@ public sealed class FiscalYearOperationTests(DatabaseFixture database) : IAsyncL
         var mehr1406 = new DateOnly(2027, 9, 23);
         var planned = await _manager.PostOkAsync<FiscalYearsResponse>(Years + "/start", new ChangeFiscalYearStartRequest(7, 1));
         Assert.Equal((new FiscalYearStart(1, 1), new PlannedFiscalYearStart(7, 1, First1406, mehr1406)), (planned.Start, planned.PlannedStart));
-        Assert.Equal(["1406-1407", "1406", "1405"], planned.Items.Select(y => y.Label));
-        Assert.Equal([(true, FiscalYearStatus.Planned, (long?)null), (false, FiscalYearStatus.Open, planned.Items[2].Id)], planned.Items.Skip(1).Select(y => (y.IsGap, y.Status, y.Id)));
+        Assert.Equal(["1406-1407", "1406", "1405", "1404", "1403"], planned.Items.Select(y => y.Label));
+        Assert.Equal([(true, FiscalYearStatus.Planned, (long?)null), (false, FiscalYearStatus.Open, planned.Items[2].Id)], planned.Items.Skip(1).Take(2).Select(y => (y.IsGap, y.Status, y.Id)));
 
         Assert.Null((await _manager.PostOkAsync<FiscalYearsResponse>(Years + "/start/cancel", null)).PlannedStart);
         await _manager.PostOkAsync<FiscalYearsResponse>(Years + "/start", new ChangeFiscalYearStartRequest(7, 1));
 
-        // An entry opens the gap-filler period; the years before the first one keep their own start.
+        // An entry opens the gap-filler period; the years before it keep their own start.
         await PostAsync(_manager, Expense(First1406, 10));
         await PostAsync(_manager, Expense(Bahman10Of1403, 10));
         var opened = await _manager.GetOkAsync<FiscalYearsResponse>(Years);

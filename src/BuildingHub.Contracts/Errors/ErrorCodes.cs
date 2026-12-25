@@ -217,6 +217,23 @@ public static class ErrorCodes
     /// <summary>No change of the fiscal-year start is waiting, or its gap-filler period started (R-0007 FR-5).</summary>
     public const string NoPlannedChange = "ledger.no_planned_change";
 
+    /// <summary>The books have not started: nothing is posted before the opening balances are confirmed (R-0032 FR-7,
+    /// AC-6).</summary>
+    public const string BooksNotStarted = "ledger.books_not_started";
+
+    /// <summary>The books started already: the opening balances are corrected, no longer edited (R-0032 FR-9).</summary>
+    public const string BooksStarted = "ledger.books_started";
+
+    /// <summary>The funds' opening money in the bank is not the building's part of the account. The problem has a
+    /// <c>difference</c>, that part less the money of the funds in rials (R-0032 AC-2).</summary>
+    public const string OpeningBankDiffers = "ledger.opening_bank_differs";
+
+    /// <summary>The opening balances changed after they were shown (R-0032 FR-5).</summary>
+    public const string OpeningBalancesChanged = "ledger.opening_balances_changed";
+
+    /// <summary>More of the opening debt was paid already (R-0032 FR-9).</summary>
+    public const string OpeningDebtPaid = "ledger.opening_debt_paid";
+
     // Files (R-0017)
 
     /// <summary>The upload is over 5 MB (FR-1; 413), or, as a field error, the stored file is over the building's limit.</summary>

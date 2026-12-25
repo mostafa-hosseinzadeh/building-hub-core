@@ -11,16 +11,11 @@ using static BuildingHub.Domain.Ledger.JournalLineDraft;
 namespace BuildingHub.Integration.Tests.Ledger;
 
 /// <summary>Posting to the ledger of the sample building through <see cref="LedgerPostingService"/> (R-0007), on both
-/// engines. The building's go-live date is 1 Farvardin 1405, and the clock stands in 1405.</summary>
+/// engines. The building's books started on 1 Farvardin 1405, and the clock stands in 1405.</summary>
 public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetime
 {
     // Days of the official table; the calendar itself is tested in the domain tests.
     private static readonly DateOnly Farvardin1405 = new(2026, 3, 21);
-    private static readonly DateOnly Esfand29Of1402 = new(2024, 3, 19);
-    private static readonly DateOnly Farvardin1Of1403 = new(2024, 3, 20);
-    private static readonly DateOnly Mordad1Of1403 = new(2024, 7, 22);
-    private static readonly DateOnly Esfand30Of1403 = new(2025, 3, 20);
-    private static readonly DateOnly Farvardin1Of1404 = new(2025, 3, 21);
     private static readonly DateOnly Esfand29Of1404 = new(2026, 3, 20);
     private static readonly DateOnly Farvardin31Of1405 = new(2026, 4, 20);
     private static readonly DateOnly Ordibehesht1Of1405 = new(2026, 4, 21);
@@ -38,6 +33,7 @@ public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetim
         _host = await AppHost.StartAsync(database);
         _host.Clock.Advance(new DateTimeOffset(Azar30Of1405, new TimeOnly(8, 0), TimeSpan.Zero) - _host.Clock.GetUtcNow());
         _setup = await SetupData.RunAsync(_host);
+        await SetupData.StartBooksAsync(_host, Farvardin1405);
         await SetupData.AddBankAccountAsync(_host, Farvardin1405);
     }
 
@@ -165,7 +161,7 @@ public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetim
     }
 
     [Fact]
-    public async Task Dates_beyond_the_next_year_or_before_the_go_live_year_have_no_fiscal_year()
+    public async Task Dates_beyond_the_next_year_or_before_the_books_have_no_fiscal_year()
     {
         foreach (var date in new[] { Farvardin1Of1407, Farvardin1Of1450, Esfand29Of1404, DateOnly.MinValue, DateOnly.MaxValue })
         {
@@ -173,17 +169,6 @@ public sealed class LedgerPostingTests(DatabaseFixture database) : IAsyncLifetim
         }
 
         Assert.Equal([Farvardin1405], await YearStartsAsync());
-    }
-
-    [Fact]
-    public async Task Years_reach_back_to_a_go_live_date_moved_earlier()
-    {
-        await _host.WithDbAsync(db => db.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.GoLiveDate, Mordad1Of1403), _token));
-
-        Assert.True((await PostAsync(Cleaning(Esfand30Of1403, 100))).IsSuccess);
-        Assert.Equal("ledger.no_fiscal_year", Assert.Single((await PostAsync(Cleaning(Esfand29Of1402, 100))).Errors).Code);
-
-        Assert.Equal([Farvardin1Of1403, Farvardin1Of1404, Farvardin1405], await YearStartsAsync());
     }
 
     [Fact]

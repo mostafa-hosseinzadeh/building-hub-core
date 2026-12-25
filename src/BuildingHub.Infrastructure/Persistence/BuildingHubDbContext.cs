@@ -123,6 +123,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
+    public DbSet<OpeningBalances> OpeningBalances => Set<OpeningBalances>();
+
     public DbSet<Domain.Rules.Decision> Decisions => Set<Domain.Rules.Decision>();
 
     public DbSet<Domain.Rules.DecisionFile> DecisionFiles => Set<Domain.Rules.DecisionFile>();

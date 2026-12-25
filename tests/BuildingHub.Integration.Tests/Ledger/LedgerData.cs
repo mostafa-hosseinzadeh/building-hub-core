@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BuildingHub.Integration.Tests.Ledger;
 
-/// <summary>What the ledger API tests share: days of the official table, a building that went live on 1 Farvardin 1403
+/// <summary>What the ledger API tests share: days of the official table, a building whose books started on 1 Farvardin 1403
 /// with the clock on 30 Azar 1405, and short forms of requests.</summary>
 internal static class LedgerData
 {
@@ -22,18 +22,26 @@ internal static class LedgerData
     public static readonly DateOnly Last1405 = new(2027, 3, 20);
     public static readonly DateOnly First1406 = new(2027, 3, 21);
 
-    /// <summary>Starts the building, with a bank account unless <paramref name="bankAccount"/> is false.</summary>
-    public static async Task<AppHost> StartAsync(DatabaseFixture database, bool bankAccount = true)
+    /// <summary>Starts the building and its books, with the years from <paramref name="from"/> (1 Farvardin 1403) to 1405 open,
+    /// and with a bank account unless <paramref name="bankAccount"/> is false.</summary>
+    public static async Task<AppHost> StartAsync(DatabaseFixture database, bool bankAccount = true, DateOnly? from = null)
+    {
+        var host = await NotStartedAsync(database);
+        await SetupData.StartBooksAsync(host, from ?? First1403);
+        if (bankAccount)
+        {
+            await SetupData.AddBankAccountAsync(host, from ?? First1403);
+        }
+
+        return host;
+    }
+
+    /// <summary>The building as it was created: its books have not started, and it has no bank account.</summary>
+    public static async Task<AppHost> NotStartedAsync(DatabaseFixture database)
     {
         var host = await AppHost.StartAsync(database);
         host.Clock.Advance(new DateTimeOffset(Today, new TimeOnly(8, 0), TimeSpan.Zero) - host.Clock.GetUtcNow());
         await SetupData.RunAsync(host);
-        await host.WithDbAsync(db => db.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.GoLiveDate, First1403)));
-        if (bankAccount)
-        {
-            await SetupData.AddBankAccountAsync(host, First1403);
-        }
-
         return host;
     }
 

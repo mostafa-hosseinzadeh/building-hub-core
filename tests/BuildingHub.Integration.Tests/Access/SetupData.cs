@@ -1,6 +1,7 @@
 using BuildingHub.Application.Access;
 using BuildingHub.Application.Tenancy;
 using BuildingHub.Contracts.Building;
+using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.People;
 using BuildingHub.Domain.Treasury;
 using BuildingHub.Integration.Tests.Infrastructure;
@@ -58,6 +59,29 @@ internal static class SetupData
             db.MoneyAccountNumbers.Add(MoneyAccountNumber.Of(account.Id, BankNumberKind.Account, "1002003001"));
             await db.SaveChangesAsync();
             return account.Id;
+        });
+    }
+
+    /// <summary>Starts the books of the sample building on <paramref name="from"/> without any money or debts, and opens every
+    /// fiscal year up to today's. OpeningBalancesTests start them the way the manager does.</summary>
+    public static Task StartBooksAsync(AppHost host, DateOnly from)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return host.WithDbAsync(async db =>
+        {
+            var building = await db.Buildings.SingleAsync();
+            Assert.Empty(building.ChangeSettings(building.Name, building.Address, building.TimeZone, from, building.DefaultCurrencyUnit, building.DefaultDigits));
+            var year = await db.FiscalYears.SingleAsync();
+            year.StartOn(from, building.FiscalYearStartMonth, building.FiscalYearStartDay);
+            building.StartBooks();
+            var today = building.DateOf(host.Clock.GetUtcNow());
+            while (year.EndDate < today)
+            {
+                year = FiscalYear.OpenAfter(year.EndDate, building.FiscalYearStartMonth, building.FiscalYearStartDay);
+                db.FiscalYears.Add(year);
+            }
+
+            return await db.SaveChangesAsync();
         });
     }
 
