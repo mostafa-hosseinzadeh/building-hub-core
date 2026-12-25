@@ -1,7 +1,7 @@
 # Instructions for contributors and agents
 
 This repository follows the Software Engineering Handbook 0.x, pinned to version 0.32.0:
-https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/
+https://radsarv.github.io/software-engineering-handbook/v0/
 
 A local checkout of the handbook at the pinned version may be used instead of the website.
 
@@ -9,7 +9,7 @@ A local checkout of the handbook at the pinned version may be used instead of th
 
 1. Read `handbook.settings.json` in this repository. Its values override user-level settings; settings set nowhere use the handbook defaults.
 2. Read the handbook's compact rule index:
-   https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/rule-index-compact.html
+   https://radsarv.github.io/software-engineering-handbook/v0/rule-index-compact.html
 3. Name the task type and open its card; read the rules the card lists. Open other rules by ID only when they apply.
 4. Read the requirement (`requirements/R-xxxx-*.md`) and the plan (`docs/plan/implementation-plan.md`) for the milestone you work on. Do not redesign what the plan and decision records (`docs/decisions/`) already decide; raise a concern instead (AGT-01).
 5. Before saying a change is done, run the checks below and walk through the review checklist.
