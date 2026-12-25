@@ -7,6 +7,7 @@ using BuildingHub.Application.People;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using BuildingHub.Domain.People;
@@ -87,7 +88,7 @@ public sealed class BankAccounts(
             return Result.Failure<IReadOnlyList<BankAccountItem>>(check.Errors);
         }
 
-        if (await totp.CheckAsync(input.TotpCode, cancellationToken) is { } refused)
+        if (await totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.AddBankAccount, null), cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -130,7 +131,7 @@ public sealed class BankAccounts(
             return Result.Failure<IReadOnlyList<BankAccountItem>>(check.Errors);
         }
 
-        if (await totp.CheckAsync(input.TotpCode, cancellationToken) is { } refused)
+        if (await totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.UpdateBankAccount, id), cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -184,7 +185,7 @@ public sealed class BankAccounts(
                 asked,
                 token => ReplaceAsync(id, input.Date, check.Value, token),
                 cancellationToken,
-                async token => (await totp.CheckAsync(input.Account.TotpCode, token))?.Under("account"));
+                async token => (await totp.CheckAsync(new SecondFactor(input.Account.TotpCode, input.Account.ApprovalId, ApprovalPurpose.ReplaceBankAccount, id), token))?.Under("account"));
             return replaced.IsSuccess ? Result.Success(await ListAsync(cancellationToken)) : Result.Failure<IReadOnlyList<BankAccountItem>>(replaced.Errors);
         }
         catch (DbUpdateConcurrencyException)

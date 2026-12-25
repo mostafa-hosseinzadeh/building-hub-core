@@ -215,7 +215,7 @@ public sealed class Parties(IAppDb db, AuditLog audit, DataScopes scopes, IReque
         if (pair.Find(p => p.Id == id) is { } from && pair.Find(p => p.Id == input.IntoId) is { } into && CanMerge(from, into)
             && await NeedsCodeAsync(from, cancellationToken))
         {
-            if (await totp.CheckAsync(input.TotpCode, cancellationToken) is { } refused)
+            if (await totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.MergeParties, id), cancellationToken) is { } refused)
             {
                 return refused;
             }

@@ -130,13 +130,13 @@
           }
           @if (AsksMergeCode)
           {
-            <TextField Label="@L["SixDigitCode"]" @bind-Value="_mergeCode" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code" MaxLength="6" Id="merge-code"
-                       Hint="@L["MergeTotpHint"]" Error="@(ProblemText.Required(_mergeTried, _mergeCode, L) ?? ProblemText.ForField(_mergeProblem, "totpCode", L))" />
+            <SecondFactorField Action="ApprovalAction.MergeParties" TargetId="Id" @bind-Code="_mergeCode" Id="merge-code" Hint="@L["MergeTotpHint"]"
+                               Tried="_mergeTried" Problem="_mergeProblem" Ready="() => _target is not null" Busy="_busy" OnApproved="id => MergeAsync(id)" />
           }
         </ChildContent>
         <Actions>
           <FluentButton OnClick="() => _mergeOpen = false" Disabled="_busy">@L["Cancel"]</FluentButton>
-          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="MergeAsync" Loading="_busy" Disabled="_busy">@L["Merge"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => MergeAsync(null)" Loading="_busy" Disabled="_busy">@L["Merge"]</FluentButton>
         </Actions>
       </ModalDialog>
     }
@@ -233,17 +233,17 @@
         _target = _candidates?.Any(c => c.Id == _target) == true ? _target : null;
     }
 
-    private async Task MergeAsync()
+    private async Task MergeAsync(long? approvalId)
     {
-        _mergeTried = true;
-        if (_busy || (AsksMergeCode && string.IsNullOrWhiteSpace(_mergeCode)) || _target is not { } into || _candidates?.FirstOrDefault(c => c.Id == into) is not { } target
+        _mergeTried = approvalId is null;
+        if (_busy || (AsksMergeCode && approvalId is null && string.IsNullOrWhiteSpace(_mergeCode)) || _target is not { } into || _candidates?.FirstOrDefault(c => c.Id == into) is not { } target
             || !await Browser.ConfirmAsync(L["ConfirmMerge", _person!.DisplayName, target.DisplayName]))
         {
             return;
         }
 
         (_busy, _mergeProblem) = (true, null);
-        var result = await Api.MergePersonAsync(Id, new MergePartiesRequest(into, _mergeCode));
+        var result = await Api.MergePersonAsync(Id, new MergePartiesRequest(into, approvalId is null ? _mergeCode : null, approvalId));
         _busy = false;
         _mergeProblem = result.Problem;
         _mergeCodeNeeded |= result.Problem?.FieldCode("totpCode") is not null;

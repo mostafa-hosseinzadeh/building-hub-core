@@ -23,7 +23,8 @@ namespace BuildingHub.Application.Messaging;
 /// AC-11), lists invitations to accept or decline through the same use cases as the site, and sends one-time sign-in
 /// and password reset links. Bot actions are audited with the messenger as their channel (R-0021 NFR-1). Step T.3c adds
 /// a TOTP code before an account with TOTP is linked (R-0021 FR-5), the person's confirmation of a merge of two verified
-/// persons (ADR 0021 point 9), and a link to the site's page for creating a building (R-0023 FR-2).
+/// persons (ADR 0021 point 9), and a link to the site's page for creating a building (R-0023 FR-2). Step 3.5b takes the
+/// answers to approval requests from the site (R-0021 FR-16).
 /// </summary>
 public sealed class PlatformBot(
     IAppDb db,
@@ -31,6 +32,7 @@ public sealed class PlatformBot(
     Invitations invitations,
     OneTimeLinks links,
     PersonMerges merges,
+    Approvals approvals,
     UserRoles roles,
     TenantScope tenant,
     AuditLog audit,
@@ -89,6 +91,16 @@ public sealed class PlatformBot(
         if (update.Contact is not null)
         {
             await OnContactAsync(chat, update.Contact, cancellationToken);
+            return;
+        }
+
+        // An answer to an approval request counts whatever the chat was doing; the site waits for it.
+        if (update.CallbackData?.StartsWith(Approvals.CallbackPrefix, StringComparison.Ordinal) == true)
+        {
+            var answer = link is not null && person?.UserAccountId is { } approver
+                ? await approvals.AnswerAsync(update.CallbackData, link, approver, cancellationToken)
+                : ApprovalAnswer.Closed;
+            await chat.SendAsync(chat.Text["Approval." + answer], null, cancellationToken);
             return;
         }
 

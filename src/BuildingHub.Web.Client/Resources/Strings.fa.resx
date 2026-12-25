@@ -1388,4 +1388,17 @@
   <data name="Error.building.not_divided" xml:space="preserve"><value>ساختمان اکنون یک بلوک دارد. صفحه را دوباره بارگیری کنید.</value></data>
   <data name="Error.building.apartment_block_in_use" xml:space="preserve"><value>برای این بلوک به‌تنهایی شارژی به واحد صادر شده است؛ واحد در همین بلوک می‌ماند.</value></data>
   <data name="Error.building.block_in_use" xml:space="preserve"><value>این بلوک حذف نشد: واحد، قاعده، شارژ یا سند دارد.</value></data>
+  <data name="Error.access.approval_unavailable" xml:space="preserve"><value>این را نمی‌توانید در ربات تأیید کنید. کد برنامه را وارد کنید.</value></data>
+  <data name="Error.access.approval_limit" xml:space="preserve"><value>درخواست‌های زیادی به ربات فرستاده شد. کد برنامه را وارد کنید یا 15 دقیقهٔ دیگر دوباره تلاش کنید.</value></data>
+  <data name="Error.access.approval_not_sent" xml:space="preserve"><value>درخواست به گفتگوی شما فرستاده نشد. کد برنامه را وارد کنید یا دوباره تلاش کنید.</value></data>
+  <data name="Error.access.approval_invalid" xml:space="preserve"><value>این تأیید دیگر معتبر نیست. دوباره درخواست کنید یا کد برنامه را وارد کنید.</value></data>
+  <data name="ApproveInBot" xml:space="preserve"><value>تأیید در ربات</value></data>
+  <data name="OrApproveInBot" xml:space="preserve"><value>یا ورود را بدون کد در گفتگوی خود با ربات تأیید کنید.</value></data>
+  <data name="ApprovalSent" xml:space="preserve"><value>درخواستی به گفتگوی شما با ربات فرستاده شد. آن را همان‌جا تأیید کنید.</value></data>
+  <data name="ApprovalPickNumber" xml:space="preserve"><value>درخواستی به گفتگوی شما با ربات فرستاده شد. این عدد را همان‌جا انتخاب کنید:</value></data>
+  <data name="ApprovalWaiting" xml:space="preserve"><value>این صفحه خودش ادامه می‌دهد. درخواست پنج دقیقه معتبر است.</value></data>
+  <data name="ApprovalUseCode" xml:space="preserve"><value>استفاده از کد</value></data>
+  <data name="ApprovalRejected" xml:space="preserve"><value>درخواست در ربات رد شد. کاری انجام نشد.</value></data>
+  <data name="ApprovalExpired" xml:space="preserve"><value>درخواست دیگر معتبر نیست. درخواست تازه‌ای بفرستید یا کد را وارد کنید.</value></data>
+  <data name="SignInRejected" xml:space="preserve"><value>ورود در ربات رد شد یا عدد دیگری آنجا انتخاب شد. برای شروع دوباره گذرواژه را وارد کنید.</value></data>
 </root>

@@ -1388,4 +1388,17 @@
   <data name="Error.building.not_divided" xml:space="preserve"><value>The building has one block now. Reload the page.</value></data>
   <data name="Error.building.apartment_block_in_use" xml:space="preserve"><value>A charge for this block alone was issued to the apartment, so it stays in the block.</value></data>
   <data name="Error.building.block_in_use" xml:space="preserve"><value>This block was not removed: it has apartments, rules, charges or journal entries.</value></data>
+  <data name="Error.access.approval_unavailable" xml:space="preserve"><value>You cannot approve this in the bot. Enter the code of the app.</value></data>
+  <data name="Error.access.approval_limit" xml:space="preserve"><value>Too many requests were sent to the bot. Enter the code of the app, or try again in 15 minutes.</value></data>
+  <data name="Error.access.approval_not_sent" xml:space="preserve"><value>The request could not be sent to your chat. Enter the code of the app, or try again.</value></data>
+  <data name="Error.access.approval_invalid" xml:space="preserve"><value>This approval is no longer valid. Ask for a new one, or enter the code of the app.</value></data>
+  <data name="ApproveInBot" xml:space="preserve"><value>Approve in the bot</value></data>
+  <data name="OrApproveInBot" xml:space="preserve"><value>Or approve the sign-in in your chat with the bot, without a code.</value></data>
+  <data name="ApprovalSent" xml:space="preserve"><value>A request was sent to your chat with the bot. Approve it there.</value></data>
+  <data name="ApprovalPickNumber" xml:space="preserve"><value>A request was sent to your chat with the bot. Pick this number there:</value></data>
+  <data name="ApprovalWaiting" xml:space="preserve"><value>This page continues by itself. The request is valid for five minutes.</value></data>
+  <data name="ApprovalUseCode" xml:space="preserve"><value>Use the code instead</value></data>
+  <data name="ApprovalRejected" xml:space="preserve"><value>The request was rejected in the bot. Nothing was done.</value></data>
+  <data name="ApprovalExpired" xml:space="preserve"><value>The request is no longer valid. Send a new one, or enter the code.</value></data>
+  <data name="SignInRejected" xml:space="preserve"><value>The sign-in was rejected in the bot, or another number was picked there. Enter your password to start again.</value></data>
 </root>

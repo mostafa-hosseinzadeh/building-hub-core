@@ -66,7 +66,7 @@ public sealed record MobileLookupResponse(bool Found, string? FirstName, string?
 /// link move to the survivor, and it is deleted (ADR 0021 point 9). What makes it a service provider moves too. A company,
 /// or a record with payment details, needs a current <c>TotpCode</c>, because the merge changes where the building pays
 /// (R-0027 FR-7).</summary>
-public sealed record MergePartiesRequest(long IntoId, string? TotpCode = null);
+public sealed record MergePartiesRequest(long IntoId, string? TotpCode = null, long? ApprovalId = null);
 
 /// <summary>A co-owner and their share in percent, at most two decimals; the shares of a tenure total 100.</summary>
 public sealed record CoOwnerShare(long PartyId, decimal SharePercent);

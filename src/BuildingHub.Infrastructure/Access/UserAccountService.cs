@@ -98,7 +98,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         Succeeded(await users.UpdateSecurityStampAsync(user));
     }
 
-    public async Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken)
+    public async Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken, bool throughBot = false)
     {
         var errors = new List<DomainError>();
         ValidatePassword(password, field, errors);
@@ -114,6 +114,7 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         }
 
         user.PasswordHash = users.PasswordHasher.HashPassword(user, password!);
+        user.PasswordSetThroughBot = throughBot;
         user.AccessFailedCount = 0;
         user.LockoutEnd = null;
         user.LastFailedLoginAt = null;
@@ -144,6 +145,26 @@ public sealed class UserAccountService(UserManager<UserAccount> users, TimeProvi
         user.LastFailedLoginAt = clock.GetUtcNow();
         Succeeded(await users.AccessFailedAsync(user));
         return await users.IsLockedOutAsync(user) ? TotpCheck.LockedOut : TotpCheck.Invalid;
+    }
+
+    public async Task<bool> CountFailureAsync(long userId, CancellationToken cancellationToken)
+    {
+        var user = await users.Users.SingleAsync(u => u.Id == userId, cancellationToken);
+        if (await users.IsLockedOutAsync(user))
+        {
+            return true;
+        }
+
+        // Failures count towards lockout only within the lockout window (R-0003 AC-4).
+        var now = clock.GetUtcNow();
+        if (user.LastFailedLoginAt < now - users.Options.Lockout.DefaultLockoutTimeSpan)
+        {
+            user.AccessFailedCount = 0;
+        }
+
+        user.LastFailedLoginAt = now;
+        Succeeded(await users.AccessFailedAsync(user));
+        return await users.IsLockedOutAsync(user);
     }
 
     public async Task<Result<bool>> MergeAsync(long mergedUserId, long keptUserId, string? phone, string displayName, CancellationToken cancellationToken)

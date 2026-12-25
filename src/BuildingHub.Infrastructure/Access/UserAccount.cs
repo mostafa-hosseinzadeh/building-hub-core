@@ -16,6 +16,10 @@ public sealed class UserAccount : IdentityUser<long>
     /// <summary>When the last failed login happened; failures older than the lockout window are forgotten (R-0003 AC-4).</summary>
     public DateTimeOffset? LastFailedLoginAt { get; set; }
 
+    /// <summary>The password was set with a reset link from the bot, and nobody signed in with the authenticator app since.
+    /// Until then the bot cannot approve a sign-in too: the chat alone would open the account (R-0003 FR-11).</summary>
+    public bool PasswordSetThroughBot { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>When the user last completed a sign-in, for the administrator's building list (R-0023 FR-9).</summary>

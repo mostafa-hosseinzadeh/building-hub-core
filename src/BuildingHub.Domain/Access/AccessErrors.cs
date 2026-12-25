@@ -31,6 +31,18 @@ public static class AccessErrors
 
     public const string WrongPassword = "access.wrong_password";
 
+    /// <summary>The user cannot approve in the bot (R-0021 FR-16, AC-12, AC-14).</summary>
+    public const string ApprovalUnavailable = "access.approval_unavailable";
+
+    /// <summary>Too many approval requests in a short time.</summary>
+    public const string ApprovalLimit = "access.approval_limit";
+
+    /// <summary>The approval request could not be sent to the chat.</summary>
+    public const string ApprovalNotSent = "access.approval_not_sent";
+
+    /// <summary>The approval is not one for this sign-in or action, is too old, or was used (R-0021 AC-11).</summary>
+    public const string ApprovalInvalid = "access.approval_invalid";
+
     public const string UserNameTaken = "access.user_name_taken";
     public const string PhoneTaken = "access.phone_taken";
 

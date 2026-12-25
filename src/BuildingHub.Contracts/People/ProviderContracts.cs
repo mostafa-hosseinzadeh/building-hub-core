@@ -61,10 +61,11 @@ public sealed record SavePaymentDetailRequest(
     string? BankName,
     string? HolderName,
     bool IsDefault,
-    string? TotpCode);
+    string? TotpCode,
+    long? ApprovalId = null);
 
 /// <summary>Confirms making a payment detail the default, or deleting it, with a current TOTP code.</summary>
-public sealed record PaymentDetailCodeRequest(string? TotpCode);
+public sealed record PaymentDetailCodeRequest(string? TotpCode, long? ApprovalId = null);
 
 /// <summary>Someone to contact at a company; a phone of any kind.</summary>
 public sealed record ProviderContact(string? Name, string? Role, string? Phone);

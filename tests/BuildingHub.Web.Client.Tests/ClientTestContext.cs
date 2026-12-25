@@ -39,6 +39,9 @@ public abstract class ClientTestContext : BunitContext
 
     protected FakeApi Api { get; } = new();
 
+    /// <summary>Whether the signed-in user has a linked chat to approve actions in (R-0021 FR-16).</summary>
+    protected bool ApprovalInBot { get; set; }
+
     /// <summary>The route of the sample building the signed-in user works in.</summary>
     public const string SampleRoute = "sample-tower";
 
@@ -57,7 +60,8 @@ public abstract class ClientTestContext : BunitContext
         Role[] platform = [.. roles.Where(r => r == Role.Administrator)];
         Role[] building = [.. roles.Where(r => r != Role.Administrator)];
         Api.Json("GET access/session", new SessionResponse(
-                true, userId, "Sample User", platform, [new SessionBuilding(1, SampleRoute, "Sample Tower", BuildingHub.Contracts.Tenancy.BuildingStatus.Active)], false, false, "csrf-token", null, false))
+                true, userId, "Sample User", platform, [new SessionBuilding(1, SampleRoute, "Sample Tower", BuildingHub.Contracts.Tenancy.BuildingStatus.Active)], false, false, "csrf-token", null, false,
+                ApprovalInBot: ApprovalInBot))
            .Json($"GET buildings/{SampleRoute}/access/session", new BuildingSessionResponse(SampleRoute, "Sample Tower", building, BuildingHub.Contracts.Tenancy.BuildingStatus.Active, false))
            .Json($"GET buildings/{SampleRoute}", entered);
         var session = Services.GetRequiredService<SessionState>();

@@ -5,6 +5,7 @@ using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.People;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,7 @@ public sealed class PaymentDetails(
         return SaveAsync(
             providerId,
             input,
+            new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.AddPaymentDetail, providerId),
             (owner, details, detail) =>
             {
                 var added = owner.PartyId is { } partyId
@@ -63,6 +65,7 @@ public sealed class PaymentDetails(
         return SaveAsync(
             providerId,
             input,
+            new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.UpdatePaymentDetail, id),
             (_, details, detail) =>
             {
                 if (details.Find(d => d.Id == id) is not { } changed)
@@ -83,7 +86,7 @@ public sealed class PaymentDetails(
         ArgumentNullException.ThrowIfNull(input);
         return ChangeAsync(
             providerId,
-            input.TotpCode,
+            new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.MakeDefaultPaymentDetail, id),
             async (owner, details, token) =>
             {
                 if (details.Find(d => d.Id == id) is not { } detail)
@@ -111,7 +114,7 @@ public sealed class PaymentDetails(
         ArgumentNullException.ThrowIfNull(input);
         return ChangeAsync(
             providerId,
-            input.TotpCode,
+            new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.DeletePaymentDetail, id),
             (owner, details, _) =>
             {
                 if (details.Find(d => d.Id == id) is not { } detail)
@@ -274,6 +277,7 @@ public sealed class PaymentDetails(
     private async Task<Result<IReadOnlyList<PaymentDetailItem>>> SaveAsync(
         long? providerId,
         SavePaymentDetailRequest input,
+        SecondFactor factor,
         Func<Owner, List<PaymentDetail>, CheckedPaymentDetail, (PaymentDetail? Detail, PaymentDetailAction Action, MaskedNumber? Before)> apply,
         CancellationToken cancellationToken)
     {
@@ -285,7 +289,7 @@ public sealed class PaymentDetails(
 
         return await ChangeAsync(
             providerId,
-            input.TotpCode,
+            factor,
             async (owner, details, token) =>
             {
                 var others = details.ToList();
@@ -322,11 +326,11 @@ public sealed class PaymentDetails(
     /// when <paramref name="providerId"/> is null, after checking the code.</summary>
     private async Task<Result<IReadOnlyList<PaymentDetailItem>>> ChangeAsync(
         long? providerId,
-        string? totpCode,
+        SecondFactor factor,
         Func<Owner, List<PaymentDetail>, CancellationToken, Task<DomainError?>> change,
         CancellationToken cancellationToken)
     {
-        if (await totp.CheckAsync(totpCode, cancellationToken) is { } refused)
+        if (await totp.CheckAsync(factor, cancellationToken) is { } refused)
         {
             return refused;
         }

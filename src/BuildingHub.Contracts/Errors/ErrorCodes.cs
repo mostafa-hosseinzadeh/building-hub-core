@@ -31,6 +31,19 @@ public static class ErrorCodes
     public const string RoleNotAssignable = "access.role_not_assignable";
     public const string TotpAlreadyEnabled = "access.totp_already_enabled";
     public const string TotpLoginExpired = "access.totp_login_expired";
+
+    /// <summary>The user cannot approve in the bot: no linked chat, no TOTP, or a sign-in the bot already took part in.</summary>
+    public const string ApprovalUnavailable = "access.approval_unavailable";
+
+    /// <summary>Too many approval requests in a short time; the code of the app still works.</summary>
+    public const string ApprovalLimit = "access.approval_limit";
+
+    /// <summary>The request could not be sent to the chat.</summary>
+    public const string ApprovalNotSent = "access.approval_not_sent";
+
+    /// <summary>The approval is not one for this sign-in or action in this browser session, is too old, or was used.</summary>
+    public const string ApprovalInvalid = "access.approval_invalid";
+
     public const string RoleAlreadyAssigned = "access.role_already_assigned";
     public const string LastAdministrator = "access.last_administrator";
     public const string AdministratorOnly = "access.administrator_only";

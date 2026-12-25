@@ -2,6 +2,7 @@ using BuildingHub.Application.Access;
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
 using Microsoft.EntityFrameworkCore;
@@ -84,7 +85,7 @@ public sealed class FiscalYearOperations(
     {
         ArgumentNullException.ThrowIfNull(input);
         return idempotency.RunAsync(
-            "ledger.year_close", key, new { id }, token => CloseAsync(id, token), cancellationToken, token => totp.CheckAsync(input.TotpCode, token));
+            "ledger.year_close", key, new { id }, token => CloseAsync(id, token), cancellationToken, token => totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.CloseFiscalYear, id), token));
     }
 
     /// <summary>Opens the last closed year again and reverses its closing entries, with a reason (FR-7).</summary>
@@ -96,7 +97,7 @@ public sealed class FiscalYearOperations(
         return errors.Count > 0
             ? Result.Failure<FiscalYearClosingResponse>(errors)
             : await idempotency.RunAsync(
-                "ledger.year_reopen", key, new { id, reason }, token => ReopenAsync(id, reason, token), cancellationToken, token => totp.CheckAsync(input.TotpCode, token));
+                "ledger.year_reopen", key, new { id, reason }, token => ReopenAsync(id, reason, token), cancellationToken, token => totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.ReopenFiscalYear, id), token));
     }
 
     /// <summary>Changes the day fiscal years start on (FR-5), from the end of the last opened year on; the time up to

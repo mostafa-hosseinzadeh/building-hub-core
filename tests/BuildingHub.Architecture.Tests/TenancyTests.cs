@@ -37,6 +37,7 @@ public sealed class TenancyTests
         [typeof(BuildingHub.Domain.Jobs.JobLease)] = "scheduled jobs run for the whole installation (R-0022 FR-4)",
         [typeof(BuildingHub.Domain.Jobs.JobRun)] = "the history of installation-wide jobs (JOB-09)",
         [typeof(OneTimeLink)] = "links of central accounts",
+        [typeof(ApprovalRequest)] = "requests to central accounts; the building of an action is part of what is approved (R-0021 FR-16)",
         [typeof(BuildingHub.Domain.Messaging.MessengerAccount)] = "the platform bot's links to verified persons, who are central (ADR 0021)",
         [typeof(BuildingHub.Domain.Messaging.ReceivedUpdate)] = "updates reach the platform bot before any building is known",
         [typeof(BuildingHub.Domain.Messaging.Conversation)] = "a chat with the platform bot belongs to no building",

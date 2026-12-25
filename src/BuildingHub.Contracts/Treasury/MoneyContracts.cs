@@ -80,7 +80,8 @@ public sealed record SaveBankAccountRequest(
     long Reserve,
     long BankBalance,
     long BuildingBalance,
-    string? TotpCode);
+    string? TotpCode,
+    long? ApprovalId = null);
 
 /// <summary>Puts a new bank account in the place of the current one from <c>Date</c> on: not after today, and not before the
 /// last entry of the current account. All its money moves to the new one, fund by fund.</summary>

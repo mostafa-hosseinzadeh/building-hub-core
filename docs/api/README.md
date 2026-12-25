@@ -29,7 +29,7 @@ Only GET and POST (API-02). GET reads; POST commands, named by action:
 
 ## Session
 
-The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`. The session also carries the user's display preferences (null values follow the building), whether "forgot password" can send email, and `verificationRequired` with the platform bot's `botLink`: once the bot is set up, an account whose mobile is not verified enters no building (409 `tenancy.verification_required`) until it verifies in the bot (ADR 0021 point 2).
+The client reads `GET access/session` first: it says whether the user is signed in, their roles, whether TOTP enrolment is pending, whether setup is still needed, and gives the antiforgery token for the `X-CSRF` header of every POST. Login is `POST access/session/login` (user name or phone number and password), answered with `SignedIn`, `TotpRequired` (then `POST access/session/totp` with a code or a recovery code) or `TotpEnrolmentRequired` (then `POST access/account/totp/setup` and `.../enable`). `approvalInBot` in the answers of the login and of the session says that the user can approve in the bot instead of entering a code (see "Approval in the bot"). The token changes with the identity, so the client reads the session again after each of these and after `POST access/session/logout`. A fresh installation is set up with `POST building/setup`. The session also carries the user's display preferences (null values follow the building), whether "forgot password" can send email, and `verificationRequired` with the platform bot's `botLink`: once the bot is set up, an account whose mobile is not verified enters no building (409 `tenancy.verification_required`) until it verifies in the bot (ADR 0021 point 2).
 
 ## Accounts
 
@@ -56,6 +56,20 @@ The client reads `GET access/session` first: it says whether the user is signed 
 | `POST access/account/merge-link` | signed in with TOTP done, verified | A one-time link (15 minutes) that opens the platform bot for a merge: opened in the chat verified as the person's new verified person, the person confirms there that both are them (ADR 0021 point 9); 409 `messaging.bot_not_configured`, `identity.nothing_to_merge` |
 | `POST access/links/sign-in` | anyone | Signs in with a one-time link from the bot (`token` from the link's fragment); `SignedIn`, `TotpEnrolmentRequired`, or `TotpRequired` for an account with TOTP, which then finishes with `POST access/session/totp` (the link replaces the password only); 400 `access.link_invalid` |
 | `POST access/links/reset` | anyone | New password with a one-time reset link from the bot; 400 `access.link_invalid` |
+
+### Approval in the bot
+
+Instead of a TOTP code, a user with a linked chat may approve the sign-in or the action there (R-0003 FR-11, R-0021 FR-16; step 3.5b). The client asks for an approval, reads it every two seconds until `state` is no longer `Waiting`, and then goes on with its `id`. An approval counts once, for the session, the building, the action and the target it was asked for.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `POST access/session/approvals` | a sign-in after its password | Sends the request to the chat. The answer has the `number` to show, which the user picks among three. 401 `access.totp_login_expired` without such a sign-in, or after it was rejected |
+| `GET access/session/approvals/{id}` | the same sign-in | `state`: `Waiting`, `Approved`, `Rejected` (a wrong number too; the sign-in is over, also for a code) or `Expired` (too old, replaced or used) |
+| `POST access/session/approvals/{id}/complete` | the same sign-in | Signs in with the approval; answers `SignedIn` like the login |
+| `POST buildings/{route}/access/approvals` | manager | Asks for the approval of `action` on `targetId`, the id in the action's address: the year, the bank account, the payment detail or the party; the provider for `AddPaymentDetail`; none where the address has none |
+| `GET buildings/{route}/access/approvals/{id}` | the same session | As above, without a number |
+
+Asking answers 409 `access.approval_unavailable` without a linked chat, and at sign-in when the bot was the first step already: after a sign-in link, or with a password set by a reset link until the app was used once. It answers 429 `access.approval_limit` after five requests in 15 minutes, 502 `access.approval_not_sent` when the messenger does not take it, and 423 while the account is locked. An action or sign-in sent with an approval that is not for it answers 409 `access.approval_invalid`. An action that is refused for another reason afterwards has used its approval up.
 
 Accounts are created by verification only: the platform bot (step T.3b) or the administrator's manual verification. Nobody creates accounts by hand, invitation codes are gone, and managers issue no codes (ADR 0021 point 8).
 
@@ -194,7 +208,7 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 | `POST entries/{id}/reverse` | manager, key | Reverses an adjusting entry once, with a reason and a date on or after the entry's (FR-3, AC-2). 409 `ledger.already_reversed`, `ledger.entry_not_reversible` for the other kinds, whose own forms take them back |
 | `GET trial-balance?from=&to=` | manager, auditor, administrator | Debits and credits per account and fund of any period (FR-6) |
 
-"TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
+"TOTP" needs a current code in `totpCode` (field error `access.totp_invalid`; it counts towards the lockout, 423) or the `approvalId` of an approval in the bot (see "Approval in the bot"); "key" needs an `Idempotency-Key` (see Idempotency). A date in a closed year answers 409 `ledger.period_closed` (AC-4).
 
 ### Start of the books
 

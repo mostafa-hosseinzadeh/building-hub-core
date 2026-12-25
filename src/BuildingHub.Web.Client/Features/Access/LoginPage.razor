@@ -12,7 +12,7 @@
 @inject BrowserPage Browser
 
 @* Sign-in with the phone number or user name, then the TOTP code for privileged roles (R-0003 FR-3, FR-4, AC-4),
-   from prototypes/m1/login.html. After signing in the page reloads, so the session, its antiforgery token and the
+   from prototypes/m1/login.html, or an approval in the bot instead of the code (R-0021 FR-16). After signing in the page reloads, so the session, its antiforgery token and the
    user's language and digits are read afresh. *@
 <PageTitle>@L["SignIn"]</PageTitle>
 
@@ -20,6 +20,10 @@
   @if (!_totpStep)
   {
     <h1>@L["SignIn"]</h1>
+    @if (_rejected)
+    {
+      <div class="message-block" role="alert"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["SignInRejected"]</FluentMessageBar></div>
+    }
     <ProblemBar Problem="_problem" />
     <form @onsubmit="SignInAsync" @onsubmit:preventDefault>
       <TextField Label="@L["LoginName"]" @bind-Value="_login" Ltr="true" AutoComplete="username" Required="true" Id="login-name"
@@ -60,6 +64,11 @@
       </div>
       <p class="small muted">@L["TotpTimeLimit"]</p>
     </form>
+    @if (_approvalInBot)
+    {
+      <p>@L["OrApproveInBot"]</p>
+      <BotApproval Request="Api.RequestSignInApprovalAsync" Read="Api.GetSignInApprovalAsync" OnApproved="CompleteAsync" OnRejected="EndRejected" Disabled="_busy" />
+    }
   }
 </section>
 
@@ -69,6 +78,8 @@
     private string? _totpCode;
     private string? _recoveryCode;
     private bool _totpStep;
+    private bool _approvalInBot;
+    private bool _rejected;
     private bool _useRecovery;
     private bool _busy;
     private bool _tried;
@@ -113,6 +124,7 @@
 
         _busy = true;
         _problem = null;
+        _rejected = false;
         var result = await Api.LoginAsync(new LoginRequest(_login.Trim(), _password));
         _busy = false;
         await HandleAsync(result);
@@ -138,6 +150,27 @@
         _problem = null;
         var result = await Api.TotpLoginAsync(new TotpLoginRequest(code, recovery));
         _busy = false;
+        await HandleStepAsync(result);
+    }
+
+    /// <summary>The person approved the sign-in in the bot (R-0021 AC-13).</summary>
+    private async Task CompleteAsync(long approvalId)
+    {
+        (_busy, _problem) = (true, null);
+        var result = await Api.CompleteSignInApprovalAsync(approvalId);
+        _busy = false;
+        await HandleStepAsync(result);
+    }
+
+    /// <summary>A rejection, or a wrong number, ended the sign-in: only a new one, from the password on, is left.</summary>
+    private void EndRejected()
+    {
+        BackToPassword();
+        _rejected = true;
+    }
+
+    private async Task HandleStepAsync(ApiResult<LoginResponse> result)
+    {
         if (result.Problem?.Code == BuildingHub.Contracts.Errors.ErrorCodes.TotpLoginExpired)
         {
             // The password step lapsed: start again, keeping the login name.
@@ -161,6 +194,7 @@
         {
             case LoginOutcome.TotpRequired:
                 _totpStep = true;
+                _approvalInBot = result.Value.ApprovalInBot;
                 _password = null;
                 break;
             case LoginOutcome.TotpEnrolmentRequired:
@@ -177,6 +211,7 @@
     private void BackToPassword()
     {
         _totpStep = false;
+        _approvalInBot = false;
         _totpTried = false;
         _totpCode = null;
         _recoveryCode = null;

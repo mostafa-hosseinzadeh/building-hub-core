@@ -130,7 +130,8 @@ internal static class MessagingEndpoints
 
     /// <summary>Signs the person in with a one-time link from the bot (R-0021 FR-15). The link is used up in the same
     /// save as the sign-in's audit event; a second use loses the row's concurrency check. The link replaces the
-    /// password only: an account with TOTP is then asked for its code, as after a password (step T.3c).</summary>
+    /// password only: an account with TOTP is then asked for its code, as after a password (step T.3c), and the bot cannot
+    /// approve that sign-in as well (R-0021 AC-14).</summary>
     private static async Task<IResult> SignInWithLinkAsync(
         SignInLinkRequest request,
         OneTimeLinks links,
@@ -212,7 +213,7 @@ internal static class MessagingEndpoints
         try
         {
             // Saves the used link and the audit event with the new password and security stamp.
-            var set = await users.SetPasswordAsync(link.Value, request.NewPassword, "newPassword", cancellationToken);
+            var set = await users.SetPasswordAsync(link.Value, request.NewPassword, "newPassword", cancellationToken, throughBot: true);
             return set.IsSuccess ? Results.NoContent() : Problems.From(set.Errors);
         }
         catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)

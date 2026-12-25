@@ -24,7 +24,7 @@ Optional self-service accounts for owners and residents; strong authentication f
 - **FR-5:** Users must be able to reset a forgotten password by email when SMTP is configured, with a one-time link from the platform bot (step T.3b), or with a one-time reset code issued by the administrator (revised by ADR 0021: managers issue no codes).
 - **FR-6:** Users must be able to change their password, display language, currency unit (IRR or IRT), digit style and calendar preference; each display preference may be left to the building default (digit style: R-0018 FR-3, ADR 0019).
 - **FR-7:** Sensitive operations (export, fiscal-year close, forced handover) must require re-entering the TOTP code.
-- **FR-11:** Wherever the site asks for a TOTP code, at sign-in or to confirm an action (FR-7), every user who needs one must be able to approve a request in their linked chat with the bot instead (R-0021 FR-16). [Proposed] The bot must not be the only proof at sign-in: an approval completes a sign-in with the password, but after a sign-in link from the bot, or a password reset through the bot, the next sign-in needs the authenticator app. Enrolment and linking a chat need the app too.
+- **FR-11:** Wherever the site asks for a TOTP code, at sign-in or to confirm an action (FR-7), every user who needs one must be able to approve a request in their linked chat with the bot instead (R-0021 FR-16). The bot must not be the only proof at sign-in: an approval completes a sign-in with the password, but after a sign-in link from the bot, or a password reset through the bot, the next sign-in needs the authenticator app. Enrolment and linking a chat need the app too.
 
 ## Acceptance criteria
 
@@ -62,3 +62,4 @@ Optional self-service accounts for owners and residents; strong authentication f
 | 2026-12-12 | FR-8 to FR-10: phone required as main identity; manager can change it; bot-only accounts | Messenger bots (R-0021) and easy moves between messengers | Project owner, 2026-12-12 |
 | 2026-12-15 | FR-2, FR-5, FR-9, FR-10, AC-2 revised: accounts come from verification (bot or the administrator's manual verification), no invitation codes, reset codes by the administrator only, phone numbers change only by verification | ADR 0021, step T.3a | Owner's decisions at the start of step T.3a, 2026-12-15 |
 | 2026-12-24 | FR-11: approval in the bot instead of a code | Owner's requests | Project owner, 2026-12-24; items marked [Proposed] on review |
+| 2026-12-24 | Items marked [Proposed] accepted; marks removed | Merge of PR #44 | Project owner, 2026-12-24 |

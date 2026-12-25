@@ -17,5 +17,8 @@ public interface IRequestContext
     /// <summary>The roles the signed-in user holds now, from the session (refreshed every minute).</summary>
     IReadOnlySet<Role> Roles { get; }
 
+    /// <summary>The session of the browser, the same from sign-in to sign-out; null outside one (the bot, a job).</summary>
+    Guid? SessionId { get; }
+
     string CorrelationId { get; }
 }

@@ -4,6 +4,7 @@ using BuildingHub.Application.Common;
 using BuildingHub.Application.Messaging;
 using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Audit;
+using Microsoft.AspNetCore.Authentication;
 
 namespace BuildingHub.Api.Access;
 
@@ -13,6 +14,15 @@ internal sealed record ActingRolesMetadata(IReadOnlyList<Role> Roles);
 /// <summary>The HTTP user, or during a bot update the verified person behind the messenger user (<see cref="BotActor"/>).</summary>
 internal sealed class RequestContext(IHttpContextAccessor accessor, BotActor bot) : IRequestContext
 {
+    private const string SessionKey = "BuildingHub.SessionId";
+
+    /// <summary>Keeps the id of the session cookie for the request; the principal changes on the way (building roles).</summary>
+    public static void SetSession(HttpContext context, AuthenticationProperties properties) =>
+        context.Items[SessionKey] = SessionIdOf(properties);
+
+    public static Guid? SessionIdOf(AuthenticationProperties? properties) =>
+        properties?.Items.TryGetValue(AccessSetup.SessionIdItem, out var text) == true && Guid.TryParse(text, out var id) ? id : null;
+
     public long? UserId => bot.Active
         ? bot.UserId
         : long.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
@@ -49,6 +59,8 @@ internal sealed class RequestContext(IHttpContextAccessor accessor, BotActor bot
             .Select(c => Enum.TryParse<Role>(c.Value, out var role) ? role : (Role?)null)
             .OfType<Role>()
             .ToHashSet() ?? [];
+
+    public Guid? SessionId => bot.Active ? null : accessor.HttpContext?.Items[SessionKey] as Guid?;
 
     public string CorrelationId => accessor.HttpContext is { } context ? CorrelationIdMiddleware.Get(context) : "";
 }

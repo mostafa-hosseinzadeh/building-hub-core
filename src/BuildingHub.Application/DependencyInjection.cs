@@ -80,6 +80,7 @@ public static class DependencyInjection
         services.AddScoped<Rules.BuildingRules>();
         services.AddScoped<Idempotency>();
         services.AddScoped<TotpStepUp>();
+        services.AddScoped<Approvals>();
         return services;
     }
 }
