@@ -78,6 +78,10 @@ internal static class Problems
         [ErrorCodes.YearNotClosed] = StatusCodes.Status409Conflict,
         [ErrorCodes.StartUnchanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.NoPlannedChange] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BooksNotStarted] = StatusCodes.Status409Conflict,
+        [ErrorCodes.BooksStarted] = StatusCodes.Status409Conflict,
+        [ErrorCodes.OpeningBankDiffers] = StatusCodes.Status409Conflict,
+        [ErrorCodes.OpeningBalancesChanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.RuleInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.RuleVersionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.DecisionInUse] = StatusCodes.Status409Conflict,
@@ -115,7 +119,7 @@ internal static class Problems
                 extensions: new Dictionary<string, object?> { ["code"] = ErrorCodes.InvalidRequest, ["errors"] = fieldErrors });
         }
 
-        return Of(errors[0].Code, apartments: errors[0].Apartments);
+        return Of(errors[0].Code, apartments: errors[0].Apartments, difference: errors[0].Difference);
     }
 
     public static IResult From<T>(Result<T> result)
@@ -124,12 +128,17 @@ internal static class Problems
         return result.IsSuccess ? TypedResults.Ok(result.Value) : From(result.Errors);
     }
 
-    public static IResult Of(string code, string? title = null, IReadOnlyList<string>? apartments = null)
+    public static IResult Of(string code, string? title = null, IReadOnlyList<string>? apartments = null, long? difference = null)
     {
         var extensions = new Dictionary<string, object?> { ["code"] = code };
         if (apartments is not null)
         {
             extensions["apartments"] = apartments;
+        }
+
+        if (difference is not null)
+        {
+            extensions["difference"] = difference;
         }
 
         return TypedResults.Problem(

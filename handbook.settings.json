@@ -1,5 +1,5 @@
 {
-  "$schema": "https://mostafa-hosseinzadeh.github.io/software-engineering-handbook/v0/handbook.settings.schema.json",
+  "$schema": "https://radsarv.github.io/software-engineering-handbook/v0/handbook.settings.schema.json",
   "handbookVersion": "0.32.0",
   "project": {
     "stage": "greenfield"

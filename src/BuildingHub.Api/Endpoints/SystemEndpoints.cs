@@ -19,7 +19,7 @@ internal static class SystemEndpoints
             {
                 var version = typeof(SystemEndpoints).Assembly
                     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
-                var source = configuration["App:SourceCodeUrl"] ?? "https://github.com/mostafa-hosseinzadeh/building-hub-core";
+                var source = configuration["App:SourceCodeUrl"] ?? "https://github.com/radsarv/building-hub-core";
                 return TypedResults.Ok(new SystemInfoResponse(version, source));
             })
             .AllowAnonymous()

@@ -43,12 +43,13 @@ public sealed class FiscalYearOperations(
             y.StartDate,
             y.EndDate,
             y.Status == Status.Closed ? Contracts.Ledger.FiscalYearStatus.Closed : Contracts.Ledger.FiscalYearStatus.Open,
-            FiscalYear.IsGap(new DateRange(y.StartDate, y.EndDate)),
+            !IsInitial(y) && FiscalYear.IsGap(new DateRange(y.StartDate, y.EndDate)),
             y.StartDate <= today && today <= y.EndDate,
             counts.GetValueOrDefault(y.Id),
             y.ClosedAt,
-            CanClose: y == oldestOpen && y.EndDate < today,
-            CanReopen: y == lastClosed));
+            CanClose: building.IsLive && y == oldestOpen && y.EndDate < today,
+            CanReopen: y == lastClosed,
+            IsInitial: IsInitial(y)));
         items.AddRange(FiscalYears.NotOpened(opened[^1].EndDate, building, today).Select(p => new FiscalYearItem(
             null,
             FiscalYear.LabelOf(p),
@@ -73,6 +74,8 @@ public sealed class FiscalYearOperations(
 
         items.Reverse();
         return new FiscalYearsResponse(items, start, planned);
+
+        bool IsInitial(FiscalYear year) => year.StartDate <= building.GoLiveDate && building.GoLiveDate <= year.EndDate;
     }
 
     /// <summary>Closes a year (FR-7): moves the income and expenses of each fund to the fund's balance account with an
@@ -97,7 +100,8 @@ public sealed class FiscalYearOperations(
     }
 
     /// <summary>Changes the day fiscal years start on (FR-5), from the end of the last opened year on; the time up to
-    /// the first new start becomes the gap-filler period. A change that has not begun is replaced.</summary>
+    /// the first new start becomes the gap-filler period. A change that has not begun is replaced. While the books have not
+    /// started, the initial period itself ends before the new start.</summary>
     public async Task<Result<FiscalYearsResponse>> ChangeStartAsync(ChangeFiscalYearStartRequest input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -112,12 +116,13 @@ public sealed class FiscalYearOperations(
                     return Result.Failure<bool>(errors);
                 }
 
-                if (FiscalYear.StartOf(gapStart) == (input.Month, input.Day))
+                if ((building.IsLive ? FiscalYear.StartOf(gapStart) : before) == (input.Month, input.Day))
                 {
                     return new DomainError(LedgerErrors.StartUnchanged);
                 }
 
-                Audit("ledger.year_start_changed", building, before, gapStart);
+                await years.MoveFirstAsync(building, token);
+                Audit("ledger.year_start_changed", building, before, building.IsLive ? gapStart : building.GoLiveDate);
                 await db.SaveAsync(token);
                 return true;
             },
@@ -157,8 +162,10 @@ public sealed class FiscalYearOperations(
             return new DomainError(Contracts.Errors.ErrorCodes.NotFound);
         }
 
-        var today = (await db.Buildings.AsNoTracking().SingleAsync(token)).DateOf(clock.GetUtcNow());
-        var refused = year.Status == Status.Closed ? LedgerErrors.PeriodClosed
+        var building = await db.Buildings.AsNoTracking().SingleAsync(token);
+        var today = building.DateOf(clock.GetUtcNow());
+        var refused = !building.IsLive ? LedgerErrors.BooksNotStarted
+            : year.Status == Status.Closed ? LedgerErrors.PeriodClosed
             : year.EndDate >= today ? LedgerErrors.YearNotEnded
             : all.Exists(y => y.StartDate < year.StartDate && y.Status == Status.Open) ? LedgerErrors.YearOrder
             : null;
@@ -276,8 +283,11 @@ public sealed class FiscalYearOperations(
     {
         await locks.LockFiscalYearsAsync(token);
         var building = await db.Buildings.SingleAsync(token);
-        // Refused only before the go-live year, which then is the last one.
-        await years.ForDateAsync(building.DateOf(clock.GetUtcNow()), token);
+        if (building.IsLive)
+        {
+            await years.ForDateAsync(building.DateOf(clock.GetUtcNow()), token);
+        }
+
         return (building, (await db.FiscalYears.MaxAsync(y => y.EndDate, token)).AddDays(1));
     }
 

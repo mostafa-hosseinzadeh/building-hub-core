@@ -33,7 +33,8 @@ public sealed class Building : TrackedEntity, ITenantOwned
 
     public int FiscalYearStartDay { get; private set; } = 1;
 
-    /// <summary>The date from which the system is the book of record; earlier history is imported (ADR 0014).</summary>
+    /// <summary>The start day of the books (R-0032): from it on the system is the book of record; earlier history is imported
+    /// (ADR 0014).</summary>
     public DateOnly GoLiveDate { get; private set; }
 
     public CurrencyUnit DefaultCurrencyUnit { get; private set; }
@@ -46,8 +47,20 @@ public sealed class Building : TrackedEntity, ITenantOwned
     /// <summary>The days from issuing a charge to its due date, unless the manager enters another date (R-0008).</summary>
     public int ChargeDueDays { get; private set; } = DefaultChargeDueDays;
 
-    /// <summary>False until the go-live switch after historical import (R-0015).</summary>
+    /// <summary>Whether the books started, with confirmed opening balances (R-0032) or with imported history (R-0015). Until
+    /// then nothing is posted to the ledger.</summary>
     public bool IsLive { get; private set; }
+
+    /// <summary>Starts the books, once: from now on <see cref="GoLiveDate"/> is fixed.</summary>
+    public void StartBooks()
+    {
+        if (IsLive)
+        {
+            throw new InvalidOperationException("The books started already.");
+        }
+
+        IsLive = true;
+    }
 
     public static Result<Building> Create(
         string? name,
@@ -143,7 +156,7 @@ public sealed class Building : TrackedEntity, ITenantOwned
             errors.Add(new DomainError(BuildingErrors.InvalidTimeZone, "timeZone"));
         }
 
-        // The first fiscal year is the one of the go-live date (R-0007 FR-5).
+        // The first fiscal year starts on the go-live date (R-0032 FR-2).
         if (!SolarHijriCalendar.IsSupported(goLiveDate))
         {
             errors.Add(new DomainError(BuildingErrors.OutOfRange, "goLiveDate"));

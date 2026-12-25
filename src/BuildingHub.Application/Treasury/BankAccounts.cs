@@ -97,12 +97,15 @@ public sealed class BankAccounts(
             var added = await db.InTransactionAsync(
                 async token =>
                 {
+                    await treasury.LockLimitsAsync(token);
                     if (await db.MoneyAccounts.AnyAsync(a => a.Kind == MoneyAccountKind.Bank && a.ActiveTo == null, token))
                     {
                         return new DomainError(TreasuryErrors.OneActiveBankAccount);
                     }
 
-                    var account = await OpenAsync(check.Value, await treasury.TodayAsync(token), token);
+                    // Before the books start, the balance is the one of their start day (R-0032 FR-4).
+                    var building = await db.Buildings.AsNoTracking().SingleAsync(token);
+                    var account = await OpenAsync(check.Value, building.IsLive ? await treasury.TodayAsync(token) : building.GoLiveDate, token);
                     Record(BankAccountAction.Added, account.Id, [], Masked(check.Value), []);
                     await db.SaveAsync(token);
                     return Result.Success(account.Id);
@@ -233,8 +236,18 @@ public sealed class BankAccounts(
             : check;
     }
 
+    /// <summary>Corrects the building's part of the opening balance together with the opening balances of the books, whose
+    /// use case checked the TOTP code (R-0032 FR-9). The caller saves.</summary>
+    internal async Task CorrectOpeningAsync(MoneyAccount account, Money part, CancellationToken token)
+    {
+        var numbers = Masked(await db.MoneyAccountNumbers.AsNoTracking().Where(n => n.MoneyAccountId == account.Id).ToListAsync(token));
+        account.CorrectOpeningBuildingBalance(part);
+        Record(BankAccountAction.Changed, account.Id, numbers, numbers, ["buildingBalance"]);
+    }
+
     private async Task<Result<long>> UpdateAsync(long id, CheckedBankAccount input, CancellationToken token)
     {
+        await treasury.LockLimitsAsync(token);
         if (await db.MoneyAccounts.SingleOrDefaultAsync(a => a.Id == id && a.Kind == MoneyAccountKind.Bank, token) is not { } account)
         {
             return new DomainError(ErrorCodes.NotFound);
@@ -243,6 +256,12 @@ public sealed class BankAccounts(
         if (!account.IsOpen)
         {
             return new DomainError(TreasuryErrors.BankAccountClosed);
+        }
+
+        // The opening balances of the books hold the same amount (R-0032 FR-4), so it is corrected there.
+        if (input.BuildingBalance != account.OpeningBuildingBalance && await db.OpeningBalances.AnyAsync(o => o.BankAccountId == id, token))
+        {
+            return new DomainError(LedgerErrors.BooksStarted, "buildingBalance");
         }
 
         var numbers = await db.MoneyAccountNumbers.Where(n => n.MoneyAccountId == id).ToListAsync(token);

@@ -156,14 +156,9 @@ Accounts posted by the system can be renamed but not deactivated (R-0007 FR-1).
 
 ## Fiscal years
 
-A building starts with the fiscal year of its go-live date. The next years open by themselves, when an entry is first posted to them:
+The first period starts on the go-live date, the start day of the books. The next years open by themselves, when an entry is first posted to them, one year beyond the current one at most, so a mistyped date opens nothing far ahead. A date outside these years is refused with `ledger.no_fiscal_year`, a date in a closed year with `ledger.period_closed`. Earlier periods come with the historical import (M6).
 
-- forward, one year beyond the current one at most, so a mistyped date opens nothing far ahead;
-- backward, to the year of the go-live date, when the manager moves that date earlier before the building is live.
-
-A date outside these years is refused with `ledger.no_fiscal_year`, a date in a closed year with `ledger.period_closed`. Years before the go-live date come with the historical import (M6).
-
-**Initial period** (R-0032, planned in step 3.5a). Until that step a building starts with the whole fiscal year of its go-live date. Then its first period starts on the go-live date itself, with one opening entry per fund: debit 1100, 1110 and 1200/1210 (tenure), credit 2100/2110 (tenure), 2200 (term) and, for the rest, 3900.
+**Initial period** (R-0032, `OpeningBalances`). The first period runs from the start day to the end of that fiscal year. While the opening balances are a draft, it follows the start day and the first month of the fiscal year, and nothing can be posted (`Building.IsLive` is false, `ledger.books_not_started`). Confirming them posts one opening entry per fund on the start day: debit 1100, 1110 and 1200/1210 (tenure), credit 2100/2110 (tenure), 2200 (term) and, for the rest, 3900 (debited when the fund owes more than it has). Each debt becomes an `Obligation` of kind `Opening`. The bank money of the funds equals the building's part of the bank account's opening balance; a correction keeps them equal. A correction reverses the entry of each fund it changes and posts a new one, on the start day, while the period is open; a debt keeps its record, so what was paid of it stays.
 
 **Start day.** The building keeps the start day of the years that are not open yet (R-0007 FR-5). When it differs from the day after the last open year, the next period is the gap-filler: from that day to the eve of the first new start, shorter than a year. The change can be cancelled until then; earlier years keep their own start.
 
@@ -190,6 +185,7 @@ A date outside these years is refused with `ledger.no_fiscal_year`, a date in a 
 | Other income (R-0012 FR-3) | income's fund | 1100 or 1110 | 46xx |
 | Bank account replaced | each fund | 1100 (new account) | 1100 (old account); a fund below zero the other way round |
 | Write-off | Shortfall reserve and obligation's fund | 6900 / 1200 per fund rules | see below |
+| Start of the books (R-0032) | each fund | 1100, 1110, 1200/1210 (tenure) | 2100/2110 (tenure), 2200 (term), 3900 for the rest |
 | Fiscal-year close | each fund | income accounts / fund balance | fund balance / expense accounts |
 
 A write-off is two balanced fund parts in one entry: in the obligation's fund, debit 3200 transfer-in, credit 1200 (tenure); in the shortfall fund, debit 6900, credit 3400 transfer-out. The exact transfer accounts are finalised in milestone 2 with tests.

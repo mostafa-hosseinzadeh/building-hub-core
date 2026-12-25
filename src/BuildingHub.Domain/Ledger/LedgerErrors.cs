@@ -8,7 +8,7 @@ public static class LedgerErrors
     /// <summary>The fiscal year of the entry's date is closed (R-0007 FR-7, AC-4).</summary>
     public const string PeriodClosed = "ledger.period_closed";
 
-    /// <summary>No fiscal year covers the date: it is before the year of the go-live date, or after the next year.</summary>
+    /// <summary>No fiscal year covers the date: it is before the start day of the books, or after the next year.</summary>
     public const string NoFiscalYear = "ledger.no_fiscal_year";
 
     /// <summary>The account was deactivated and takes no new entries (R-0007 FR-1).</summary>
@@ -46,4 +46,19 @@ public static class LedgerErrors
 
     /// <summary>No change of the fiscal-year start is waiting, or its gap-filler period started (R-0007 FR-5).</summary>
     public const string NoPlannedChange = "ledger.no_planned_change";
+
+    /// <summary>Nothing is posted before the opening balances are confirmed (R-0032 FR-7, AC-6).</summary>
+    public const string BooksNotStarted = "ledger.books_not_started";
+
+    /// <summary>The books start once; from then on the opening balances are corrected, with a reason (R-0032 FR-9).</summary>
+    public const string BooksStarted = "ledger.books_started";
+
+    /// <summary>The funds' opening money in the bank is not the building's part of the account (R-0032 FR-4, AC-2).</summary>
+    public const string OpeningBankDiffers = "ledger.opening_bank_differs";
+
+    /// <summary>The opening balances are not the ones that were shown.</summary>
+    public const string OpeningBalancesChanged = "ledger.opening_balances_changed";
+
+    /// <summary>More of the opening debt was paid already (R-0032 FR-9).</summary>
+    public const string OpeningDebtPaid = "ledger.opening_debt_paid";
 }

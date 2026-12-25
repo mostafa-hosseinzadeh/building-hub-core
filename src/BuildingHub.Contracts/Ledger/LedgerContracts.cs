@@ -39,6 +39,7 @@ public enum JournalEntryKind
     Reimbursement,
     FundTransfer,
     AccountTransfer,
+    Opening,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<FiscalYearStatus>))]
@@ -65,7 +66,8 @@ public sealed record AddAccountRequest(AccountType Type, string Code, string Nam
 public sealed record RenameAccountRequest(string NameFa, string NameEn);
 
 /// <summary>A fiscal year or gap-filler period. <c>Label</c> is its Solar Hijri year, or two joined with a hyphen.
-/// <c>Id</c> is null while nothing has been posted to a period that follows from the calendar only.</summary>
+/// <c>Id</c> is null while nothing has been posted to a period that follows from the calendar only. <c>IsInitial</c> marks the
+/// first period, from the start day of the books on (R-0032 FR-2); it may be shorter than a year.</summary>
 public sealed record FiscalYearItem(
     long? Id,
     string Label,
@@ -77,7 +79,8 @@ public sealed record FiscalYearItem(
     int EntryCount,
     DateTimeOffset? ClosedAt,
     bool CanClose,
-    bool CanReopen);
+    bool CanReopen,
+    bool IsInitial = false);
 
 /// <summary>The Solar Hijri month and day fiscal years start on.</summary>
 public sealed record FiscalYearStart(int Month, int Day);
@@ -113,7 +116,8 @@ public sealed record ReverseEntryRequest(DateOnly Date, string Reason);
 public sealed record JournalEntryReference(long Id, long Number, DateOnly Date, string Description);
 
 /// <summary>An entry in the journal. <c>Amount</c> is its total debit. <c>Description</c> is the reason for adjusting
-/// entries and reversals, the year's label for a year close, and may be empty for moves of money and reimbursements.</summary>
+/// entries and reversals, the year's label for a year close, and may be empty for moves of money, reimbursements and opening
+/// balances.</summary>
 public sealed record JournalEntryItem(
     long Id,
     long FiscalYearId,

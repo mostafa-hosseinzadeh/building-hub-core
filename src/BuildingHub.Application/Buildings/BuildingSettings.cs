@@ -1,5 +1,6 @@
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Ledger;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ using Building = BuildingHub.Domain.Buildings.Building;
 namespace BuildingHub.Application.Buildings;
 
 /// <summary>Reads and changes the building settings (R-0001 FR-1). The endpoints allow changes to the administrator only.</summary>
-public sealed class BuildingSettings(IAppDb db, AuditLog audit)
+public sealed class BuildingSettings(IAppDb db, FiscalYears years, ILedgerLocks locks, AuditLog audit)
 {
     public static readonly DomainError NotSetUp = new(Contracts.Errors.ErrorCodes.BuildingNotSetUp);
 
@@ -23,6 +24,8 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
         return db.InTransactionAsync(
             async token =>
             {
+                // The books may start at the same moment, which fixes the start day (R-0032).
+                await locks.LockFiscalYearsAsync(token);
                 var building = await db.Buildings.SingleOrDefaultAsync(token);
                 if (building is null)
                 {
@@ -47,6 +50,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
                     return Result.Failure<BuildingResponse>(errors);
                 }
 
+                await years.MoveFirstAsync(building, token);
                 building.SetMissingAttachmentWarning(request.WarnMissingAttachments ?? building.WarnMissingAttachments);
 
                 audit.Record("building.settings_changed", nameof(Building), building.Id, new { Before = before, After = Audited(building) });

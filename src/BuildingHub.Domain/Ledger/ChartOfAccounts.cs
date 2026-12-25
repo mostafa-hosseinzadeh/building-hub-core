@@ -19,8 +19,17 @@ public static class ChartOfAccounts
     /// <summary>What ownerships owe, by tenure.</summary>
     public const string ReceivableFromOwners = "1210";
 
+    /// <summary>What residencies paid in advance, by tenure.</summary>
+    public const string AdvancesFromResidents = "2100";
+
+    /// <summary>What ownerships paid in advance, by tenure.</summary>
+    public const string AdvancesFromOwners = "2110";
+
     /// <summary>What the building owes its managers, by term.</summary>
     public const string PayableToManager = "2200";
+
+    /// <summary>What a fund had when the books started (R-0032 FR-5).</summary>
+    public const string OpeningBalances = "3900";
 
     /// <summary>The collection buffer of charges (R-0008 FR-7).</summary>
     public const string BufferContributions = "4500";
@@ -55,6 +64,6 @@ public static class ChartOfAccounts
     public static bool AllowsAdjusting(Account account)
     {
         ArgumentNullException.ThrowIfNull(account);
-        return account.Type != AccountType.FundBalance && account.Code is not ("1200" or "1210" or "2100" or "2110" or "2200");
+        return account.Type != AccountType.FundBalance && account.Code is not (ReceivableFromResidents or ReceivableFromOwners or AdvancesFromResidents or AdvancesFromOwners or PayableToManager);
     }
 }

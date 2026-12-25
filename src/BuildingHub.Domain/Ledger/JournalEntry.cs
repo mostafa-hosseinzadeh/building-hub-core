@@ -30,6 +30,9 @@ public enum JournalEntryKind
 
     /// <summary>Moves the money of a replaced bank account to the new one (R-0012 FR-4).</summary>
     AccountTransfer,
+
+    /// <summary>What a fund had and owed on the start day of the books (R-0032 FR-5).</summary>
+    Opening,
 }
 
 /// <summary>A posted journal entry (<c>Ledger.JournalEntry</c>, R-0007 FR-3, FR-4). It never changes and is never

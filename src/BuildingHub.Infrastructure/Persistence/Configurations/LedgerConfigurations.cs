@@ -72,6 +72,65 @@ internal sealed class EntryNumberCounterConfiguration : IEntityTypeConfiguration
     }
 }
 
+internal sealed class OpeningBalancesConfiguration : IEntityTypeConfiguration<OpeningBalances>
+{
+    public void Configure(EntityTypeBuilder<OpeningBalances> entity)
+    {
+        entity.ToTable("OpeningBalances", "Ledger");
+        entity.MapTenantOwned();
+        entity.HasOne<UserAccount>().WithMany().HasForeignKey(o => o.ConfirmedByUserId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Domain.Treasury.MoneyAccount>().WithMany()
+            .HasForeignKey(o => new { o.TenantId, o.BankAccountId }).HasPrincipalKey(a => new { a.TenantId, a.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasMany(o => o.Figures).WithOne()
+            .HasForeignKey(f => new { f.TenantId, f.OpeningBalancesId }).HasPrincipalKey(o => new { o.TenantId, o.Id }).OnDelete(DeleteBehavior.Cascade);
+        entity.Navigation(o => o.Figures).HasField("_figures");
+        entity.Ignore(o => o.BankTotal);
+
+        // The books start once (R-0032).
+        entity.HasIndex(o => o.TenantId).IsUnique().HasDatabaseName("IX_OpeningBalances_Building");
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_OpeningBalances_Confirmed",
+            "(\"ConfirmedAt\" IS NULL AND \"ConfirmedByUserId\" IS NULL AND \"BankAccountId\" IS NULL)"
+            + " OR (\"ConfirmedAt\" IS NOT NULL AND \"ConfirmedByUserId\" IS NOT NULL)"));
+    }
+}
+
+internal sealed class OpeningFigureConfiguration : IEntityTypeConfiguration<OpeningFigure>
+{
+    public void Configure(EntityTypeBuilder<OpeningFigure> entity)
+    {
+        entity.ToTable("OpeningFigure", "Ledger");
+        entity.MapTenantOwned();
+        entity.MapEnumAsText(f => f.Kind, nameof(OpeningFigure.Kind));
+        entity.MapEnumAsText(f => f.Fund, nameof(OpeningFigure.Fund));
+        entity.Property(f => f.AmountRials).HasColumnName("Amount");
+        entity.Ignore(f => f.Amount);
+        entity.Ignore(f => f.Key);
+        entity.HasOne<Tenure>().WithMany()
+            .HasForeignKey(f => new { f.TenantId, f.TenureId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<ManagementTerm>().WithMany()
+            .HasForeignKey(f => new { f.TenantId, f.ManagementTermId }).HasPrincipalKey(t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.Restrict);
+
+        // One figure of a kind per fund and tenure or term. The engines treat nulls in unique indexes differently.
+        entity.HasIndex(f => new { f.TenantId, f.Kind, f.Fund, f.TenureId }).IsUnique().HasDatabaseName("IX_OpeningFigure_Tenure")
+            .HasFilter("\"TenureId\" IS NOT NULL");
+        entity.HasIndex(f => new { f.TenantId, f.Fund, f.ManagementTermId }).IsUnique().HasDatabaseName("IX_OpeningFigure_Term")
+            .HasFilter("\"ManagementTermId\" IS NOT NULL");
+        entity.HasIndex(f => new { f.TenantId, f.Kind, f.Fund }).IsUnique().HasDatabaseName("IX_OpeningFigure_Money")
+            .HasFilter("\"TenureId\" IS NULL AND \"ManagementTermId\" IS NULL");
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_OpeningFigure_Amount", "\"Amount\" > 0");
+            t.HasCheckConstraint("CK_OpeningFigure_OwedSince", "\"OwedSince\" IS NULL OR \"Kind\" = 'Debt'");
+            t.HasCheckConstraint(
+                "CK_OpeningFigure_Owner",
+                "(\"Kind\" IN ('Bank', 'CashBox') AND \"TenureId\" IS NULL AND \"ManagementTermId\" IS NULL)"
+                + " OR (\"Kind\" IN ('Debt', 'Credit') AND \"TenureId\" IS NOT NULL AND \"ManagementTermId\" IS NULL)"
+                + " OR (\"Kind\" = 'OwedToManager' AND \"TenureId\" IS NULL AND \"ManagementTermId\" IS NOT NULL)");
+        });
+    }
+}
+
 internal sealed class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
 {
     public void Configure(EntityTypeBuilder<JournalEntry> entity)

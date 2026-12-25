@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BuildingHub.Api.Endpoints;
 
 /// <summary>A building's ledger (R-0007), under <c>/buildings/{route}/ledger</c>: the chart of accounts, fiscal years,
-/// the journal and the trial balance. Its manager changes it. POSTs that post entries need an <c>Idempotency-Key</c>
+/// the start of the books, the journal and the trial balance. Its manager changes it. POSTs that post entries need an <c>Idempotency-Key</c>
 /// header (ADR 0010).</summary>
 internal static class LedgerEndpoints
 {
@@ -19,6 +19,7 @@ internal static class LedgerEndpoints
         var ledger = building.MapGroup("/ledger").WithTags("Ledger");
         MapAccounts(ledger.MapGroup("/accounts"));
         MapFiscalYears(ledger.MapGroup("/fiscal-years"));
+        MapOpeningBalances(ledger.MapGroup("/opening-balances"));
         MapEntries(ledger.MapGroup("/entries"));
 
         ledger.MapGet("/trial-balance", async (DateOnly? from, DateOnly? to, TrialBalances balances, CancellationToken cancellationToken) =>
@@ -124,6 +125,35 @@ internal static class LedgerEndpoints
             .WithName("CancelFiscalYearStartChange")
             .Produces<FiscalYearsResponse>()
             .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+
+    /// <summary>The start of the books (R-0032).</summary>
+    private static void MapOpeningBalances(RouteGroupBuilder opening)
+    {
+        opening.MapGet("/", async (StartOfBooks service, CancellationToken cancellationToken) => TypedResults.Ok(await service.GetAsync(cancellationToken)))
+            .Reads<OpeningBalancesResponse>("GetOpeningBalances");
+
+        opening.MapPost("/draft", async (OpeningFigures request, StartOfBooks service, CancellationToken cancellationToken) =>
+                Problems.From(await service.SaveAsync(request, cancellationToken)))
+            .Changes<OpeningBalancesResponse>("SaveOpeningBalances");
+
+        opening.MapPost("/confirm", (
+                ConfirmOpeningBalancesRequest request,
+                [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey,
+                StartOfBooks service,
+                CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.ConfirmAsync(request, key, cancellationToken)))
+            .Posts<OpeningBalancesResponse>("ConfirmOpeningBalances")
+            .ProducesProblem(StatusCodes.Status423Locked);
+
+        opening.MapPost("/correct", (
+                CorrectOpeningBalancesRequest request,
+                [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey,
+                StartOfBooks service,
+                CancellationToken cancellationToken) =>
+                WithKeyAsync(idempotencyKey, key => service.CorrectAsync(request, key, cancellationToken)))
+            .Posts<OpeningBalancesResponse>("CorrectOpeningBalances")
+            .ProducesProblem(StatusCodes.Status423Locked);
     }
 
     private static void MapEntries(RouteGroupBuilder entries)
