@@ -37,10 +37,10 @@
               @foreach (var change in _changes)
               {
                 <li>
-                  @L["BankAccountAction." + change.Action]
+                  @L["BankAccountAction." + change.Action]@(" ")
                   @foreach (var number in change.To) { <Masked @key="number" Value="number" />@(" ") }
                   @if (change.Fields.Count > 0) { @L["ChangedFields", string.Join(L["ListSeparator"], change.Fields.Select(f => L["BankField." + f].Value))] }
-                  <span class="small muted">@L["ChangedByOn", change.ChangedBy ?? DateText.Missing, DateText.Format(change.ChangedAt, TimeZone)] @L["NoticeUntil", DateText.Format(change.ShownUntil, TimeZone).Split(' ')[0]]</span>
+                  @(" ")<span class="small muted">@L["ChangedByOn", change.ChangedBy ?? DateText.Missing, DateText.Format(change.ChangedAt, TimeZone)] @L["NoticeUntil", DateText.Format(change.ShownUntil, TimeZone).Split(' ')[0]]</span>
                 </li>
               }
             </ul>
@@ -95,7 +95,7 @@
             }
             @if ((account.BranchName ?? account.BranchCode) is not null)
             {
-              <dt>@L["Branch"]</dt><dd><bdi>@account.BranchName</bdi> @account.BranchCode</dd>
+              <dt>@L["Branch"]</dt><dd><bdi>@account.BranchName</bdi>@(" ")@account.BranchCode</dd>
             }
             <dt>@L["AccountHolders"]</dt><dd>@string.Join(L["ListSeparator"], account.HolderNames)</dd>
             <dt>@L["UsedSince"]</dt><dd>@DateText.Format(account.ActiveFrom)</dd>
@@ -230,8 +230,8 @@
                   <td data-label="@L["Date"]">@DateText.Format(transfer.Date)</td>
                   <td data-label="@L["Description"]">
                     <span>
-                      <a href="@Session.Href($"journal/{transfer.JournalEntryId}")">@L["TransferKind." + transfer.Kind]</a>
-                      @if (transfer.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }
+                      <a href="@Session.Href($"journal/{transfer.JournalEntryId}")">@L["TransferKind." + transfer.Kind]</a>@(" ")
+                      @if (transfer.Reversal is not null) { <span class="badge off">@L["Reversed"]</span>@(" ") }
                       @if (transfer.DecisionId is { } decision)
                       {
                         <span class="small">· <a href="@Session.Href($"decisions/{decision}")"><bdi>@transfer.Description</bdi></a></span>

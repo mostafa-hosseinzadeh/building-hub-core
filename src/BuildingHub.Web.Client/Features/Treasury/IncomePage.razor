@@ -57,7 +57,7 @@
             <tr @key="income.Id">
               <td data-label="@L["Date"]">@DateText.Format(income.Date)</td>
               <td data-label="@L["Description"]">
-                <span><a href="@Session.Href($"income/{income.Id}")"><bdi>@income.Description</bdi></a> @if (income.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }</span>
+                <span><a href="@Session.Href($"income/{income.Id}")"><bdi>@income.Description</bdi></a>@(" ")@if (income.Reversal is not null) { <span class="badge off">@L["Reversed"]</span> }</span>
               </td>
               <td data-label="@L["Category"]">@LocalText.Of(income.Category.NameFa, income.Category.NameEn)</td>
               @if (Session.Blocks.Count > 0) { <td data-label="@L["ForLabel"]">@(income.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</td> }

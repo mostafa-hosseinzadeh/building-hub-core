@@ -49,7 +49,7 @@
         @foreach (var category in _categories!.OrderByDescending(c => c.IsActive))
         {
           <tr @key="category.Id" class="@(category.IsActive ? null : "muted")">
-            <td data-label="@L["Category"]"><span><bdi>@TreasuryText.Category(category)</bdi> @if (!category.IsActive) { <span class="badge">@L["Inactive"]</span> }</span></td>
+            <td data-label="@L["Category"]"><span><bdi>@TreasuryText.Category(category)</bdi>@(" ")@if (!category.IsActive) { <span class="badge">@L["Inactive"]</span> }</span></td>
             <td data-label="@L["PaidBy"]">@L["PayerRole." + category.Payer]</td>
             <td data-label="@L["Fund"]">@L["Fund." + category.Fund]</td>
             <td data-label="@L["IncomeAccount"]">@Name(category.IncomeAccount)</td>

@@ -424,6 +424,8 @@ ul.entry-lines li > .link-button { margin-block-start: 1.9rem; }
 .sum strong { display: block; font-size: 16px; }
 .sum span.muted { font-size: 12px; }
 .actions.start { justify-content: start; margin-block-end: 1rem; }
+.card > .actions.start:last-child { margin-block-end: 0; }
+table.data td.row-actions .link-button + .link-button { margin-inline-start: 0.75rem; }
 ul.notices { list-style: none; padding: 0; margin: 0; }
 ul.notices li + li { margin-block-start: 0.35rem; }
 

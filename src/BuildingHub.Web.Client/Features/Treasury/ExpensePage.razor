@@ -19,7 +19,7 @@
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_details is { Expense: var expense } details)
     {
-      <h1><bdi>@expense.Description</bdi> @if (expense.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</h1>
+      <h1><bdi>@expense.Description</bdi>@(" ")@if (expense.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</h1>
       @if (Recorded && !expense.IsReversed)
       {
         <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["ExpenseRecorded"]</FluentMessageBar></div>
@@ -74,8 +74,8 @@
           {
             <dt>@L["PaidTo"]</dt>
             <dd>
-              @L["BankNumberKind." + paidTo.Kind] <BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" />
-              @if (paidTo.BankName is not null) { <bdi>@paidTo.BankName</bdi> }
+              @L["BankNumberKind." + paidTo.Kind] <BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" />@(" ")
+              @if (paidTo.BankName is not null) { <bdi>@paidTo.BankName</bdi>@(" ") }
               <span class="small muted"><bdi>@paidTo.HolderName</bdi> · @L["AsItWasThatDay"]</span>
             </dd>
           }

@@ -1463,7 +1463,7 @@
   <data name="MakeDefaultN" xml:space="preserve"><value>پیش‌فرض کردن {0}</value></data>
   <data name="RemoveDetailN" xml:space="preserve"><value>حذف {0}</value></data>
   <data name="AddPaymentDetails" xml:space="preserve"><value>افزودن مشخصات پرداخت</value></data>
-  <data name="EditPaymentDetailsOf" xml:space="preserve"><value>ویرایش مشخصات پرداخت {0}</value></data>
+  <data name="EditPaymentDetailsOf" xml:space="preserve"><value>اصلاح مشخصات پرداخت {0}</value></data>
   <data name="PaymentDetailsOf" xml:space="preserve"><value>مشخصات پرداخت {0}</value></data>
   <data name="BankName" xml:space="preserve"><value>بانک</value></data>
   <data name="UseByDefault" xml:space="preserve"><value>پیش‌فرض باشد</value></data>
@@ -1601,7 +1601,7 @@
   <data name="NoBankAccount" xml:space="preserve"><value>ساختمان هنوز حساب بانکی ندارد.</value></data>
   <data name="NoBankAccountHint" xml:space="preserve"><value>پول نقد را از همین حالا می‌توانید ثبت کنید. برای پرداخت از بانک، حساب ساختمان را بیفزایید.</value></data>
   <data name="AddBankAccount" xml:space="preserve"><value>افزودن حساب بانکی</value></data>
-  <data name="EditBankAccount" xml:space="preserve"><value>ویرایش حساب بانکی</value></data>
+  <data name="EditBankAccount" xml:space="preserve"><value>اصلاح حساب بانکی</value></data>
   <data name="ReplaceBankAccount" xml:space="preserve"><value>تغییر حساب بانکی</value></data>
   <data name="Replace" xml:space="preserve"><value>تغییر حساب</value></data>
   <data name="ReplaceBankAccountText" xml:space="preserve"><value>{0} ریال ماندهٔ حساب کنونی، با سهم هر صندوق، در همین تاریخ به حساب تازه می‌رود. حساب کنونی بسته می‌شود و در تاریخچه می‌ماند.</value></data>
@@ -1634,10 +1634,10 @@
   <data name="PersonalShort" xml:space="preserve"><value>در حساب {0} ریال از پول ساختمان کم است.</value></data>
   <data name="EarlierBankAccounts" xml:space="preserve"><value>حساب‌های بانکی پیشین ({0})</value></data>
   <data name="BankAccountSaved.Added" xml:space="preserve"><value>حساب بانکی افزوده شد.</value></data>
-  <data name="BankAccountSaved.Changed" xml:space="preserve"><value>حساب بانکی ویرایش شد.</value></data>
+  <data name="BankAccountSaved.Changed" xml:space="preserve"><value>حساب بانکی اصلاح شد.</value></data>
   <data name="BankAccountSaved.Replaced" xml:space="preserve"><value>حساب بانکی عوض شد و پولش به حساب تازه رفت. حساب پیشین در تاریخچه می‌ماند.</value></data>
   <data name="BankAccountAction.Added" xml:space="preserve"><value>حساب بانکی ساختمان افزوده شد:</value></data>
-  <data name="BankAccountAction.Changed" xml:space="preserve"><value>حساب بانکی ساختمان ویرایش شد:</value></data>
+  <data name="BankAccountAction.Changed" xml:space="preserve"><value>حساب بانکی ساختمان اصلاح شد:</value></data>
   <data name="BankAccountAction.Replaced" xml:space="preserve"><value>حساب بانکی ساختمان عوض شد:</value></data>
   <data name="ChangedFields" xml:space="preserve"><value>آنچه تغییر کرد: {0}.</value></data>
   <data name="BankField.bank" xml:space="preserve"><value>بانک</value></data>

@@ -19,11 +19,11 @@
         {
           <li>
             <bdi>@(change.OwnerName ?? L["RemovedRecord"])</bdi>:
-            @L["DetailChange." + change.Action]
+            @L["DetailChange." + change.Action]@(" ")
             @if (change.From is { } from) { <Masked Value="from" /> }
             @if (change.From is not null && change.To is not null) { @(" → ") }
             @if (change.To is { } to) { <Masked Value="to" /> }
-            <span class="small muted">@L["ChangedByOn", change.ChangedByName ?? DateText.Missing, DateText.Format(change.ChangedAt, Session.Building?.TimeZone)] @L["NoticeUntil", Day(change.ShownUntil)]</span>
+            @(" ")<span class="small muted">@L["ChangedByOn", change.ChangedByName ?? DateText.Missing, DateText.Format(change.ChangedAt, Session.Building?.TimeZone)] @L["NoticeUntil", Day(change.ShownUntil)]</span>
           </li>
         }
       </ul>

@@ -34,7 +34,7 @@
         <ul class="links">
           @foreach (var party in found)
           {
-            <li><button type="button" class="link-button" @onclick="() => Choose(party)"><bdi>@party.DisplayName</bdi></button> <span class="small muted ltr">@party.Mobile</span></li>
+            <li><button type="button" class="link-button" @onclick="() => Choose(party)"><bdi>@party.DisplayName</bdi></button>@(" ")<span class="small muted ltr">@party.Mobile</span></li>
           }
         </ul>
       }

@@ -68,7 +68,7 @@
               <td data-label="@L["Date"]">@DateText.Format(expense.Date)</td>
               <td data-label="@L["Description"]">
                 <span>
-                  <a href="@Session.Href($"expenses/{expense.Id}")"><bdi>@expense.Description</bdi></a>
+                  <a href="@Session.Href($"expenses/{expense.Id}")"><bdi>@expense.Description</bdi></a>@(" ")
                   @if (expense.IsReversed)
                   {
                     <span class="badge off">@L["Reversed"]</span>

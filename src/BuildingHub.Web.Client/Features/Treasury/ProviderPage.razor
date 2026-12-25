@@ -60,6 +60,7 @@
               {
                 <div>
                   <bdi>@contact.Name</bdi>@if (contact.Role is not null) { @L["ListSeparator"]<bdi>@contact.Role</bdi> }
+                  @(" ")
                   <span class="ltr">@contact.Phone</span>
                 </div>
               }
@@ -105,7 +106,7 @@
                 <tr @key="payment.Id">
                   <td data-label="@L["Date"]">@DateText.Format(payment.Date)</td>
                   <td data-label="@L["Expense"]">
-                    <span><a href="@Session.Href($"expenses/{payment.Id}")"><bdi>@payment.Description</bdi></a>
+                    <span><a href="@Session.Href($"expenses/{payment.Id}")"><bdi>@payment.Description</bdi></a>@(" ")
                     @if (payment.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</span>
                   </td>
                   <td data-label="@L["PaidTo"]">@if (payment.PaidTo is { } paidTo) { <BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" /> } else { @L["PaidFrom." + payment.PaidFrom] }</td>

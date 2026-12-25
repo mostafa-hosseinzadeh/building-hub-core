@@ -86,7 +86,7 @@
                   <td data-label="@L["Date"]">@DateText.Format(line.Date)</td>
                   <td data-label="@L["Description"]">
                     <span>
-                      <a href="@Session.Href($"journal/{line.JournalEntryId}")"><bdi>@(line.Kind == JournalEntryKind.Reversal ? L["ReversalWithReason", line.Description].Value : LedgerText.Description(line.Kind, line.Description, L))</bdi></a>
+                      <a href="@Session.Href($"journal/{line.JournalEntryId}")"><bdi>@(line.Kind == JournalEntryKind.Reversal ? L["ReversalWithReason", line.Description].Value : LedgerText.Description(line.Kind, line.Description, L))</bdi></a>@(" ")
                       @if (line.IsReversed) { <span class="badge off">@L["Reversed"]</span> }
                     </span>
                   </td>

@@ -38,7 +38,7 @@
             <td data-label="@L["Kind"]">@L["BankNumberKind." + detail.Kind]</td>
             <td data-label="@L["BankNumber"]">
               <div>
-                <BankNumber Number="@detail.Number" Last4="@detail.Last4" />
+                <BankNumber Number="@detail.Number" Last4="@detail.Last4" />@(" ")
                 @if (detail.BankName is not null)
                 {
                   <span class="small muted"><bdi>@detail.BankName</bdi></span>
