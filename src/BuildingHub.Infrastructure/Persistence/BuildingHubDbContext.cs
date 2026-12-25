@@ -85,6 +85,8 @@ public sealed class BuildingHubDbContext(
 
     public DbSet<OneTimeLink> OneTimeLinks => Set<OneTimeLink>();
 
+    public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
+
     public DbSet<MessengerAccount> MessengerAccounts => Set<MessengerAccount>();
 
     public DbSet<ReceivedUpdate> ReceivedUpdates => Set<ReceivedUpdate>();

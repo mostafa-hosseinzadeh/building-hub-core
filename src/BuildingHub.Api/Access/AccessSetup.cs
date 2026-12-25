@@ -15,6 +15,10 @@ internal static class AccessSetup
     public const string AntiforgeryHeader = "X-CSRF";
     public static readonly TimeSpan LockoutWindow = TimeSpan.FromMinutes(15);
     private const string SignedInAtItem = "bh.signed_in_at";
+
+    /// <summary>The cookie's own id for the browser session, or for the sign-in waiting for its second step. An approval in
+    /// the bot is bound to it (R-0021 FR-16).</summary>
+    internal const string SessionIdItem = "bh.session_id";
     private static readonly TimeSpan AbsoluteSessionLifetime = TimeSpan.FromDays(7);
 
     /// <summary>
@@ -60,6 +64,7 @@ internal static class AccessSetup
             options.Events.OnSigningIn = context =>
             {
                 context.Properties.Items.TryAdd(SignedInAtItem, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
+                context.Properties.Items.TryAdd(SessionIdItem, Guid.NewGuid().ToString("N"));
                 return Task.CompletedTask;
             };
             options.Events.OnValidatePrincipal = async context =>
@@ -74,6 +79,7 @@ internal static class AccessSetup
                     return;
                 }
 
+                RequestContext.SetSession(context.HttpContext, context.Properties);
                 await SecurityStampValidator.ValidatePrincipalAsync(context);
             };
         });
@@ -81,6 +87,7 @@ internal static class AccessSetup
         {
             cookies.Configure(options, "bh-2fa");
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            options.Events.OnSigningIn = BuildingHubSignInManager.OnStepStarting;
         });
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 

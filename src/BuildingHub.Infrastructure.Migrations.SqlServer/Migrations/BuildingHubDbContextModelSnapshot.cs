@@ -84,6 +84,90 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BuildingHub.Domain.Access.ApprovalRequest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("MessengerAccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<long?>("TargetId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessengerAccountId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ApprovalRequest_Open")
+                        .HasFilter("\"Status\" IN ('Pending', 'Approved')");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("ApprovalRequest", "Access", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApprovalRequest_Purpose", "(\"Purpose\" = 'SignIn' AND \"Number\" IS NOT NULL AND \"TenantId\" IS NULL AND \"TargetId\" IS NULL) OR (\"Purpose\" <> 'SignIn' AND \"Number\" IS NULL AND \"TenantId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ApprovalRequest_Status", "\"Status\" IN ('Pending', 'Approved', 'Rejected', 'Revoked', 'Used')");
+                        });
+                });
+
             modelBuilder.Entity("BuildingHub.Domain.Access.ManagementTerm", b =>
                 {
                     b.Property<long>("Id")
@@ -4967,6 +5051,9 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("PasswordSetThroughBot")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -5123,6 +5210,26 @@ namespace BuildingHub.Infrastructure.Migrations.SqlServer.Migrations
 
             modelBuilder.Entity("BuildingHub.Domain.Access.AccessCode", b =>
                 {
+                    b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BuildingHub.Domain.Access.ApprovalRequest", b =>
+                {
+                    b.HasOne("BuildingHub.Domain.Messaging.MessengerAccount", null)
+                        .WithMany()
+                        .HasForeignKey("MessengerAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BuildingHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BuildingHub.Infrastructure.Access.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")

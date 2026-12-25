@@ -10,6 +10,7 @@ using BuildingHub.Application.Treasury;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Domain.Access;
 using BuildingHub.Domain.Charges;
 using BuildingHub.Domain.Common;
 using BuildingHub.Domain.Ledger;
@@ -133,7 +134,7 @@ public sealed class StartOfBooks(
                 new { input.Fingerprint },
                 token => ConfirmAsync(input.Fingerprint, token),
                 cancellationToken,
-                token => totp.CheckAsync(input.TotpCode, token)),
+                token => totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.ConfirmOpeningBalances, null), token)),
             cancellationToken);
     }
 
@@ -162,7 +163,7 @@ public sealed class StartOfBooks(
                     new { input.Figures, reason, input.Fingerprint, input.BankBuildingBalance },
                     token => CorrectAsync(input, reason, token),
                     cancellationToken,
-                    token => totp.CheckAsync(input.TotpCode, token)),
+                    token => totp.CheckAsync(new SecondFactor(input.TotpCode, input.ApprovalId, ApprovalPurpose.CorrectOpeningBalances, null), token)),
                 cancellationToken);
     }
 

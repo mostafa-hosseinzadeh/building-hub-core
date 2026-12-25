@@ -1,4 +1,6 @@
 using BuildingHub.Api.Access;
+using BuildingHub.Api.Hosting;
+using BuildingHub.Application.Access;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Files;
 using BuildingHub.Contracts.Access;
@@ -40,6 +42,28 @@ internal static class BuildingAccessEndpoints
             .RequireAuthorization(Policies.SignedIn)
             .WithName("GetBuildingSession")
             .Produces<BuildingSessionResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        // Every action that needs a second factor is the manager's (R-0021 FR-16).
+        var approvals = access.MapGroup("/approvals");
+        approvals.MapPost("/", async (RequestApprovalRequest input, Approvals service, CancellationToken cancellationToken) =>
+                Problems.From(await service.RequestActionAsync(input, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("RequestApproval")
+            .Produces<ApprovalResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status423Locked)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway);
+
+        approvals.MapGet("/{id:long}", async (long id, IRequestContext request, Approvals service, CancellationToken cancellationToken) =>
+                Problems.From(await service.GetAsync(id, request.UserId!.Value, request.SessionId, cancellationToken)))
+            .RequirePolicy(Policies.Management)
+            .WithName("GetApproval")
+            .Produces<ApprovalResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         AccountEndpoints.MapBuildingRoleAssignments(access.MapGroup("/role-assignments"));

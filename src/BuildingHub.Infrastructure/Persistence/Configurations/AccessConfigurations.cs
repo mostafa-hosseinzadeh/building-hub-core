@@ -96,3 +96,25 @@ internal sealed class OneTimeLinkConfiguration : IEntityTypeConfiguration<OneTim
         entity.Ignore(l => l.IsOpen);
     }
 }
+
+internal sealed class ApprovalRequestConfiguration : IEntityTypeConfiguration<ApprovalRequest>
+{
+    public void Configure(EntityTypeBuilder<ApprovalRequest> entity)
+    {
+        entity.ToTable("ApprovalRequest", "Access");
+        entity.MapTracked();
+        entity.MapEnumAsText(r => r.Purpose, nameof(ApprovalRequest.Purpose));
+        entity.MapEnumAsText(r => r.Status, nameof(ApprovalRequest.Status));
+        entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Restrict);
+        entity.HasOne<Domain.Messaging.MessengerAccount>().WithMany().HasForeignKey(r => r.MessengerAccountId).OnDelete(DeleteBehavior.Restrict);
+        // One open request per user: a new one replaces it (R-0021 FR-16).
+        entity.HasIndex(r => r.UserId).IsUnique().HasFilter("\"Status\" IN ('Pending', 'Approved')").HasDatabaseName(Application.Access.Approvals.OpenIndex);
+        entity.HasIndex(r => new { r.UserId, r.CreatedAt });
+        // A sign-in has a number to pick and no building; an action the other way round.
+        entity.ToTable(t => t.HasCheckConstraint(
+            "CK_ApprovalRequest_Purpose",
+            "(\"Purpose\" = 'SignIn' AND \"Number\" IS NOT NULL AND \"TenantId\" IS NULL AND \"TargetId\" IS NULL)"
+            + " OR (\"Purpose\" <> 'SignIn' AND \"Number\" IS NULL AND \"TenantId\" IS NOT NULL)"));
+    }
+}

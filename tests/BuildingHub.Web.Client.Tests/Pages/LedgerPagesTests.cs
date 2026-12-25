@@ -199,6 +199,38 @@ public sealed class LedgerPagesTests : FormTestContext
     }
 
     [Fact]
+    [Trait("AC", "R-0021.AC-10")]
+    public async Task Reopening_a_year_can_be_approved_in_the_bot_once_the_reason_is_there()
+    {
+        const string Approvals = "buildings/sample-tower/access/approvals";
+        ApprovalInBot = true;
+        await SignInAsync(2, Role.Manager);
+        Api.Json($"GET {Ledger}/fiscal-years", Years with { Items = [Current, Ended with { Status = FiscalYearStatus.Closed, ClosedAt = Now, CanClose = false, CanReopen = true }] })
+           .Json($"POST {Approvals}", new ApprovalResponse(7, ApprovalState.Waiting, Now.AddMinutes(5)))
+           .Json($"GET {Approvals}/7", new ApprovalResponse(7, ApprovalState.Rejected, Now.AddMinutes(5)))
+           .Json($"POST {Ledger}/fiscal-years/1/reopen", new FiscalYearClosingResponse(1, "1404", FiscalYearStatus.Open, [274, 275]));
+        var page = Render<FiscalYearsPage>();
+        page.WaitForAssertion(() => Assert.True(HasButton(page, "Reopen")));
+        await PressAsync(page, "Reopen fiscal year 1404");
+        await ClickAsync(page, "Approve in the bot");
+        Assert.Contains("Required.", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(Api.Posts(Approvals));
+
+        await TypeAreaAsync(page, "Reason", "A late invoice.");
+        await ClickAsync(page, "Approve in the bot");
+        Assert.Contains("The request was rejected in the bot. Nothing was done.", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(Api.Posts($"{Ledger}/fiscal-years/1/reopen"));
+
+        Api.Json($"GET {Approvals}/7", new ApprovalResponse(7, ApprovalState.Approved, Now.AddMinutes(5)));
+        await ClickAsync(page, "Approve in the bot");
+
+        Assert.Equal("{\"action\":\"ReopenFiscalYear\",\"targetId\":1}", Api.Posts(Approvals).Last().Body);
+        var body = Api.Posts($"{Ledger}/fiscal-years/1/reopen").Single().Body;
+        Assert.Contains("\"totpCode\":null,\"approvalId\":7", body, StringComparison.Ordinal);
+        Assert.Contains("Fiscal year 1404 is open again.", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Changing_the_start_of_the_year_shows_the_gap_period_first_r0007_fr5()
     {
         await ManagerAsync();

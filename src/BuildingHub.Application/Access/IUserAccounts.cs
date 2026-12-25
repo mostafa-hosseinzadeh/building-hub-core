@@ -35,12 +35,17 @@ public interface IUserAccounts
     Task ReleasePhoneAsync(long userId, CancellationToken cancellationToken);
 
     /// <summary>Sets a new password without the old one, unlocks the account and ends its other sessions. Errors are
-    /// field errors on <paramref name="field"/>.</summary>
-    Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken);
+    /// field errors on <paramref name="field"/>. <paramref name="throughBot"/> marks a password set with a link from the bot:
+    /// the next sign-in with it needs the authenticator app (R-0003 FR-11).</summary>
+    Task<Result<bool>> SetPasswordAsync(long userId, string? password, string field, CancellationToken cancellationToken, bool throughBot = false);
 
     /// <summary>Checks a current TOTP code of an account with TOTP, counting a wrong code as a failed sign-in, so the
     /// account locks out after as many wrong codes as wrong passwords (R-0021 FR-5; step T.3c).</summary>
     Task<TotpCheck> CheckTotpAsync(long userId, string? code, CancellationToken cancellationToken);
+
+    /// <summary>Counts a rejected approval, or a wrong number, as a failed sign-in (R-0021 FR-16, R-0003 AC-4). True when
+    /// the account is locked out now.</summary>
+    Task<bool> CountFailureAsync(long userId, CancellationToken cancellationToken);
 
     /// <summary>A merge of verified persons (ADR 0021 point 9): the merged account is locked for good, loses its
     /// password, TOTP and confirmed phone, and its sessions end; then the kept account takes the verified

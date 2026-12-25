@@ -25,13 +25,13 @@ public sealed record OpeningFigures(
     IReadOnlyList<OpeningOwedToManager>? OwedToManagers);
 
 /// <summary><c>Fingerprint</c> is the one of the balance sheet the manager saw.</summary>
-public sealed record ConfirmOpeningBalancesRequest(string Fingerprint, string TotpCode);
+public sealed record ConfirmOpeningBalancesRequest(string Fingerprint, string? TotpCode, long? ApprovalId = null);
 
 /// <summary>Corrected figures (R-0032 FR-9): all of them, the ones that stay included. <c>Fingerprint</c> is the one the
 /// correction started from. <c>BankBuildingBalance</c> corrects the building's part of the bank account's opening balance
 /// too, which the funds' bank money must equal; null leaves it.</summary>
 public sealed record CorrectOpeningBalancesRequest(
-    OpeningFigures Figures, string Reason, string Fingerprint, string TotpCode, long? BankBuildingBalance = null);
+    OpeningFigures Figures, string Reason, string Fingerprint, string? TotpCode, long? BankBuildingBalance = null, long? ApprovalId = null);
 
 [JsonConverter(typeof(JsonStringEnumConverter<OpeningBalancesStatus>))]
 public enum OpeningBalancesStatus

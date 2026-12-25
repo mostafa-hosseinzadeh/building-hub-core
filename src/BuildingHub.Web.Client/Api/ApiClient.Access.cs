@@ -25,6 +25,21 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<LoginResponse>> TotpLoginAsync(TotpLoginRequest request) => PostAsync<LoginResponse>("access/session/totp", request);
 
+    /// <summary>Asks for this sign-in to be approved in the bot instead of entering a code (R-0021 FR-16).</summary>
+    public Task<ApiResult<ApprovalResponse>> RequestSignInApprovalAsync() => PostAsync<ApprovalResponse>("access/session/approvals");
+
+    public Task<ApiResult<ApprovalResponse>> GetSignInApprovalAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<ApprovalResponse>($"access/session/approvals/{id}", cancellationToken);
+
+    public Task<ApiResult<LoginResponse>> CompleteSignInApprovalAsync(long id) => PostAsync<LoginResponse>($"access/session/approvals/{id}/complete");
+
+    /// <summary>Asks for an action in the building entered to be approved in the bot.</summary>
+    public Task<ApiResult<ApprovalResponse>> RequestApprovalAsync(RequestApprovalRequest request) =>
+        PostAsync<ApprovalResponse>(InBuilding("access/approvals"), request);
+
+    public Task<ApiResult<ApprovalResponse>> GetApprovalAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<ApprovalResponse>(InBuilding($"access/approvals/{id}"), cancellationToken);
+
     public Task<ApiResult<NoContent>> LogoutAsync() => PostAsync<NoContent>("access/session/logout");
 
     public Task<ApiResult<TotpSetupResponse>> SetUpTotpAsync() => PostAsync<TotpSetupResponse>("access/account/totp/setup");

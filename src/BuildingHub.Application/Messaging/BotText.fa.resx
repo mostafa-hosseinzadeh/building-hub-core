@@ -61,4 +61,39 @@
   <data name="MergeSame" xml:space="preserve"><value>این گفتگو هم‌اکنون از سوی همان حساب کار می‌کند؛ چیزی برای یکی‌سازی نیست.</value></data>
   <data name="MergeApproved" xml:space="preserve"><value>مدیر سامانه یکی‌سازی را تأیید کرد: این گفتگو اکنون از سوی حساب {0} شما کار می‌کند.</value></data>
   <data name="MergeRefused" xml:space="preserve"><value>مدیر سامانه یکی‌سازی را نپذیرفت؛ چیزی تغییر نکرد.</value></data>
+  <data name="ApproveSignIn" xml:space="preserve"><value>آیا شما دارید وارد سایت می‌شوید؟
+دستگاه: {0}
+زمان: {1}
+
+عددی را که صفحهٔ ورود نشان می‌دهد انتخاب کنید. اگر شما نیستید، رد کنید: کسی گذرواژهٔ شما را می‌داند.</value></data>
+  <data name="ApproveAction" xml:space="preserve"><value>آیا این کار را در سایت تأیید می‌کنید؟
+{0}
+ساختمان: {1}
+زمان: {2}
+
+اگر خودتان آن را نخواسته‌اید، رد کنید.</value></data>
+  <data name="Approve" xml:space="preserve"><value>تأیید</value></data>
+  <data name="Reject" xml:space="preserve"><value>رد</value></data>
+  <data name="Approval.Approved" xml:space="preserve"><value>تأیید شد. صفحهٔ سایت خودش ادامه می‌دهد.</value></data>
+  <data name="Approval.Rejected" xml:space="preserve"><value>رد شد و کاری انجام نشد. اگر خودتان این را نخواسته بودید، گذرواژه‌تان را در سایت عوض کنید.</value></data>
+  <data name="Approval.WrongNumber" xml:space="preserve"><value>این عددِ صفحه نیست و ورود متوقف شد. اگر خودتان بودید، دوباره وارد شوید؛ وگرنه گذرواژه‌تان را عوض کنید.</value></data>
+  <data name="Approval.Closed" xml:space="preserve"><value>این درخواست دیگر باز نیست.</value></data>
+  <data name="Device.Android" xml:space="preserve"><value>گوشی یا تبلت اندروید</value></data>
+  <data name="Device.Apple" xml:space="preserve"><value>آیفون یا آیپد</value></data>
+  <data name="Device.Windows" xml:space="preserve"><value>رایانهٔ ویندوز</value></data>
+  <data name="Device.Mac" xml:space="preserve"><value>رایانهٔ مک</value></data>
+  <data name="Device.Linux" xml:space="preserve"><value>رایانهٔ لینوکس</value></data>
+  <data name="Device.Other" xml:space="preserve"><value>نامشخص</value></data>
+  <data name="Action.CloseFiscalYear" xml:space="preserve"><value>بستن سال مالی {0}</value></data>
+  <data name="Action.ReopenFiscalYear" xml:space="preserve"><value>باز کردن دوبارهٔ سال مالی {0}</value></data>
+  <data name="Action.ConfirmOpeningBalances" xml:space="preserve"><value>تأیید مانده‌های آغازین و شروع دفترها</value></data>
+  <data name="Action.CorrectOpeningBalances" xml:space="preserve"><value>اصلاح مانده‌های آغازین</value></data>
+  <data name="Action.AddBankAccount" xml:space="preserve"><value>افزودن حساب بانکی ساختمان</value></data>
+  <data name="Action.UpdateBankAccount" xml:space="preserve"><value>تغییر مشخصات حساب بانکی ساختمان</value></data>
+  <data name="Action.ReplaceBankAccount" xml:space="preserve"><value>جایگزینی حساب بانکی ساختمان</value></data>
+  <data name="Action.AddPaymentDetail" xml:space="preserve"><value>افزودن مقصد پرداخت ساختمان</value></data>
+  <data name="Action.UpdatePaymentDetail" xml:space="preserve"><value>تغییر مقصد پرداخت ساختمان</value></data>
+  <data name="Action.MakeDefaultPaymentDetail" xml:space="preserve"><value>تغییر مقصد پیش‌فرض پرداخت ساختمان</value></data>
+  <data name="Action.DeletePaymentDetail" xml:space="preserve"><value>حذف مقصد پرداخت ساختمان</value></data>
+  <data name="Action.MergeParties" xml:space="preserve"><value>یکی کردن دو پروندهٔ شخص یا شرکت</value></data>
 </root>

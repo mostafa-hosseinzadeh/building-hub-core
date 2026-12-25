@@ -50,6 +50,33 @@ internal static class AccessEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status423Locked);
 
+        access.MapPost("/session/approvals", RequestSignInApprovalAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("RequestSignInApproval")
+            .Produces<ApprovalResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status423Locked)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway);
+
+        access.MapGet("/session/approvals/{id:long}", GetSignInApprovalAsync)
+            .AllowAnonymous()
+            .WithName("GetSignInApproval")
+            .Produces<ApprovalResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        access.MapPost("/session/approvals/{id:long}/complete", CompleteSignInApprovalAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingPolicies.Sensitive)
+            .WithName("CompleteSignInApproval")
+            .Produces<LoginResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status423Locked);
+
         access.MapPost("/session/logout", async (SignInManager<UserAccount> signIn, AuditLog audit, IAppDb db, CancellationToken cancellationToken) =>
             {
                 audit.Record("access.logout", nameof(UserAccount), signIn.Context.User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -86,6 +113,7 @@ internal static class AccessEndpoints
         UserRoles userRoles,
         Installation installation,
         MobileVerification verification,
+        Approvals approvals,
         IConfiguration configuration,
         CancellationToken cancellationToken)
     {
@@ -115,13 +143,15 @@ internal static class AccessEndpoints
             AccountEndpoints.Preferences(account),
             resetEmails.IsAvailable,
             await verification.IsRequiredAsync(account.Id, cancellationToken),
-            await verification.BotLinkAsync(cancellationToken)));
+            await verification.BotLinkAsync(cancellationToken),
+            await approvals.IsAvailableAsync(account.Id, cancellationToken)));
     }
 
     private static async Task<IResult> LoginAsync(
         LoginRequest request,
         UserManager<UserAccount> users,
         SignInManager<UserAccount> signIn,
+        Approvals approvals,
         AuditLog audit,
         IAppDb db,
         TimeProvider clock,
@@ -155,7 +185,8 @@ internal static class AccessEndpoints
         {
             audit.Record("access.login_password_accepted", nameof(UserAccount), user.Id, null, user.Id);
             await db.SaveAsync(cancellationToken);
-            return TypedResults.Ok(new LoginResponse(LoginOutcome.TotpRequired));
+            var approvable = !user.PasswordSetThroughBot && await approvals.IsAvailableAsync(user.Id, cancellationToken);
+            return TypedResults.Ok(new LoginResponse(LoginOutcome.TotpRequired, approvable));
         }
 
         return await RecordFailureAsync(users, user, result, "password", audit, db, clock, cancellationToken);
@@ -164,16 +195,16 @@ internal static class AccessEndpoints
     private static async Task<IResult> TotpLoginAsync(
         TotpLoginRequest request,
         UserManager<UserAccount> users,
-        SignInManager<UserAccount> signIn,
+        BuildingHubSignInManager signIn,
+        Approvals approvals,
         AuditLog audit,
         IAppDb db,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var user = await signIn.GetTwoFactorAuthenticationUserAsync();
-        if (user is null)
+        if (await FindStepAsync(signIn, approvals, cancellationToken) is not { User: var user })
         {
-            return Problems.Of(ErrorCodes.TotpLoginExpired, "Enter the password again.");
+            return StepExpired();
         }
 
         await ForgetStaleFailuresAsync(users, user, clock);
@@ -193,6 +224,7 @@ internal static class AccessEndpoints
         if (result.Succeeded)
         {
             user.LastSignInAt = clock.GetUtcNow();
+            user.PasswordSetThroughBot = false;
             audit.Record("access.login_succeeded", nameof(UserAccount), user.Id, new { Method = method }, user.Id);
             await db.SaveAsync(cancellationToken);
             return TypedResults.Ok(new LoginResponse(LoginOutcome.SignedIn));
@@ -200,6 +232,87 @@ internal static class AccessEndpoints
 
         return await RecordFailureAsync(users, user, result, method, audit, db, clock, cancellationToken);
     }
+
+    /// <summary>Asks for this sign-in to be approved in the bot instead of with a code (R-0021 FR-16). Only a sign-in with a
+    /// password the bot did not set: otherwise the chat alone would open the account (R-0003 FR-11, R-0021 AC-14).</summary>
+    private static async Task<IResult> RequestSignInApprovalAsync(
+        HttpContext context,
+        BuildingHubSignInManager signIn,
+        Approvals approvals,
+        CancellationToken cancellationToken)
+    {
+        if (await FindStepAsync(signIn, approvals, cancellationToken) is not { } step)
+        {
+            return StepExpired();
+        }
+
+        if (!step.Approvable)
+        {
+            return Problems.Of(ErrorCodes.ApprovalUnavailable);
+        }
+
+        var requested = await approvals.RequestSignInAsync(step.User.Id, step.Id, context.Request.Headers.UserAgent, cancellationToken);
+        if (requested.IsSuccess)
+        {
+            // The step lasts as long as the request, however late in it the request was made.
+            await signIn.ExtendStepAsync(step, Domain.Access.ApprovalRequest.Lifetime + Domain.Access.ApprovalRequest.UseWithin);
+        }
+
+        return Problems.From(requested);
+    }
+
+    private static async Task<IResult> GetSignInApprovalAsync(long id, BuildingHubSignInManager signIn, Approvals approvals, CancellationToken cancellationToken) =>
+        await signIn.GetStepAsync() is { } step
+            ? Problems.From(await approvals.GetAsync(id, step.User.Id, step.Id, cancellationToken))
+            : StepExpired();
+
+    /// <summary>Signs in with an approval given in the bot, which is used up (R-0021 AC-13).</summary>
+    private static async Task<IResult> CompleteSignInApprovalAsync(
+        long id,
+        BuildingHubSignInManager signIn,
+        Approvals approvals,
+        AuditLog audit,
+        IAppDb db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        if (await FindStepAsync(signIn, approvals, cancellationToken) is not { } step)
+        {
+            return StepExpired();
+        }
+
+        if (!step.Approvable)
+        {
+            return Problems.Of(ErrorCodes.ApprovalInvalid);
+        }
+
+        var binding = new Domain.Access.ApprovalBinding(step.User.Id, step.Id, Domain.Access.ApprovalPurpose.SignIn);
+        if (await approvals.UseAsync(id, binding, cancellationToken) is { } refused)
+        {
+            return Problems.From([refused]);
+        }
+
+        await signIn.SignInWithApprovalAsync(step);
+        step.User.LastSignInAt = clock.GetUtcNow();
+        audit.Record("access.login_succeeded", nameof(UserAccount), step.User.Id, new { Method = "approval" }, step.User.Id);
+        await db.SaveAsync(cancellationToken);
+        return TypedResults.Ok(new LoginResponse(LoginOutcome.SignedIn));
+    }
+
+    /// <summary>The sign-in waiting for its second step. One rejected in the bot is over, for a code too (R-0021 FR-16).</summary>
+    private static async Task<SignInStep?> FindStepAsync(BuildingHubSignInManager signIn, Approvals approvals, CancellationToken cancellationToken)
+    {
+        var step = await signIn.GetStepAsync();
+        if (step is null || !await approvals.IsRejectedAsync(step.User.Id, step.Id, cancellationToken))
+        {
+            return step;
+        }
+
+        await signIn.EndStepAsync();
+        return null;
+    }
+
+    private static IResult StepExpired() => Problems.Of(ErrorCodes.TotpLoginExpired, "Enter the password again.");
 
     private static async Task<IResult> SetUpTotpAsync(
         HttpContext context,

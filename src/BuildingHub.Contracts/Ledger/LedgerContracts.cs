@@ -95,9 +95,9 @@ public sealed record FiscalYearsResponse(IReadOnlyList<FiscalYearItem> Items, Fi
 /// <summary>The start day of later fiscal years: month 1 to 12, day 1 to 29.</summary>
 public sealed record ChangeFiscalYearStartRequest(int Month, int Day);
 
-public sealed record CloseFiscalYearRequest(string TotpCode);
+public sealed record CloseFiscalYearRequest(string? TotpCode, long? ApprovalId = null);
 
-public sealed record ReopenFiscalYearRequest(string Reason, string TotpCode);
+public sealed record ReopenFiscalYearRequest(string Reason, string? TotpCode, long? ApprovalId = null);
 
 /// <summary>A closed or reopened year, with the numbers of the closing entries or their reversals, one per fund that
 /// had income or expenses.</summary>

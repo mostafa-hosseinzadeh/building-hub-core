@@ -1,0 +1,47 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The second factor of an action's dialog: the app's code or, for a user with a linked chat, an approval in the bot
+   (R-0003 FR-7, FR-11; R-0021 AC-10, AC-12). *@
+<TextField Label="@L["SixDigitCode"]" Value="@Code" ValueChanged="CodeChanged" Required="true" Ltr="true" InputMode="TextInputMode.Numeric"
+           AutoComplete="one-time-code" MaxLength="6" Id="@Id" Hint="@(Hint ?? L["TotpAgainHint"])"
+           Error="@(ProblemText.Required(Tried, Code, L) ?? ProblemText.ForField(Problem, "totpCode", L))" />
+@if (Session.Session?.ApprovalInBot == true)
+{
+  <BotApproval Request="() => Api.RequestApprovalAsync(new RequestApprovalRequest(Action, TargetId))" Read="Api.GetApprovalAsync"
+               Ready="Ready" OnApproved="OnApproved" Disabled="Busy" />
+}
+
+@code {
+    [Parameter, EditorRequired] public ApprovalAction Action { get; set; }
+
+    /// <summary>The id in the action's address.</summary>
+    [Parameter] public long? TargetId { get; set; }
+
+    [Parameter] public string? Code { get; set; }
+
+    [Parameter] public EventCallback<string?> CodeChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Whether the form was submitted, so an empty code is marked.</summary>
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>Whether the rest of the form is complete; the form marks what is missing.</summary>
+    [Parameter] public Func<bool>? Ready { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Send the action with this approval instead of a code.</summary>
+    [Parameter, EditorRequired] public EventCallback<long> OnApproved { get; set; }
+}

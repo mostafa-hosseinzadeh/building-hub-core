@@ -26,7 +26,7 @@ Status: accepted in planning, 2026-12-11; SQL Server and `Messaging` proposed 20
 
 ## Main tables
 
-Every table of a building's data carries `TenantId` (ADR 0020); the central tables are `Tenancy.Tenant`, the account tables, `Access.AccessCode`, `Access.OneTimeLink`, the `Messaging` tables, `Support.Feedback`, `Files.StoredFile` (its `TenantId` is null until a building's record takes the file), `Billing.BillingSettings`, `Billing.SubscriptionPrice`, `System.DataProtectionKey`, and `Access.RoleAssignment` and `Audit.AuditEvent`, whose `TenantId` is null for the platform. An architecture test keeps this classification complete.
+Every table of a building's data carries `TenantId` (ADR 0020); the central tables are `Tenancy.Tenant`, the account tables, `Access.AccessCode`, `Access.OneTimeLink`, `Access.ApprovalRequest` (its `TenantId` is the building of the action, null for a sign-in), the `Messaging` tables, `Support.Feedback`, `Files.StoredFile` (its `TenantId` is null until a building's record takes the file), `Billing.BillingSettings`, `Billing.SubscriptionPrice`, `System.DataProtectionKey`, and `Access.RoleAssignment` and `Audit.AuditEvent`, whose `TenantId` is null for the platform. An architecture test keeps this classification complete.
 
 | Schema.Table | Key columns |
 | --- | --- |
@@ -49,11 +49,12 @@ Every table of a building's data carries `TenantId` (ADR 0020); the central tabl
 | `People.PartyBankIdentifier` | PartyId, Kind (Card, Account, Iban, NameAlias), Value (normalised; unique) |
 | `People.Headcount` | ApartmentId, FromDate, ToDate, Count |
 | `People.VacancyPeriod` | ApartmentId, FromDate, ToDate, Note |
-| `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building), MaxBuildings (null follows the platform), MergedIntoId (the account a merge kept; this one is locked, without password or TOTP) |
+| `Access.UserAccount` (Identity) | besides Identity's columns: DisplayName, LastFailedLoginAt, CreatedAt, PreferredLanguage, PreferredCurrencyUnit, PreferredDigits, PreferredCalendar (null follows the building), MaxBuildings (null follows the platform), MergedIntoId (the account a merge kept; this one is locked, without password or TOTP), PasswordSetThroughBot (set by a reset link of the bot, cleared by the next sign-in with the app) |
 | `System.PlatformSettings` (one row) | LookupLimitPerDay, MaxBuildingsPerUser (default 3), BotMessenger, BotUserName, BotTokenProtected, BotProxyProtected, BotWebhookSecretProtected (Data Protection), BotConnectedAt, InstalledAt |
 | `Access.RoleAssignment` | UserId (the administrator, platform), PartyId (the auditor, a record of the building), Role, FromDate, ToDate |
 | `Access.AccessCode` | UserId, Purpose (PasswordReset), CodeHash (SHA-256), ExpiresAt, UsedAt, RevokedAt |
 | `Access.OneTimeLink` | UserId, Purpose (SignIn, PasswordReset, Connect), TokenHash (SHA-256, unique), ExpiresAt (15 minutes), UsedAt, RevokedAt; the row version stops a second use |
+| `Access.ApprovalRequest` (step 3.5b) | UserId, SessionId (of the session cookie, or of the sign-in waiting for its second step), Purpose, TenantId, TargetId, MessengerAccountId (the chat asked), Number (sign-in only), Status (Pending, Approved, Rejected, Revoked, Used), ExpiresAt (5 minutes), AnsweredAt, UsedAt; one open request per user (`IX_ApprovalRequest_Open`); the row version stops a second answer or use |
 | `Access.ManagementTerm` | UserId, StartedAt, EndedAt, HandoverId |
 | `Rules.Decision` / `DecisionFile` | DecisionDate, Source (BuildingMeeting, Manager), Title, Notes / DecisionId, FileId (unique) |
 | `Rules.Rule` / `Rules.RuleVersion` | NameFa, NameEn (optional), Category (Financial, NonFinancial), LastVersionNumber (its change makes two simultaneous changes of the versions conflict) / RuleId, Number (unique per rule), DecisionId, EffectiveFrom, EffectiveTo (the last day in force), DecidedTo (the end a decision set, whatever versions follow; `CK_RuleVersion_DecidedTo`), EndDecisionId (the decision that ended the rule without a replacement), TextFa, TextEn (optional), the settings of a financial rule (SplitMethod, Vacancy, VacancyPercent, Proration, RoundingUnit, BufferPercent: all or none, `CK_RuleVersion_Settings`, each with its own check), InUseThrough (the last day of the issued charges that follow it; set, the version is fixed) |

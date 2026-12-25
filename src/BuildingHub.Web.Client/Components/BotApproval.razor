@@ -1,0 +1,140 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@implements IDisposable
+@inject IStringLocalizer<Strings> L
+@inject TimeProvider Clock
+
+@* Approval in the bot instead of a code (R-0021 FR-16): a button that asks for it, then a wait for the answer, after which
+   the page continues by itself. Leaving the page or the dialog ends the wait. *@
+<div class="bot-approval">
+  <ProblemBar Problem="_problem" />
+  @if (_waiting is { } waiting)
+  {
+    <div role="status">
+      @if (waiting.Number is { } number)
+      {
+        <p>@L["ApprovalPickNumber"]</p>
+        <p class="approval-number"><span class="ltr">@NumberText.Format(number)</span></p>
+      }
+      else
+      {
+        <p>@L["ApprovalSent"]</p>
+      }
+      <p class="small muted">@L["ApprovalWaiting"]</p>
+    </div>
+    <FluentButton OnClick="Stop">@L["ApprovalUseCode"]</FluentButton>
+  }
+  else
+  {
+    @if (_ended is { } ended)
+    {
+      <p role="alert">@(ended == ApprovalState.Rejected ? L["ApprovalRejected"] : L["ApprovalExpired"])</p>
+    }
+    <FluentButton OnClick="AskAsync" Loading="_asking" Disabled="@(_asking || Disabled)">@L["ApproveInBot"]</FluentButton>
+  }
+</div>
+
+@code {
+    /// <summary>Between two looks at the answer.</summary>
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
+
+    private ApprovalResponse? _waiting;
+    private ApprovalState? _ended;
+    private ApiProblem? _problem;
+    private bool _asking;
+    private CancellationTokenSource? _wait;
+
+    /// <summary>Sends the request to the chat.</summary>
+    [Parameter, EditorRequired] public Func<Task<ApiResult<ApprovalResponse>>> Request { get; set; } = null!;
+
+    /// <summary>Reads the state of the request.</summary>
+    [Parameter, EditorRequired] public Func<long, CancellationToken, Task<ApiResult<ApprovalResponse>>> Read { get; set; } = null!;
+
+    /// <summary>The person approved: continue with the approval's id.</summary>
+    [Parameter, EditorRequired] public EventCallback<long> OnApproved { get; set; }
+
+    [Parameter] public EventCallback OnRejected { get; set; }
+
+    /// <summary>Whether the rest of the form is complete; asked before the request is sent. The form marks what is missing.</summary>
+    [Parameter] public Func<bool>? Ready { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    private async Task AskAsync()
+    {
+        if (_asking || Ready?.Invoke() == false)
+        {
+            return;
+        }
+
+        (_asking, _problem, _ended) = (true, null, null);
+        Stop();
+        var wait = _wait = new CancellationTokenSource();
+        var asked = await Request();
+        _asking = false;
+        _problem = asked.Problem;
+        if (asked.Value is { } request && !wait.IsCancellationRequested)
+        {
+            _waiting = request;
+            StateHasChanged();
+            await WaitAsync(request.Id, wait.Token);
+        }
+    }
+
+    private async Task WaitAsync(long id, CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            var read = await Read(id, cancellationToken);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            // A refusal ends the wait; a lost connection does not, as the answer may be there when it is back.
+            if (read.Problem is { Status: >= 400 and < 500 and not 429 } refused)
+            {
+                (_waiting, _problem) = (null, refused);
+                return;
+            }
+
+            if (read.Value is { State: not ApprovalState.Waiting } answered)
+            {
+                _waiting = null;
+                if (answered.State == ApprovalState.Approved)
+                {
+                    await OnApproved.InvokeAsync(id);
+                    return;
+                }
+
+                _ended = answered.State;
+                if (answered.State == ApprovalState.Rejected)
+                {
+                    await OnRejected.InvokeAsync();
+                }
+
+                return;
+            }
+
+            try
+            {
+                await Task.Delay(Interval, Clock, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+    }
+
+    private void Stop()
+    {
+        _wait?.Cancel();
+        _wait?.Dispose();
+        (_wait, _waiting) = (null, null);
+    }
+
+    public void Dispose() => Stop();
+}

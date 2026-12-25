@@ -61,4 +61,39 @@ Name the building recorded: {2}</value></data>
   <data name="MergeSame" xml:space="preserve"><value>This chat already acts for that account; there is nothing to merge.</value></data>
   <data name="MergeApproved" xml:space="preserve"><value>The administrator approved the merge: this chat now acts for your account {0}.</value></data>
   <data name="MergeRefused" xml:space="preserve"><value>The administrator refused the merge; nothing was changed.</value></data>
+  <data name="ApproveSignIn" xml:space="preserve"><value>Is this you signing in to the site?
+Device: {0}
+Time: {1}
+
+Pick the number the sign-in page shows. If you are not signing in, reject it: somebody knows your password.</value></data>
+  <data name="ApproveAction" xml:space="preserve"><value>Do you approve this on the site?
+{0}
+Building: {1}
+Time: {2}
+
+Reject it if you did not ask for it.</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Approval.Approved" xml:space="preserve"><value>Approved. The page on the site continues by itself.</value></data>
+  <data name="Approval.Rejected" xml:space="preserve"><value>Rejected; nothing was done. If you did not ask for this, change your password on the site.</value></data>
+  <data name="Approval.WrongNumber" xml:space="preserve"><value>That is not the number on the page, so the sign-in was stopped. If it was you, sign in again; if not, change your password.</value></data>
+  <data name="Approval.Closed" xml:space="preserve"><value>This request is no longer open.</value></data>
+  <data name="Device.Android" xml:space="preserve"><value>Android phone or tablet</value></data>
+  <data name="Device.Apple" xml:space="preserve"><value>iPhone or iPad</value></data>
+  <data name="Device.Windows" xml:space="preserve"><value>Windows computer</value></data>
+  <data name="Device.Mac" xml:space="preserve"><value>Mac computer</value></data>
+  <data name="Device.Linux" xml:space="preserve"><value>Linux computer</value></data>
+  <data name="Device.Other" xml:space="preserve"><value>unknown</value></data>
+  <data name="Action.CloseFiscalYear" xml:space="preserve"><value>Close fiscal year {0}</value></data>
+  <data name="Action.ReopenFiscalYear" xml:space="preserve"><value>Reopen fiscal year {0}</value></data>
+  <data name="Action.ConfirmOpeningBalances" xml:space="preserve"><value>Confirm the opening balances and start the books</value></data>
+  <data name="Action.CorrectOpeningBalances" xml:space="preserve"><value>Correct the opening balances</value></data>
+  <data name="Action.AddBankAccount" xml:space="preserve"><value>Add the building's bank account</value></data>
+  <data name="Action.UpdateBankAccount" xml:space="preserve"><value>Change the details of the building's bank account</value></data>
+  <data name="Action.ReplaceBankAccount" xml:space="preserve"><value>Replace the building's bank account</value></data>
+  <data name="Action.AddPaymentDetail" xml:space="preserve"><value>Add a payment detail (where the building pays)</value></data>
+  <data name="Action.UpdatePaymentDetail" xml:space="preserve"><value>Change a payment detail (where the building pays)</value></data>
+  <data name="Action.MakeDefaultPaymentDetail" xml:space="preserve"><value>Change the default payment detail (where the building pays)</value></data>
+  <data name="Action.DeletePaymentDetail" xml:space="preserve"><value>Delete a payment detail</value></data>
+  <data name="Action.MergeParties" xml:space="preserve"><value>Merge two records of people or companies</value></data>
 </root>

@@ -18,7 +18,10 @@ public enum LoginOutcome
     TotpEnrolmentRequired,
 }
 
-public sealed record LoginResponse(LoginOutcome Outcome);
+/// <summary>The outcome of a login step. <paramref name="ApprovalInBot"/>, with <see cref="LoginOutcome.TotpRequired"/>, says
+/// whether the user may approve this sign-in in the bot instead of entering a code (R-0021 FR-16): not after a sign-in link
+/// from the bot, nor with a password set through the bot.</summary>
+public sealed record LoginResponse(LoginOutcome Outcome, bool ApprovalInBot = false);
 
 /// <summary>The second login step: either the current authenticator code or one unused recovery code.</summary>
 public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
@@ -32,7 +35,8 @@ public sealed record TotpLoginRequest(string? Code, string? RecoveryCode);
 /// <c>GET buildings/{route}/access/session</c> (ADR 0020). <paramref name="VerificationRequired"/> is true for a
 /// signed-in account whose mobile is not verified while the platform bot is set up: it enters no building until it
 /// verifies in the bot (ADR 0021 point 2), through <c>POST access/account/connect-link</c> or the
-/// <paramref name="BotLink"/>.</summary>
+/// <paramref name="BotLink"/>. <paramref name="ApprovalInBot"/> says whether the user may approve actions in the bot
+/// instead of entering a TOTP code (R-0021 FR-16).</summary>
 public sealed record SessionResponse(
     bool IsAuthenticated,
     long? UserId,
@@ -45,7 +49,8 @@ public sealed record SessionResponse(
     UserPreferences? Preferences,
     bool PasswordResetByEmail,
     bool VerificationRequired = false,
-    string? BotLink = null);
+    string? BotLink = null,
+    bool ApprovalInBot = false);
 
 /// <summary>A building the user belongs to, for the building switcher (R-0023 FR-8). <c>Route</c> is null until its
 /// manager sets it (<c>POST access/buildings/{id}/route</c>).</summary>

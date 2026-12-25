@@ -73,6 +73,9 @@ public interface IAppDb
     /// <summary>One-time sign-in, reset and connect links; central.</summary>
     DbSet<OneTimeLink> OneTimeLinks { get; }
 
+    /// <summary>Requests to approve a sign-in or an action in the bot (R-0021 FR-16); central.</summary>
+    DbSet<ApprovalRequest> ApprovalRequests { get; }
+
     /// <summary>Messenger accounts linked to verified persons by the platform bot; central.</summary>
     DbSet<MessengerAccount> MessengerAccounts { get; }
 

@@ -10,7 +10,7 @@
 @inject SessionState Session
 
 @* The fiscal years (R-0007 FR-5 to FR-7, AC-3), from prototypes/m2/fiscal-years.html: the manager closes the oldest
-   ended year and reopens the last closed one, each with a TOTP code, and changes the day later years start on. The
+   ended year and reopens the last closed one, each with a TOTP code or an approval in the bot, and changes the day later years start on. The
    request's key is made when the dialog opens, so repeating a failed attempt never closes a year twice. *@
 <PageTitle>@L["NavFiscalYears"]</PageTitle>
 <RequireRole Roles="LedgerText.Readers">
@@ -140,11 +140,11 @@
           </table>
         </ChildContent>
       </LoadView>
-      @CodeField
+      @CodeField(ApprovalAction.CloseFiscalYear, null, CloseYearAsync)
     </ChildContent>
     <Actions>
       <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
-      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CloseYearAsync" Loading="_busy" Disabled="_busy">@L["CloseYear"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => CloseYearAsync(null)" Loading="_busy" Disabled="_busy">@L["CloseYear"]</FluentButton>
     </Actions>
   </ModalDialog>
 
@@ -156,12 +156,12 @@
       }
       <p>@L["ReopenYearIntro", _year!.Label]</p>
       <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="year-reason"
-                     Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
-      @CodeField
+                     Error="@(ProblemText.Required(_reasonTried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
+      @CodeField(ApprovalAction.ReopenFiscalYear, HasReason, ReopenYearAsync)
     </ChildContent>
     <Actions>
       <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
-      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReopenYearAsync" Loading="_busy" Disabled="_busy">@L["Reopen"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => ReopenYearAsync(null)" Loading="_busy" Disabled="_busy">@L["Reopen"]</FluentButton>
     </Actions>
   </ModalDialog>
 
@@ -226,6 +226,7 @@
     private bool _loading = true;
     private bool _busy;
     private bool _tried;
+    private bool _reasonTried;
     private ApiProblem? _loadProblem;
     private ApiProblem? _problem;
 
@@ -239,8 +240,9 @@
 
     private FiscalYearStartPreview? Preview => LastStarted is { } last ? FiscalYearStartPreview.For(last.EndDate, _month, _day) : null;
 
-    private RenderFragment CodeField => @<TextField Label="@L["SixDigitCode"]" @bind-Value="_code" Required="true" Ltr="true" InputMode="TextInputMode.Numeric" AutoComplete="one-time-code" MaxLength="6" Id="year-code"
-                                                    Hint="@L["TotpAgainHint"]" Error="@(ProblemText.Required(_tried, _code, L) ?? ProblemText.ForField(_problem, "totpCode", L))" />;
+    private RenderFragment CodeField(ApprovalAction action, Func<bool>? ready, Func<long?, Task> submit) =>
+        @<SecondFactorField Action="action" TargetId="_year!.Id" @bind-Code="_code" Id="year-code" Tried="_tried" Problem="_problem" Ready="ready" Busy="_busy"
+                            OnApproved="id => submit(id)" />;
 
     protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
 
@@ -266,7 +268,7 @@
     private void Show(Step step, FiscalYearItem? year)
     {
         (_step, _year, _key) = (step, year, Guid.NewGuid());
-        (_code, _reason, _tried, _problem, _done) = (null, null, false, null, null);
+        (_code, _reason, _tried, _reasonTried, _problem, _done) = (null, null, false, false, null, null);
     }
 
     private void Close() => (_step, _problem) = (null, null);
@@ -296,15 +298,24 @@
         }
     }
 
-    private async Task CloseYearAsync()
+    /// <summary>Whether the reason is there; marks it when it is not, before a request goes to the bot.</summary>
+    private bool HasReason()
     {
-        _tried = true;
-        if (string.IsNullOrWhiteSpace(_code))
+        _reasonTried = true;
+        // Asked from a button of another component, which does not render this page.
+        StateHasChanged();
+        return !string.IsNullOrWhiteSpace(_reason);
+    }
+
+    private async Task CloseYearAsync(long? approvalId)
+    {
+        _tried = approvalId is null;
+        if (approvalId is null && string.IsNullOrWhiteSpace(_code))
         {
             return;
         }
 
-        var closed = await RunAsync(() => Api.CloseFiscalYearAsync(_year!.Id!.Value, new CloseFiscalYearRequest(_code.Trim()), _key));
+        var closed = await RunAsync(() => Api.CloseFiscalYearAsync(_year!.Id!.Value, new CloseFiscalYearRequest(Code(approvalId), approvalId), _key));
         if (closed is not null)
         {
             _reopened = null;
@@ -313,15 +324,18 @@
         }
     }
 
-    private async Task ReopenYearAsync()
+    /// <summary>The code entered, when there is no approval in its place.</summary>
+    private string? Code(long? approvalId) => approvalId is null ? _code?.Trim() : null;
+
+    private async Task ReopenYearAsync(long? approvalId)
     {
-        _tried = true;
-        if (string.IsNullOrWhiteSpace(_code) || string.IsNullOrWhiteSpace(_reason))
+        _tried = approvalId is null;
+        if (!HasReason() || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
         {
             return;
         }
 
-        var opened = await RunAsync(() => Api.ReopenFiscalYearAsync(_year!.Id!.Value, new ReopenFiscalYearRequest(_reason.Trim(), _code.Trim()), _key));
+        var opened = await RunAsync(() => Api.ReopenFiscalYearAsync(_year!.Id!.Value, new ReopenFiscalYearRequest(_reason!.Trim(), Code(approvalId), approvalId), _key));
         if (opened is not null)
         {
             _reopened = opened.Id;
