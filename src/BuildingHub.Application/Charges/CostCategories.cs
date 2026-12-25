@@ -1,5 +1,6 @@
 using BuildingHub.Application.Audit;
 using BuildingHub.Application.Common;
+using BuildingHub.Application.Ledger;
 using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Domain.Charges;
@@ -14,7 +15,7 @@ namespace BuildingHub.Application.Charges;
 
 /// <summary>The building's cost categories (R-0008 FR-2, FR-4; R-0012 FR-1). A category that records use keeps its payer, fund
 /// and accounts, so the past stays readable; it is deactivated, never deleted.</summary>
-public sealed class CostCategories(IAppDb db, AuditLog audit)
+public sealed class CostCategories(IAppDb db, AuditLog audit, ILedgerLocks locks)
 {
     public const string NameFaIndex = "IX_CostCategory_NameFa";
     public const string NameEnIndex = "IX_CostCategory_NameEn";
@@ -23,7 +24,7 @@ public sealed class CostCategories(IAppDb db, AuditLog audit)
     public async Task<IReadOnlyList<CostCategoryItem>> ListAsync(CancellationToken cancellationToken)
     {
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Id, cancellationToken);
-        var used = await db.Expenses.AsNoTracking().Select(e => e.CategoryId).Distinct().ToListAsync(cancellationToken);
+        var used = await UsedIds().Distinct().ToListAsync(cancellationToken);
         return [.. (await db.CostCategories.AsNoTracking().OrderBy(c => c.Id).ToListAsync(cancellationToken)).Select(c => new CostCategoryItem(
             c.Id,
             c.NameFa,
@@ -67,8 +68,10 @@ public sealed class CostCategories(IAppDb db, AuditLog audit)
             id,
             async (category, token) =>
             {
+                // A charge being issued finishes first, and then uses the category.
+                await locks.LockFiscalYearsAsync(token);
                 var wanted = ToDomain(input);
-                if (category.ChangesPosting(wanted) && await db.Expenses.AnyAsync(e => e.CategoryId == id, token))
+                if (category.ChangesPosting(wanted) && await UsedIds().ContainsAsync(id, token))
                 {
                     return [new DomainError(ChargeErrors.CategoryInUse)];
                 }
@@ -93,6 +96,11 @@ public sealed class CostCategories(IAppDb db, AuditLog audit)
 
     internal static AccountReference Reference(Account account) =>
         new(account.Id, account.Code, account.NameFa, account.NameEn, (Contracts.Ledger.AccountType)(int)account.Type);
+
+    /// <summary>The categories of expenses and of issued charges. Drafts and recurring charges take a category as it is when
+    /// they are issued.</summary>
+    private IQueryable<long> UsedIds() => db.Expenses.AsNoTracking().Select(e => e.CategoryId)
+        .Union(db.ChargeLines.AsNoTracking().Where(l => db.ChargeBatches.Any(b => b.Id == l.BatchId && b.JournalEntryId != null)).Select(l => l.CategoryId));
 
     private Task<Result<IReadOnlyList<CostCategoryItem>>> ChangeAsync(
         long id, Func<CostCategory, CancellationToken, Task<IReadOnlyList<DomainError>>> change, string action, CancellationToken cancellationToken) => SaveAsync(
@@ -154,7 +162,7 @@ public sealed class CostCategories(IAppDb db, AuditLog audit)
         var accounts = await db.Accounts.AsNoTracking().Where(a => ids.Contains(a.Id)).ToDictionaryAsync(a => a.Id, token);
         return new[]
         {
-            Check(input.IncomeAccountId, current?.IncomeAccountId, "incomeAccountId", a => a.Type == AccountType.Income && a.Code is not ("4500" or "4900")),
+            Check(input.IncomeAccountId, current?.IncomeAccountId, "incomeAccountId", a => a.Type == AccountType.Income && a.Code is not (ChartOfAccounts.BufferContributions or ChartOfAccounts.RoundingDifferences)),
             Check(input.ExpenseAccountId, current?.ExpenseAccountId, "expenseAccountId", a => Account.IsYearly(a.Type) && a.Type != AccountType.Income && a.Code != "6900"),
         }.OfType<DomainError>();
 

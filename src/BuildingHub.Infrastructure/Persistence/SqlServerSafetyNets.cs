@@ -31,4 +31,5 @@ public static class SqlServerSafetyNets
     public const string JournalEntryOpenYearTrigger = "TR_JournalEntry_OpenYear";
     public const string JournalLineNoChangeTrigger = "TR_JournalLine_NoChange";
     public const string JournalLineOpenYearTrigger = "TR_JournalLine_OpenYear";
+    public const string ChargeLineShareNoChangeTrigger = "TR_ChargeLineShare_NoChange";
 }

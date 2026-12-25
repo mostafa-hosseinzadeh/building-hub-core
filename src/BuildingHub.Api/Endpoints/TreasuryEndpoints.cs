@@ -230,25 +230,4 @@ internal static class TreasuryEndpoints
                 WithKeyAsync(idempotencyKey, key => service.ReverseAsync(id, request, key, cancellationToken)))
             .Posts<ReimbursementDetails>("ReverseReimbursement");
     }
-
-    private static void Reads<T>(this RouteHandlerBuilder endpoint, string name) => endpoint
-        .RequirePolicy(Policies.ManagementRead)
-        .WithName(name)
-        .Produces<T>()
-        .ProducesProblem(StatusCodes.Status403Forbidden)
-        .ProducesProblem(StatusCodes.Status404NotFound);
-
-    /// <summary>What every change by the active manager has in common.</summary>
-    private static RouteHandlerBuilder Changes<T>(this RouteHandlerBuilder endpoint, string name) => endpoint
-        .RequirePolicy(Policies.Management)
-        .WithName(name)
-        .Produces<T>()
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .ProducesProblem(StatusCodes.Status403Forbidden)
-        .ProducesProblem(StatusCodes.Status404NotFound)
-        .ProducesProblem(StatusCodes.Status409Conflict);
-
-    /// <summary>A change that posts an entry, once per key.</summary>
-    private static RouteHandlerBuilder Posts<T>(this RouteHandlerBuilder endpoint, string name) =>
-        endpoint.Changes<T>(name).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

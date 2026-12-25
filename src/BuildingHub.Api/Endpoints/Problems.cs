@@ -13,6 +13,7 @@ internal static class Problems
         [ErrorCodes.BuildingAlreadyDivided] = StatusCodes.Status409Conflict,
         [ErrorCodes.BuildingNotDivided] = StatusCodes.Status409Conflict,
         [ErrorCodes.BlockInUse] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ApartmentBlockInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.TenantBuildingNotFound] = StatusCodes.Status404NotFound,
         [ErrorCodes.RouteTaken] = StatusCodes.Status409Conflict,
@@ -77,6 +78,7 @@ internal static class Problems
         [ErrorCodes.YearNotClosed] = StatusCodes.Status409Conflict,
         [ErrorCodes.StartUnchanged] = StatusCodes.Status409Conflict,
         [ErrorCodes.NoPlannedChange] = StatusCodes.Status409Conflict,
+        [ErrorCodes.RuleInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.RuleVersionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.DecisionInUse] = StatusCodes.Status409Conflict,
         [ErrorCodes.OneActiveBankAccount] = StatusCodes.Status409Conflict,
@@ -86,6 +88,12 @@ internal static class Problems
         [ErrorCodes.ExpenseReimbursed] = StatusCodes.Status409Conflict,
         [ErrorCodes.TransferNotReversible] = StatusCodes.Status409Conflict,
         [ErrorCodes.CostCategoryInUse] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ChargeIssued] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ChargeNotIssued] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ChargeHasPayments] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ChargePreviewOutdated] = StatusCodes.Status409Conflict,
+        [ErrorCodes.ChargePeriodAlreadyIssued] = StatusCodes.Status409Conflict,
+        [ErrorCodes.RecurringChargeStopped] = StatusCodes.Status409Conflict,
         [ErrorCodes.IdempotencyKeyReused] = StatusCodes.Status422UnprocessableEntity,
         [ErrorCodes.UnsupportedMediaType] = StatusCodes.Status415UnsupportedMediaType,
         [ErrorCodes.FileTooLarge] = StatusCodes.Status413PayloadTooLarge,
@@ -98,7 +106,7 @@ internal static class Problems
     public static IResult From(IReadOnlyList<DomainError> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
-        var fieldErrors = errors.Where(e => e.Field is not null).Select(e => new FieldError(e.Field!, e.Code)).ToList();
+        var fieldErrors = errors.Where(e => e.Field is not null).Select(e => new FieldError(e.Field!, e.Code, e.Apartments)).ToList();
         if (fieldErrors.Count > 0)
         {
             return TypedResults.Problem(
@@ -107,7 +115,7 @@ internal static class Problems
                 extensions: new Dictionary<string, object?> { ["code"] = ErrorCodes.InvalidRequest, ["errors"] = fieldErrors });
         }
 
-        return Of(errors[0].Code);
+        return Of(errors[0].Code, apartments: errors[0].Apartments);
     }
 
     public static IResult From<T>(Result<T> result)
@@ -116,8 +124,17 @@ internal static class Problems
         return result.IsSuccess ? TypedResults.Ok(result.Value) : From(result.Errors);
     }
 
-    public static IResult Of(string code, string? title = null) => TypedResults.Problem(
-        statusCode: StatusByCode.GetValueOrDefault(code, StatusCodes.Status400BadRequest),
-        title: title ?? "The request was refused.",
-        extensions: new Dictionary<string, object?> { ["code"] = code });
+    public static IResult Of(string code, string? title = null, IReadOnlyList<string>? apartments = null)
+    {
+        var extensions = new Dictionary<string, object?> { ["code"] = code };
+        if (apartments is not null)
+        {
+            extensions["apartments"] = apartments;
+        }
+
+        return TypedResults.Problem(
+            statusCode: StatusByCode.GetValueOrDefault(code, StatusCodes.Status400BadRequest),
+            title: title ?? "The request was refused.",
+            extensions: extensions);
+    }
 }

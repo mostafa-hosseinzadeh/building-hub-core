@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using BuildingHub.Domain.Buildings;
 using BuildingHub.Domain.Files;
 using BuildingHub.Domain.Rules;
@@ -61,15 +62,7 @@ internal sealed class RuleVersionConfiguration : IEntityTypeConfiguration<RuleVe
         entity.Property(v => v.TextEn).HasMaxLength(RuleVersion.TextMaxLength);
         entity.Ignore(v => v.IsInUse);
         entity.Ignore(v => v.NextStartsFrom);
-        entity.ComplexProperty(v => v.Settings, settings =>
-        {
-            settings.Property(s => s.SplitMethod).HasColumnName("SplitMethod").HasConversion<string>().HasMaxLength(40);
-            settings.Property(s => s.Vacancy).HasColumnName("Vacancy").HasConversion<string>().HasMaxLength(40);
-            settings.Property(s => s.VacancyPercent).HasColumnName("VacancyPercent").HasPrecision(5, 2);
-            settings.Property(s => s.Proration).HasColumnName("Proration").HasConversion<string>().HasMaxLength(40);
-            settings.Property(s => s.RoundingUnit).HasColumnName("RoundingUnit");
-            settings.Property(s => s.BufferPercent).HasColumnName("BufferPercent").HasPrecision(5, 2);
-        });
+        entity.MapSettings(v => v.Settings);
         entity.HasOne<Decision>().WithMany()
             .HasForeignKey(v => new { v.TenantId, v.DecisionId }).HasPrincipalKey(d => new { d.TenantId, d.Id }).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<Decision>().WithMany()
@@ -84,22 +77,44 @@ internal sealed class RuleVersionConfiguration : IEntityTypeConfiguration<RuleVe
             t.HasCheckConstraint(
                 "CK_RuleVersion_InUseThrough",
                 "\"InUseThrough\" IS NULL OR (\"InUseThrough\" >= \"EffectiveFrom\" AND (\"EffectiveTo\" IS NULL OR \"InUseThrough\" <= \"EffectiveTo\"))");
-            t.HasCheckConstraint(
-                "CK_RuleVersion_Settings",
-                "(\"SplitMethod\" IS NULL AND \"Vacancy\" IS NULL AND \"VacancyPercent\" IS NULL AND \"Proration\" IS NULL AND \"RoundingUnit\" IS NULL AND \"BufferPercent\" IS NULL)"
-                + " OR (\"SplitMethod\" IS NOT NULL AND \"Vacancy\" IS NOT NULL AND \"Proration\" IS NOT NULL AND \"RoundingUnit\" IS NOT NULL AND \"BufferPercent\" IS NOT NULL)");
-            t.HasCheckConstraint("CK_RuleVersion_SplitMethod", $"\"SplitMethod\" IN ({Names<SplitMethod>()})");
-            t.HasCheckConstraint("CK_RuleVersion_Vacancy", $"\"Vacancy\" IN ({Names<VacancyTreatment>()})");
-            t.HasCheckConstraint(
-                "CK_RuleVersion_VacancyPercent",
-                "(\"Vacancy\" = 'Percentage' AND \"VacancyPercent\" IS NOT NULL AND \"VacancyPercent\" > 0 AND \"VacancyPercent\" < 100)"
-                + " OR ((\"Vacancy\" IS NULL OR \"Vacancy\" <> 'Percentage') AND \"VacancyPercent\" IS NULL)");
-            t.HasCheckConstraint("CK_RuleVersion_Proration", $"\"Proration\" IN ({Names<Proration>()})");
-            t.HasCheckConstraint("CK_RuleVersion_RoundingUnit", $"\"RoundingUnit\" IN ({string.Join(", ", RuleSettings.RoundingUnits)})");
-            t.HasCheckConstraint("CK_RuleVersion_BufferPercent", "\"BufferPercent\" BETWEEN 0 AND 10");
         });
 
         // Versions of a rule never overlap (R-0006 FR-4): the migration adds EX_RuleVersion_NoOverlap.
+    }
+}
+
+internal static class RuleSettingsMapping
+{
+    /// <summary>How a cost is split, in columns of their own with their CHECK constraints: all set or none.</summary>
+    public static void MapSettings<T>(this EntityTypeBuilder<T> entity, Expression<Func<T, RuleSettings?>> property)
+        where T : class
+    {
+        entity.ComplexProperty(property, settings =>
+        {
+            settings.Property(s => s.SplitMethod).HasColumnName("SplitMethod").HasConversion<string>().HasMaxLength(40);
+            settings.Property(s => s.Vacancy).HasColumnName("Vacancy").HasConversion<string>().HasMaxLength(40);
+            settings.Property(s => s.VacancyPercent).HasColumnName("VacancyPercent").HasPrecision(5, 2);
+            settings.Property(s => s.Proration).HasColumnName("Proration").HasConversion<string>().HasMaxLength(40);
+            settings.Property(s => s.RoundingUnit).HasColumnName("RoundingUnit");
+            settings.Property(s => s.BufferPercent).HasColumnName("BufferPercent").HasPrecision(5, 2);
+        });
+        var table = typeof(T).Name;
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint(
+                $"CK_{table}_Settings",
+                "(\"SplitMethod\" IS NULL AND \"Vacancy\" IS NULL AND \"VacancyPercent\" IS NULL AND \"Proration\" IS NULL AND \"RoundingUnit\" IS NULL AND \"BufferPercent\" IS NULL)"
+                + " OR (\"SplitMethod\" IS NOT NULL AND \"Vacancy\" IS NOT NULL AND \"Proration\" IS NOT NULL AND \"RoundingUnit\" IS NOT NULL AND \"BufferPercent\" IS NOT NULL)");
+            t.HasCheckConstraint($"CK_{table}_SplitMethod", $"\"SplitMethod\" IN ({Names<SplitMethod>()})");
+            t.HasCheckConstraint($"CK_{table}_Vacancy", $"\"Vacancy\" IN ({Names<VacancyTreatment>()})");
+            t.HasCheckConstraint(
+                $"CK_{table}_VacancyPercent",
+                "(\"Vacancy\" = 'Percentage' AND \"VacancyPercent\" IS NOT NULL AND \"VacancyPercent\" > 0 AND \"VacancyPercent\" < 100)"
+                + " OR ((\"Vacancy\" IS NULL OR \"Vacancy\" <> 'Percentage') AND \"VacancyPercent\" IS NULL)");
+            t.HasCheckConstraint($"CK_{table}_Proration", $"\"Proration\" IN ({Names<Proration>()})");
+            t.HasCheckConstraint($"CK_{table}_RoundingUnit", $"\"RoundingUnit\" IN ({string.Join(", ", RuleSettings.RoundingUnits)})");
+            t.HasCheckConstraint($"CK_{table}_BufferPercent", "\"BufferPercent\" BETWEEN 0 AND 10");
+        });
     }
 
     private static string Names<TEnum>()

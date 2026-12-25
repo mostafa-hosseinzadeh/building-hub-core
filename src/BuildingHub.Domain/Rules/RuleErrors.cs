@@ -14,4 +14,7 @@ public static class RuleErrors
 
     /// <summary>Issued charges follow the version after the wanted last day; a field error.</summary>
     public const string EndTooEarly = "rules.end_too_early";
+
+    /// <summary>A draft or a recurring charge follows the rule, so its only version stays.</summary>
+    public const string RuleInUse = "rules.rule_in_use";
 }

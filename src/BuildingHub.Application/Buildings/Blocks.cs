@@ -13,7 +13,7 @@ namespace BuildingHub.Application.Buildings;
 /// <summary>The blocks of a building (R-0028 FR-1 to FR-3, ADR 0023). A building starts with one, which no answer
 /// mentions; dividing it names that one and adds the second. Every change answers with the blocks that are left to
 /// show.</summary>
-public sealed class Blocks(IAppDb db, AuditLog audit, TimeProvider clock)
+public sealed class Blocks(IAppDb db, AuditLog audit, Ledger.ILedgerLocks locks, TimeProvider clock)
 {
     private const string NameIndex = "IX_Block_Name";
 
@@ -71,6 +71,13 @@ public sealed class Blocks(IAppDb db, AuditLog audit, TimeProvider clock)
                 if (moved.Count != ids.Count)
                 {
                     return [new DomainError(PeopleErrors.UnknownReference, "secondBlockApartmentIds")];
+                }
+
+                // A building that had blocks before may have charges of the one that was left.
+                await locks.LockFiscalYearsAsync(token);
+                if (await FixedBlocks.CheckAsync(db, ids, token) is { } isFixed)
+                {
+                    return [isFixed];
                 }
 
                 db.Blocks.Add(second.Value);
@@ -171,7 +178,7 @@ public sealed class Blocks(IAppDb db, AuditLog audit, TimeProvider clock)
             cancellationToken);
     }
 
-    /// <summary>Removes a block without an apartment, a rule or a journal line (FR-3). When one block is left, blocks are
+    /// <summary>Removes a block without an apartment, a rule, a charge line or a journal line (FR-3). When one block is left, blocks are
     /// no longer shown.</summary>
     public async Task<Result<IReadOnlyList<BlockItem>>> RemoveAsync(long id, CancellationToken cancellationToken)
     {
@@ -187,6 +194,7 @@ public sealed class Blocks(IAppDb db, AuditLog audit, TimeProvider clock)
 
                     if (await db.Apartments.AnyAsync(a => a.BlockId == id, token)
                         || await db.Rules.AnyAsync(r => r.BlockId == id, token)
+                        || await db.ChargeLines.AnyAsync(l => l.BlockId == id, token)
                         || await db.JournalLines.AnyAsync(l => l.BlockId == id, token))
                     {
                         return [new DomainError(BuildingErrors.BlockInUse)];

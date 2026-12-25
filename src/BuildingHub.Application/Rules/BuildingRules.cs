@@ -170,6 +170,12 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
                 db.RuleVersions.Remove(version);
                 if (rule.Versions.Count == 0)
                 {
+                    // No issued charge follows it, but a draft or a recurring charge may.
+                    if (await db.ChargeLines.AnyAsync(l => l.RuleId == ruleId, token))
+                    {
+                        return [new DomainError(RuleErrors.RuleInUse)];
+                    }
+
                     db.Rules.Remove(rule);
                 }
 
@@ -287,11 +293,19 @@ public sealed class BuildingRules(IAppDb db, AuditLog audit, TimeProvider clock)
         input.EffectiveTo,
         input.TextFa,
         input.TextEn,
-        input.Settings is { } s
-            ? new RuleSettings((SplitMethod)(int)s.SplitMethod, (VacancyTreatment)(int)s.Vacancy, s.VacancyPercent, (Proration)(int)s.Proration, s.RoundingUnit, s.BufferPercent)
-            : null);
+        Settings(input.Settings));
 
-    private static Contracts.Rules.RuleSettings? Settings(RuleSettings? settings) => settings is null
+    internal static RuleSettings? Settings(Contracts.Rules.RuleSettings? settings) => settings is null
+        ? null
+        : new RuleSettings(
+            (SplitMethod)(int)settings.SplitMethod,
+            (VacancyTreatment)(int)settings.Vacancy,
+            settings.VacancyPercent,
+            (Proration)(int)settings.Proration,
+            settings.RoundingUnit,
+            settings.BufferPercent);
+
+    internal static Contracts.Rules.RuleSettings? Settings(RuleSettings? settings) => settings is null
         ? null
         : new Contracts.Rules.RuleSettings(
             (Contracts.Rules.SplitMethod)(int)settings.SplitMethod,

@@ -70,7 +70,7 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
         await _host.WithDbAsync(db => db.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.GoLiveDate, First1401), _token));
         await PostAsync(_manager, Expense(First1401, 1_000));
         var lines = await SeedAsync();
-        Assert.True(lines >= 36_000, $"{lines} lines");
+        Assert.True(lines >= 48_000, $"{lines} lines");
         var path = $"{Root}/trial-balance?from={First1401:yyyy-MM-dd}&to={Last1405:yyyy-MM-dd}";
         await _manager.GetOkAsync<TrialBalanceResponse>(path);
 
@@ -83,8 +83,9 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"{watch.Elapsed}");
     }
 
-    /// <summary>For each month of five years: two charges and a payment of every apartment, and 20 expenses. The
-    /// entries of the first month are copied to the others in the database, which checks every copy like any entry.</summary>
+    /// <summary>For each month of five years: two charges of every apartment, both paid because the seed makes no
+    /// debts, and 20 expenses. The entries of the first month are copied to the others in the database, which checks every
+    /// copy like any entry.</summary>
     private Task<int> SeedAsync() => _host.WithDbAsync(async db =>
     {
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Code, a => a.Id, _token);
@@ -98,6 +99,7 @@ public sealed class LedgerVolumeTests(DatabaseFixture database) : IAsyncLifetime
             Add(JournalEntryKind.Charge, "1200", "4100", FundCode.ResidentOperating, 5_000_000);
             Add(JournalEntryKind.Charge, "1200", "4300", FundCode.Owner, 2_000_000);
             Add(JournalEntryKind.Payment, "1100", "1200", FundCode.ResidentOperating, 5_000_000);
+            Add(JournalEntryKind.Payment, "1100", "1200", FundCode.Owner, 2_000_000);
         }
 
         for (var expense = 0; expense < 20; expense++)

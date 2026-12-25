@@ -16,7 +16,8 @@ namespace BuildingHub.Application.People;
 /// <summary>
 /// Ownership and residency tenures (R-0002 FR-2 to FR-4, FR-8). Overlaps are checked here for a clear error and
 /// guaranteed by the database exclusion constraint, which also catches two requests racing each other.
-/// Dates and people can still be corrected; once charges attach to tenures (M3) such corrections will be limited.
+/// Dates and people can be corrected: an issued charge keeps what it was worked out from (R-0008 FR-8), its debts stay
+/// with the tenure, and a tenure is never deleted.
 /// </summary>
 public sealed class Tenures(IAppDb db, AuditLog audit, DataScopes scopes)
 {

@@ -30,13 +30,18 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
                 }
 
                 var before = Audited(building);
-                var errors = building.ChangeSettings(
+                List<DomainError> errors = [.. building.ChangeSettings(
                     request.Name,
                     request.Address,
                     request.TimeZone,
                     request.GoLiveDate,
                     ToDomain(request.DefaultCurrencyUnit),
-                    ToDomain(request.DefaultDigits));
+                    ToDomain(request.DefaultDigits))];
+                if (request.ChargeDueDays is { } dueDays)
+                {
+                    errors.AddRange(building.SetChargeDueDays(dueDays));
+                }
+
                 if (errors.Count > 0)
                 {
                     return Result.Failure<BuildingResponse>(errors);
@@ -66,7 +71,7 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
     };
 
     private static object Audited(Building b) =>
-        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString(), b.WarnMissingAttachments };
+        new { b.Name, b.Address, b.TimeZone, b.GoLiveDate, DefaultCurrencyUnit = b.DefaultCurrencyUnit.ToString(), DefaultDigits = b.DefaultDigits.ToString(), b.WarnMissingAttachments, b.ChargeDueDays };
 
     private static BuildingResponse ToResponse(Building b, IReadOnlyList<BlockReference> blocks) => new(
         b.Name,
@@ -79,5 +84,6 @@ public sealed class BuildingSettings(IAppDb db, AuditLog audit)
         b.DefaultDigits == Domain.Buildings.DigitStyle.Persian ? Contracts.Building.DigitStyle.Persian : Contracts.Building.DigitStyle.Western,
         b.IsLive,
         blocks,
-        b.WarnMissingAttachments);
+        b.WarnMissingAttachments,
+        b.ChargeDueDays);
 }

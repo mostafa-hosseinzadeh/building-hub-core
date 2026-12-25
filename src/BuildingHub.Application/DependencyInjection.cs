@@ -65,6 +65,10 @@ public static class DependencyInjection
         services.AddScoped<Ledger.LedgerConsistency>();
         services.AddScoped<Rules.Decisions>();
         services.AddScoped<Charges.CostCategories>();
+        services.AddScoped<Charges.ChargeCalculator>();
+        services.AddScoped<Charges.ChargeLines>();
+        services.AddScoped<Charges.ChargeBatches>();
+        services.AddScoped<Charges.RecurringCharges>();
         services.AddScoped<Treasury.TreasuryPosting>();
         services.AddScoped<Treasury.BankAccounts>();
         services.AddScoped<Treasury.MoneyOverviews>();

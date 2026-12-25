@@ -139,11 +139,11 @@ The blocks of a building (R-0028, ADR 0023; step 3.1), under `/api/buildinghub/v
 | `POST blocks/divide` | manager | Names the first block (`firstName`) and adds the second (`secondName`) with the apartments in `secondBlockApartmentIds`; 409 `building.already_divided` |
 | `POST blocks`, `POST blocks/{id}/rename` | manager | Adds or renames a block (`name`, at most 20 characters) |
 | `POST blocks/order` | manager | `blockIds`: every block once, in the wanted order |
-| `POST blocks/{id}/delete` | manager | Removes a block without an apartment, rule or journal line, otherwise 409 `building.block_in_use` |
+| `POST blocks/{id}/delete` | manager | Removes a block without an apartment, rule, charge line or journal line, otherwise 409 `building.block_in_use` |
 | `GET apartments?blockId=` | members, by their scope; administrator | Apartments of one block; the sort `number` goes block by block |
 | `POST apartments` | manager | `area` and `ratio` (for costs split by custom ratio, R-0008 FR-3) are more than 0 with two decimals; `blockId` is needed in a divided building; 409 `building.apartment_number_taken` within the block (AC-2) |
 | `POST apartments/{id}/attributes` | manager | New `area`, `parkingSpaces`, `storageUnits` and `ratio` from `effectiveFrom` on; earlier values stay (R-0001 FR-3) |
-| `POST apartments/{id}/move` | manager | Moves it to `blockId` under `number`, free there; its debts and history go with it (FR-5) |
+| `POST apartments/{id}/move` | manager | Moves it to `blockId` under `number`, free there; its debts and history go with it (FR-5). 409 `building.apartment_block_in_use` with `apartments` once a charge for its block alone was issued to it; its number may still change. Dividing a building again refuses such an apartment too |
 
 ## Files
 
@@ -222,6 +222,27 @@ The building's money (R-0012, R-0027 FR-5 to FR-8, R-0029 FR-1 to FR-6; step 3.3
 
 Bank money goes to the account in use now, whatever the entry's date, reversals included; without one, any entry on the bank answers `treasury.bank_account_required`. "TOTP" and "key" are as in Ledger.
 
+## Charges
+
+Charges and recurring charges (R-0008; step 3.5), under `/api/buildinghub/v1/buildings/{route}`. "Readers" are the manager, the auditor and the administrator. Residents see their own debts from M4 on.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET charges/batches?fiscalYearId=&state=&blockId=&wholeBuilding=&recurringChargeId=` | readers | Charges, the latest made first; sorts by `period` or `due`. `fiscalYearId` is the year the period starts in; `blockId` and `wholeBuilding=true` keep charges with a line for them; `state` is `Draft`, `Issued` or `Reversed` |
+| `GET charges/batches/{id}` | readers | A charge with its lines. Once issued, `issued` has every share as it was that day, with the days and values behind it, the totals by fund, the journal entry, who issued it and the reversal |
+| `POST charges/batches`, `.../{id}/update` | manager | A draft: `name`, `from`, `to` (a year at most) and all its `lines`, which replace the ones it had. A line has a `categoryId` that sets payer, fund and account, an `amount` (the total, or per apartment for `Fixed`) or `apartmentAmounts` (`ManualList`), and either `ruleId` or `settings`. Field errors are under `lines[n]` |
+| `POST charges/batches/{id}/delete` | manager | Deletes a draft |
+| `GET charges/batches/{id}/preview` | readers | What issuing would charge now: per line the shares, the apartments without one and why, rounding and buffer; the totals; `problems` with line, apartment and days; and a `fingerprint` of exactly these shares, null while there are problems |
+| `POST charges/batches/{id}/issue` | manager, key | Issues what was previewed: `fingerprint`, `issueDate` (not after today) and `dueDate` (without it, `chargeDueDays` of the building settings after the issue, 10 to start with). Makes the debts and one journal entry, and fixes the rule versions followed. 409 `charges.preview_outdated` when the shares changed since. A problem of the preview is a field error on `lines[n]` with its `apartments`: `charges.no_payer`, `charges.value_missing`, `charges.nobody_pays`, `charges.rule_not_in_force`, `charges.amount_missing`, `charges.expense_reversed`, `charges.category_not_offered` |
+| `POST charges/batches/{id}/reverse` | manager, key | Reverses the whole charge with `date` and `reason` and cancels its debts. 409 `charges.batch_has_payments` with `apartments` while payments are allocated to one, `ledger.already_reversed`, `charges.batch_not_issued` |
+| `GET charges/recurring`, `GET charges/recurring/{id}` | readers | Recurring charges with their lines, the last period issued, open drafts, and the next Solar Hijri month |
+| `POST charges/recurring`, `.../{id}/update`, `.../stop`, `.../resume` | manager | Changes affect later periods only. Its lines recover no expense |
+| `GET charges/recurring/{id}/preview?from=&to=` | readers | As the preview of a charge |
+| `POST charges/recurring/{id}/draft` | manager | Makes a draft of a period, to add lines |
+| `POST charges/recurring/{id}/issue` | manager, key | Issues a period at once, with the `fingerprint` of its preview. A day is issued once: 409 `charges.period_already_issued` until that charge is reversed, `charges.recurring_stopped` |
+
+An issued charge answers 409 `charges.batch_issued` to every other change. A line follows the version of its rule that is in force on the last day of the period.
+
 ## Rules and decisions
 
 A building's decisions and rules (R-0006), under `/api/buildinghub/v1/buildings/{route}`. Days are inclusive.
@@ -236,7 +257,7 @@ A building's decisions and rules (R-0006), under `/api/buildinghub/v1/buildings/
 | `POST rules` | manager | A rule with its first version. Financial rules need `settings`, the others take none. English name and text are optional. `blockId` makes it a rule of one block, for good (R-0028 FR-6) |
 | `POST rules/{id}/versions` | manager | Adds a version after the latest one, which then ends on the day before (AC-3); field error `rules.start_too_early` when it would start no later than the latest one, or within the days of charges that follow that one |
 | `POST rules/{id}/versions/{versionId}/update` | manager | Changes a version between its neighbours; 409 `rules.version_in_use` once an issued charge follows it (AC-1) |
-| `POST rules/{id}/versions/{versionId}/delete` | manager | Removes a version no charge follows: the one before it runs on, and a rule goes with its only version. Answers the rules that are left |
+| `POST rules/{id}/versions/{versionId}/delete` | manager | Removes a version no charge follows: the one before it runs on, and a rule goes with its only version, unless a draft or a recurring charge follows it (409 `rules.rule_in_use`). Answers the rules that are left |
 | `POST rules/{id}/end` | manager | Ends the rule without a replacement: `lastDay` and `decisionId`; field error `rules.end_too_early` when charges follow it after that day |
 | `GET rules/in-force` | every member | The rules in force today with the known next version and the earlier ones, and rules no longer in force (FR-6). Texts in both languages (English null where missing: show the Persian); of a decision only `source` and `decisionDate` |
 
@@ -263,11 +284,11 @@ RFC 9457 Problem Details (`application/problem+json`) for every error, including
 }
 ```
 
-The `type` base URL is configurable. Codes are stable; the client shows localized text by code. Retryable errors use 429 or 503 with `Retry-After` (ERR-04).
+A refusal about certain apartments names them in `apartments`, beside `code` or in the entry of `errors` (R-0008 FR-13). The `type` base URL is configurable. Codes are stable; the client shows localized text by code. Retryable errors use 429 or 503 with `Retry-After` (ERR-04).
 
 ## Idempotency
 
-Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen, and since step 3.3 by every record of the treasury.
+Financial POSTs (claims, approvals, payments, expenses, transfers, batch issue and reverse, handover accept, import commit) require `Idempotency-Key` (a UUID created by the client before the first attempt); without one they answer 400 `idempotency.key_required`. The server claims the key atomically in `System.IdempotencyRecord`, per building, user and operation, in the transaction that does the work, stores the body of the successful answer and replays it for at least 24 hours; the same key with a different request returns 422 `idempotency.key_reused` (REL-01 to REL-03). A refused request changed nothing and keeps nothing: the same key may be sent again, corrected. A TOTP code is not part of the comparison, and a repeat does not need a valid one. In use since step 2.2 by the ledger's adjusting entries, reversals, year close and reopen, since step 3.3 by every record of the treasury, and since step 3.5 to issue and reverse charges.
 
 ## Lists
 

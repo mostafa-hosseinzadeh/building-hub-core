@@ -11,7 +11,7 @@ using ApartmentMeasure = BuildingHub.Domain.Buildings.ApartmentMeasure;
 namespace BuildingHub.Application.Buildings;
 
 /// <summary>Apartments and their dated attributes (R-0001 FR-2, FR-3). The endpoints allow writes to the administrator only.</summary>
-public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus billing, ITenantContext tenant, TimeProvider clock)
+public sealed class Apartments(IAppDb db, AuditLog audit, Ledger.ILedgerLocks locks, Billing.BillingStatus billing, ITenantContext tenant, TimeProvider clock)
 {
     /// <summary>The unique index on apartment numbers.</summary>
     public const string NumberIndex = "IX_Apartment_Number";
@@ -156,7 +156,8 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
             cancellationToken);
     }
 
-    /// <summary>Moves an apartment to another block, under a number that is free there (R-0028 FR-5).</summary>
+    /// <summary>Moves an apartment to another block, under a number that is free there, until a charge for its block alone was
+    /// issued to it (R-0028 FR-5).</summary>
     public async Task<Result<ApartmentDetails>> MoveAsync(long id, MoveApartmentRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -167,6 +168,15 @@ public sealed class Apartments(IAppDb db, AuditLog audit, Billing.BillingStatus 
                 if (apartment is null)
                 {
                     return NotFound;
+                }
+
+                if (request.BlockId != apartment.BlockId)
+                {
+                    await locks.LockFiscalYearsAsync(token);
+                    if (await FixedBlocks.CheckAsync(db, [id], token) is { } isFixed)
+                    {
+                        return isFixed;
+                    }
                 }
 
                 var before = new { apartment.BlockId, apartment.Number };

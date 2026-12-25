@@ -53,6 +53,14 @@ public static class SolarHijriCalendar
     /// <summary>The Gregorian date of the last day of Esfand of <paramref name="year"/> (29 or 30 Esfand).</summary>
     public static DateOnly LastDayOfYear(int year) => FirstDays[IndexOf(year) + 1].AddDays(-1);
 
+    /// <summary>The first and last day of the Solar Hijri month that <paramref name="date"/> lies in.</summary>
+    public static (DateOnly First, DateOnly Last) MonthOf(DateOnly date)
+    {
+        var day = FromGregorian(date);
+        var first = date.AddDays(1 - day.Day);
+        return (first, first.AddDays(DaysInMonth(day.Year, day.Month) - 1));
+    }
+
     public static DateOnly ToGregorian(SolarHijriDate date)
     {
         if (date == default)
