@@ -1828,4 +1828,110 @@
   <data name="ChargeDueDaysError" xml:space="preserve"><value>Enter a number of days from 0 to 365.</value></data>
   <data name="Error.client.name_first" xml:space="preserve"><value>Enter the name first.</value></data>
   <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="NavStartOfBooks" xml:space="preserve"><value>Start of the books</value></data>
+  <data name="OpenStartOfBooks" xml:space="preserve"><value>Start of the books</value></data>
+  <data name="BooksNotStarted" xml:space="preserve"><value>The books of this building have not started yet. Until the opening balances are confirmed, charges, payments and expenses cannot be recorded. You can make drafts of charges.</value></data>
+  <data name="GoToStartOfBooks" xml:space="preserve"><value>Go to the start of the books</value></data>
+  <data name="OpeningDraftSaved" xml:space="preserve"><value>The draft was saved. You can go on later.</value></data>
+  <data name="BooksStartedOn" xml:space="preserve"><value>The books started on {0}. Charges, payments and expenses can be recorded now.</value></data>
+  <data name="OpeningCorrected" xml:space="preserve"><value>The correction was posted: the old entries of the funds that changed were reversed and new ones took their place. The payers see what changed for them.</value></data>
+  <data name="OpeningFiguresChanged" xml:space="preserve"><value>Not recorded: somebody changed the figures after this page was opened. Look at them again.</value></data>
+  <data name="ShowNewFigures" xml:space="preserve"><value>Show the new figures</value></data>
+  <data name="OpeningClosed" xml:space="preserve"><value>The initial period is closed, so these figures no longer change. An error found now is corrected with an adjusting entry, or after the year is reopened.</value></data>
+  <data name="OpeningIntro" xml:space="preserve"><value>Write once what the building has and what is owed on the start day. From these figures each fund gets its opening balance. Nothing is recorded until you confirm, and you can save a draft and go on another day.</value></data>
+  <data name="CorrectOpeningIntro" xml:space="preserve"><value>Change the figures that were wrong and leave the others. The old entries of the funds that change are reversed and new ones posted.</value></data>
+  <data name="StartDay" xml:space="preserve"><value>Start day</value></data>
+  <data name="ChangeInSettings" xml:space="preserve"><value>Change in the settings</value></data>
+  <data name="InitialPeriod" xml:space="preserve"><value>Initial period</value></data>
+  <data name="InitialPeriodDays" xml:space="preserve"><value>{0} to {1}, the end of the fiscal year</value></data>
+  <data name="InitialPeriodOf" xml:space="preserve"><value>{0} (initial period)</value></data>
+  <data name="OpeningStatus.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="OpeningStatus.Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="OpeningStatus.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="ConfirmedBy" xml:space="preserve"><value>Confirmed by</value></data>
+  <data name="OpeningMoneyTitle" xml:space="preserve"><value>1. Money of each fund</value></data>
+  <data name="BuildingPartOnStartDay" xml:space="preserve"><value>The building’s part of the bank account on the start day: {0}.</value></data>
+  <data name="DivideAmongFunds" xml:space="preserve"><value>Divide it among the funds.</value></data>
+  <data name="NoAccountOnStartDay" xml:space="preserve"><value>The building has no bank account here on the start day. If it has one, add it first, with its balance on that day; without one, write only the cash.</value></data>
+  <data name="InBankRials" xml:space="preserve"><value>In the bank (rials)</value></data>
+  <data name="CashRials" xml:space="preserve"><value>Cash (rials)</value></data>
+  <data name="FundInBank" xml:space="preserve"><value>{0}, in the bank</value></data>
+  <data name="FundInCash" xml:space="preserve"><value>{0}, cash</value></data>
+  <data name="FundsHaveLess" xml:space="preserve"><value>The funds have {0} in the bank: {1} less than the building’s part of the account.</value></data>
+  <data name="FundsHaveMore" xml:space="preserve"><value>The funds have {0} in the bank: {1} more than the building’s part of the account.</value></data>
+  <data name="SavedNotConfirmed" xml:space="preserve"><value>You can save the draft, but not confirm it.</value></data>
+  <data name="FundsHaveAll" xml:space="preserve"><value>The funds’ money in the bank: {0}, equal to the building’s part.</value></data>
+  <data name="BuildingPartRials" xml:space="preserve"><value>Building’s part of the bank account (rials)</value></data>
+  <data name="BuildingPartOfAccount" xml:space="preserve"><value>Building’s part of the bank account</value></data>
+  <data name="BuildingPartHint" xml:space="preserve"><value>Change it only if the account’s opening balance was wrong.</value></data>
+  <data name="OpeningPayersTitle" xml:space="preserve"><value>2. Debts and prepayments of the apartments</value></data>
+  <data name="OpeningPayersHint" xml:space="preserve"><value>One sum for everything owed before the start day. Leave a box empty when there is nothing. The payers see their debt marked as an opening debt.</value></data>
+  <data name="NobodyOnStartDay" xml:space="preserve"><value>No apartment has an owner or a resident on the start day.</value></data>
+  <data name="ApartmentsWithoutPayer" xml:space="preserve"><value>Nobody is recorded on the start day for:</value></data>
+  <data name="OwesRials" xml:space="preserve"><value>Owes (rials)</value></data>
+  <data name="OwedSince" xml:space="preserve"><value>Owed since</value></data>
+  <data name="OwedSinceOptional" xml:space="preserve"><value>Owed since (optional)</value></data>
+  <data name="OwedSinceHint" xml:space="preserve"><value>The start day if you leave it out.</value></data>
+  <data name="PaidInAdvanceRials" xml:space="preserve"><value>Paid in advance (rials)</value></data>
+  <data name="PaidRials" xml:space="preserve"><value>Paid (rials)</value></data>
+  <data name="FieldOfPayer" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApartmentAndPayer" xml:space="preserve"><value>apartment ⁨{0}⁩, {1}</value></data>
+  <data name="UntilDate" xml:space="preserve"><value>{0} until {1}</value></data>
+  <data name="PaidAlready" xml:space="preserve"><value>{0} of it was paid already, so it cannot be less.</value></data>
+  <data name="SinceAfterStart" xml:space="preserve"><value>This has to be the start day or before it.</value></data>
+  <data name="SinceWithoutDebt" xml:space="preserve"><value>Write what is owed, or clear the date.</value></data>
+  <data name="AddAnotherDebt" xml:space="preserve"><value>Add another debt</value></data>
+  <data name="AddAnotherDebtHint" xml:space="preserve"><value>For the owner of an apartment with a resident, a second fund, or somebody who left before the start day.</value></data>
+  <data name="AddOpeningDebt" xml:space="preserve"><value>Add a debt</value></data>
+  <data name="OpeningFundHint" xml:space="preserve"><value>An owner usually owes the owner fund, a resident the resident operating fund.</value></data>
+  <data name="DebtInTableAlready" xml:space="preserve"><value>The table has a row for this payer and fund already. Write the debt there.</value></data>
+  <data name="OpeningManagersTitle" xml:space="preserve"><value>3. What the funds owe the manager</value></data>
+  <data name="OpeningManagersHint" xml:space="preserve"><value>Costs of the building that you paid yourself and were not paid back yet.</value></data>
+  <data name="FundRials" xml:space="preserve"><value>{0} (rials)</value></data>
+  <data name="OpeningSheetTitle" xml:space="preserve"><value>Opening balance sheet</value></data>
+  <data name="OwedByApartments" xml:space="preserve"><value>Owed by apartments</value></data>
+  <data name="PaidInAdvance" xml:space="preserve"><value>Paid in advance</value></data>
+  <data name="OwedToTheManager" xml:space="preserve"><value>Owed to the manager</value></data>
+  <data name="OpeningBalanceRials" xml:space="preserve"><value>Opening balance (rials)</value></data>
+  <data name="EntryOfFund" xml:space="preserve"><value>Entry of the {0}</value></data>
+  <data name="OpeningBalanceFormula" xml:space="preserve"><value>Opening balance = bank + cash + owed by the apartments − paid in advance − owed to the manager.</value></data>
+  <data name="OpeningDebtsAndPrepayments" xml:space="preserve"><value>Opening debts and prepayments</value></data>
+  <data name="NoOpeningDebts" xml:space="preserve"><value>No apartment owes anything or has paid in advance.</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="ConfirmAndStartBooks" xml:space="preserve"><value>Confirm and start the books</value></data>
+  <data name="LookAtTheFields" xml:space="preserve"><value>Nothing was saved. Look at the marked fields first.</value></data>
+  <data name="NothingChanged" xml:space="preserve"><value>No figure was changed.</value></data>
+  <data name="StartDayAhead" xml:space="preserve"><value>The start day has not come yet. The books start on that day or later.</value></data>
+  <data name="StartDayBeforeFigures" xml:space="preserve"><value>Some of the figures do not fit the start day: a payer came after it, or a debt is from after it.</value></data>
+  <data name="OpeningCanBeCorrected" xml:space="preserve"><value>The figures can be corrected until the initial period is closed.</value></data>
+  <data name="CorrectFigures" xml:space="preserve"><value>Correct the figures</value></data>
+  <data name="StartBooksTitle" xml:space="preserve"><value>Start the books?</value></data>
+  <data name="StartBooksEmpty" xml:space="preserve"><value>The books start on {0} without any balance: no money, debts or prepayments were written.</value></data>
+  <data name="StartBooksFunds" xml:space="preserve"><value>An opening entry is recorded on {0} for each fund with figures ({1} in all), with balances of {2} together.</value></data>
+  <data name="StartBooksDebts" xml:space="preserve"><value>Debts: {0}, together {1}.</value></data>
+  <data name="StartBooksCredits" xml:space="preserve"><value>Prepayments: {0}, together {1}.</value></data>
+  <data name="PayersSeeThem" xml:space="preserve"><value>Their payers see them.</value></data>
+  <data name="StartBooksNote" xml:space="preserve"><value>The start day does not change afterwards. Until the initial period is closed, wrong figures can be corrected.</value></data>
+  <data name="ConfirmAndStart" xml:space="preserve"><value>Confirm and start</value></data>
+  <data name="PostCorrectionTitle" xml:space="preserve"><value>Post the corrected figures?</value></data>
+  <data name="PostCorrection" xml:space="preserve"><value>Post the correction</value></data>
+  <data name="WhatChanges" xml:space="preserve"><value>What</value></data>
+  <data name="BeforeRials" xml:space="preserve"><value>Before (rials)</value></data>
+  <data name="AfterRials" xml:space="preserve"><value>After (rials)</value></data>
+  <data name="DebtOf" xml:space="preserve"><value>Debt of {0}</value></data>
+  <data name="DebtSinceOf" xml:space="preserve"><value>Owed since, {0}</value></data>
+  <data name="PrepaymentOf" xml:space="preserve"><value>Prepayment of {0}</value></data>
+  <data name="FundOwesManager" xml:space="preserve"><value>Owed to the manager, {0}</value></data>
+  <data name="FundOwesNamed" xml:space="preserve"><value>Owed to {1}, {0}</value></data>
+  <data name="OpeningBalanceOf" xml:space="preserve"><value>Opening balance, {0}</value></data>
+  <data name="OpeningReasonHint" xml:space="preserve"><value>Only the manager and the auditor see it.</value></data>
+  <data name="OwnOpening.Debt" xml:space="preserve"><value>Opening debt</value></data>
+  <data name="OwnOpening.Credit" xml:space="preserve"><value>Opening prepayment</value></data>
+  <data name="OwnOpeningNote.Debt" xml:space="preserve"><value>This is what was left from before {0}, when the building began to use BuildingHub, as the manager recorded it. It is paid like any other debt. If it is not right, talk to the building’s manager.</value></data>
+  <data name="OwnOpeningNote.Credit" xml:space="preserve"><value>This was paid before {0}. It is taken off the next charges.</value></data>
+  <data name="PaidUp" xml:space="preserve"><value>Paid</value></data>
+  <data name="PaidSoFar" xml:space="preserve"><value>Paid</value></data>
+  <data name="LeftToPay" xml:space="preserve"><value>Left</value></data>
+  <data name="OpeningCorrectedOn" xml:space="preserve"><value>The manager corrected this amount on {0}. Before, it was {1}.</value></data>
+  <data name="OpeningAddedOn" xml:space="preserve"><value>The manager added this on {0}, as a correction.</value></data>
 </root>

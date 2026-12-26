@@ -1,0 +1,382 @@
+@page "/{Building}/opening-balances"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Errors
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The start of the books (R-0032 FR-1 to FR-7, FR-9, AC-1, AC-2), from prototypes/m3/opening-balances.html. Before it the
+   manager fills in a draft over several visits and confirms what the balance sheet shows; afterwards everybody who reads
+   the ledger sees the figures here, and the manager corrects them while the initial period is open. *@
+<PageTitle>@L["NavStartOfBooks"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <h1>@L["NavStartOfBooks"]</h1>
+  <UnsavedChangesGuard Dirty="@(_draft?.IsDirty == true)" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_opening is { } opening)
+    {
+      @if (_done is not null)
+      {
+        <div class="message-block" role="status">
+          <FluentMessageBar Intent="MessageBarIntent.Success">@_done @if (_started) { <a href="@Session.Href("charges")">@L["NavCharges"]</a> }</FluentMessageBar>
+        </div>
+      }
+      @if (opening.Status == OpeningBalancesStatus.Closed)
+      {
+        <div class="message-block" role="note"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["OpeningClosed"]</FluentMessageBar></div>
+      }
+      @if (_draft is not null)
+      {
+        <p>@L[_draft.IsCorrection ? "CorrectOpeningIntro" : "OpeningIntro"]</p>
+      }
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["StartDay"]</dt>
+          <dd>
+            @DateText.Format(opening.StartDate)
+            @if (opening.Status == OpeningBalancesStatus.Draft && CanChange) { @(" · ")<a href="@Session.Href("settings")">@L["ChangeInSettings"]</a> }
+          </dd>
+          <dt>@L["InitialPeriod"]</dt>
+          <dd>@L["InitialPeriodDays", DateText.Format(opening.StartDate), DateText.Format(opening.PeriodEnd)]</dd>
+          <dt>@L["Status"]</dt>
+          <dd><span class="@(opening.Status switch { OpeningBalancesStatus.Confirmed => "badge ok", OpeningBalancesStatus.Closed => "badge off", _ => "badge" })">@L["OpeningStatus." + opening.Status]</span></dd>
+          @if (opening.ConfirmedAt is { } at)
+          {
+            <dt>@L["ConfirmedBy"]</dt>
+            <dd>@if (opening.ConfirmedBy is { } by) { <bdi>@by</bdi>@L["ListSeparator"] }@DateText.Format(at, Session.Building?.TimeZone)</dd>
+          }
+        </dl>
+      </div>
+      @if (_draft is { } draft)
+      {
+        <OpeningFiguresForm Draft="draft" Tenures="_tenures" WithoutPayer="_withoutPayer" Problem="_problem" Changed="FiguresChanged" />
+        <section class="card" aria-labelledby="opening-sheet">
+          <h2 id="opening-sheet" class="dialog-title">@L["OpeningSheetTitle"]</h2>
+          <OpeningSheet Funds="draft.Sheet" LabelledBy="opening-sheet" />
+        </section>
+        @if (_changed)
+        {
+          <div class="message-block" role="alert">
+            <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+              @L["OpeningFiguresChanged"] <button type="button" class="link-button" disabled="@_busy" @onclick="ShowNewAsync">@L["ShowNewFigures"]</button>
+            </FluentMessageBar>
+          </div>
+        }
+        <OpeningProblem Problem="_problem" />
+        <div role="status">
+          @if (_saved)
+          {
+            <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Success">@L["OpeningDraftSaved"]</FluentMessageBar></div>
+          }
+          else if (_invalid)
+          {
+            <p class="error-text">@L["LookAtTheFields"]</p>
+          }
+          else if (_nothing)
+          {
+            <p class="muted">@L["NothingChanged"]</p>
+          }
+        </div>
+        @if (IsAhead)
+        {
+          <p class="muted">@L["StartDayAhead"]</p>
+        }
+        <div class="actions">
+          @if (draft.IsCorrection)
+          {
+            <FluentButton OnClick="CancelCorrection" Disabled="_busy">@L["Cancel"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Review" Disabled="@(_busy || _changed || draft.BankDifference != 0)">@L["Continue"]</FluentButton>
+          }
+          else
+          {
+            <FluentButton OnClick="SaveAsync" Loading="@(_busy && !_confirming)" Disabled="@(_busy || _changed)">@L["SaveDraft"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AskToConfirmAsync" Disabled="@(_busy || _changed || IsAhead || draft.BankDifference != 0)">@L["ConfirmAndStartBooks"]</FluentButton>
+          }
+        </div>
+      }
+      else
+      {
+        <section class="card" aria-labelledby="opening-sheet">
+          <h2 id="opening-sheet" class="dialog-title">@L["OpeningSheetTitle"]</h2>
+          <OpeningSheet Funds="AllFunds" ShowEntries="@(opening.Status != OpeningBalancesStatus.Draft)" LabelledBy="opening-sheet" />
+        </section>
+        <section class="card" aria-labelledby="opening-debts">
+          <h2 id="opening-debts" class="dialog-title">@L["OpeningDebtsAndPrepayments"]</h2>
+          @if (opening.Debts.Count + opening.Credits.Count == 0)
+          {
+            <p class="muted">@L["NoOpeningDebts"]</p>
+          }
+          else
+          {
+            <OpeningPayersTable Opening="opening" LabelledBy="opening-debts" />
+          }
+        </section>
+        @if (CanChange && opening.Status == OpeningBalancesStatus.Confirmed)
+        {
+          <ProblemBar Problem="_problem" />
+          <p class="muted small">@L["OpeningCanBeCorrected"]</p>
+          <FluentButton OnClick="CorrectAsync" Loading="_busy" Disabled="_busy">@L["CorrectFigures"]</FluentButton>
+        }
+      }
+    }
+  </LoadView>
+  @if (_confirming)
+  {
+    <ConfirmOpeningDialog Opening="_opening!" Send="ConfirmAsync" OnClose="() => _confirming = false" />
+  }
+  @if (_reviewing)
+  {
+    <CorrectOpeningDialog Changes="_changes" Send="PostCorrectionAsync" OnClose="() => _reviewing = false" />
+  }
+</RequireRole>
+
+@code {
+    private const int PageSize = 200;
+
+    private OpeningBalancesResponse? _opening;
+    private OpeningDraft? _draft;
+    private IReadOnlyList<TenureSummary> _tenures = [];
+    private IReadOnlyList<string> _withoutPayer = [];
+    private IReadOnlyList<OpeningChange> _changes = [];
+    private long? _term;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _saved;
+    private bool _started;
+    private bool _changed;
+    private bool _invalid;
+    private bool _nothing;
+    private bool _confirming;
+    private bool _reviewing;
+    private string? _done;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    private bool IsAhead => _opening is { Status: OpeningBalancesStatus.Draft } opening && opening.StartDate > DateText.Today(Session.Building?.TimeZone);
+
+    private IReadOnlyList<OpeningFundItem> AllFunds =>
+        [.. Enum.GetValues<FundCode>().Select(f => _opening!.Funds.FirstOrDefault(i => i.Fund == f) ?? new OpeningFundItem(f, 0, 0, 0, 0, 0, 0, null))];
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        (_loading, _loadProblem, _problem, _draft, _changed) = (true, null, null, null, false);
+        var result = await Api.GetOpeningBalancesAsync();
+        (_opening, _loadProblem) = (result.Value, result.Problem);
+        TellSession();
+        if (_opening?.Status == OpeningBalancesStatus.Draft && CanChange)
+        {
+            _loadProblem = await EditAsync();
+        }
+
+        _loading = false;
+    }
+
+    /// <summary>Opens the form with the figures there are, after reading who pays for which apartment.</summary>
+    private async Task<ApiProblem?> EditAsync()
+    {
+        var (apartments, tenures, accounts) = (
+            ReadAllAsync(page => Api.ListApartmentsAsync(null, page, PageSize)),
+            ReadAllAsync(page => Api.ListTenuresAsync(null, null, null, page, PageSize)),
+            Api.ListManagerAccountsAsync());
+        await Task.WhenAll(apartments, tenures, accounts);
+        if ((await apartments).Problem is { } first)
+        {
+            return first;
+        }
+
+        if ((await tenures).Problem is { } second)
+        {
+            return second;
+        }
+
+        if ((await accounts).Value is not { } managers)
+        {
+            return (await accounts).Problem;
+        }
+
+        // The list of apartments has their order, by block and number.
+        var places = (await apartments).Value!.Index().ToDictionary(a => a.Item.Id, a => a.Index);
+        _tenures = [.. (await tenures).Value!.OrderBy(t => places.GetValueOrDefault(t.ApartmentId, int.MaxValue)).ThenBy(t => t.Kind).ThenBy(t => t.FromDate)];
+        _term = managers.FirstOrDefault(m => m.EndedAt is null)?.ManagementTermId;
+        var paying = _tenures.Where(t => OpeningDraft.IsActiveOn(t, _opening!.StartDate)).Select(t => t.ApartmentId).ToHashSet();
+        _withoutPayer = [.. (await apartments).Value!.Where(a => a.IsActive && !paying.Contains(a.Id)).Select(a => a.Label)];
+        _draft = NewDraft();
+        return null;
+    }
+
+    private OpeningDraft NewDraft() => new(_opening!, _tenures, _term);
+
+    private static async Task<ApiResult<IReadOnlyList<T>>> ReadAllAsync<T>(Func<int, Task<ApiResult<PagedList<T>>>> read)
+    {
+        var all = new List<T>();
+        for (var page = 1; ; page++)
+        {
+            var result = await read(page);
+            if (result.Value is not { } list)
+            {
+                return ApiResult.Failure<IReadOnlyList<T>>(result.Problem!);
+            }
+
+            all.AddRange(list.Items);
+            if (list.Items.Count == 0 || all.Count >= list.Total)
+            {
+                return ApiResult.Success<IReadOnlyList<T>>(all);
+            }
+        }
+    }
+
+    private void FiguresChanged() => (_problem, _saved, _invalid, _nothing, _done, _started) = (null, false, false, false, null, false);
+
+    private async Task SaveAsync()
+    {
+        _saved = await SaveDraftAsync();
+    }
+
+    private async Task<bool> SaveDraftAsync()
+    {
+        FiguresChanged();
+        if (_busy || !_draft!.IsValid)
+        {
+            _invalid = !_busy;
+            return false;
+        }
+
+        _busy = true;
+        var result = await Api.SaveOpeningBalancesAsync(_draft.ToFigures());
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is not { } saved)
+        {
+            _changed = result.Problem?.Code == ErrorCodes.BooksStarted;
+            return false;
+        }
+
+        _opening = saved;
+        _draft = NewDraft();
+        return true;
+    }
+
+    /// <summary>Only what is saved is confirmed, so what was typed is saved first.</summary>
+    private async Task AskToConfirmAsync()
+    {
+        // The bank account may have changed meanwhile, and the answer says whether the funds still have its money.
+        if (await SaveDraftAsync() && _draft!.BankDifference == 0)
+        {
+            _confirming = true;
+        }
+    }
+
+    private async Task<ApiProblem?> ConfirmAsync(ConfirmOpeningBalancesRequest request, Guid key)
+    {
+        var result = await Api.ConfirmOpeningBalancesAsync(request, key);
+        if (result.Value is { } opening)
+        {
+            Show(opening);
+            (_done, _started) = (L["BooksStartedOn", DateText.Format(opening.StartDate)], true);
+        }
+
+        return Stopped(result.Problem);
+    }
+
+    /// <summary>Closes the dialog when the figures are not those it showed.</summary>
+    private ApiProblem? Stopped(ApiProblem? problem)
+    {
+        if (problem?.Code is ErrorCodes.OpeningBalancesChanged or ErrorCodes.BooksStarted)
+        {
+            (_confirming, _reviewing, _changed) = (false, false, true);
+        }
+
+        StateHasChanged();
+        return problem;
+    }
+
+    private void Show(OpeningBalancesResponse opening)
+    {
+        FiguresChanged();
+        (_opening, _draft, _confirming, _reviewing) = (opening, null, false, false);
+        TellSession();
+    }
+
+    /// <summary>The other pages record money from now on, also when somebody else started the books.</summary>
+    private void TellSession()
+    {
+        if (_opening is { Status: not OpeningBalancesStatus.Draft } && Session.Building is { IsLive: false } building)
+        {
+            Session.Update(building with { IsLive = true });
+        }
+    }
+
+    private async Task ShowNewAsync()
+    {
+        var correcting = _draft?.IsCorrection == true;
+        await LoadAsync();
+        if (correcting && _opening?.Status == OpeningBalancesStatus.Confirmed)
+        {
+            await CorrectAsync();
+        }
+    }
+
+    private async Task CorrectAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        FiguresChanged();
+        _busy = true;
+        _problem = await EditAsync();
+        _busy = false;
+    }
+
+    private void CancelCorrection()
+    {
+        FiguresChanged();
+        (_draft, _changed) = (null, false);
+    }
+
+    private void Review()
+    {
+        FiguresChanged();
+        if (!_draft!.IsValid)
+        {
+            _invalid = true;
+            return;
+        }
+
+        _changes = OpeningChange.Between(NewDraft(), _draft, L);
+        (_reviewing, _nothing) = (_changes.Count > 0, _changes.Count == 0);
+    }
+
+    private async Task<ApiProblem?> PostCorrectionAsync(string reason, string? code, long? approvalId, Guid key)
+    {
+        var part = _draft!.BankPart == _opening!.BankBuildingBalance ? null : _draft.BankPart;
+        var result = await Api.CorrectOpeningBalancesAsync(new CorrectOpeningBalancesRequest(_draft.ToFigures(), reason, _opening.Fingerprint, code, part, approvalId), key);
+        if (result.Value is { } opening)
+        {
+            Show(opening);
+            _done = L["OpeningCorrected"];
+        }
+        else if (result.Problem is { } problem && problem.Errors.Any(e => e.Field.StartsWith("figures", StringComparison.Ordinal) || e.Field == "bankBuildingBalance"))
+        {
+            // The errors are on the form behind the dialog.
+            (_problem, _reviewing) = (problem.Within("figures"), false);
+        }
+
+        return Stopped(result.Problem);
+    }
+}

@@ -1,0 +1,80 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Posts corrected opening figures with a reason (R-0032 FR-9), after showing only what changes. *@
+<ModalDialog Open="true" Title="@L["PostCorrectionTitle"]" OnClose="OnClose" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <OpeningProblem Problem="_problem" />
+    }
+    <table class="data responsive">
+      <thead>
+        <tr>
+          <th scope="col">@L["WhatChanges"]</th>
+          <th scope="col" class="num">@L["BeforeRials"]</th>
+          <th scope="col" class="num">@L["AfterRials"]</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var change in Changes)
+        {
+          <tr>
+            <td data-label="@L["WhatChanges"]">@change.What</td>
+            <td class="num" data-label="@L["BeforeRials"]"><span class="ltr">@change.Before</span></td>
+            <td class="num" data-label="@L["AfterRials"]"><span class="ltr">@change.After</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <TextAreaField Label="@L["Reason"]" @bind-Value="_reason" Required="true" MaxLength="500" Id="opening-reason" Hint="@L["OpeningReasonHint"]"
+                   Error="@(ProblemText.Required(_tried, _reason, L) ?? ProblemText.ForField(_problem, "reason", L))" />
+    <SecondFactorField Action="ApprovalAction.CorrectOpeningBalances" @bind-Code="_code" Id="opening-code" Tried="_codeTried" Problem="_problem" Ready="IsReady" Busy="_busy" OnApproved="id => SendAsync(id)" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => SendAsync(null)" Loading="_busy" Disabled="_busy">@L["PostCorrection"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private readonly Guid _key = Guid.NewGuid();
+    private string? _reason;
+    private string? _code;
+    private bool _tried;
+    private bool _codeTried;
+    private bool _busy;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public IReadOnlyList<OpeningChange> Changes { get; set; } = [];
+
+    /// <summary>Sends the reason and the second factor with the key of this dialog; the page closes the dialog when the
+    /// problem is on its form, or when there is none.</summary>
+    [Parameter, EditorRequired] public Func<string, string?, long?, Guid, Task<ApiProblem?>> Send { get; set; } = null!;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool IsReady()
+    {
+        _tried = true;
+        StateHasChanged();
+        return !string.IsNullOrWhiteSpace(_reason);
+    }
+
+    private async Task SendAsync(long? approvalId)
+    {
+        _codeTried = approvalId is null;
+        if (!IsReady() || _busy || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Send(_reason!, approvalId is null ? _code : null, approvalId, _key);
+        _busy = false;
+    }
+}

@@ -1,5 +1,6 @@
 @page "/{Building}/my-home"
 @using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
 @using BuildingHub.Contracts.People
 @using BuildingHub.Web.Client.Api
 @using BuildingHub.Web.Client.Formatting
@@ -10,8 +11,8 @@
 @inject SessionState Session
 
 @* An owner's or resident's own apartments, each only within the days of their own tenures (R-0004 FR-5, AC-3), from
-   prototypes/m1/my-home.html. The server limits what is returned; this page groups it. Statements and payments come
-   in M4 and M5. *@
+   prototypes/m1/my-home.html. The server limits what is returned; this page groups it. Opening debts are there since M3 (R-0032 AC-5);
+   statements and payments come in M4 and M5. *@
 <PageTitle>@L["NavMyHome"]</PageTitle>
 <RequireRole Roles="[Role.Owner, Role.Resident]">
   <h1>@L["NavMyHome"]</h1>
@@ -55,6 +56,10 @@
                 </tbody>
               </table>
             }
+            @if (_openings is { } openings)
+            {
+              <OwnOpenings Items="@openings.Items.Where(i => i.ApartmentId == home.ApartmentId)" StartDate="openings.StartDate" />
+            }
             @if (!current && home.Tenures.Max(t => t.ToDate) is { } last)
             {
               <p class="small muted">@L["NothingShownAfter", DateText.Format(last)]</p>
@@ -85,6 +90,7 @@
     private sealed record Home(long ApartmentId, string ApartmentNumber, IReadOnlyList<TenureSummary> Tenures, IReadOnlyList<HeadcountItem> Headcounts);
 
     private IReadOnlyList<Home> _homes = [];
+    private OwnOpeningBalances? _openings;
     private PartySummary? _me;
     private bool _loading = true;
     private ApiProblem? _problem;
@@ -98,7 +104,9 @@
         _loading = true;
         var persons = await Api.ListPersonsAsync(null, 1, 50);
         var tenures = await Api.ListTenuresAsync(apartmentId: null, partyId: null);
-        _problem = persons.Problem ?? tenures.Problem;
+        var openings = await Api.GetOwnOpeningBalancesAsync();
+        _openings = openings.Value;
+        _problem = persons.Problem ?? tenures.Problem ?? openings.Problem;
         _me = persons.Value?.Items.FirstOrDefault(p => p.IsMine);
         var mine = (tenures.Value?.Items ?? []).Where(t => IsMine(t, _me?.Id)).ToList();
         var homes = new List<Home>();

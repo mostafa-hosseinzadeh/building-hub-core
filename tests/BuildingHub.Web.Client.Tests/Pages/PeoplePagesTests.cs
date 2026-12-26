@@ -3,6 +3,7 @@ using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
+using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.People;
 using BuildingHub.Web.Client.Features.People;
 using Bunit;
@@ -97,12 +98,50 @@ public sealed class PeoplePagesTests() : ClientTestContext("en")
                new(1, 5, "5", TenureKind.Residency, Start, new DateOnly(2026, 6, 21), 11, "Maryam Sample", []),
                new(2, 8, "8", TenureKind.Residency, new DateOnly(2026, 6, 22), null, 99, "Someone Else", []),
            ], 1, 100, 2))
-           .Json("GET buildings/sample-tower/people/headcounts", new[] { new HeadcountItem(1, 5, Start, null, 3) });
+           .Json("GET buildings/sample-tower/people/headcounts", new[] { new HeadcountItem(1, 5, Start, null, 3) })
+           .Json("GET buildings/sample-tower/ledger/opening-balances/own", new OwnOpeningBalances(Start, []));
 
         var page = Render<MyHomePage>();
 
         page.WaitForAssertion(() => Assert.Contains("Apartment 5", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("Apartment 8", page.Markup, StringComparison.Ordinal);
         Assert.Contains("Maryam Sample", page.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("Opening", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("AC", "R-0032.AC-5")]
+    public async Task A_resident_sees_their_opening_debt_and_what_a_correction_changed()
+    {
+        await SignInAsync(21, Role.Resident);
+        var debt = new OwnOpeningItem(1, 5, OwnOpeningKind.Debt, FundCode.ResidentOperating, 3_000_000, 0, Start.AddDays(-60), null);
+        Api.Json("GET buildings/sample-tower/people/parties", new PagedList<PartySummary>([Maryam], 1, 50, 1))
+           .Json("GET buildings/sample-tower/people/tenures", new PagedList<TenureSummary>([new(1, 5, "5", TenureKind.Residency, Start, null, 11, "Maryam Sample", [])], 1, 100, 1))
+           .Json("GET buildings/sample-tower/people/headcounts", Array.Empty<HeadcountItem>());
+
+        var page = Show(debt);
+        Assert.Contains("Opening debt", page, StringComparison.Ordinal);
+        Assert.Contains("3,000,000", page, StringComparison.Ordinal);
+        Assert.Contains("talk to the building", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Left", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("corrected", page, StringComparison.Ordinal);
+
+        page = Show(debt with { Amount = 2_500_000, Paid = 1_000_000, Correction = new(Start.AddDays(1), 3_000_000) });
+        Assert.Contains("1,500,000", page, StringComparison.Ordinal);
+        Assert.Contains("The manager corrected this amount on", page, StringComparison.Ordinal);
+        Assert.Contains("3,000,000", page, StringComparison.Ordinal);
+
+        page = Show(debt with { Paid = 3_000_000 }, debt with { Kind = OwnOpeningKind.Credit, Amount = 700, OwedSince = null, Correction = new(Start.AddDays(1), 0) });
+        Assert.Contains("badge ok\">Paid", page, StringComparison.Ordinal);
+        Assert.Contains("Opening prepayment", page, StringComparison.Ordinal);
+        Assert.Contains("The manager added this on", page, StringComparison.Ordinal);
+
+        string Show(params OwnOpeningItem[] items)
+        {
+            Api.Json("GET buildings/sample-tower/ledger/opening-balances/own", new OwnOpeningBalances(Start, items));
+            var home = Render<MyHomePage>();
+            home.WaitForAssertion(() => Assert.Contains("Apartment", home.Markup, StringComparison.Ordinal));
+            return home.Markup;
+        }
     }
 }

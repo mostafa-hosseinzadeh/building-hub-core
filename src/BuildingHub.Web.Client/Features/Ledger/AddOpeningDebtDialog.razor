@@ -1,0 +1,86 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Another debt of the start day (R-0032 FR-3): of the owner of an apartment with a resident, in a second fund, or of
+   somebody who left before. It joins the table, and is saved with the rest. *@
+<ModalDialog Open="true" Title="@L["AddOpeningDebt"]" OnClose="OnClose">
+  <ChildContent>
+    <ChoiceField TValue="long" Label="@L["Payer"]" Value="_tenure" ValueChanged="ChooseTenure" Items="@Payers.Select(t => t.Id).Prepend(None)" Text="PayerText" Required="true" Id="opening-add-payer"
+                 Error="@(_tried && _tenure == None ? L["Field.validation.required"].Value : null)" />
+    <ChoiceField TValue="FundCode" Label="@L["Fund"]" @bind-Value="_fund" Items="Enum.GetValues<FundCode>()" Text="@(f => L["Fund." + f].Value)" Required="true" Id="opening-add-fund"
+                 Hint="@L["OpeningFundHint"]" Error="@(IsTaken ? L["DebtInTableAlready"].Value : null)" />
+    <div class="row">
+      <MoneyInput Label="@L["OwesRials"]" @bind-Value="_debt" Required="true" InputId="opening-add-debt" Error="@(_tried && _debt is null or <= 0 ? L["Field.validation.must_be_positive"].Value : null)" />
+      <DateField Label="@L["OwedSinceOptional"]" @bind-Value="_since" Today="StartDate" InputId="opening-add-since" Hint="@L["OwedSinceHint"]" Error="@(_since > StartDate ? L["SinceAfterStart"].Value : null)" />
+    </div>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="AddAsync">@L["Add"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private const long None = 0;
+
+    private long _tenure;
+    private FundCode _fund = FundCode.Owner;
+    private long? _debt;
+    private DateOnly? _since;
+    private bool _tried;
+
+    [Parameter, EditorRequired] public IReadOnlyList<TenureSummary> Tenures { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly StartDate { get; set; }
+
+    /// <summary>The row of a payer and a fund, if the table has one.</summary>
+    [Parameter, EditorRequired] public Func<long, FundCode, OpeningPayerRow?> Taken { get; set; } = null!;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter, EditorRequired] public EventCallback<OpeningPayerRow> OnAdded { get; set; }
+
+    /// <summary>Whoever came after the start day owed nothing on it.</summary>
+    private IEnumerable<TenureSummary> Payers => Tenures.Where(t => t.FromDate <= StartDate);
+
+    private bool IsTaken => _tenure != None && Taken(_tenure, _fund) is not null;
+
+    private void ChooseTenure(long tenure)
+    {
+        _tenure = tenure;
+        if (Payers.FirstOrDefault(t => t.Id == tenure) is { } chosen)
+        {
+            _fund = OpeningPayerRow.FundOf(chosen.Kind);
+        }
+    }
+
+    private string? PayerText(long id)
+    {
+        if (Payers.FirstOrDefault(t => t.Id == id) is not { } tenure)
+        {
+            return L["ChooseOne"];
+        }
+
+        var row = OpeningPayerRow.From(tenure);
+        var role = L["PayerRole." + (tenure.Kind == TenureKind.Ownership ? "Owner" : "Resident")].Value;
+        var name = L["ApartmentAndPayer", tenure.ApartmentNumber, row.Payers.Count > 0 ? string.Join(L["NameSeparator"], row.Payers) + L["ListSeparator"] + role : role].Value;
+        return tenure.ToDate is { } left && left < StartDate ? L["UntilDate", name, DateText.Format(left)] : name;
+    }
+
+    private Task AddAsync()
+    {
+        _tried = true;
+        var tenure = Payers.FirstOrDefault(t => t.Id == _tenure);
+        if (tenure is null || IsTaken || _debt is null or <= 0 || _since > StartDate)
+        {
+            return Task.CompletedTask;
+        }
+
+        var row = OpeningPayerRow.From(tenure, _fund);
+        (row.Debt, row.Since) = (_debt, _since == StartDate ? null : _since);
+        return OnAdded.InvokeAsync(row);
+    }
+}

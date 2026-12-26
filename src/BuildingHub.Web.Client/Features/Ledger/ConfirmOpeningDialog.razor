@@ -1,0 +1,66 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Starts the books with the figures that were saved and shown (R-0032 FR-5, FR-7), with a code or an approval in the bot. *@
+<ModalDialog Open="true" Title="@L["StartBooksTitle"]" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    @if (_problem is not null && (!ProblemText.IsFieldsOnly(_problem) || _problem.FieldCode("startDate") is not null))
+    {
+      <OpeningProblem Problem="_problem" />
+    }
+    @if (Opening.Funds.Count == 0)
+    {
+      <p>@L["StartBooksEmpty", DateText.Format(Opening.StartDate)]</p>
+    }
+    else
+    {
+      <p>
+        @L["StartBooksFunds", DateText.Format(Opening.StartDate), Opening.Funds.Count, Rials(Opening.Funds.Sum(f => f.Balance))]
+        @if (Opening.Debts.Count > 0) { @(" ")@L["StartBooksDebts", Opening.Debts.Count, Rials(Opening.Debts.Sum(d => d.Amount))] }
+        @if (Opening.Credits.Count > 0) { @(" ")@L["StartBooksCredits", Opening.Credits.Count, Rials(Opening.Credits.Sum(c => c.Amount))] }
+        @if (Opening.Debts.Count + Opening.Credits.Count > 0) { @(" ")@L["PayersSeeThem"] }
+      </p>
+    }
+    <p class="muted small">@L["StartBooksNote"]</p>
+    <SecondFactorField Action="ApprovalAction.ConfirmOpeningBalances" @bind-Code="_code" Id="opening-code" Tried="_tried" Problem="_problem" Busy="_busy" OnApproved="id => SendAsync(id)" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => SendAsync(null)" Loading="_busy" Disabled="_busy">@L["ConfirmAndStart"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private readonly Guid _key = Guid.NewGuid();
+    private string? _code;
+    private bool _tried;
+    private bool _busy;
+    private ApiProblem? _problem;
+
+    /// <summary>The saved draft; its fingerprint is confirmed.</summary>
+    [Parameter, EditorRequired] public OpeningBalancesResponse Opening { get; set; } = null!;
+
+    /// <summary>Sends the request with the key of this dialog; the page closes the dialog when it returns null.</summary>
+    [Parameter, EditorRequired] public Func<ConfirmOpeningBalancesRequest, Guid, Task<ApiProblem?>> Send { get; set; } = null!;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string Rials(long amount) => L["AmountInRials", "\u2066" + MoneyText.Format(amount) + "\u2069"];
+
+    private async Task SendAsync(long? approvalId)
+    {
+        _tried = approvalId is null;
+        if (_busy || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Send(new ConfirmOpeningBalancesRequest(Opening.Fingerprint, approvalId is null ? _code : null, approvalId), _key);
+        _busy = false;
+    }
+}

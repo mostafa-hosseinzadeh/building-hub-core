@@ -1,0 +1,15 @@
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* Who pays: the names, as far as they are recorded, and whether as owner or resident. *@
+<span>
+  @if (Payers.Count > 0) { <bdi>@string.Join(L["NameSeparator"], Payers)</bdi>@(" ") }
+  <span class="@(Kind == TenureKind.Ownership ? "badge brand" : "badge")">@L["PayerRole." + (Kind == TenureKind.Ownership ? "Owner" : "Resident")]</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Payers { get; set; } = [];
+
+    [Parameter, EditorRequired] public TenureKind Kind { get; set; }
+}

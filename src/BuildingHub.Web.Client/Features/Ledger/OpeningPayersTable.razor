@@ -1,0 +1,46 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The opening debts and prepayments as they are recorded (R-0032 FR-3). *@
+<table class="data responsive" aria-labelledby="@LabelledBy">
+  <thead>
+    <tr>
+      <th scope="col">@L["Apartment"]</th>
+      <th scope="col">@L["Payer"]</th>
+      <th scope="col">@L["Fund"]</th>
+      <th scope="col">@L["OwedSince"]</th>
+      <th scope="col" class="num">@L["AmountRials"]</th>
+      <th scope="col" class="num">@L["PaidRials"]</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var (item, isDebt) in Opening.Debts.Select(d => (d, true)).Concat(Opening.Credits.Select(c => (c, false))))
+    {
+      <tr>
+        <td data-label="@L["Apartment"]"><bdi class="nowrap">@item.Apartment</bdi></td>
+        <td data-label="@L["Payer"]"><OpeningPayer Payers="item.Payers" Kind="item.TenureKind" /></td>
+        <td data-label="@L["Fund"]">@L["Fund." + item.Fund]</td>
+        <td data-label="@L["OwedSince"]">@(isDebt ? DateText.Format(item.OwedSince) : L["PaidInAdvance"])</td>
+        <Amount Label="@L["AmountRials"]" Value="item.Amount" />
+        @if (isDebt)
+        {
+          <Amount Label="@L["PaidRials"]" Value="item.Paid" />
+        }
+        else
+        {
+          <td class="num" data-label="@L["PaidRials"]">@DateText.Missing</td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public OpeningBalancesResponse Opening { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string LabelledBy { get; set; } = string.Empty;
+}

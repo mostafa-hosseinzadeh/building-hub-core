@@ -1,0 +1,70 @@
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The opening balance sheet (R-0032 FR-5, AC-1): what each fund has and owes, and the balance it starts with. *@
+<table class="data responsive" aria-labelledby="@LabelledBy">
+  <thead>
+    <tr>
+      <th scope="col">@L["Fund"]</th>
+      <th scope="col" class="num">@L["MoneyIn.Bank"]</th>
+      <th scope="col" class="num">@L["Cash"]</th>
+      <th scope="col" class="num">@L["OwedByApartments"]</th>
+      <th scope="col" class="num">@L["PaidInAdvance"]</th>
+      <th scope="col" class="num">@L["OwedToTheManager"]</th>
+      <th scope="col" class="num">@L["OpeningBalanceRials"]</th>
+      @if (ShowEntries) { <th scope="col">@L["OpenEntry"]</th> }
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var fund in Funds)
+    {
+      <tr @key="fund.Fund">
+        <td data-label="@L["Fund"]">@L["Fund." + fund.Fund]</td>
+        <Amount Label="@L["MoneyIn.Bank"]" Value="fund.Bank" />
+        <Amount Label="@L["Cash"]" Value="fund.CashBox" />
+        <Amount Label="@L["OwedByApartments"]" Value="fund.Debts" />
+        <Amount Label="@L["PaidInAdvance"]" Value="-fund.Credits" />
+        <Amount Label="@L["OwedToTheManager"]" Value="-fund.OwedToManagers" />
+        <Amount Label="@L["OpeningBalanceRials"]" Value="fund.Balance" />
+        @if (ShowEntries)
+        {
+          <td data-label="@L["OpenEntry"]">
+            @if (fund.JournalEntryId is { } entry)
+            {
+              <a href="@Session.Href($"journal/{entry}")" aria-label="@L["EntryOfFund", L["Fund." + fund.Fund].Value]">@L["OpenEntry"]</a>
+            }
+            else
+            {
+              @DateText.Missing
+            }
+          </td>
+        }
+      </tr>
+    }
+    <tr class="total">
+      <td>@L["Total"]</td>
+      <Amount Label="@L["MoneyIn.Bank"]" Value="Funds.Sum(f => f.Bank)" />
+      <Amount Label="@L["Cash"]" Value="Funds.Sum(f => f.CashBox)" />
+      <Amount Label="@L["OwedByApartments"]" Value="Funds.Sum(f => f.Debts)" />
+      <Amount Label="@L["PaidInAdvance"]" Value="-Funds.Sum(f => f.Credits)" />
+      <Amount Label="@L["OwedToTheManager"]" Value="-Funds.Sum(f => f.OwedToManagers)" />
+      <Amount Label="@L["OpeningBalanceRials"]" Value="Funds.Sum(f => f.Balance)" />
+      @if (ShowEntries) { <td></td> }
+    </tr>
+  </tbody>
+</table>
+<p class="muted small">@L["OpeningBalanceFormula"]</p>
+
+@code {
+    /// <summary>Every fund, also one without figures.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<OpeningFundItem> Funds { get; set; } = [];
+
+    [Parameter] public bool ShowEntries { get; set; }
+
+    [Parameter, EditorRequired] public string LabelledBy { get; set; } = string.Empty;
+}

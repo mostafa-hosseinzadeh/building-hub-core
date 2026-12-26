@@ -161,20 +161,38 @@ public sealed class DataScopes(IAppDb db, IRequestContext request, TimeProvider 
             terms.AddRange(closed.Select(t => new DateWindow(building.DateOf(t.StartedAt), building.DateOf(t.EndedAt!.Value))));
         }
 
-        var ownParties = await db.Parties.AsNoTracking().Where(p => p.PersonId != null && db.VerifiedPersons.Any(v => v.Id == p.PersonId && v.UserAccountId == userId)).Select(p => p.Id).ToListAsync(cancellationToken);
-        var tenures = new List<TenureWindow>();
-        if (ownParties.Count > 0 && (roles.Contains(Role.Owner) || roles.Contains(Role.Resident)))
-        {
-            var today = building.DateOf(clock.GetUtcNow());
-            tenures.AddRange(await db.Tenures.AsNoTracking()
-                .Where(t => t.FromDate <= today
-                    && ((t.ContactPartyId != null && ownParties.Contains(t.ContactPartyId.Value)) || t.CoOwners.Any(c => ownParties.Contains(c.PartyId))))
-                .Select(t => new TenureWindow(t.Id, t.ApartmentId, t.FromDate, t.ToDate))
-                .ToListAsync(cancellationToken));
-        }
-
+        var ownParties = await OwnPartiesAsync(userId.Value, cancellationToken);
+        var tenures = roles.Contains(Role.Owner) || roles.Contains(Role.Resident)
+            ? await TenuresOfAsync(ownParties, building.DateOf(clock.GetUtcNow()), cancellationToken)
+            : [];
         return _scope = DataScope.Limited(terms, tenures, ownParties);
     }
+
+    /// <summary>The user's own tenures that have begun, whatever else their roles let them read: a manager who lives in the
+    /// building has them too.</summary>
+    public async Task<IReadOnlyList<TenureWindow>> OwnTenuresAsync(CancellationToken cancellationToken)
+    {
+        if (request.UserId is not { } userId)
+        {
+            return [];
+        }
+
+        var building = await db.Buildings.AsNoTracking().SingleAsync(cancellationToken);
+        return await TenuresOfAsync(await OwnPartiesAsync(userId, cancellationToken), building.DateOf(clock.GetUtcNow()), cancellationToken);
+    }
+
+    private Task<List<long>> OwnPartiesAsync(long userId, CancellationToken cancellationToken) => db.Parties.AsNoTracking()
+        .Where(p => p.PersonId != null && db.VerifiedPersons.Any(v => v.Id == p.PersonId && v.UserAccountId == userId))
+        .Select(p => p.Id)
+        .ToListAsync(cancellationToken);
+
+    private async Task<List<TenureWindow>> TenuresOfAsync(List<long> parties, DateOnly today, CancellationToken cancellationToken) => parties.Count == 0
+        ? []
+        : await db.Tenures.AsNoTracking()
+            .Where(t => t.FromDate <= today
+                && ((t.ContactPartyId != null && parties.Contains(t.ContactPartyId.Value)) || t.CoOwners.Any(c => parties.Contains(c.PartyId))))
+            .Select(t => new TenureWindow(t.Id, t.ApartmentId, t.FromDate, t.ToDate))
+            .ToListAsync(cancellationToken);
 }
 
 internal static class PredicateExtensions

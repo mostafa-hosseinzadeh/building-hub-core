@@ -133,6 +133,13 @@ internal static class LedgerEndpoints
         opening.MapGet("/", async (StartOfBooks service, CancellationToken cancellationToken) => TypedResults.Ok(await service.GetAsync(cancellationToken)))
             .Reads<OpeningBalancesResponse>("GetOpeningBalances");
 
+        // Every member may ask; the answer has the figures of the user's own tenures only (R-0032 FR-8, R-0004 FR-5).
+        opening.MapGet("/own", async (OwnOpenings service, CancellationToken cancellationToken) => TypedResults.Ok(await service.GetAsync(cancellationToken)))
+            .RequirePolicy(Policies.ScopedRead)
+            .WithName("GetOwnOpeningBalances")
+            .Produces<OwnOpeningBalances>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         opening.MapPost("/draft", async (OpeningFigures request, StartOfBooks service, CancellationToken cancellationToken) =>
                 Problems.From(await service.SaveAsync(request, cancellationToken)))
             .Changes<OpeningBalancesResponse>("SaveOpeningBalances");

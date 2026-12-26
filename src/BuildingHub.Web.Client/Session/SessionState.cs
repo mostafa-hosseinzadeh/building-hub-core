@@ -54,6 +54,10 @@ public sealed class SessionState(ApiClient api)
     /// nor unpaid.</summary>
     public bool CanChange(Role role) => Has(role) && !ReadOnly && !Unpaid;
 
+    /// <summary>False while the entered building's opening balances are a draft: the pages that record money say so and
+    /// record nothing (R-0032 FR-7, AC-6).</summary>
+    public bool BooksStarted => Building?.IsLive != false;
+
     /// <summary>Whether the user may take the actions an unpaid building still allows with this role: subscription
     /// claims and tickets (R-0026 FR-8, AC-2).</summary>
     public bool CanChangeWhenUnpaid(Role role) => Has(role) && !ReadOnly;

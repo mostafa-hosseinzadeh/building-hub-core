@@ -21,9 +21,10 @@
     <h1 class="grow">@L["NavIncome"]</h1>
     @if (Session.CanChange(Role.Manager) && _ready)
     {
-      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenNew">@L["NewIncome"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OpenNew" Disabled="@(!Session.BooksStarted)">@L["NewIncome"]</FluentButton>
     }
   </div>
+  <BooksNotice />
   @if (_ready)
   {
     <div class="toolbar">

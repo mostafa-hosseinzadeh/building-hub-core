@@ -17,6 +17,7 @@
 <PageTitle>@(_details?.Charge.Name ?? L["NavCharges"])</PageTitle>
 <RequireRole Roles="TreasuryText.Readers">
   <p><a href="@Session.Href("charges")">@L["BackToCharges"]</a></p>
+  <BooksNotice />
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (_details is { Charge: var charge } && _draft is not null)
     {
@@ -83,7 +84,7 @@
           <FluentButton OnClick="BackToDraft" Disabled="_busy">@L["BackToDraft"]</FluentButton>
           @if (Session.CanChange(Role.Manager))
           {
-            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _issuing = true" Disabled="@(_busy || _outdated || preview.Fingerprint is null)">@L["IssueCharge"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _issuing = true" Disabled="@(_busy || _outdated || preview.Fingerprint is null || !Session.BooksStarted)">@L["IssueCharge"]</FluentButton>
           }
         </div>
         @if (_issuing && preview.Fingerprint is { } fingerprint)

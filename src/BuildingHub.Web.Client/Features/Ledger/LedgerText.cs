@@ -18,7 +18,7 @@ public static class LedgerText
     {
         ArgumentNullException.ThrowIfNull(year);
         ArgumentNullException.ThrowIfNull(text);
-        return year.IsGap ? text["GapPeriod", year.Label].Value : year.Label;
+        return year.IsInitial ? text["InitialPeriodOf", year.Label].Value : year.IsGap ? text["GapPeriod", year.Label].Value : year.Label;
     }
 
     /// <summary>The description of an entry. Moves of money and reimbursements may have none: their kind says it.</summary>

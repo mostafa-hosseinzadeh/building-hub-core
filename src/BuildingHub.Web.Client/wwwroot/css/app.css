@@ -351,6 +351,7 @@ fluent-textarea::part(control) { min-block-size: 5.5rem; }
 section > ol.thread { margin-block-end: 1rem; }
 
 /* Accounting and rules (M2), from prototypes/m2/m2.css. */
+@media (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
 .nowrap { white-space: nowrap; }
 .toolbar h1 { margin: 0; }
 .dialog.wide { inline-size: min(46rem, 92vw); }
@@ -450,3 +451,14 @@ ul.how .why { grid-column: 1 / -1; color: var(--colorNeutralForeground2); font-s
 fieldset.checks > .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.25rem 1rem; inline-size: 100%; }
 fieldset.checks > .manual-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; inline-size: 100%; }
 fieldset.checks > p { inline-size: 100%; }
+
+/* Tables with a field in each cell, such as the opening balances: the column, or on a phone the name before the value,
+   labels the field for the eye, and the field's own label is for screen readers. */
+table.data.inputs { table-layout: auto; }
+table.data.inputs td { vertical-align: middle; }
+table.data.inputs fluent-text-input, table.data.inputs .field { inline-size: 100%; min-inline-size: 8rem; }
+table.data.inputs label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 720px) { table.data.inputs td[data-label]::before { flex: 0 0 6.5rem; } }
+.nowrap { white-space: nowrap; }
+.narrow { max-inline-size: 20rem; }
+.own-opening { border-block-start: 1px solid var(--colorNeutralStroke2); margin-block-start: 0.75rem; }

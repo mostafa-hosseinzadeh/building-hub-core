@@ -212,7 +212,7 @@ The building's ledger (R-0007; step 2.2), under `buildings/{route}/ledger`. Amou
 
 ### Start of the books
 
-Under `ledger/opening-balances` (R-0032; step 3.5a). Until the books start, every POST that would post an entry, and closing a year, answers 409 `ledger.books_not_started`; drafts of charges can be made. The start day is `goLiveDate` of the building settings, which is fixed from then on; an entry dated before it answers `ledger.no_fiscal_year`. "Readers" are the manager, the auditor and the administrator.
+Under `ledger/opening-balances` (R-0032; steps 3.5a and 3.7b). Until the books start, every POST that would post an entry, and closing a year, answers 409 `ledger.books_not_started`; drafts of charges can be made. The start day is `goLiveDate` of the building settings, which is fixed from then on; an entry dated before it answers `ledger.no_fiscal_year`. "Readers" are the manager, the auditor and the administrator.
 
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
@@ -220,6 +220,7 @@ Under `ledger/opening-balances` (R-0032; step 3.5a). Until the books start, ever
 | `POST draft` | manager | Saves all figures in place of the ones there are: `money` by fund (`bank`, `cashBox`), `debts` and `credits` by tenure, one per fund, and `owedToManagers`. Without a `fund`, an ownership owes the owner fund and a residency the resident operating fund; `owedSince` is by default the start day; `managementTermId` the active manager's. Tenures that began after the start day are refused. Field errors are under `debts[n]` and so on; 409 `ledger.books_started` |
 | `POST confirm` | manager, TOTP, key | Starts the books with the figures shown (`fingerprint`): one entry per fund on the start day, and the opening debts. 409 `ledger.opening_bank_differs` with `difference`, `ledger.opening_balances_changed`, `ledger.books_started`, `treasury.bank_account_required`; field error on `startDate` when it is after today, or, with `apartments`, before a debt or a tenure of the figures |
 | `POST correct` | manager, TOTP, key | Corrects confirmed figures while the initial period is open: all `figures`, a `reason`, the `fingerprint` it started from and, when it was wrong too, `bankBuildingBalance`. The entry of each fund that changes is reversed and posted anew on the start day. Field errors `ledger.opening_debt_paid` and `treasury.more_than_owed` below what was paid already; 409 `ledger.period_closed` |
+| `GET own` | every member | The opening debts and credits of the user's own tenures, whatever other roles they have (FR-8, AC-5): `kind` (`Debt`, `Credit`), fund, `amount`, `paid`, `owedSince`, and `correction` with the `date` of the last correction and the amount `before` it. `before` is 0 for a figure a correction added, `amount` 0 for one it took back. The reason is not given. Empty until the books start |
 
 ## Money accounts and spending
 

@@ -75,3 +75,25 @@ public sealed record OpeningBalancesResponse(
     IReadOnlyList<OpeningTenureItem> Debts,
     IReadOnlyList<OpeningTenureItem> Credits,
     IReadOnlyList<OpeningManagerItem> OwedToManagers);
+
+[JsonConverter(typeof(JsonStringEnumConverter<OwnOpeningKind>))]
+public enum OwnOpeningKind
+{
+    /// <summary>What the tenure owed on the start day; paid like any other debt.</summary>
+    Debt,
+
+    /// <summary>What the tenure had paid in advance.</summary>
+    Credit,
+}
+
+/// <summary>The last correction of an opening figure (R-0032 FR-9): its day and the amount before, 0 when the figure was
+/// added. The reason is the manager's and is not given.</summary>
+public sealed record OpeningCorrection(DateOnly Date, long Before);
+
+/// <summary>An opening debt or credit of one of the user's own tenures (R-0032 FR-8). <c>OwedSince</c> is set on debts,
+/// <c>Paid</c> is what was paid of one, and an <c>Amount</c> of 0 is a figure that a correction took back.</summary>
+public sealed record OwnOpeningItem(
+    long TenureId, long ApartmentId, OwnOpeningKind Kind, FundCode Fund, long Amount, long Paid, DateOnly? OwedSince, OpeningCorrection? Correction);
+
+/// <summary>The user's own part of the opening balances, empty until the books started on <c>StartDate</c>.</summary>
+public sealed record OwnOpeningBalances(DateOnly StartDate, IReadOnlyList<OwnOpeningItem> Items);

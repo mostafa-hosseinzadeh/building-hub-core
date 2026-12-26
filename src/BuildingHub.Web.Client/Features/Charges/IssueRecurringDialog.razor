@@ -12,6 +12,7 @@
    issues what the preview in the dialog shows. *@
 <ModalDialog Open="true" Title="@L["IssueRecurringTitle", Charge.Name]" OnClose="OnClose" Busy="_busy" Wide="true">
   <ChildContent>
+    <BooksNotice />
     @if (!ProblemText.IsFieldsOnly(_problem) || !_problem!.Errors.All(e => e.Field is "from" or "to" or "dueDate"))
     {
       <ProblemBar Problem="_problem">
@@ -86,7 +87,7 @@
     /// <summary>The last issued period, when the chosen one has days of it. The server knows the earlier ones too.</summary>
     private RecurringChargePeriod? AlreadyIssued => Charge.LastIssued is { } last && last.From <= _to && last.To >= _from ? last : null;
 
-    private bool CanIssue => HasPeriod && AlreadyIssued is null && _due >= Today && _preview?.Fingerprint is not null && _problem?.Code != IssueChargeDialog.PreviewOutdated;
+    private bool CanIssue => Session.BooksStarted && HasPeriod && AlreadyIssued is null && _due >= Today && _preview?.Fingerprint is not null && _problem?.Code != IssueChargeDialog.PreviewOutdated;
 
     protected override Task OnInitializedAsync()
     {

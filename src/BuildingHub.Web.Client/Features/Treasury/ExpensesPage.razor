@@ -19,9 +19,17 @@
     <h1 class="grow">@L["NavExpenses"]</h1>
     @if (Session.CanChange(Role.Manager))
     {
-      <FluentAnchorButton Href="@Session.Href("expenses/new")" Appearance="ButtonAppearance.Primary">@L["NewExpense"]</FluentAnchorButton>
+      @if (Session.BooksStarted)
+      {
+        <FluentAnchorButton Href="@Session.Href("expenses/new")" Appearance="ButtonAppearance.Primary">@L["NewExpense"]</FluentAnchorButton>
+      }
+      else
+      {
+        <FluentButton Disabled="true">@L["NewExpense"]</FluentButton>
+      }
     }
   </div>
+  <BooksNotice />
   @if (_categories is not null)
   {
     <div class="toolbar">
