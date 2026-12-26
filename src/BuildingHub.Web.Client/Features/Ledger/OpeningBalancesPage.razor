@@ -177,6 +177,7 @@
         (_loading, _loadProblem, _problem, _draft, _changed) = (true, null, null, null, false);
         var result = await Api.GetOpeningBalancesAsync();
         (_opening, _loadProblem) = (result.Value, result.Problem);
+        TellSession();
         if (_opening?.Status == OpeningBalancesStatus.Draft && CanChange)
         {
             _loadProblem = await EditAsync();
@@ -286,10 +287,6 @@
         {
             Show(opening);
             (_done, _started) = (L["BooksStartedOn", DateText.Format(opening.StartDate)], true);
-            if (Session.Building is { } building)
-            {
-                Session.Update(building with { IsLive = true });
-            }
         }
 
         return Stopped(result.Problem);
@@ -311,6 +308,16 @@
     {
         FiguresChanged();
         (_opening, _draft, _confirming, _reviewing) = (opening, null, false, false);
+        TellSession();
+    }
+
+    /// <summary>The other pages record money from now on, also when somebody else started the books.</summary>
+    private void TellSession()
+    {
+        if (_opening is { Status: not OpeningBalancesStatus.Draft } && Session.Building is { IsLive: false } building)
+        {
+            Session.Update(building with { IsLive = true });
+        }
     }
 
     private async Task ShowNewAsync()

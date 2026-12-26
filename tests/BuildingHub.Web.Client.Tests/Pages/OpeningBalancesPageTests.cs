@@ -319,8 +319,12 @@ public sealed class OpeningBalancesPageTests : FormTestContext
     public async Task Others_who_read_the_ledger_only_see_the_figures(Role role)
     {
         await SignInAsync(1, role);
+        var session = Services.GetRequiredService<SessionState>();
+        session.Update(session.Building! with { IsLive = false });
         var page = Page(Started);
 
+        // The manager started the books after this user signed in.
+        Assert.True(session.BooksStarted);
         Assert.Contains("Reza Test", page.Markup, StringComparison.Ordinal);
         Assert.Contains("86,000,000", page.Markup, StringComparison.Ordinal);
         Assert.False(HasButton(page, "Correct the figures"));
