@@ -44,7 +44,7 @@
           </tr>
         </thead>
         <tbody>
-          @foreach (var share in line.Shares)
+          @foreach (var share in line.Shares.OrderBy(s => ChargesText.ApartmentOrder(s.Apartment), StringComparer.Ordinal))
           {
             <tr @key="(share.TenureId, share.ApartmentId)">
               <td data-label="@L["Apartment"]"><bdi>@share.Apartment</bdi></td>
@@ -85,7 +85,7 @@ else
         var first = payer[0].Share;
         <tr @key="(first.TenureId, first.ApartmentId)">
           <td data-label="@L["Apartment"]"><bdi>@first.Apartment</bdi></td>
-          <td data-label="@L["Payer"]"><span>@Payer(first) @if (payer.Any(p => p.Share.Days.Any(d => d.IsVacant))) { <span class="badge">@L["Vacant"]</span> } @if (DaysOf(payer) is { } days) { <span class="small muted nowrap">@days</span> }</span></td>
+          <td data-label="@L["Payer"]"><span>@Payer(first)@if (payer.Any(p => p.Share.Days.Any(d => d.IsVacant))) { @(" ")<span class="badge">@L["Vacant"]</span> }@if (DaysOf(payer) is { } days) { @(" ")<span class="small muted nowrap">@days</span> }</span></td>
           <td data-label="@L["HowWorkedOut"]">
             <details>
               <summary>@L["LinesN", payer.Count]</summary>
@@ -133,7 +133,7 @@ else
         .SelectMany(l => l.Shares.Select(s => (Line: l, Share: s)))
         .Where(p => p.Share.Share + p.Share.Rounding + p.Share.Buffer > 0)
         .GroupBy(p => (p.Share.ApartmentId, p.Share.TenureId))
-        .OrderBy(g => g.Key.ApartmentId).ThenByDescending(g => g.First().Share.TenureKind).ThenBy(g => g.Min(p => p.Share.Days.Count == 0 ? From : p.Share.Days[0].From))
+        .OrderBy(g => ChargesText.ApartmentOrder(g.First().Share.Apartment), StringComparer.Ordinal).ThenByDescending(g => g.First().Share.TenureKind).ThenBy(g => g.Min(p => p.Share.Days.Count == 0 ? From : p.Share.Days[0].From))
         .Select(g => g.ToList());
 
     /// <summary>The days of a payer who does not pay for all of the period, such as one who moved in it.</summary>
@@ -150,5 +150,5 @@ else
     }
 
     private RenderFragment Payer(ChargeShare share) =>
-        @<span><bdi>@(share.Payers.Count == 0 ? DateText.Missing : string.Join(L["ListSeparator"], share.Payers))</bdi> <span class="@(share.TenureKind == TenureKind.Ownership ? "badge brand" : "badge")">@L["PayerRole." + (share.TenureKind == TenureKind.Ownership ? PayerRole.Owner : PayerRole.Resident)]</span></span>;
+        @<span><bdi>@(share.Payers.Count == 0 ? DateText.Missing : string.Join(L["ListSeparator"], share.Payers))</bdi>@(" ")<span class="@(share.TenureKind == TenureKind.Ownership ? "badge brand" : "badge")">@L["PayerRole." + (share.TenureKind == TenureKind.Ownership ? PayerRole.Owner : PayerRole.Resident)]</span></span>;
 }

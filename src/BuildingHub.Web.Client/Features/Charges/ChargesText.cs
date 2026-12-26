@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Charges;
 using BuildingHub.Contracts.Rules;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.Localization;
 namespace BuildingHub.Web.Client.Features.Charges;
 
 /// <summary>How the pages of charges word periods, lines and the way a share was worked out (R-0008 FR-8).</summary>
-public static class ChargesText
+public static partial class ChargesText
 {
     /// <summary>A period: the name of its Solar Hijri month, or its first and last day.</summary>
     public static string Period(DateOnly from, DateOnly to, IStringLocalizer<Strings> text)
@@ -21,6 +22,9 @@ public static class ChargesText
             ? text[$"Month{first.Month}"].Value + " " + first.Year.ToString(CultureInfo.InvariantCulture)
             : text["FromTo", DateText.Format(from), DateText.Format(to)].Value;
     }
+
+    /// <summary>A key that sorts apartments as people count them: 2 before 10, and A-2 before B-1.</summary>
+    public static string ApartmentOrder(string label) => Digits().Replace(label, m => m.Value.PadLeft(9, '0'));
 
     /// <summary>Whom a charge is for, in a building with several blocks.</summary>
     public static string Scope(bool wholeBuilding, IReadOnlyList<BlockReference> blocks, IStringLocalizer<Strings> text)
@@ -143,4 +147,7 @@ public static class ChargesText
         var why = known.ResourceNotFound ? text["Error.Unexpected"].Value : known.Value;
         return where.Count == 0 ? why : string.Join(text["ListSeparator"], where) + ": " + why;
     }
+
+    [GeneratedRegex("[0-9]+")]
+    private static partial Regex Digits();
 }

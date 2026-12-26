@@ -31,12 +31,14 @@
         if (href === "../m1/settings.html") a.outerHTML = link("settings.html", "تنظیمات ساختمان", "Building settings");
       });
       const accounting = [...menu.querySelectorAll(".group")].find(g => g.dataset.en === "Accounting");
+      // The menu of owners and residents has no accounting.
+      if (!accounting) return;
       accounting.insertAdjacentHTML("beforebegin", '<div class="group" data-en="Charges and spending">شارژ و هزینه</div>' +
         link("charges.html", "شارژها", "Charges") + link("templates.html", "شارژهای تکراری", "Recurring charges") +
         link("expenses.html", "هزینه‌ها", "Expenses") + link("income.html", "درآمدهای دیگر", "Other income") +
         link("money.html", "بانک و صندوق نقدی", "Bank and cash") + link("manager-account.html", "حساب مدیر", "Manager's account") +
         link("providers.html", "طرف‌های پرداخت", "Providers"));
-      accounting.insertAdjacentHTML("afterend", link("cost-categories.html", "دسته‌های هزینه", "Cost categories"));
+      accounting.insertAdjacentHTML("afterend", link("opening-balances.html", "آغاز دفترها", "Start of the books") + link("cost-categories.html", "دسته‌های هزینه", "Cost categories"));
     });
 
     // The state "masked" shows a page as the administrator, who reads a building, sees it.

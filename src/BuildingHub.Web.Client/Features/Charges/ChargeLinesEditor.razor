@@ -45,7 +45,7 @@
         @string.Join(" · ", Facts(line))
         @if (line.ExpenseId is { } expense)
         {
-          @(" ")<a href="@Session.Href($"expenses/{expense}")">@L["RecoversExpense"]</a>
+          @(" · ")<a href="@Session.Href($"expenses/{expense}")">@L["RecoversExpense"]</a>
         }
       </p>
       @if (CanChange)

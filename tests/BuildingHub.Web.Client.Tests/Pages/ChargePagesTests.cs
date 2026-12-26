@@ -9,6 +9,7 @@ using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Charges;
 using BuildingHub.Web.Client.Features.Treasury;
 using BuildingHub.Web.Client.Formatting;
+using BuildingHub.Web.Client.Layout;
 using Bunit;
 using Microsoft.FluentUI.AspNetCore.Components;
 using static BuildingHub.Web.Client.Tests.TreasurySamples;
@@ -135,6 +136,8 @@ public sealed class ChargePagesTests : FormTestContext
 
         await PressAsync(page, "Edit Water");
         await ChooseAsync<SplitMethod>(page, "Split", s => s == SplitMethod.ManualList);
+        // The form follows the choice at once.
+        Assert.Equal(["Apartment 1", "Apartment 2"], page.FindComponents<MoneyInput>().Select(f => f.Instance.Label));
         await ClickAsync(page, "Save line");
         Assert.Contains("Write an amount for at least one apartment.", page.Markup, StringComparison.Ordinal);
         await AmountAsync(page, "Apartment 2", "900,000");
@@ -184,7 +187,7 @@ public sealed class ChargePagesTests : FormTestContext
     {
         var page = await OpenPreviewAsync();
 
-        Assert.Contains("3 payers", page.Find(".sum").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Payers: 3", page.Find(".sum").TextContent, StringComparison.Ordinal);
         var rows = page.FindAll("table.data > tbody > tr:not(.total)");
         Assert.Equal(3, rows.Count);
         Assert.Contains("Vacant", rows[0].TextContent, StringComparison.Ordinal);
@@ -227,9 +230,9 @@ public sealed class ChargePagesTests : FormTestContext
         Api.Json($"POST {Batches}/201/issue", IssuedDetails());
 
         await ClickAsync(page, "Issue");
-        Assert.Contains("3 payers will owe 12,300,000 rials.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Payers: 3. Together they will owe 12,300,000 rials.", page.Markup, StringComparison.Ordinal);
         await DateAsync(page, "Issue date", new DateOnly(2026, 12, 22));
-        Assert.Contains("10 days after issuing", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Days after issuing: 10", page.Markup, StringComparison.Ordinal);
         await ClickAsync(page, "Issue");
 
         var post = Assert.Single(Api.Posts($"{Batches}/201/issue"));
@@ -321,7 +324,7 @@ public sealed class ChargePagesTests : FormTestContext
 
         await ClickAsync(page, "Issue Dey 1405");
         Assert.Contains("from=2026-12-22&to=2027-01-20", Api.Requests[^1].Path, StringComparison.Ordinal);
-        Assert.Contains("3 payers will owe 12,300,000 rials.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Payers: 3. Together they will owe 12,300,000 rials.", page.Markup, StringComparison.Ordinal);
         await ClickAsync(page, "Issue");
 
         var today = DateText.Today("Asia/Tehran");
@@ -417,6 +420,24 @@ public sealed class ChargePagesTests : FormTestContext
         var page = Render<ExpensePage>(p => p.Add(e => e.Id, 41));
 
         page.WaitForAssertion(() => Assert.Contains("sample-tower/charges/new?expense=41", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("2", "10")]
+    [InlineData("A-2", "A-10")]
+    [InlineData("A-10", "B-1")]
+    public void Apartments_sort_as_people_count_them(string first, string second) =>
+        Assert.True(string.CompareOrdinal(ChargesText.ApartmentOrder(first), ChargesText.ApartmentOrder(second)) < 0);
+
+    [Fact]
+    public async Task Only_the_closest_page_is_current_in_the_menu()
+    {
+        await SignInAsync(1, Role.Manager);
+        Open("/sample-tower/charges/recurring/401");
+
+        var menu = Render<NavMenu>();
+
+        Assert.Equal("sample-tower/charges/recurring", Assert.Single(menu.FindAll("a[aria-current=page]")).GetAttribute("href"));
     }
 
     private T Sent<T>(string path) => JsonSerializer.Deserialize<T>(Api.Posts(path).Last().Body!, Json)!;

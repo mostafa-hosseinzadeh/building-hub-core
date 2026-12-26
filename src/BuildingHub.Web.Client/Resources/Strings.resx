@@ -1725,7 +1725,7 @@
   <data name="PaidBy.Owner" xml:space="preserve"><value>Owners pay</value></data>
   <data name="FollowsRuleN" xml:space="preserve"><value>Follows {0}</value></data>
   <data name="FollowsRuleVersion" xml:space="preserve"><value>Follows {0}, version {1}</value></data>
-  <data name="ListedApartments" xml:space="preserve"><value>{0} apartments listed</value></data>
+  <data name="ListedApartments" xml:space="preserve"><value>Listed apartments: {0}</value></data>
   <data name="ExemptN" xml:space="preserve"><value>Exempt: apartments {0}</value></data>
   <data name="ChargeLine" xml:space="preserve"><value>Charge line</value></data>
   <data name="LineBlockHint" xml:space="preserve"><value>A block's cost is split among that block's apartments only.</value></data>
@@ -1746,14 +1746,14 @@
   <data name="NobodyLeftToPay" xml:space="preserve"><value>No apartment is left to pay.</value></data>
   <data name="StatementTextOptional" xml:space="preserve"><value>Text on the statement (optional)</value></data>
   <data name="SaveLine" xml:space="preserve"><value>Save line</value></data>
-  <data name="PayersN" xml:space="preserve"><value>{0} payers</value></data>
+  <data name="PayersN" xml:space="preserve"><value>Payers: {0}</value></data>
   <data name="ByApartment" xml:space="preserve"><value>By apartment</value></data>
   <data name="ByLine" xml:space="preserve"><value>By line</value></data>
   <data name="Payer" xml:space="preserve"><value>Payer</value></data>
   <data name="BasedOn" xml:space="preserve"><value>Based on</value></data>
   <data name="ShareRials" xml:space="preserve"><value>Share (rials)</value></data>
   <data name="HowWorkedOut" xml:space="preserve"><value>How it was worked out</value></data>
-  <data name="LinesN" xml:space="preserve"><value>{0} lines</value></data>
+  <data name="LinesN" xml:space="preserve"><value>Lines: {0}</value></data>
   <data name="BufferOfLine" xml:space="preserve"><value>Collection buffer of {0}</value></data>
   <data name="BufferWhy" xml:space="preserve"><value>{0}% for shortfalls</value></data>
   <data name="WithoutShare" xml:space="preserve"><value>Without a share:</value></data>
@@ -1763,7 +1763,7 @@
   <data name="WithoutShare.NotListed" xml:space="preserve"><value>{0} (not in the list)</value></data>
   <data name="PartSeparator" xml:space="preserve"><value>; </value></data>
   <data name="HowListed" xml:space="preserve"><value>amount of the list</value></data>
-  <data name="HowEqual" xml:space="preserve"><value>one of {0} equal shares</value></data>
+  <data name="HowEqual" xml:space="preserve"><value>1 of {0} equal shares</value></data>
   <data name="How.Area" xml:space="preserve"><value>{0} of {1} square metres</value></data>
   <data name="How.Ratio" xml:space="preserve"><value>ratio {0} of {1}</value></data>
   <data name="How.Residents" xml:space="preserve"><value>{0} of {1} residents</value></data>
@@ -1792,9 +1792,9 @@
   <data name="CannotIssueYet" xml:space="preserve"><value>This charge cannot be issued yet:</value></data>
   <data name="IssueDate" xml:space="preserve"><value>Issue date</value></data>
   <data name="DueDate" xml:space="preserve"><value>Due date</value></data>
-  <data name="DaysAfterIssue" xml:space="preserve"><value>{0} days after issuing</value></data>
+  <data name="DaysAfterIssue" xml:space="preserve"><value>Days after issuing: {0}</value></data>
   <data name="DueBeforeIssue" xml:space="preserve"><value>The due date is before the issue date.</value></data>
-  <data name="PayersWillOwe" xml:space="preserve"><value>{0} payers will owe {1} rials.</value></data>
+  <data name="PayersWillOwe" xml:space="preserve"><value>Payers: {0}. Together they will owe {1} rials.</value></data>
   <data name="BlocksWillLock" xml:space="preserve"><value>Some lines are for one block only, so the blocks of the apartments can no longer change after issuing.</value></data>
   <data name="LinesWillLock" xml:space="preserve"><value>After issuing, the lines cannot be edited and the rule versions they follow are locked.</value></data>
   <data name="NewRecurringCharge" xml:space="preserve"><value>New recurring charge</value></data>

@@ -8,7 +8,7 @@
    without a rule. *@
 <div class="row">
   <ChoiceField TValue="SplitMethod" Label="@L["Split"]" Value="Draft.Split" ValueChanged="ChooseSplitAsync" Items="Enum.GetValues<SplitMethod>()" Text="@(s => L["Split." + s].Value)" Id="version-split" Error="@FieldError("splitMethod")" />
-  <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" @bind-Value="Draft.Vacancy" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v].Value)" Id="version-vacancy" Error="@FieldError("vacancy")" />
+  <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" Value="Draft.Vacancy" ValueChanged="ChooseVacancyAsync" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v].Value)" Id="version-vacancy" Error="@FieldError("vacancy")" />
   @if (Draft.Vacancy == VacancyTreatment.Percentage)
   {
     <TextField Label="@L["VacancyPercentLabel"]" @bind-Value="Draft.VacancyPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-vacancy-percent" Hint="@L["VacancyPercentHint"]"
@@ -32,14 +32,20 @@
     /// <summary>Where the settings are in the request.</summary>
     [Parameter] public string Prefix { get; set; } = "settings.";
 
-    /// <summary>The way of splitting changed, which the fields of the form follow.</summary>
-    [Parameter] public EventCallback SplitChanged { get; set; }
+    /// <summary>The way of splitting or the part of vacant apartments changed, which the rest of a form may follow.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
 
     private string? FieldError(string field) => ProblemText.ForField(Problem, Prefix + field, L);
 
     private Task ChooseSplitAsync(SplitMethod split)
     {
         Draft.Split = split;
-        return SplitChanged.InvokeAsync();
+        return Changed.InvokeAsync();
+    }
+
+    private Task ChooseVacancyAsync(VacancyTreatment vacancy)
+    {
+        Draft.Vacancy = vacancy;
+        return Changed.InvokeAsync();
     }
 }

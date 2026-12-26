@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="My apartments — BuildingHub (prototype)">واحدهای من — BuildingHub (نمونهٔ اولیه)</title>
+<link rel="stylesheet" href="../m1/proto.css">
+<link rel="stylesheet" href="../m1t/m1t.css">
+<link rel="stylesheet" href="../m2/m2.css">
+<link rel="stylesheet" href="m3.css">
+<script src="../m2/m2.js"></script>
+<script src="m3.js"></script>
+<script src="../m1/proto.js"></script>
+</head>
+<body data-page="opening-debt.html" data-menu="../m1/my-home.html" data-role="resident">
+<div class="proto-bar" data-states="debt part corrected paid credit none loading error" data-label-debt="بدهی" data-label-part="بخشی پرداخت شد" data-label-corrected="مدیر اصلاح کرد" data-label-paid="پرداخت شد" data-label-credit="پیش‌پرداخت" data-label-none="بی بدهی" data-label-loading="بارگیری" data-label-error="خطا"></div>
+<main>
+<div class="proto-note">R-0032 FR-8، FR-9، AC-5. ساکن یا مالک بدهی آغازین خودش را می‌بیند و راهی برای پذیرفتن یا رد کردن آن نیست. شارژهای عادی و پرداخت در M4 به همین صفحه افزوده می‌شوند.</div>
+<h1 data-en="My apartments">واحدهای من</h1>
+<div data-state="loading"><p role="status" class="sr-only" data-en="Loading">در حال بارگیری</p>
+<div class="card loading" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<div class="message error" role="alert" data-state="error"><p style="margin: 0 0 0.5rem" data-en="The page could not be loaded. Nothing was changed.">صفحه بارگیری نشد. چیزی تغییر نکرده است.</p><button type="button" data-go="debt" data-en="Try again">تلاش دوباره</button></div>
+<section class="card" aria-labelledby="h5" data-state="debt part corrected paid credit none"><h2 id="h5" style="margin-block-start: 0"><span data-en="Apartment 5" data-blocks="one">واحد 5</span><span data-en="Apartment B-2" data-blocks="many">واحد ب-2</span> <span class="badge ok" data-en="Now">اکنون</span></h2><p data-en="Resident since 1404/01/01">ساکن از 1404/01/01</p>
+<div data-state="debt part corrected paid"><h3><span data-en="Opening debt">بدهی آغازین</span> <span class="badge ok" data-state="paid" data-en="Paid">پرداخت‌شده</span></h3><dl class="facts"><dt data-en="Amount">مبلغ</dt><dd><strong data-state="debt part paid" data-en="3,000,000 IRR">3,000,000 ریال</strong><strong data-state="corrected" data-en="2,500,000 IRR">2,500,000 ریال</strong></dd><dt data-state="part paid" data-en="Paid">پرداخت‌شده</dt><dd data-state="part" data-en="1,000,000 IRR">1,000,000 ریال</dd><dd data-state="paid" data-en="3,000,000 IRR">3,000,000 ریال</dd><dt data-state="part paid" data-en="Left">مانده</dt><dd data-state="part"><strong data-en="2,000,000 IRR">2,000,000 ریال</strong></dd><dd data-state="paid">0</dd><dt data-en="Owed since">بدهکار از</dt><dd>1405/05/01</dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd></dl>
+<div class="message info" role="note" data-state="corrected" data-en="The manager corrected this debt on 1405/07/20. Before, it was 3,000,000 IRR.">مدیر این بدهی را در 1405/07/20 اصلاح کرد. پیش از آن 3,000,000 ریال بود.</div>
+<p class="muted small" data-en="This is what was left from before 1405/07/01, when the building began to use BuildingHub, as the manager recorded it. It is paid like any other debt. If it is not right, talk to the building’s manager.">این مبلغی است که از پیش از 1405/07/01، روز آغاز کار ساختمان با BuildingHub، مانده و مدیر ثبت کرده است. مانند هر بدهی دیگر پرداخت می‌شود. اگر درست نیست با مدیر ساختمان گفت‌وگو کنید.</p></div>
+<div data-state="credit"><h3 data-en="Opening prepayment">پیش‌پرداخت آغازین</h3><dl class="facts"><dt data-en="Amount">مبلغ</dt><dd><strong data-en="1,000,000 IRR">1,000,000 ریال</strong></dd><dt data-en="Fund">صندوق</dt><dd data-en="Resident operating">صندوق جاری ساکنان</dd></dl><p class="muted small" data-en="You paid this before 1405/07/01. It is taken off your next charges.">این مبلغ را پیش از 1405/07/01 پرداخته‌اید. از شارژهای بعدی شما کم می‌شود.</p></div>
+</section>
+<p class="muted small" data-state="none" data-en="Without an opening debt this part is not shown at all.">بدون بدهی آغازین این بخش اصلاً نشان داده نمی‌شود.</p>
+</main>
+</body>
+</html>
