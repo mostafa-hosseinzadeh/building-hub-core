@@ -298,7 +298,9 @@ public sealed class SpendingPagesTests : FormTestContext
         Assert.Single(page.FindAll(".iban"));
         string?[] links = [.. page.FindAll("a").Select(a => a.GetAttribute("href"))];
         Assert.Contains("sample-tower/apartments/5", links);
-        Assert.Contains("Owner", page.Find("table.lines tbody td").TextContent, StringComparison.Ordinal);
+        string line = page.Find("table.lines tbody td").TextContent;
+        Assert.Contains("Owner", line, StringComparison.Ordinal);
+        Assert.Matches(@"\sApartment \u2068A-5", line);
         if (href is null)
         {
             Assert.DoesNotContain("sample-tower/expenses/41", links);
