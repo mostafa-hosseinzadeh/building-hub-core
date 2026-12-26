@@ -9,6 +9,7 @@ using BuildingHub.Contracts.Tenancy;
 using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Access;
 using BuildingHub.Web.Client.Features.Building;
+using BuildingHub.Web.Client.Features.Charges;
 using BuildingHub.Web.Client.Features.Ledger;
 using BuildingHub.Web.Client.Features.Rules;
 using BuildingHub.Web.Client.Features.Treasury;
@@ -38,7 +39,7 @@ public sealed class BlockPagesTests : FormTestContext
 
     private void Data(BlockReference? block)
     {
-        Api.WithTreasury(block);
+        Api.WithCharges(block);
         var rule = new RuleItem(5, "آسانسور", "Lift", RuleCategory.NonFinancial,
             [new(9, 1, RuleVersionState.InForce, new(2026, 3, 21), null, null, "متن", null, null, new RuleDecision(1, new(2026, 3, 11), DecisionSource.BuildingMeeting, "Meeting"), null, null)], block);
         Api.Json($"GET {InBuilding}apartments", List(FiveOfA with { Block = block }))
@@ -84,6 +85,9 @@ public sealed class BlockPagesTests : FormTestContext
         Markup<IncomePage>("Antenna rent"),
         Markup<OtherIncomePage>("Antenna rent", p => p.Add(e => e.Id, 61)),
         Markup<MoneyPage>("Transfers"),
+        Markup<ChargesPage>("Costs of Azar"),
+        Markup<ChargePage>("Monthly charge", p => p.Add(c => c.Id, 201)),
+        Markup<RecurringChargesPage>("Monthly charge"),
     ];
 
     [Fact]

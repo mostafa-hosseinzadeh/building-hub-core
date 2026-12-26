@@ -1,0 +1,31 @@
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* What keeps a charge from being issued (R-0008 FR-13, AC-7). *@
+@if (Problems.Count > 0)
+{
+  <div class="problem-bar" role="alert">
+    <FluentMessageBar Intent="MessageBarIntent.Error">
+      @L["CannotIssueYet"]
+      <ul class="notices">
+        @foreach (var problem in Problems)
+        {
+          <li>@ChargesText.Problem(problem, Lines, L)</li>
+        }
+      </ul>
+      @if (Problems.Any(p => p.ApartmentId is not null))
+      {
+        <a href="@Session.Href("occupancy")">@L["NavOccupancy"]</a>
+      }
+    </FluentMessageBar>
+  </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeProblem> Problems { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeLineDraft> Lines { get; set; } = [];
+}

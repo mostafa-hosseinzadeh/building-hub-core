@@ -8,13 +8,18 @@
 @inject SupportCounts Counts
 
 <nav class="side" aria-label="@L["MainMenu"]">
-  @foreach (var group in Menu.For(Session.Roles, Session.Route, Session.Blocks.Count > 0))
+  @{
+    var groups = Menu.For(Session.Roles, Session.Route, Session.Blocks.Count > 0);
+    // Of "charges" and "charges/recurring" only the closer one is current.
+    var current = groups.SelectMany(g => g.Links).Select(l => l.Href).Where(IsCurrent).MaxBy(h => h.Length);
+  }
+  @foreach (var group in groups)
   {
     <div class="group" aria-hidden="true">@L[group.TitleKey]</div>
     @foreach (var link in group.Links)
     {
       var count = Counts.For(link.Badge);
-      <a href="@Href(link)" aria-current="@(IsCurrent(link.Href) ? "page" : null)">
+      <a href="@Href(link)" aria-current="@(link.Href == current ? "page" : null)">
         @L[link.TextKey]
         @if (count > 0)
         {

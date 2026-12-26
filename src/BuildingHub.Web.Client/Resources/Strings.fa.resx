@@ -174,14 +174,14 @@
   <data name="Error.charges.value_missing" xml:space="preserve"><value>متراژ، نسبت دلخواه یا تعداد ساکنان یک واحد در بعضی روزهای دوره ثبت نشده است.</value></data>
   <data name="Error.charges.nobody_pays" xml:space="preserve"><value>هیچ واحدی برای پرداخت سهم نمانده است.</value></data>
   <data name="Error.charges.rule_not_in_force" xml:space="preserve"><value>هیچ نسخه‌ای از قاعده در روز پایان دوره برقرار نیست.</value></data>
-  <data name="Error.charges.amount_missing" xml:space="preserve"><value>قاعده یا برای هر واحد مبلغ می‌خواهد یا یک مبلغ برای ردیف. ردیف را اصلاح کنید.</value></data>
-  <data name="Error.charges.expense_reversed" xml:space="preserve"><value>هزینه‌ای که این ردیف جبران می‌کند برگشت خورده است.</value></data>
+  <data name="Error.charges.amount_missing" xml:space="preserve"><value>قاعده یا برای هر واحد مبلغ می‌خواهد یا یک مبلغ برای سطر. سطر را اصلاح کنید.</value></data>
+  <data name="Error.charges.expense_reversed" xml:space="preserve"><value>هزینه‌ای که این سطر جبران می‌کند برگشت خورده است.</value></data>
   <data name="Error.charges.batch_issued" xml:space="preserve"><value>این شارژ صادر شده و دیگر تغییر نمی‌کند. آن را برگردانید و پیش‌نویس تازه‌ای بسازید.</value></data>
   <data name="Error.charges.batch_not_issued" xml:space="preserve"><value>این شارژ صادر نشده است و چیزی برای برگرداندن ندارد.</value></data>
   <data name="Error.charges.batch_has_payments" xml:space="preserve"><value>این شارژ پرداخت دارد. نخست پرداخت‌ها را برگردانید و سپس شارژ را.</value></data>
   <data name="Error.charges.preview_outdated" xml:space="preserve"><value>پس از پیش‌نمایش چیزی تغییر کرده و سهم‌ها دیگر همان نیست. پیش‌نمایش تازه را ببینید و سپس صادر کنید.</value></data>
-  <data name="Error.charges.period_already_issued" xml:space="preserve"><value>این شارژ دوره‌ای پیش‌تر برای این دوره صادر شده است. برای صدور دوباره، نخست آن شارژ را برگردانید.</value></data>
-  <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>این شارژ دوره‌ای متوقف است. نخست آن را ادامه دهید.</value></data>
+  <data name="Error.charges.period_already_issued" xml:space="preserve"><value>این شارژ تکراری پیش‌تر برای این دوره صادر شده است. برای صدور دوباره، نخست آن شارژ را برگردانید.</value></data>
+  <data name="Error.charges.recurring_stopped" xml:space="preserve"><value>این شارژ تکراری متوقف است. نخست آن را ادامه دهید.</value></data>
   <data name="Field.charges.category_name_taken" xml:space="preserve"><value>دستهٔ هزینهٔ دیگری همین نام را دارد.</value></data>
   <data name="Field.charges.category_not_offered" xml:space="preserve"><value>این دسته برای هزینه به کار نمی‌رود.</value></data>
   <data name="MergeTotpHint" xml:space="preserve"><value>لازم است، چون یکی کردن می‌تواند حساب مقصد پرداخت‌های ساختمان را عوض کند.</value></data>
@@ -1055,7 +1055,7 @@
   <data name="DepositIbanHint" xml:space="preserve"><value>در صفحهٔ اشتراک به مدیران ساختمان نشان داده می‌شود. برای نشان ندادن حساب، هر دو را خالی بگذارید.</value></data>
   <data name="NoDepositAccount" xml:space="preserve"><value>مدیر سامانه هنوز حسابی تعیین نکرده است؛ از او بپرسید به کجا واریز کنید.</value></data>
   <data name="Error.jobs.busy" xml:space="preserve"><value>این کار اکنون در حال اجراست؛ پس از پایانش دوباره امتحان کنید.</value></data>
-  <data name="Error.rules.rule_in_use" xml:space="preserve"><value>یک پیش‌نویس یا شارژ دوره‌ای از این قاعده پیروی می‌کند. نخست ردیف‌های آن را تغییر دهید.</value></data>
+  <data name="Error.rules.rule_in_use" xml:space="preserve"><value>یک پیش‌نویس یا شارژ تکراری از این قاعده پیروی می‌کند. نخست سطرهای آن را تغییر دهید.</value></data>
   <data name="Error.rules.version_in_use" xml:space="preserve"><value>شارژی که صادر شده از این نسخه پیروی می‌کند و دیگر تغییر نمی‌کند. نسخهٔ تازه‌ای بیفزایید.</value></data>
   <data name="Error.rules.decision_in_use" xml:space="preserve"><value>شارژهای صادرشده از این تصمیم پیروی می‌کنند و دیگر تغییر نمی‌کند. هنوز می‌توانید پرونده بیفزایید.</value></data>
   <data name="Field.rules.start_too_early" xml:space="preserve"><value>نسخه باید پس از آغاز نسخهٔ پیشین و پس از شارژهایی آغاز شود که از آن پیروی کرده‌اند.</value></data>
@@ -1689,4 +1689,143 @@
   <data name="MoreThanOwed" xml:space="preserve"><value>بیش از {0} ریالِ طلب است.</value></data>
   <data name="ReimbursementRecorded" xml:space="preserve"><value>بازپرداخت {0} ریال ثبت شد.</value></data>
   <data name="Field.ledger.books_started" xml:space="preserve"><value>دفتر با همین مبلغ آغاز شده است و دیگر عوض نمی‌شود.</value></data>
+  <data name="NavCharges" xml:space="preserve"><value>شارژها</value></data>
+  <data name="NavRecurringCharges" xml:space="preserve"><value>شارژهای تکراری</value></data>
+  <data name="FromRecurring" xml:space="preserve"><value>از شارژ تکراری</value></data>
+  <data name="NewCharge" xml:space="preserve"><value>شارژ جدید</value></data>
+  <data name="Charge" xml:space="preserve"><value>شارژ</value></data>
+  <data name="Due" xml:space="preserve"><value>مهلت</value></data>
+  <data name="NoCharges" xml:space="preserve"><value>هنوز شارژی نیست.</value></data>
+  <data name="NoChargesHint" xml:space="preserve"><value>شارژ، هزینه‌ها را میان واحدها تقسیم می‌کند. پیش از صدور، سهم هر واحد را می‌بینید.</value></data>
+  <data name="NoChargeMatches" xml:space="preserve"><value>شارژی با این فیلترها نیست.</value></data>
+  <data name="ChargeState.Draft" xml:space="preserve"><value>پیش‌نویس</value></data>
+  <data name="ChargeState.Issued" xml:space="preserve"><value>صادرشده</value></data>
+  <data name="ChargeState.Reversed" xml:space="preserve"><value>برگشت‌خورده</value></data>
+  <data name="BackToCharges" xml:space="preserve"><value>→ شارژها</value></data>
+  <data name="CostsOf" xml:space="preserve"><value>هزینه‌های {0}</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>تاریخ دلخواه</value></data>
+  <data name="FromToDays" xml:space="preserve"><value>{0} تا {1}، {2} روز</value></data>
+  <data name="PeriodBackwards" xml:space="preserve"><value>پایان پیش از آغاز است.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>با این کار پیش‌نویس ساخته می‌شود. سپس سطرها را می‌افزایید، سهم هر واحد را می‌بینید و صادر می‌کنید.</value></data>
+  <data name="MakeDraft" xml:space="preserve"><value>ساختن پیش‌نویس</value></data>
+  <data name="ChargeLines" xml:space="preserve"><value>سطرها</value></data>
+  <data name="NoChargeLines" xml:space="preserve"><value>هنوز سطری نیست. هر سطر یک هزینه است، مانند آب یا نظافت.</value></data>
+  <data name="RuleBadge" xml:space="preserve"><value>قاعده</value></data>
+  <data name="NoRule" xml:space="preserve"><value>بدون قاعده</value></data>
+  <data name="RecoversExpense" xml:space="preserve"><value>جبران یک هزینه</value></data>
+  <data name="RialsPerApartment" xml:space="preserve"><value>{0} ریال برای هر واحد</value></data>
+  <data name="VacantPay.Full" xml:space="preserve"><value>واحد خالی: کامل</value></data>
+  <data name="VacantPay.Percentage" xml:space="preserve"><value>واحد خالی: {0} درصد</value></data>
+  <data name="VacantPay.None" xml:space="preserve"><value>واحد خالی: بدون سهم</value></data>
+  <data name="ProrationShort.DayBased" xml:space="preserve"><value>به نسبت روزها</value></data>
+  <data name="ProrationShort.PeriodEnd" xml:space="preserve"><value>همه با ساکن پایان دوره</value></data>
+  <data name="RoundedTo" xml:space="preserve"><value>گردشده به بالا تا {0}</value></data>
+  <data name="BufferOf" xml:space="preserve"><value>افزودهٔ پوشش کسری {0} درصد</value></data>
+  <data name="PaidBy.Resident" xml:space="preserve"><value>ساکنان می‌پردازند</value></data>
+  <data name="PaidBy.Owner" xml:space="preserve"><value>مالکان می‌پردازند</value></data>
+  <data name="FollowsRuleN" xml:space="preserve"><value>پیرو {0}</value></data>
+  <data name="FollowsRuleVersion" xml:space="preserve"><value>پیرو {0}، نسخهٔ {1}</value></data>
+  <data name="ListedApartments" xml:space="preserve"><value>{0} واحد در فهرست</value></data>
+  <data name="ExemptN" xml:space="preserve"><value>معاف: واحدهای {0}</value></data>
+  <data name="ChargeLine" xml:space="preserve"><value>سطر شارژ</value></data>
+  <data name="LineBlockHint" xml:space="preserve"><value>هزینهٔ یک بلوک فقط میان واحدهای همان بلوک تقسیم می‌شود.</value></data>
+  <data name="RecoversExpenseOptional" xml:space="preserve"><value>جبران هزینه (اختیاری)</value></data>
+  <data name="HowSplit" xml:space="preserve"><value>روش محاسبه</value></data>
+  <data name="FollowARule" xml:space="preserve"><value>پیروی از یک قاعده</value></data>
+  <data name="OwnSettings" xml:space="preserve"><value>تنظیمات همین سطر</value></data>
+  <data name="RuleSettingsFixed" xml:space="preserve"><value>تنظیمات از قاعده می‌آید و اینجا عوض نمی‌شود.</value></data>
+  <data name="NoVersionInForce" xml:space="preserve"><value>در {0} هیچ نسخه‌ای از این قاعده برقرار نیست.</value></data>
+  <data name="VacantShareSpread" xml:space="preserve"><value>آنچه واحدهای خالی نمی‌پردازند میان بقیه پخش می‌شود.</value></data>
+  <data name="AmountOfEach" xml:space="preserve"><value>مبلغ هر واحد (ریال)</value></data>
+  <data name="ListTotal" xml:space="preserve"><value>جمع: {0} ریال</value></data>
+  <data name="EmptyMeansNoShare" xml:space="preserve"><value>خانهٔ خالی یعنی بدون سهم.</value></data>
+  <data name="ListIsEmpty" xml:space="preserve"><value>دست‌کم برای یک واحد مبلغ بنویسید.</value></data>
+  <data name="AmountPerApartment" xml:space="preserve"><value>مبلغ هر واحد (ریال)</value></data>
+  <data name="TotalAmountRials" xml:space="preserve"><value>مبلغ کل (ریال)</value></data>
+  <data name="ExemptApartments" xml:space="preserve"><value>واحدهای معاف</value></data>
+  <data name="NobodyLeftToPay" xml:space="preserve"><value>هیچ واحدی برای پرداخت نمی‌ماند.</value></data>
+  <data name="StatementTextOptional" xml:space="preserve"><value>متن روی صورت‌حساب (اختیاری)</value></data>
+  <data name="SaveLine" xml:space="preserve"><value>ذخیرهٔ سطر</value></data>
+  <data name="PayersN" xml:space="preserve"><value>{0} پرداخت‌کننده</value></data>
+  <data name="ByApartment" xml:space="preserve"><value>به تفکیک واحد</value></data>
+  <data name="ByLine" xml:space="preserve"><value>به تفکیک سطر</value></data>
+  <data name="Payer" xml:space="preserve"><value>پرداخت‌کننده</value></data>
+  <data name="BasedOn" xml:space="preserve"><value>بر پایهٔ</value></data>
+  <data name="ShareRials" xml:space="preserve"><value>سهم (ریال)</value></data>
+  <data name="HowWorkedOut" xml:space="preserve"><value>روش محاسبه</value></data>
+  <data name="LinesN" xml:space="preserve"><value>{0} سطر</value></data>
+  <data name="BufferOfLine" xml:space="preserve"><value>افزودهٔ پوشش کسریِ {0}</value></data>
+  <data name="BufferWhy" xml:space="preserve"><value>{0} درصد برای پوشش کسری</value></data>
+  <data name="WithoutShare" xml:space="preserve"><value>بدون سهم:</value></data>
+  <data name="WithoutShare.Exempt" xml:space="preserve"><value>{0} (معاف)</value></data>
+  <data name="WithoutShare.Vacant" xml:space="preserve"><value>{0} (خالی)</value></data>
+  <data name="WithoutShare.NoResidents" xml:space="preserve"><value>{0} (بدون نفر ساکن)</value></data>
+  <data name="WithoutShare.NotListed" xml:space="preserve"><value>{0} (در فهرست نیست)</value></data>
+  <data name="PartSeparator" xml:space="preserve"><value>؛ </value></data>
+  <data name="HowListed" xml:space="preserve"><value>مبلغ فهرست</value></data>
+  <data name="HowEqual" xml:space="preserve"><value>یکی از {0} سهم برابر</value></data>
+  <data name="How.Area" xml:space="preserve"><value>{0} از {1} متر مربع</value></data>
+  <data name="How.Ratio" xml:space="preserve"><value>ضریب {0} از {1}</value></data>
+  <data name="How.Residents" xml:space="preserve"><value>{0} از {1} نفر</value></data>
+  <data name="ResidentsTimesDays" xml:space="preserve"><value>{0} نفر × {1} روز</value></data>
+  <data name="ResidentDaysOf" xml:space="preserve"><value>{0} از {1} نفر-روز</value></data>
+  <data name="DaysOf" xml:space="preserve"><value>{0} روز از {1} روز</value></data>
+  <data name="HowVacant" xml:space="preserve"><value>خالی: {0} درصد</value></data>
+  <data name="RoundedUpBy" xml:space="preserve"><value>{0} گرد شده به بالا</value></data>
+  <data name="Preview" xml:space="preserve"><value>پیش‌نمایش</value></data>
+  <data name="ChargeIssued" xml:space="preserve"><value>شارژ صادر شد و بدهی واحدها ثبت شد.</value></data>
+  <data name="IssuedOn" xml:space="preserve"><value>تاریخ صدور</value></data>
+  <data name="IssuedBy" xml:space="preserve"><value>صادرکننده</value></data>
+  <data name="IssuedNotEdited" xml:space="preserve"><value>شارژ صادرشده اصلاح نمی‌شود. اگر نادرست است، همهٔ آن را برگشت بزنید و شارژ درست را صادر کنید.</value></data>
+  <data name="ReverseCharge" xml:space="preserve"><value>برگشت زدن شارژ</value></data>
+  <data name="ReverseChargeTitle" xml:space="preserve"><value>برگشت زدن {0}</value></data>
+  <data name="ReverseChargeText" xml:space="preserve"><value>همهٔ سطرها و بدهی‌های این شارژ یک‌جا لغو می‌شود. بخشی از آن را نمی‌توان برگشت زد.</value></data>
+  <data name="DraftFromThis" xml:space="preserve"><value>پیش‌نویس جدید از روی این</value></data>
+  <data name="PreviewIntro" xml:space="preserve"><value>با صدور، برای {0} این بدهی‌ها ثبت می‌شود. هنوز چیزی ثبت نشده است.</value></data>
+  <data name="NewPreview" xml:space="preserve"><value>پیش‌نمایش جدید</value></data>
+  <data name="BackToDraft" xml:space="preserve"><value>بازگشت به پیش‌نویس</value></data>
+  <data name="IssueCharge" xml:space="preserve"><value>صدور</value></data>
+  <data name="IssueChargeTitle" xml:space="preserve"><value>{0} صادر شود؟</value></data>
+  <data name="DeleteDraft" xml:space="preserve"><value>حذف پیش‌نویس</value></data>
+  <data name="DeleteDraftTitle" xml:space="preserve"><value>این پیش‌نویس حذف شود؟</value></data>
+  <data name="DeleteDraftText" xml:space="preserve"><value>{0} و سطرهایش حذف می‌شود. چیزی صادر نشده است، پس دفترها تغییر نمی‌کند.</value></data>
+  <data name="CannotIssueYet" xml:space="preserve"><value>این شارژ هنوز صادر نمی‌شود:</value></data>
+  <data name="IssueDate" xml:space="preserve"><value>تاریخ صدور</value></data>
+  <data name="DueDate" xml:space="preserve"><value>مهلت پرداخت</value></data>
+  <data name="DaysAfterIssue" xml:space="preserve"><value>{0} روز پس از صدور</value></data>
+  <data name="DueBeforeIssue" xml:space="preserve"><value>مهلت پرداخت پیش از تاریخ صدور است.</value></data>
+  <data name="PayersWillOwe" xml:space="preserve"><value>{0} پرداخت‌کننده {1} ریال بدهکار می‌شوند.</value></data>
+  <data name="BlocksWillLock" xml:space="preserve"><value>بعضی سطرها فقط برای یک بلوک است، پس پس از صدور بلوک واحدها دیگر عوض نمی‌شود.</value></data>
+  <data name="LinesWillLock" xml:space="preserve"><value>پس از صدور، سطرها اصلاح نمی‌شوند و نسخه‌های قاعده‌هایی که از آن‌ها پیروی می‌کنند قفل می‌شوند.</value></data>
+  <data name="NewRecurringCharge" xml:space="preserve"><value>شارژ تکراری جدید</value></data>
+  <data name="NoRecurringCharges" xml:space="preserve"><value>هنوز شارژ تکراری نیست.</value></data>
+  <data name="NoRecurringChargesHint" xml:space="preserve"><value>سطرهایی را که هر ماه یکسان است یک بار بنویسید و هر ماه با یک اقدام صادر کنید.</value></data>
+  <data name="Stopped" xml:space="preserve"><value>متوقف</value></data>
+  <data name="LineLabel" xml:space="preserve"><value>سطر</value></data>
+  <data name="HowLabel" xml:space="preserve"><value>روش</value></data>
+  <data name="ByRuleInForce" xml:space="preserve"><value>{0}، نسخهٔ برقرار در دوره</value></data>
+  <data name="LastIssued" xml:space="preserve"><value>آخرین صدور:</value></data>
+  <data name="DraftOf" xml:space="preserve"><value>پیش‌نویس:</value></data>
+  <data name="NextPeriod" xml:space="preserve"><value>بعدی: {0}</value></data>
+  <data name="IssuePeriod" xml:space="preserve"><value>صدور {0}</value></data>
+  <data name="Stop" xml:space="preserve"><value>توقف</value></data>
+  <data name="StopN" xml:space="preserve"><value>توقف {0}</value></data>
+  <data name="Resume" xml:space="preserve"><value>ادامه</value></data>
+  <data name="ResumeN" xml:space="preserve"><value>ادامهٔ {0}</value></data>
+  <data name="BackToRecurring" xml:space="preserve"><value>→ شارژهای تکراری</value></data>
+  <data name="RecurringNameHint" xml:space="preserve"><value>شارژهای هر دوره همین نام را با نام ماه می‌گیرند.</value></data>
+  <data name="RecurringChangeNote" xml:space="preserve"><value>هر تغییر بی‌درنگ ذخیره می‌شود و فقط بر دوره‌های بعد اثر دارد.</value></data>
+  <data name="IssueRecurringTitle" xml:space="preserve"><value>صدور {0}</value></data>
+  <data name="IssuedToday" xml:space="preserve"><value>شارژ با تاریخ امروز صادر می‌شود. برای تاریخی دیگر پیش‌نویس بسازید.</value></data>
+  <data name="PeriodNotOver" xml:space="preserve"><value>این دوره هنوز تمام نشده است. سهم‌ها با ساکنان امروز حساب می‌شود؛ اگر بعداً در این دوره کسی جابه‌جا شود، این شارژ عوض نمی‌شود.</value></data>
+  <data name="SeeShares" xml:space="preserve"><value>دیدن سهم هر واحد</value></data>
+  <data name="DraftToAddLines" xml:space="preserve"><value>پیش‌نویس، برای افزودن سطر</value></data>
+  <data name="OpenCharge" xml:space="preserve"><value>باز کردن شارژ</value></data>
+  <data name="ChargeExpense" xml:space="preserve"><value>گذاشتن این هزینه در شارژ</value></data>
+  <data name="ApartmentsAre" xml:space="preserve"><value>واحدها:</value></data>
+  <data name="ChargeDueDays" xml:space="preserve"><value>مهلت پرداخت شارژ (روز)</value></data>
+  <data name="ChargeDueDaysHint" xml:space="preserve"><value>شارژ چند روز پس از صدور باید پرداخت شود. تاریخ هر شارژ را می‌توانید عوض کنید.</value></data>
+  <data name="ChargeDueDaysError" xml:space="preserve"><value>تعداد روز را از 0 تا 365 وارد کنید.</value></data>
+  <data name="Error.client.name_first" xml:space="preserve"><value>نخست نام را وارد کنید.</value></data>
+  <data name="None" xml:space="preserve"><value>هیچ‌کدام</value></data>
 </root>

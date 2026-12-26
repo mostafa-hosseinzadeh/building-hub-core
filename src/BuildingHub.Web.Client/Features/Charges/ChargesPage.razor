@@ -1,0 +1,155 @@
+@page "/{Building}/charges"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The charges of the building (R-0008 FR-1, FR-9), from prototypes/m3/charges.html, the latest period first. *@
+<PageTitle>@L["NavCharges"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavCharges"]</h1>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentAnchorButton Href="@Session.Href("charges/recurring")">@L["FromRecurring"]</FluentAnchorButton>
+      <FluentAnchorButton Href="@Session.Href("charges/new")" Appearance="ButtonAppearance.Primary">@L["NewCharge"]</FluentAnchorButton>
+    }
+  </div>
+  @if (_years is not null)
+  {
+    <div class="toolbar">
+      <div><ChoiceField TValue="long" Label="@L["FiscalYear"]" Value="_year" ValueChanged="@(y => FilterAsync(() => _year = y))" Items="@_years.Select(y => y.Id!.Value).Prepend(AllItems)" Text="YearName" Id="charges-year" /></div>
+      <div><ChoiceField TValue="string" Label="@L["Status"]" Value="_state" ValueChanged="@(s => FilterAsync(() => _state = s ?? All))" Items="States" Text="@(s => s == All ? L["All"].Value : L["ChargeState." + s].Value)" Id="charges-state" /></div>
+      <BlockFilter Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Id="charges-block" />
+    </div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (HasFilter)
+        {
+          <p>@L["NoChargeMatches"]</p>
+          <FluentButton OnClick="ClearAsync">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L["NoCharges"]</strong></p>
+          <p class="muted">@L["NoChargesHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Charge"]</th>
+            <th scope="col">@L["Period"]</th>
+            @if (HasBlocks) { <th scope="col">@L["ForLabel"]</th> }
+            <th scope="col">@L["Due"]</th>
+            <th scope="col">@L["Status"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var charge in _list!.Items)
+          {
+            <tr @key="charge.Id">
+              <td data-label="@L["Charge"]"><a href="@Session.Href($"charges/{charge.Id}")"><bdi>@charge.Name</bdi></a></td>
+              <td data-label="@L["Period"]">@ChargesText.Period(charge.From, charge.To, L)</td>
+              @if (HasBlocks) { <td data-label="@L["ForLabel"]">@Scope(charge)</td> }
+              <td data-label="@L["Due"]">@DateText.Format(charge.DueDate)</td>
+              <td data-label="@L["Status"]"><ChargeStateBadge State="charge.State" /></td>
+              <td class="num" data-label="@L["AmountRials"]">@(charge.Total is { } total ? MoneyText.Format(total) : DateText.Missing)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const long AllItems = 0;
+    private const string All = "all";
+
+    private static readonly string[] States = [All, .. Enum.GetNames<ChargeBatchState>()];
+
+    private IReadOnlyList<FiscalYearItem>? _years;
+    private PagedList<ChargeItem>? _list;
+    private long _year;
+    private string _state = All;
+    private long _block;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool HasBlocks => Session.Blocks.Count > 0;
+
+    private bool HasFilter => _year != AllItems || _state != All || _block != BlockFilter.AllBlocks;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (_years is null)
+        {
+            var years = await Api.ListFiscalYearsAsync();
+            if (years.Value is null)
+            {
+                (_loading, _loadProblem) = (false, years.Problem);
+                return;
+            }
+
+            _years = [.. years.Value.Items.Where(y => y.Id is not null)];
+        }
+
+        var request = ++_request;
+        var result = await Api.ListChargesAsync(
+            new ChargeQuery(
+                _year == AllItems ? null : _year,
+                _state == All ? null : Enum.Parse<ChargeBatchState>(_state),
+                BlockFilter.IdOf(_block),
+                BlockFilter.IsWholeBuilding(_block)),
+            _page,
+            PageSize);
+        if (request == _request)
+        {
+            // Filters changed meanwhile make the later answer count.
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private string Scope(ChargeItem charge) =>
+        charge.WholeBuilding || charge.Blocks.Count > 0 ? ChargesText.Scope(charge.WholeBuilding, charge.Blocks, L) : DateText.Missing;
+
+    private string? YearName(long id) => id == AllItems ? L["All"].Value : _years!.FirstOrDefault(y => y.Id == id)?.Label;
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task ClearAsync() => FilterAsync(() => (_year, _state, _block) = (AllItems, All, BlockFilter.AllBlocks));
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

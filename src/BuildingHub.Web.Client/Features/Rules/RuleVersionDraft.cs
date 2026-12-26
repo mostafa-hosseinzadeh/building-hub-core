@@ -60,16 +60,22 @@ public sealed class RuleVersionDraft
         };
         if (version.Settings is { } settings)
         {
-            draft.Split = settings.SplitMethod;
-            draft.Vacancy = settings.Vacancy;
-            draft.VacancyPercent = settings.VacancyPercent is { } percent ? NumberText.Format(percent) : null;
-            draft.Proration = settings.Proration;
-            draft.RoundingUnit = settings.RoundingUnit;
-            draft.BufferPercent = NumberText.Format(settings.BufferPercent);
+            draft.Take(settings);
         }
 
         return draft;
     }
+
+    /// <summary>Settings without a version, for a charge line of its own (R-0008 FR-5).</summary>
+    public static RuleVersionDraft Of(RuleSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var draft = new RuleVersionDraft();
+        draft.Take(settings);
+        return draft;
+    }
+
+    public RuleVersionDraft Copy() => (RuleVersionDraft)MemberwiseClone();
 
     public bool IsComplete(bool financial) =>
         Decision is not null && From is not null && !string.IsNullOrWhiteSpace(TextFa) && (!financial || (HasBuffer && HasVacancyPercent));
@@ -78,7 +84,17 @@ public sealed class RuleVersionDraft
     public SaveRuleVersionRequest ToRequest(bool financial) =>
         new(Decision!.Id, From!.Value, To, TextFa!.Trim(), string.IsNullOrWhiteSpace(TextEn) ? null : TextEn.Trim(), financial ? Settings() : null);
 
-    private RuleSettings Settings()
+    private void Take(RuleSettings settings) =>
+        (Split, Vacancy, VacancyPercent, Proration, RoundingUnit, BufferPercent) = (
+            settings.SplitMethod,
+            settings.Vacancy,
+            settings.VacancyPercent is { } percent ? NumberText.Format(percent) : null,
+            settings.Proration,
+            settings.RoundingUnit,
+            NumberText.Format(settings.BufferPercent));
+
+    /// <summary>The settings, once <see cref="HasBuffer"/> and <see cref="HasVacancyPercent"/>.</summary>
+    public RuleSettings Settings()
     {
         _ = NumberText.TryParseDecimal(BufferPercent, out var buffer);
         decimal? vacancy = Vacancy == VacancyTreatment.Percentage && NumberText.TryParseDecimal(VacancyPercent, out var percent) ? percent : null;

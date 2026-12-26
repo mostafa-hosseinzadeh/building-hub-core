@@ -1,0 +1,118 @@
+@page "/{Building}/charges/recurring/new"
+@page "/{Building}/charges/recurring/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* Adds or changes a recurring charge (R-0008 FR-10). It is a page and not the dialog of prototypes/m3/templates.html,
+   because its lines open the form of a charge line, and a dialog does not open over another one. The first line makes
+   a new one: without lines there is nothing to issue. *@
+<PageTitle>@Title</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("charges/recurring")">@L["BackToRecurring"]</a></p>
+  <h1>@Title</h1>
+  <UnsavedChangesGuard Dirty="IsDirty" />
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <div class="card">
+      <TextField Label="@L["Name"]" @bind-Value="_name" Required="true" MaxLength="ChargeDraft.RecurringNameMaxLength" Id="recurring-name" Hint="@L["RecurringNameHint"]"
+                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+      @if (IsDirty && Id is not null)
+      {
+        <div class="actions"><FluentButton OnClick="SaveNameAsync" Loading="_busy" Disabled="_busy">@L["SaveChanges"]</FluentButton></div>
+      }
+    </div>
+    <ChargeLinesEditor Lines="_lines" Day="@DateText.Today(Session.Building?.TimeZone)" Recurring="true" CanChange="Session.CanChange(Role.Manager)" Save="SaveAsync" />
+    <p class="small muted">@L["RecurringChangeNote"]</p>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private RecurringChargeItem? _saved;
+    private string? _name;
+    private IReadOnlyList<ChargeLineDraft> _lines = [];
+    private long? _loaded;
+    private bool _loading;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long? Id { get; set; }
+
+    private string Title => _saved?.Name ?? L["NewRecurringCharge"];
+
+    private bool IsDirty => (_name ?? string.Empty).Trim() != (_saved?.Name ?? string.Empty);
+
+    protected override Task OnParametersSetAsync() => Session.Has(Role.Manager) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loaded = Id;
+        (_saved, _name, _lines) = (null, null, []);
+        if (Id is not { } id)
+        {
+            return;
+        }
+
+        _loading = true;
+        var result = await Api.GetRecurringChargeAsync(id);
+        if (_loaded == id)
+        {
+            (_loading, _loadProblem) = (false, result.Problem);
+            if (result.Value is { } charge)
+            {
+                Show(charge);
+            }
+        }
+    }
+
+    private void Show(RecurringChargeItem charge) => (_saved, _name, _lines, _tried) = (charge, charge.Name, [.. charge.Lines.Select(ChargeLineDraft.From)], false);
+
+    private async Task SaveNameAsync()
+    {
+        if (!_busy)
+        {
+            (_busy, _problem) = (true, null);
+            _problem = await SaveAsync(_lines);
+            _busy = false;
+        }
+    }
+
+    private async Task<ApiProblem?> SaveAsync(IReadOnlyList<ChargeLineDraft> lines)
+    {
+        _tried = true;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            StateHasChanged();
+            return ApiProblem.Client("client.name_first");
+        }
+
+        var result = await Api.SaveRecurringChargeAsync(_saved?.Id, new SaveRecurringChargeRequest(_name.Trim(), [.. lines.Select(l => l.ToRequest())]));
+        if (result.Value is { } saved)
+        {
+            var isNew = _saved is null;
+            Show(saved);
+            StateHasChanged();
+            if (isNew)
+            {
+                _loaded = saved.Id;
+                Navigation.NavigateTo(Session.Href($"charges/recurring/{saved.Id}"), replace: true);
+            }
+        }
+
+        return result.Problem;
+    }
+}

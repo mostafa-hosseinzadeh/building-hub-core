@@ -1,0 +1,86 @@
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Issues a draft as it was previewed (R-0008 FR-9). The due date follows the issue date until the manager sets it. *@
+<ModalDialog Open="true" Title="@L["IssueChargeTitle", Charge.Name]" OnClose="OnClose" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem) || !_problem!.Errors.All(e => e.Field is "issueDate" or "dueDate"))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <div class="row">
+      <DateField Label="@L["IssueDate"]" Value="_date" ValueChanged="ChangeDate" Required="true" Today="Today" InputId="issue-date"
+                 Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "issueDate", L))" />
+      <DateField Label="@L["DueDate"]" Value="_due" ValueChanged="@(d => (_due, _dueSet) = (d, true))" Required="true" Today="Today" InputId="issue-due"
+                 Hint="@(_date is { } issue && _due >= issue ? L["DaysAfterIssue", _due.Value.DayNumber - issue.DayNumber].Value : null)"
+                 Error="@(ProblemText.Required(_tried, _due, L) ?? (_due < _date ? L["DueBeforeIssue"].Value : null) ?? ProblemText.ForField(_problem, "dueDate", L))" />
+    </div>
+    <p>@L["PayersWillOwe", Totals.PayerCount, MoneyText.Format(Totals.Total)]</p>
+    @if (HasBlockLines)
+    {
+      <p class="small muted">@L["BlocksWillLock"]</p>
+    }
+    <p class="small muted">@L["LinesWillLock"]</p>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="_busy">@L["IssueCharge"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    /// <summary>The code of the server when the shares are no longer those of the preview.</summary>
+    public const string PreviewOutdated = "charges.preview_outdated";
+
+    private readonly Guid _key = Guid.NewGuid();
+    private DateOnly? _date;
+    private DateOnly? _due;
+    private bool _dueSet;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public ChargeItem Charge { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ChargeTotals Totals { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Fingerprint { get; set; } = string.Empty;
+
+    [Parameter] public bool HasBlockLines { get; set; }
+
+    /// <summary>Sends the request with the key of this dialog; the page closes the dialog when it returns null.</summary>
+    [Parameter, EditorRequired] public Func<IssueChargeRequest, Guid, Task<ApiProblem?>> Send { get; set; } = null!;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override void OnInitialized() => ChangeDate(Today);
+
+    private void ChangeDate(DateOnly? date)
+    {
+        _date = date;
+        if (!_dueSet)
+        {
+            _due = date?.AddDays(Session.Building?.ChargeDueDays ?? 0);
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        _tried = true;
+        if (_busy || _date is not { } date || _due is not { } due || due < date)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Send(new IssueChargeRequest(Fingerprint, date, due), _key);
+        _busy = false;
+    }
+}

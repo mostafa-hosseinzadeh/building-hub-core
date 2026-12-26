@@ -1,0 +1,83 @@
+@page "/{Building}/charges/new"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Domain.Calendar
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* A new charge (R-0008 FR-1): its name and period make a draft, and its page takes the lines. *@
+<PageTitle>@L["NewCharge"]</PageTitle>
+<RequireRole Roles="[Role.Manager]">
+  <p><a href="@Session.Href("charges")">@L["BackToCharges"]</a></p>
+  <h1>@L["NewCharge"]</h1>
+  @if (!ProblemText.IsFieldsOnly(_problem))
+  {
+    <ProblemBar Problem="_problem" />
+  }
+  <div class="card">
+    <div class="row">
+      <TextField Label="@L["Name"]" Value="@_name" ValueChanged="Rename" Required="true" MaxLength="ChargeDraft.NameMaxLength" Id="charge-name"
+                 Error="@(ProblemText.Required(_tried, _name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+      <PeriodField From="_from" To="_to" Changed="ChangePeriod" Today="Today" Tried="_tried" Problem="_problem" Id="charge-period" />
+    </div>
+    <p class="small muted">@L["DraftHint"]</p>
+    <div class="actions">
+      <FluentAnchorButton Href="@Session.Href("charges")">@L["Cancel"]</FluentAnchorButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || !Session.CanChange(Role.Manager))">@L["MakeDraft"]</FluentButton>
+    </div>
+  </div>
+</RequireRole>
+
+@code {
+    private string? _name;
+    private bool _renamed;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    /// <summary>The expense the first line recovers, from the page of that expense.</summary>
+    [SupplyParameterFromQuery(Name = "expense")] public long? Expense { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override void OnInitialized() => ChangePeriod(SolarHijriCalendar.MonthOf(Today));
+
+    private void Rename(string? name) => (_name, _renamed) = (name, true);
+
+    /// <summary>The name follows the period until the manager writes one.</summary>
+    private void ChangePeriod((DateOnly? From, DateOnly? To) period)
+    {
+        (_from, _to) = period;
+        if (!_renamed && _from is { } from && _to is { } to && from <= to)
+        {
+            _name = L["CostsOf", ChargesText.Period(from, to, L)];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (_busy || string.IsNullOrWhiteSpace(_name) || _from is not { } from || _to is not { } to || from > to)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.AddChargeAsync(new SaveChargeRequest(_name.Trim(), from, to, []));
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { Charge.Id: var id })
+        {
+            Navigation.NavigateTo(Session.Href(Expense is { } expense ? $"charges/{id}?expense={expense}" : $"charges/{id}"), replace: true);
+        }
+    }
+}
