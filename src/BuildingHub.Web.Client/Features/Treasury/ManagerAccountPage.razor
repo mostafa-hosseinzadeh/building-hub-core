@@ -1,0 +1,255 @@
+@page "/{Building}/manager-account"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Ledger
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What the building owes its managers and paid back to them (R-0012 FR-2, AC-1; R-0027 FR-6, FR-9), from
+   prototypes/m3/manager-account.html, one term after the other. An earlier manager may still be owed; a past manager
+   sees only their own terms. *@
+<PageTitle>@L["NavManagerAccount"]</PageTitle>
+<RequireRole Roles="LedgerText.Readers">
+  <h1>@L["NavManagerAccount"]</h1>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status">
+      <FluentMessageBar Intent="MessageBarIntent.Success">@_done @if (_entry is { } entry) { <a href="@Session.Href($"journal/{entry}")">@L["OpenEntry"]</a> }</FluentMessageBar>
+    </div>
+  }
+  <PaymentDetailNotices Shown="c => c.PartyId is null" />
+  <LoadView Loading="@(_loading && _accounts is null)" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_accounts is { Count: 0 })
+    {
+      <p class="muted">@L["NoManagerTerms"]</p>
+    }
+    @foreach (var account in _accounts ?? [])
+    {
+      var details = Details(account);
+      var isActiveOwn = account is { IsOwn: true, EndedAt: null } && Session.Has(Role.Manager);
+      <section @key="account.ManagementTermId" aria-labelledby="@($"term-{account.ManagementTermId}")">
+        <h2 id="@($"term-{account.ManagementTermId}")">
+          <bdi>@(account.ManagerName ?? DateText.Missing)</bdi>
+          <span class="small muted">@(account.EndedAt is { } ended ? L["FromTo", Day(account.StartedAt), Day(ended)] : L["FromDate", Day(account.StartedAt)])</span>
+        </h2>
+        @if (isActiveOwn && !account.HasPaymentDetails)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["OwnDetailsMissing"]</FluentMessageBar></div>
+        }
+        <div class="sum">
+          <div>
+            <span class="muted">@L["OwedToThisManager"]</span>
+            <strong>@L["AmountInRials", MoneyText.Format(account.Owed)]</strong>
+          </div>
+          @if (!isActiveOwn && details.FirstOrDefault(d => d.IsDefault) is { } paidTo)
+          {
+            <div>
+              <span class="muted">@L["ReimbursedTo"]</span>
+              <strong><BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" /></strong>
+              <span class="muted"><bdi>@paidTo.HolderName</bdi></span>
+            </div>
+          }
+        </div>
+        @if (Session.CanChange(Role.Manager) && account is { Owed: > 0, HasPaymentDetails: true })
+        {
+          <div class="actions start"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenReimburse(account)">@L["RecordReimbursement"]</FluentButton></div>
+        }
+        @if (account.Lines.Count == 0)
+        {
+          <p class="muted">@L["NoManagerLines"]</p>
+        }
+        else
+        {
+          <table class="data responsive" aria-labelledby="@($"term-{account.ManagementTermId}")">
+            <thead>
+              <tr>
+                <th scope="col">@L["Date"]</th>
+                <th scope="col">@L["Description"]</th>
+                <th scope="col">@L["Fund"]</th>
+                <th scope="col" class="num">@L["PaidByManager"]</th>
+                <th scope="col" class="num">@L["Reimbursed"]</th>
+                <th scope="col" class="num">@L["OwedRials"]</th>
+                @if (Session.CanChange(Role.Manager)) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var (line, first) in Newest(account))
+              {
+                <tr>
+                  <td data-label="@L["Date"]">@DateText.Format(line.Date)</td>
+                  <td data-label="@L["Description"]">
+                    <span>
+                      <a href="@Session.Href($"journal/{line.JournalEntryId}")"><bdi>@(line.Kind == JournalEntryKind.Reversal ? L["ReversalWithReason", line.Description].Value : LedgerText.Description(line.Kind, line.Description, L))</bdi></a>@(" ")
+                      @if (line.IsReversed) { <span class="badge off">@L["Reversed"]</span> }
+                    </span>
+                  </td>
+                  <td data-label="@L["Fund"]">@L["Fund." + line.Fund]</td>
+                  <td class="num" data-label="@L["PaidByManager"]">@Shown(line.Paid)</td>
+                  <td class="num" data-label="@L["Reimbursed"]">@Shown(line.Reimbursed)</td>
+                  <Amount Label="@L["OwedRials"]" Value="line.OwedAfter" />
+                  @if (Session.CanChange(Role.Manager))
+                  {
+                    <td class="row-actions">
+                      @if (first && line is { ReimbursementId: { } reimbursement, IsReversed: false })
+                      {
+                        <button type="button" class="link-button" aria-label="@L["ReverseReimbursementOf", DateText.Format(line.Date)]" @onclick="() => OpenReverse(reimbursement, account, line)">@L["ReverseRecord"]</button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (isActiveOwn)
+        {
+          <PaymentDetailsCard Title="@L["MyPaymentDetails"]" OwnerName="@(account.ManagerName ?? string.Empty)" Details="details" CanChange="Session.CanChange(Role.Manager)" Note="@L["MyPaymentDetailsNote"]" DetailsChanged="DetailsChangedAsync" />
+        }
+      </section>
+    }
+  </LoadView>
+
+  <ModalDialog Open="@(_account is not null)" Title="@L["ReimburseTitle", _account?.ManagerName ?? string.Empty]" OnClose="() => _account = null" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      <DateField Label="@L["Date"]" @bind-Value="_date" Required="true" Today="Today" InputId="reimburse-date"
+                 Error="@(ProblemText.Required(_tried, _date, L) ?? ProblemText.ForField(_problem, "date", L))" />
+      <FundAmountFields Amounts="_amounts" LimitKey="OwedByFund" OverKey="MoreThanOwed" Tried="_tried" Problem="_problem" />
+      <RadioField TValue="MoneyAccountKind" Label="@L["PaidFromLabel"]" Items="Enum.GetValues<MoneyAccountKind>()" @bind-Value="_paidFrom" Text="@(k => L["MoneyIn." + k])" Error="@ProblemText.ForField(_problem, "paidFrom", L)" />
+      @if (_paidFrom == MoneyAccountKind.Bank && _account is { } paid && Details(paid) is { Count: > 0 } numbers)
+      {
+        <ChoiceField TValue="long" Label="@L["PaidTo"]" @bind-Value="_detail" Items="@numbers.Select(d => d.Id)" Text="@(id => numbers.Where(d => d.Id == id).Select(d => TreasuryText.Option(d, L)).FirstOrDefault())" Id="reimburse-detail"
+                     Error="@ProblemText.ForField(_problem, "paymentDetailId", L)" />
+      }
+      <TextField Label="@L["NoteOptional"]" @bind-Value="_note" MaxLength="500" Id="reimburse-note" Error="@ProblemText.ForField(_problem, "note", L)" />
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _account = null" Disabled="_busy">@L["Cancel"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="ReimburseAsync" Loading="_busy" Disabled="_busy">@L["Record"]</FluentButton>
+    </Actions>
+  </ModalDialog>
+
+  <ReverseDialog Open="@(_reimbursement is not null)" Title="@L["ReverseReimbursementTitle"]" RecordDate="_reimbursedOn" Send="ReverseAsync" OnClose="() => _reimbursement = null">
+    <p>@L["ReverseReimbursementText", MoneyText.Format(_reimbursed)]</p>
+  </ReverseDialog>
+</RequireRole>
+
+@code {
+    private IReadOnlyList<ManagerAccount>? _accounts;
+    private IReadOnlyList<ManagerPaymentDetails> _details = [];
+    private ManagerAccount? _account;
+    private FundAmounts _amounts = new([]);
+    private MoneyAccountKind _paidFrom;
+    private long _detail;
+    private DateOnly? _date;
+    private string? _note;
+    private Guid _key;
+    private long? _reimbursement;
+    private DateOnly _reimbursedOn;
+    private long _reimbursed;
+    private string? _done;
+    private long? _entry;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(LedgerText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private static string? Shown(long amount) => amount == 0 ? null : MoneyText.Format(amount);
+
+    /// <summary>The latest line first, and whether it is the first shown of its entry: a reimbursement from two funds has two
+    /// lines and is reversed once.</summary>
+    private static IEnumerable<(ManagerAccountLine Line, bool First)> Newest(ManagerAccount account)
+    {
+        var seen = new HashSet<long>();
+        return account.Lines.Reverse().Select(l => (l, seen.Add(l.JournalEntryId)));
+    }
+
+    private string Day(DateTimeOffset moment) => DateText.Format(moment, Session.Building?.TimeZone).Split(' ')[0];
+
+    private IReadOnlyList<PaymentDetailItem> Details(ManagerAccount account) =>
+        _details.FirstOrDefault(d => d.ManagementTermId == account.ManagementTermId)?.PaymentDetails ?? [];
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (accounts, details) = (Api.ListManagerAccountsAsync(), Api.ListManagerPaymentDetailsAsync());
+        await Task.WhenAll(accounts, details);
+        (_loading, _loadProblem) = (false, (await accounts).Problem ?? (await details).Problem);
+        if (_loadProblem is null)
+        {
+            (_accounts, _details) = ((await accounts).Value, (await details).Value!);
+        }
+    }
+
+    /// <summary>The card shows what it saved; the account needs to know whether there are details now.</summary>
+    private Task DetailsChangedAsync()
+    {
+        (_done, _entry) = (null, null);
+        return LoadAsync();
+    }
+
+    private void OpenReimburse(ManagerAccount account)
+    {
+        (_account, _amounts, _paidFrom, _date, _note) = (account, new FundAmounts(account.OwedByFund), MoneyAccountKind.Bank, Today, null);
+        _detail = Details(account).FirstOrDefault(d => d.IsDefault)?.Id ?? 0;
+        (_key, _tried, _problem, _done, _entry) = (Guid.NewGuid(), false, null, null, null);
+    }
+
+    private async Task ReimburseAsync()
+    {
+        _tried = true;
+        if (_busy || _account is not { } account || _date is not { } date || !_amounts.IsReady)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.ReimburseManagerAsync(
+            new ReimburseManagerRequest(date, _amounts.Chosen, _paidFrom, account.ManagementTermId, _paidFrom == MoneyAccountKind.Bank && _detail > 0 ? _detail : null, string.IsNullOrWhiteSpace(_note) ? null : _note.Trim()),
+            _key);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } reimbursement)
+        {
+            _account = null;
+            await LoadAsync();
+            (_done, _entry) = (L["ReimbursementRecorded", MoneyText.Format(reimbursement.Amount)], reimbursement.JournalEntryId);
+        }
+    }
+
+    private void OpenReverse(long reimbursement, ManagerAccount account, ManagerAccountLine line)
+    {
+        (_reimbursement, _reimbursedOn, _done, _entry) = (reimbursement, line.Date, null, null);
+        _reimbursed = account.Lines.Where(l => l.JournalEntryId == line.JournalEntryId).Sum(l => l.Reimbursed);
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReverseReimbursementAsync(_reimbursement!.Value, request, key);
+        if (result.Value is { } reversed)
+        {
+            _reimbursement = null;
+            await LoadAsync();
+            (_done, _entry) = (L["RecordReversed"], reversed.Reversal?.JournalEntryId);
+        }
+
+        StateHasChanged();
+        return result.Problem;
+    }
+}

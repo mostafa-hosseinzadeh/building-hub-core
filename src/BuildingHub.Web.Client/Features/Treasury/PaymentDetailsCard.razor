@@ -1,0 +1,243 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+
+@* Where the building pays a provider or reimburses its manager (R-0027 FR-4, FR-6, FR-7, FR-9), from
+   prototypes/m3/providers.html and manager-account.html. Every change asks for the second factor. A wrong check digit
+   warns before saving; the same number elsewhere in the building is known after it. *@
+<section class="card" aria-labelledby="payment-details">
+  <h2 id="payment-details" class="dialog-title">@Title</h2>
+  @if (_done is not null)
+  {
+    <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+  }
+  @if (Details.Count == 0)
+  {
+    <p class="muted">@L["NoPaymentDetails"]</p>
+  }
+  else
+  {
+    <table class="data responsive" aria-labelledby="payment-details">
+      <thead>
+        <tr>
+          <th scope="col">@L["Kind"]</th>
+          <th scope="col">@L["BankNumber"]</th>
+          <th scope="col">@L["AccountHolder"]</th>
+          <th scope="col">@L["Status"]</th>
+          @if (CanChange) { <th scope="col"><span class="sr-only">@L["Actions"]</span></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var detail in Details)
+        {
+          <tr @key="detail.Id">
+            <td data-label="@L["Kind"]">@L["BankNumberKind." + detail.Kind]</td>
+            <td data-label="@L["BankNumber"]">
+              <div>
+                <BankNumber Number="@detail.Number" Last4="@detail.Last4" />@(" ")
+                @if (detail.BankName is not null)
+                {
+                  <span class="small muted"><bdi>@detail.BankName</bdi></span>
+                }
+                @if (detail.CheckDigitsWrong)
+                {
+                  <p class="error-text">@L["CheckDigitsWrong"]</p>
+                }
+                @foreach (var same in detail.SameAs)
+                {
+                  <p class="error-text">@L["SameNumber." + same.Owner, same.DisplayName ?? DateText.Missing]</p>
+                }
+              </div>
+            </td>
+            <td data-label="@L["AccountHolder"]"><bdi>@detail.HolderName</bdi></td>
+            <td data-label="@L["Status"]">@if (detail.IsDefault) { <span class="badge brand">@L["DefaultDetail"]</span> }</td>
+            @if (CanChange)
+            {
+              <td class="row-actions">
+                <button type="button" class="link-button" aria-label="@L["EditN", Name(detail)]" @onclick="() => OpenEdit(detail)">@L["Edit"]</button>
+                @if (!detail.IsDefault)
+                {
+                  <button type="button" class="link-button" aria-label="@L["MakeDefaultN", Name(detail)]" @onclick="() => Open(Step.MakeDefault, detail)">@L["MakeDefault"]</button>
+                }
+                @if (!detail.IsDefault || Details.Count == 1)
+                {
+                  <button type="button" class="link-button danger" aria-label="@L["RemoveDetailN", Name(detail)]" @onclick="() => Open(Step.Remove, detail)">@L["Remove"]</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+  @if (CanChange)
+  {
+    <div class="actions start"><FluentButton OnClick="OpenAdd">@L["AddPaymentDetails"]</FluentButton></div>
+  }
+</section>
+
+<ModalDialog Open="@(_step is Step.Add or Step.Edit)" Title="@(_step == Step.Edit ? L["EditPaymentDetailsOf", OwnerName] : L["PaymentDetailsOf", OwnerName])" OnClose="Close" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <RadioField TValue="BankNumberKind" Label="@L["Kind"]" Items="Enum.GetValues<BankNumberKind>()" @bind-Value="_draft.Kind" Text="@(k => L["BankNumberKind." + k])" Disabled="_busy" />
+    <TextField Label="@L["BankNumberKind." + _draft.Kind]" @bind-Value="_draft.Number" Required="true" Ltr="true" InputMode="@(_draft.Kind == BankNumberKind.Iban ? null : TextInputMode.Numeric)" Id="detail-number"
+               Hint="@(_draft.HasWrongCheckDigits ? L["CheckDigitsWrongHint"].Value : null)"
+               Error="@(ProblemText.Required(_tried, _draft.Number, L) ?? ProblemText.ForField(_problem, "number", L))" />
+    @if (_draft.Kind == BankNumberKind.Account)
+    {
+      <TextField Label="@L["BankName"]" @bind-Value="_draft.BankName" Required="true" MaxLength="60" Id="detail-bank"
+                 Error="@(ProblemText.Required(_tried, _draft.BankName, L) ?? ProblemText.ForField(_problem, "bankName", L))" />
+    }
+    <TextField Label="@L["AccountHolder"]" @bind-Value="_draft.HolderName" Required="true" Id="detail-holder"
+               Error="@(ProblemText.Required(_tried, _draft.HolderName, L) ?? ProblemText.ForField(_problem, "holderName", L))" />
+    @if (Details.Count > 0 && _detail?.IsDefault != true)
+    {
+      <FluentCheckbox @bind-Value="_draft.IsDefault" Label="@L["UseByDefault"]" />
+    }
+    @if (Note is not null)
+    {
+      <p class="small muted">@Note</p>
+    }
+    <SecondFactorField Action="@(_step == Step.Edit ? ApprovalAction.UpdatePaymentDetail : ApprovalAction.AddPaymentDetail)" TargetId="@(_step == Step.Edit ? _detail?.Id : ProviderId)"
+                       @bind-Code="_code" Id="detail-code" Tried="_codeTried" Problem="_problem" Ready="IsReady" Busy="_busy" OnApproved="id => SaveAsync(id)" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => SaveAsync(null)" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+<ModalDialog Open="@(_step is Step.MakeDefault or Step.Remove)" Title="@(_step == Step.Remove ? L["RemoveDetailTitle"] : L["MakeDefaultTitle"])" OnClose="Close" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    @if (_detail is { } chosen)
+    {
+      <p>@L["BankNumberKind." + chosen.Kind] <BankNumber Number="@chosen.Number" Last4="@chosen.Last4" /></p>
+      <p>@(_step == Step.Remove ? L["RemoveDetailText"] : L["MakeDefaultText"])</p>
+      <SecondFactorField Action="@(_step == Step.Remove ? ApprovalAction.DeletePaymentDetail : ApprovalAction.MakeDefaultPaymentDetail)" TargetId="chosen.Id"
+                         @bind-Code="_code" Id="confirm-code" Tried="_codeTried" Problem="_problem" Busy="_busy" OnApproved="id => ConfirmAsync(id)" />
+    }
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="Close" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => ConfirmAsync(null)" Loading="_busy" Disabled="_busy">@(_step == Step.Remove ? L["Remove"] : L["MakeDefault"])</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private enum Step
+    {
+        Add,
+        Edit,
+        MakeDefault,
+        Remove,
+    }
+
+    private PaymentDetailDraft _draft = new();
+    private PaymentDetailItem? _detail;
+    private Step? _step;
+    private string? _code;
+    private string? _done;
+    private bool _busy;
+    private bool _tried;
+    private bool _codeTried;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>The provider, or null for the signed-in manager's own details.</summary>
+    [Parameter] public long? ProviderId { get; set; }
+
+    [Parameter, EditorRequired] public string OwnerName { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<PaymentDetailItem> Details { get; set; } = [];
+
+    [Parameter] public EventCallback<IReadOnlyList<PaymentDetailItem>> DetailsChanged { get; set; }
+
+    [Parameter] public bool CanChange { get; set; }
+
+    /// <summary>A line shown in the form.</summary>
+    [Parameter] public string? Note { get; set; }
+
+    private static string Name(PaymentDetailItem detail) => TreasuryText.Number(null, detail.Last4);
+
+    private void OpenAdd()
+    {
+        Open(Step.Add, null);
+        _draft = new PaymentDetailDraft { HolderName = OwnerName, IsDefault = Details.Count == 0 };
+    }
+
+    private void OpenEdit(PaymentDetailItem detail)
+    {
+        Open(Step.Edit, detail);
+        _draft = PaymentDetailDraft.From(detail);
+    }
+
+    private void Open(Step step, PaymentDetailItem? detail) =>
+        (_step, _detail, _code, _tried, _codeTried, _problem, _done) = (step, detail, null, false, false, null, null);
+
+    private void Close() => (_step, _code) = (null, null);
+
+    private bool IsReady()
+    {
+        _tried = true;
+        StateHasChanged();
+        return _draft.IsComplete;
+    }
+
+    private async Task SaveAsync(long? approvalId)
+    {
+        _codeTried = approvalId is null;
+        if (!IsReady() || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
+        {
+            return;
+        }
+
+        var request = _draft.ToRequest(approvalId is null ? _code : null, approvalId);
+        await RunAsync(
+            () => _step == Step.Edit ? Api.UpdatePaymentDetailAsync(ProviderId, _detail!.Id, request) : Api.AddPaymentDetailAsync(ProviderId, request),
+            _step == Step.Edit ? "PaymentDetailsChanged" : "PaymentDetailsAdded");
+    }
+
+    private async Task ConfirmAsync(long? approvalId)
+    {
+        _codeTried = approvalId is null;
+        if (approvalId is null && string.IsNullOrWhiteSpace(_code))
+        {
+            return;
+        }
+
+        var request = new PaymentDetailCodeRequest(approvalId is null ? _code : null, approvalId);
+        await RunAsync(
+            () => _step == Step.Remove ? Api.DeletePaymentDetailAsync(ProviderId, _detail!.Id, request) : Api.MakePaymentDetailDefaultAsync(ProviderId, _detail!.Id, request),
+            _step == Step.Remove ? "PaymentDetailsRemoved" : "PaymentDetailsChanged");
+    }
+
+    private async Task RunAsync(Func<Task<ApiResult<IReadOnlyList<PaymentDetailItem>>>> call, string done)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await call();
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } details)
+        {
+            Close();
+            _done = L[done];
+            await DetailsChanged.InvokeAsync(details);
+        }
+    }
+}

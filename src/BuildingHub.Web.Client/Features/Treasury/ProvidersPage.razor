@@ -1,0 +1,148 @@
+@page "/{Building}/providers"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Common
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* The people and companies the building pays (R-0027 FR-1 to FR-3, FR-8), from prototypes/m3/providers.html, by name,
+   searched by name and filtered by service. *@
+<PageTitle>@L["NavProviders"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavProviders"]</h1>
+    @if (Session.CanChange(Role.Manager) && _services is not null)
+    {
+      <FluentButton OnClick="() => OpenNew(PartyKind.Legal)">@L["NewCompany"]</FluentButton>
+      <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenNew(PartyKind.Real)">@L["NewPerson"]</FluentButton>
+    }
+  </div>
+  <p class="muted small">@L["ProvidersIntro"]</p>
+  <PaymentDetailNotices Shown="c => c.PartyId is not null" />
+  @if (_services is not null)
+  {
+    <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+      <div class="grow"><TextField Label="@L["SearchByName"]" @bind-Value="_search" Type="TextInputType.Search" Id="provider-search" /></div>
+      <div><ChoiceField TValue="long" Label="@L["Service"]" Value="_service" ValueChanged="@(s => FilterAsync(() => _service = s))" Items="@_services.Select(s => s.Id).Prepend(AllServices)" Text="ServiceName" Id="provider-service" /></div>
+      <FluentButton Type="ButtonType.Submit">@L["Search"]</FluentButton>
+    </form>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (_service != AllServices || !string.IsNullOrWhiteSpace(_searched))
+        {
+          <p>@L["NoSearchResults"]</p>
+        }
+        else
+        {
+          <p><strong>@L["NoProviders"]</strong></p>
+          <p class="muted">@L["NoProvidersHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Name"]</th>
+            <th scope="col">@L["Services"]</th>
+            <th scope="col">@L["Phone"]</th>
+            <th scope="col">@L["DefaultPaymentDetail"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var provider in _list!.Items)
+          {
+            <tr @key="provider.Id">
+              <td data-label="@L["Name"]"><a href="@Session.Href($"providers/{provider.Id}")"><bdi>@provider.DisplayName</bdi></a></td>
+              <td data-label="@L["Services"]">@string.Join(L["ListSeparator"], provider.Categories.Select(c => LocalText.Of(c.NameFa, c.NameEn)))</td>
+              <td data-label="@L["Phone"]">@if (provider.Phone is { } phone) { <span class="ltr">@phone</span> } else { @DateText.Missing }</td>
+              <td data-label="@L["DefaultPaymentDetail"]">@if (provider.DefaultDetail is { } detail) { <BankNumber Number="@detail.Number" Last4="@detail.Last4" /> } else { @DateText.Missing }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+
+  <ProviderDialog Open="_open" Kind="_kind" Services="_services ?? []" OnClose="() => _open = false" OnSaved="Saved" />
+</RequireRole>
+
+@code {
+    private const int PageSize = 50;
+    private const long AllServices = 0;
+
+    private IReadOnlyList<ServiceCategoryItem>? _services;
+    private PagedList<ProviderSummary>? _list;
+    private string? _search;
+    private string? _searched;
+    private long _service;
+    private int _page = 1;
+    private int _request;
+    private PartyKind _kind;
+    private bool _open;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (_services is null)
+        {
+            var services = await Api.ListServiceCategoriesAsync();
+            if (services.Value is null)
+            {
+                (_loading, _loadProblem) = (false, services.Problem);
+                return;
+            }
+
+            _services = services.Value;
+        }
+
+        var request = ++_request;
+        var result = await Api.ListProvidersAsync(_searched, _service == AllServices ? null : _service, _page, PageSize);
+        if (request == _request)
+        {
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task SearchAsync() => FilterAsync(() => _searched = _search);
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+
+    private string? ServiceName(long id) => id == AllServices
+        ? L["All"].Value
+        : _services!.Where(s => s.Id == id).Select(s => LocalText.Of(s.NameFa, s.NameEn)).FirstOrDefault();
+
+    private void OpenNew(PartyKind kind) => (_kind, _open) = (kind, true);
+
+    private void Saved(SaveProviderResponse saved)
+    {
+        _open = false;
+        Navigation.NavigateTo(Session.Href($"providers/{saved.Provider.Party.Id}"), new NavigationOptions { HistoryEntryState = ProviderPage.WarningOf(saved) });
+    }
+}

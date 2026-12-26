@@ -1,0 +1,36 @@
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The block filter of a list (R-0028 FR-9): everything, records of the whole building, or one block. It renders nothing
+   while the building has one block (FR-2). *@
+@if (Session.Blocks.Count > 0)
+{
+  <div>
+    <ChoiceField TValue="long" Label="@L["Block"]" Value="Value" ValueChanged="ValueChanged" Items="@Session.Blocks.Select(b => b.Id).Prepend(WholeBuilding).Prepend(AllBlocks)" Text="Name" Id="@Id" />
+  </div>
+}
+
+@code {
+    public const long AllBlocks = 0;
+    public const long WholeBuilding = -1;
+
+    [Parameter] public long Value { get; set; }
+
+    [Parameter] public EventCallback<long> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    /// <summary>The block chosen, or null.</summary>
+    public static long? IdOf(long value) => value > 0 ? value : null;
+
+    public static bool IsWholeBuilding(long value) => value == WholeBuilding;
+
+    private string? Name(long id) => id switch
+    {
+        AllBlocks => L["All"].Value,
+        WholeBuilding => L["WholeBuilding"].Value,
+        _ => Session.Blocks.FirstOrDefault(b => b.Id == id)?.Name,
+    };
+}

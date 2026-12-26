@@ -13,6 +13,13 @@ public sealed record ApiProblem(int Status, string Code, IReadOnlyList<FieldErro
     /// <summary>The code of the field error for <paramref name="field"/> (camelCase JSON path), or null.</summary>
     public string? FieldCode(string field) =>
         Errors.FirstOrDefault(e => string.Equals(e.Field, field, StringComparison.OrdinalIgnoreCase))?.Code;
+
+    /// <summary>The same problem as a form of one part of the request sees it: errors on <c>account.iban</c> are errors on
+    /// <c>iban</c> within <c>account</c>.</summary>
+    public ApiProblem Within(string part) => this with
+    {
+        Errors = [.. Errors.Select(e => e.Field.StartsWith(part + ".", StringComparison.OrdinalIgnoreCase) ? e with { Field = e.Field[(part.Length + 1)..] } : e)],
+    };
 }
 
 /// <summary>Codes for failures that never reached a server answer. Not sent by the server.</summary>

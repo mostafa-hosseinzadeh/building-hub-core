@@ -11,6 +11,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/BuildingHub.Api/BuildingHub.Api.csproj" />
+    <!-- Comes with the API, which hosts it. The alias keeps its types out of the way: it compiles a few source files of
+         Domain, so the same names would be ambiguous here. -->
+    <ProjectReference Include="../../src/BuildingHub.Web.Client/BuildingHub.Web.Client.csproj" Aliases="WebClient" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/SampleImages.cs" Link="SampleImages.cs" />

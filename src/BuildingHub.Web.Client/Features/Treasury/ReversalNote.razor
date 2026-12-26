@@ -1,0 +1,18 @@
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* When and why a record was taken back, with the entry that did it. *@
+<div class="message-block">
+  <FluentMessageBar Intent="MessageBarIntent.Warning">
+    @L["RecordReversedOn", DateText.Format(Reversal.Date)] <bdi>@Reversal.Reason</bdi>
+    <a href="@Session.Href($"journal/{Reversal.JournalEntryId}")">@L["OpenEntry"]</a>
+  </FluentMessageBar>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RecordReversal Reversal { get; set; } = null!;
+}

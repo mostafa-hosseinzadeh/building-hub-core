@@ -1,0 +1,68 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Files
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The attachments of an expense or other income; more may be added later, none is removed (R-0012 FR-1, FR-5). *@
+<div class="card">
+  <h2 class="dialog-title">@L["Files"]</h2>
+  @if (Files.Count == 0)
+  {
+    <p class="muted">@L["NoFiles"]</p>
+  }
+  <FileLinks Files="Files" InBuilding="true" />
+  @if (Session.CanChange(Role.Manager) && Files.Count < TreasuryText.MaxFiles)
+  {
+    <div class="actions start">
+      <FluentButton OnClick="() => (_open, _tried, _problem, _files) = (true, false, null, new FileSelection())">@L["AddFiles"]</FluentButton>
+    </div>
+  }
+</div>
+
+<ModalDialog Open="_open" Title="@L["AddFiles"]" OnClose="() => _open = false" Busy="_busy">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem))
+    {
+      <ProblemBar Problem="_problem" />
+    }
+    <p>@L["RecordFilesStay"]</p>
+    <FileField Label="@L["Files"]" Id="record-files" Selection="_files" MaxSize="Session.MaxFileSize" Max="@(TreasuryText.MaxFiles - Files.Count)" Changed="StateHasChanged" Disabled="_busy"
+               Error="@(_tried && _files.Files.Count == 0 ? L["Field.validation.required"].Value : ProblemText.ForField(_problem, "fileIds", L))" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="() => _open = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SendAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading)">@L["AddFiles"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private FileSelection _files = new();
+    private bool _open;
+    private bool _busy;
+    private bool _tried;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public IReadOnlyList<FileItem> Files { get; set; } = [];
+
+    /// <summary>Adds the uploaded files to the record and shows it again; returns why it was refused, or null.</summary>
+    [Parameter, EditorRequired] public Func<AddRecordFilesRequest, Task<ApiProblem?>> Send { get; set; } = null!;
+
+    private async Task SendAsync()
+    {
+        _tried = true;
+        if (_busy || _files.Uploading || _files.Ids is not { } ids)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Send(new AddRecordFilesRequest(ids));
+        _busy = false;
+        _open = _problem is not null;
+    }
+}

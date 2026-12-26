@@ -1,0 +1,188 @@
+@page "/{Building}/expenses"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* What the building spent (R-0012 FR-1, FR-5), from prototypes/m3/expenses.html, the latest first. The total is of all
+   expenses that match, without the reversed ones. A building with several blocks has a block filter (R-0028 FR-9). *@
+<PageTitle>@L["NavExpenses"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavExpenses"]</h1>
+    @if (Session.CanChange(Role.Manager))
+    {
+      <FluentAnchorButton Href="@Session.Href("expenses/new")" Appearance="ButtonAppearance.Primary">@L["NewExpense"]</FluentAnchorButton>
+    }
+  </div>
+  @if (_categories is not null)
+  {
+    <div class="toolbar">
+      <div><DateField Label="@L["From"]" Value="_from" ValueChanged="@(d => FilterAsync(() => _from = d))" Today="Today" InputId="expenses-from" /></div>
+      <div><DateField Label="@L["To"]" Value="_to" ValueChanged="@(d => FilterAsync(() => _to = d))" Today="Today" InputId="expenses-to" /></div>
+      <div><ChoiceField TValue="long" Label="@L["Category"]" Value="_category" ValueChanged="@(c => FilterAsync(() => _category = c))" Items="@_categories.Select(c => c.Id).Prepend(AllItems)" Text="CategoryName" Id="expenses-category" /></div>
+      <div><ChoiceField TValue="string" Label="@L["Fund"]" Value="_fund" ValueChanged="@(f => FilterAsync(() => _fund = f ?? All))" Items="Funds" Text="@(f => f == All ? L["All"].Value : L["Fund." + f].Value)" Id="expenses-fund" /></div>
+      <BlockFilter Value="_block" ValueChanged="@(b => FilterAsync(() => _block = b))" Id="expenses-block" />
+      <div><ChoiceField TValue="Show" Label="@L["ShowLabel"]" Value="_show" ValueChanged="@(s => FilterAsync(() => _show = s))" Items="Enum.GetValues<Show>()" Text="@(s => L["ExpenseFilter." + s])" Id="expenses-show" /></div>
+    </div>
+  }
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_list?.Items.Count == 0)">
+    <Empty>
+      <div class="card">
+        @if (HasFilter)
+        {
+          <p>@L["NoExpenseMatches"]</p>
+          <FluentButton OnClick="ClearAsync">@L["ClearFilters"]</FluentButton>
+        }
+        else
+        {
+          <p><strong>@L["NoExpenses"]</strong></p>
+          <p class="muted">@L["NoExpensesHint"]</p>
+        }
+      </div>
+    </Empty>
+    <ChildContent>
+      <table class="data responsive">
+        <thead>
+          <tr>
+            <th scope="col">@L["Date"]</th>
+            <th scope="col">@L["Description"]</th>
+            <th scope="col">@L["Category"]</th>
+            @if (HasBlocks) { <th scope="col">@L["ForLabel"]</th> }
+            <th scope="col">@L["Payee"]</th>
+            <th scope="col">@L["PaidFromLabel"]</th>
+            <th scope="col" class="num">@L["AmountRials"]</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var expense in _list!.Items)
+          {
+            <tr @key="expense.Id">
+              <td data-label="@L["Date"]">@DateText.Format(expense.Date)</td>
+              <td data-label="@L["Description"]">
+                <span>
+                  <a href="@Session.Href($"expenses/{expense.Id}")"><bdi>@expense.Description</bdi></a>@(" ")
+                  @if (expense.IsReversed)
+                  {
+                    <span class="badge off">@L["Reversed"]</span>
+                  }
+                  else if (expense.FileCount == 0)
+                  {
+                    <span class="badge">@L["NoAttachment"]</span>
+                  }
+                </span>
+              </td>
+              <td data-label="@L["Category"]">@LocalText.Of(expense.Category.NameFa, expense.Category.NameEn)</td>
+              @if (HasBlocks) { <td data-label="@L["ForLabel"]">@(expense.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</td> }
+              <td data-label="@L["Payee"]"><bdi>@expense.Payee</bdi></td>
+              <td data-label="@L["PaidFromLabel"]">@L["PaidFrom." + expense.PaidFrom]</td>
+              <td class="num" data-label="@L["AmountRials"]">@MoneyText.Format(expense.Amount)</td>
+            </tr>
+          }
+          <tr class="total">
+            <td colspan="@(HasBlocks ? 6 : 5)">@L["TotalWithoutReversed"]</td>
+            <td class="num">@MoneyText.Format(_list.TotalAmount)</td>
+          </tr>
+        </tbody>
+      </table>
+      <Pager Page="_page" PageSize="PageSize" Total="_list.Total" PageChanged="PageChangedAsync" />
+    </ChildContent>
+  </LoadView>
+</RequireRole>
+
+@code {
+    private enum Show
+    {
+        All,
+        WithoutAttachment,
+        PaidByManager,
+    }
+
+    private const int PageSize = 50;
+    private const long AllItems = 0;
+    private const string All = "all";
+
+    private static readonly string[] Funds = [All, .. Enum.GetNames<FundCode>()];
+
+    private IReadOnlyList<CostCategoryItem>? _categories;
+    private ExpenseList? _list;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private long _category;
+    private string _fund = All;
+    private long _block;
+    private Show _show;
+    private int _page = 1;
+    private int _request;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool HasBlocks => Session.Blocks.Count > 0;
+
+    private bool HasFilter => (_from ?? _to) is not null || _category != AllItems || _fund != All || _block != BlockFilter.AllBlocks || _show != Show.All;
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        if (_categories is null)
+        {
+            var categories = await Api.ListCostCategoriesAsync();
+            if (categories.Value is null)
+            {
+                (_loading, _loadProblem) = (false, categories.Problem);
+                return;
+            }
+
+            _categories = [.. categories.Value.Where(c => c.ExpenseAccount is not null)];
+        }
+
+        var request = ++_request;
+        var result = await Api.ListExpensesAsync(
+            new ExpenseQuery(
+                _from,
+                _to,
+                _category == AllItems ? null : _category,
+                _fund == All ? null : Enum.Parse<FundCode>(_fund),
+                BlockFilter.IdOf(_block),
+                BlockFilter.IsWholeBuilding(_block),
+                _show == Show.WithoutAttachment,
+                _show == Show.PaidByManager),
+            _page,
+            PageSize);
+        if (request == _request)
+        {
+            // Filters changed meanwhile make the later answer count.
+            (_loading, _loadProblem, _list) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private string? CategoryName(long id) => id == AllItems ? L["All"].Value : _categories!.Where(c => c.Id == id).Select(TreasuryText.Category).FirstOrDefault();
+
+    private Task FilterAsync(Action change)
+    {
+        change();
+        _page = 1;
+        return LoadAsync();
+    }
+
+    private Task ClearAsync() => FilterAsync(() => (_from, _to, _category, _fund, _block, _show) = (null, null, AllItems, All, BlockFilter.AllBlocks, Show.All));
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadAsync();
+    }
+}

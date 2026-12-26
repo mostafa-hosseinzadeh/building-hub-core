@@ -19,8 +19,11 @@
 }
 else
 {
-  <ChoiceField TValue="PartyKind" Label="@L["PartyKindLabel"]" Value="Draft.Kind" ValueChanged="SetKindAsync" Items="Kinds" Text="@(k => L["PartyKind." + k])"
-               Disabled="Disabled" Error="@ProblemText.ForField(Problem, "kind", L)" />
+  if (!FixedKind)
+  {
+    <ChoiceField TValue="PartyKind" Label="@L["PartyKindLabel"]" Value="Draft.Kind" ValueChanged="SetKindAsync" Items="Kinds" Text="@(k => L["PartyKind." + k])"
+                 Disabled="Disabled" Error="@ProblemText.ForField(Problem, "kind", L)" />
+  }
   @if (Draft.Kind == PartyKind.Real)
   {
     <TextField Label="@L["FirstName"]" @bind-Value="Draft.FirstName" Required="true" Disabled="Disabled"
@@ -54,6 +57,9 @@ else
 
     /// <summary>The record is linked to a verified person: kind, name and mobile cannot change.</summary>
     [Parameter] public bool Linked { get; set; }
+
+    /// <summary>The page chose the kind already, as for a new provider.</summary>
+    [Parameter] public bool FixedKind { get; set; }
 
     /// <summary>The kind or the mobile changed, for a page that shows more beside them (the lookup when adding a
     /// person).</summary>

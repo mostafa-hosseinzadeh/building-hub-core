@@ -1,0 +1,272 @@
+@page "/{Building}/providers/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* One provider (R-0027 FR-1 to FR-9), from prototypes/m3/providers.html: contact, payment details and what was paid,
+   each payment with the number used that day (AC-5). Another record of the same company is merged into this one. *@
+<PageTitle>@(_provider?.Party.DisplayName ?? L["NavProviders"])</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("providers")">@L["BackToProviders"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_provider is { } provider)
+    {
+      <h1><bdi>@provider.Party.DisplayName</bdi> <span class="badge">@L["PartyKind." + provider.Party.Kind]</span></h1>
+      @if (_done is not null)
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@_done</FluentMessageBar></div>
+      }
+      @if (!string.IsNullOrEmpty(_sameNames))
+      {
+        <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["SameProviders", _sameNames]</FluentMessageBar></div>
+      }
+      <PaymentDetailNotices @key="@("notices-" + Id)" Shown="c => c.PartyId == Id" />
+      <div class="card">
+        <dl class="facts">
+          <dt>@L["Services"]</dt><dd>@string.Join(L["ListSeparator"], provider.Categories.Select(c => LocalText.Of(c.NameFa, c.NameEn)))</dd>
+          @if (provider.Party.NationalCode is { } nationalCode)
+          {
+            <dt>@L[IsCompany ? "LegalId" : "NationalCode"]</dt><dd><span class="ltr">@nationalCode</span></dd>
+          }
+          @if (provider.Phone is { } phone)
+          {
+            <dt>@L["Phone"]</dt><dd><span class="ltr">@phone</span></dd>
+          }
+          @if (provider.Party.Mobile is { } mobile)
+          {
+            <dt>@L["Mobile"]</dt><dd><span class="ltr">@mobile</span></dd>
+          }
+          @if (provider.Party.Email is { } email)
+          {
+            <dt>@L["Email"]</dt><dd><span class="ltr">@email</span></dd>
+          }
+          @if (provider.Address is { } address)
+          {
+            <dt>@L["Address"]</dt><dd><bdi>@address</bdi></dd>
+          }
+          @if (provider.Contacts.Count > 0)
+          {
+            <dt>@L["ContactPeople"]</dt>
+            <dd>
+              @foreach (var contact in provider.Contacts)
+              {
+                <div>
+                  <bdi>@contact.Name</bdi>@if (contact.Role is not null) { @L["ListSeparator"]<bdi>@contact.Role</bdi> }
+                  @(" ")
+                  <span class="ltr">@contact.Phone</span>
+                </div>
+              }
+            </dd>
+          }
+        </dl>
+        <div class="actions start">
+          @if (CanChange)
+          {
+            <FluentButton OnClick="() => (_editing, _done) = (true, null)">@L["Edit"]</FluentButton>
+            @if (IsCompany)
+            {
+              <FluentButton OnClick="OpenMergeAsync" Loading="@(_busy && !_merging)" Disabled="_busy">@L["MergeCompany"]</FluentButton>
+            }
+          }
+          <FluentAnchorButton Href="@Session.Href($"people/{Id}")">@L["OpenRecord"]</FluentAnchorButton>
+        </div>
+        @if (!_merging)
+        {
+          <ProblemBar Problem="_problem" />
+        }
+      </div>
+
+      <PaymentDetailsCard Title="@L["PaymentDetails"]" ProviderId="Id" OwnerName="@provider.Party.DisplayName" Details="provider.PaymentDetails" CanChange="CanChange"
+                          DetailsChanged="details => _provider = provider with { PaymentDetails = details }" />
+
+      <h2 id="payments">@L["ProviderPayments"]</h2>
+      <LoadView Loading="@(_paymentsLoading && _payments is null)" Problem="_paymentsProblem" OnRetry="LoadPaymentsAsync" IsEmpty="@(_payments?.Items.Count == 0)">
+        <Empty><p class="muted">@L["NoProviderPayments"]</p></Empty>
+        <ChildContent>
+          <table class="data responsive" aria-labelledby="payments">
+            <thead>
+              <tr>
+                <th scope="col">@L["Date"]</th>
+                <th scope="col">@L["Expense"]</th>
+                <th scope="col">@L["PaidTo"]</th>
+                <th scope="col" class="num">@L["AmountRials"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var payment in _payments!.Items)
+              {
+                <tr @key="payment.Id">
+                  <td data-label="@L["Date"]">@DateText.Format(payment.Date)</td>
+                  <td data-label="@L["Expense"]">
+                    <span><a href="@Session.Href($"expenses/{payment.Id}")"><bdi>@payment.Description</bdi></a>@(" ")
+                    @if (payment.IsReversed) { <span class="badge off">@L["Reversed"]</span> }</span>
+                  </td>
+                  <td data-label="@L["PaidTo"]">@if (payment.PaidTo is { } paidTo) { <BankNumber Number="@paidTo.Number" Last4="@paidTo.Last4" /> } else { @L["PaidFrom." + payment.PaidFrom] }</td>
+                  <td class="num" data-label="@L["AmountRials"]">@MoneyText.Format(payment.Amount)</td>
+                </tr>
+              }
+              <tr class="total">
+                <td colspan="3">@L["TotalWithoutReversed"]</td>
+                <td class="num">@MoneyText.Format(_payments.TotalAmount)</td>
+              </tr>
+            </tbody>
+          </table>
+          <Pager Page="_page" PageSize="PageSize" Total="_payments.Total" PageChanged="PageChangedAsync" />
+          <p class="small muted">@L["NumbersOfTheDay"]</p>
+        </ChildContent>
+      </LoadView>
+    }
+  </LoadView>
+
+  <ProviderDialog Open="_editing" Existing="_provider" Services="_services" OnClose="() => _editing = false" OnSaved="Saved" />
+
+  <ModalDialog Open="_merging" Title="@L["MergeCompanyTitle"]" OnClose="() => _merging = false" Busy="_busy">
+    <ChildContent>
+      @if (!ProblemText.IsFieldsOnly(_problem))
+      {
+        <ProblemBar Problem="_problem" />
+      }
+      @if (_others.Count == 0)
+      {
+        <p>@L["NoOtherCompany"]</p>
+      }
+      else
+      {
+        <ChoiceField TValue="ProviderSummary" Label="@L["OtherCompany"]" @bind-Value="_other" Items="_others" Text="@(p => p.DisplayName)" Required="true" Id="merge-other" />
+        <p>@L["MergeCompanyText", _provider?.Party.DisplayName ?? string.Empty]</p>
+        <SecondFactorField Action="ApprovalAction.MergeParties" TargetId="_other?.Id" @bind-Code="_code" Id="merge-code" Tried="_codeTried" Problem="_problem"
+                           Ready="() => _other is not null" Busy="_busy" OnApproved="id => MergeAsync(id)" />
+      }
+    </ChildContent>
+    <Actions>
+      <FluentButton OnClick="() => _merging = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+      @if (_others.Count > 0)
+      {
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => MergeAsync(null)" Loading="_busy" Disabled="_busy">@L["Merge"]</FluentButton>
+      }
+    </Actions>
+  </ModalDialog>
+</RequireRole>
+
+@code {
+    private const int PageSize = 20;
+
+    /// <summary>The most companies the merge offers: the largest page of the API.</summary>
+    private const int Most = 200;
+
+    private ProviderDetails? _provider;
+    private ExpenseList? _payments;
+    private IReadOnlyList<ServiceCategoryItem> _services = [];
+    private IReadOnlyList<ProviderSummary> _others = [];
+    private ProviderSummary? _other;
+    private long _loaded;
+    private int _page = 1;
+    private string? _sameNames;
+    private string? _done;
+    private string? _code;
+    private bool _codeTried;
+    private bool _editing;
+    private bool _merging;
+    private bool _busy;
+    private bool _loading = true;
+    private bool _paymentsLoading;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _paymentsProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    private bool IsCompany => _provider?.Party.Kind == PartyKind.Legal;
+
+    /// <summary>The names of records that may be the same one, as the answer of a save gave them; the page that opens this
+    /// one hands them over.</summary>
+    public static string WarningOf(SaveProviderResponse saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        return string.Join("، ", saved.SameName.Concat(saved.SameNationalCode).DistinctBy(p => p.Id).Select(p => p.DisplayName));
+    }
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _provider, _payments, _page, _done, _sameNames) = (true, null, null, 1, null, Navigation.HistoryEntryState);
+        var (provider, services) = (Api.GetProviderAsync(id), Api.ListServiceCategoriesAsync());
+        await Task.WhenAll(provider, services);
+        if (id != _loaded)
+        {
+            return;
+        }
+
+        (_loading, _loadProblem) = (false, (await provider).Problem ?? (await services).Problem);
+        if (_loadProblem is null)
+        {
+            (_provider, _services) = ((await provider).Value, (await services).Value!);
+            await LoadPaymentsAsync();
+        }
+    }
+
+    private async Task LoadPaymentsAsync()
+    {
+        var id = _loaded;
+        _paymentsLoading = true;
+        var result = await Api.ListExpensesAsync(new ExpenseQuery(ProviderId: id), _page, PageSize);
+        if (id == _loaded)
+        {
+            (_paymentsLoading, _paymentsProblem, _payments) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task PageChangedAsync(int page)
+    {
+        _page = page;
+        return LoadPaymentsAsync();
+    }
+
+    private void Saved(SaveProviderResponse saved) =>
+        (_provider, _sameNames, _done, _editing) = (saved.Provider, WarningOf(saved), L["Saved"], false);
+
+    private async Task OpenMergeAsync()
+    {
+        (_busy, _problem, _done, _code, _codeTried) = (true, null, null, null, false);
+        var result = await Api.ListProvidersAsync(null, null, 1, Most);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } list)
+        {
+            _others = [.. list.Items.Where(p => p.Kind == PartyKind.Legal && p.Id != Id)];
+            (_other, _merging) = (_others.Count > 0 ? _others[0] : null, true);
+        }
+    }
+
+    private async Task MergeAsync(long? approvalId)
+    {
+        _codeTried = approvalId is null;
+        if (_busy || _other is not { } other || (approvalId is null && string.IsNullOrWhiteSpace(_code)))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.MergePersonAsync(other.Id, new MergePartiesRequest(Id, approvalId is null ? _code : null, approvalId));
+        (_busy, _problem) = (false, result.Problem);
+        if (result.IsSuccess)
+        {
+            _merging = false;
+            await LoadAsync();
+            (_done, _sameNames) = (L["CompaniesMerged", other.DisplayName], null);
+        }
+    }
+}

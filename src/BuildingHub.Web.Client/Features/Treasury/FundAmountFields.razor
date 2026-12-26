@@ -1,0 +1,44 @@
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* An amount from each fund. The server names an amount by its place among the ones sent. *@
+@foreach (var limit in Amounts.Limits)
+{
+  <MoneyInput @key="limit.Fund" Label="@(Amounts.Limits.Count == 1 ? L["AmountRials"] : L["AmountOfFund", L["Fund." + limit.Fund].Value])" InputId="@($"amount-{limit.Fund}")"
+              Value="Amounts[limit.Fund]" ValueChanged="@(v => Amounts[limit.Fund] = v)" Required="@(Amounts.Limits.Count == 1)"
+              Hint="@Hint(limit)" Error="@Error(limit)" />
+}
+
+@code {
+    [Parameter, EditorRequired] public FundAmounts Amounts { get; set; } = null!;
+
+    /// <summary>What the limit is, with places for the amount and the fund.</summary>
+    [Parameter, EditorRequired] public string LimitKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string OverKey { get; set; } = string.Empty;
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    private string Hint(FundAmount limit) => L[LimitKey, MoneyText.Format(limit.Amount), L["Fund." + limit.Fund].Value];
+
+    private string? Error(FundAmount limit)
+    {
+        if (Amounts.IsOver(limit))
+        {
+            return L[OverKey, MoneyText.Format(limit.Amount)];
+        }
+
+        if (Tried && (Amounts[limit.Fund] < 0 || (Amounts.Chosen.Count == 0 && limit == Amounts.Limits[0])))
+        {
+            return L["Field.validation.must_be_positive"];
+        }
+
+        var sent = Amounts.Chosen.Select(c => c.Fund).ToList().IndexOf(limit.Fund);
+        return sent < 0 ? null : ProblemText.ForField(Problem, $"amounts[{sent}].amount", L);
+    }
+}

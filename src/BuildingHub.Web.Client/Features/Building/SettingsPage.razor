@@ -39,6 +39,7 @@
         <ChoiceField TValue="DigitStyle" Label="@L["DefaultDigits"]" @bind-Value="_digits" Items="Enum.GetValues<DigitStyle>()"
                      Text="@(d => L["DigitStyle." + d])" Hint="@L["DefaultDigitsHint"]" />
       </div>
+      <FluentCheckbox @bind-Value="_warnMissingAttachments" Label="@L["WarnMissingAttachments"]" />
       <p class="small muted">@L["FiscalYearNote"]</p>
       <div class="actions">
         <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="_busy">@L["Save"]</FluentButton>
@@ -59,6 +60,7 @@
     private string? _timeZone;
     private CurrencyUnit _currency;
     private DigitStyle _digits;
+    private bool _warnMissingAttachments;
     private bool _loading = true;
     private bool _busy;
     private bool _tried;
@@ -69,7 +71,8 @@
 
     private bool IsDirty => _saved is { } s && (
         (_name ?? string.Empty) != s.Name || (_address ?? string.Empty) != (s.Address ?? string.Empty) || _goLive != s.GoLiveDate
-        || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits);
+        || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits
+        || _warnMissingAttachments != s.WarnMissingAttachments);
 
     protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
 
@@ -88,8 +91,8 @@
     private void Show(BuildingResponse building)
     {
         _saved = building;
-        (_name, _address, _goLive, _timeZone, _currency, _digits) =
-            (building.Name, building.Address, building.GoLiveDate, building.TimeZone, building.DefaultCurrencyUnit, building.DefaultDigits);
+        (_name, _address, _goLive, _timeZone, _currency, _digits, _warnMissingAttachments) =
+            (building.Name, building.Address, building.GoLiveDate, building.TimeZone, building.DefaultCurrencyUnit, building.DefaultDigits, building.WarnMissingAttachments);
     }
 
     private async Task SaveAsync()
@@ -104,7 +107,7 @@
         _problem = null;
         var result = await Api.SaveBuildingSettingsAsync(new UpdateBuildingSettingsRequest(
             _name.Trim(), string.IsNullOrWhiteSpace(_address) ? null : _address.Trim(), string.IsNullOrWhiteSpace(_timeZone) ? null : _timeZone.Trim(),
-            _goLive.Value, _currency, _digits));
+            _goLive.Value, _currency, _digits, _warnMissingAttachments));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is not { } building)
