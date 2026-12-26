@@ -20,6 +20,7 @@
 <RequireRole Roles="[Role.Manager]">
   <p><a href="@Session.Href("expenses")">@L["BackToExpenses"]</a></p>
   <h1>@L["NewExpense"]</h1>
+  <BooksNotice />
   <UnsavedChangesGuard Dirty="@(!_recorded && (_draft.IsDirty || _files.Files.Count > 0))" />
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (!ProblemText.IsFieldsOnly(_problem))
@@ -114,7 +115,7 @@
       </div>
       <div class="actions">
         <FluentAnchorButton Href="@Session.Href("expenses")">@L["Cancel"]</FluentAnchorButton>
-        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading || !Session.CanChange(Role.Manager))">@L["RecordExpense"]</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="_busy" Disabled="@(_busy || _files.Uploading || !Session.CanChange(Role.Manager) || !Session.BooksStarted)">@L["RecordExpense"]</FluentButton>
       </div>
     </div>
   </LoadView>

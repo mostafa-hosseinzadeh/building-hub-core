@@ -22,6 +22,7 @@
       <FluentAnchorButton Href="@Session.Href("charges/recurring/new")" Appearance="ButtonAppearance.Primary">@L["NewRecurringCharge"]</FluentAnchorButton>
     }
   </div>
+  <BooksNotice />
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_charges.Count == 0)">
     <Empty>
       <div class="card">

@@ -1,0 +1,27 @@
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The problem of an attempt to save, confirm or correct the opening figures. Errors that belong to no field of the form are
+   said here with their apartments: a start day before a debt or a payer of the figures, and paid debts that were left out. *@
+@if (Problem is not null)
+{
+  <ProblemBar Problem="Problem">
+    @foreach (var error in Problem.Errors.Where(e => e.Field is "startDate" or "debts" or "owedToManagers"))
+    {
+      <span class="problem-extra">
+        @Text(error.Field, error.Code, error.Apartments is not null)
+        @if (error.Apartments is { Count: > 0 } apartments) { @(" ")@L["ApartmentsAre"]@(" ")<bdi>@string.Join(L["ListSeparator"], apartments)</bdi> }
+      </span>
+    }
+  </ProblemBar>
+}
+
+@code {
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    private string Text(string field, string code, bool hasApartments) => field == "startDate"
+        ? L[hasApartments ? "StartDayBeforeFigures" : "StartDayAhead"]
+        : ProblemText.ForField(new ApiProblem(400, code, [new(field, code)], null), field, L)!;
+}

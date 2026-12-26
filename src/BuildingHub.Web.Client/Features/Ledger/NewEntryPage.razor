@@ -19,6 +19,7 @@
 <RequireRole Roles="[Role.Manager]">
   <p><a href="@Session.Href("journal")">@L["BackToJournal"]</a></p>
   <h1>@L["NewAdjustingEntry"]</h1>
+  <BooksNotice />
   <UnsavedChangesGuard Dirty="@(!_posted && (!string.IsNullOrWhiteSpace(_draft.Reason) || _draft.Lines.Exists(l => !l.IsEmpty)))" />
   <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
     @if (!Session.CanChange(Role.Manager))
@@ -89,7 +90,7 @@
         </div>
         <div class="actions">
           <FluentAnchorButton Href="@Session.Href("journal")">@L["Cancel"]</FluentAnchorButton>
-          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Review">@L["ReviewAndPost"]</FluentButton>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="Review" Disabled="@(!Session.BooksStarted)">@L["ReviewAndPost"]</FluentButton>
         </div>
       </div>
     }

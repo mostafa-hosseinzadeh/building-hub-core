@@ -18,6 +18,7 @@
 <PageTitle>@L["NavManagerAccount"]</PageTitle>
 <RequireRole Roles="LedgerText.Readers">
   <h1>@L["NavManagerAccount"]</h1>
+  <BooksNotice />
   @if (_done is not null)
   {
     <div class="message-block" role="status">
@@ -59,7 +60,7 @@
         </div>
         @if (Session.CanChange(Role.Manager) && account is { Owed: > 0, HasPaymentDetails: true })
         {
-          <div class="actions start"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenReimburse(account)">@L["RecordReimbursement"]</FluentButton></div>
+          <div class="actions start"><FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => OpenReimburse(account)" Disabled="@(!Session.BooksStarted)">@L["RecordReimbursement"]</FluentButton></div>
         }
         @if (account.Lines.Count == 0)
         {

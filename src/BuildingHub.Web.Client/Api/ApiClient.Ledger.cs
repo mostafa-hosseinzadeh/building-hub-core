@@ -3,7 +3,7 @@ using BuildingHub.Contracts.Ledger;
 
 namespace BuildingHub.Web.Client.Api;
 
-/// <summary>The ledger of the building entered (R-0007): its accounts, fiscal years, journal and trial balance.</summary>
+/// <summary>The ledger of the building entered (R-0007): its accounts, fiscal years, journal and trial balance, and the start of the books (R-0032).</summary>
 public sealed partial class ApiClient
 {
     /// <summary>The chart with the balances of a year; the current one when <paramref name="fiscalYearId"/> is null.</summary>
@@ -54,4 +54,20 @@ public sealed partial class ApiClient
 
     public Task<ApiResult<TrialBalanceResponse>> GetTrialBalanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         GetAsync<TrialBalanceResponse>(InBuilding("ledger/trial-balance") + Query(("from", from), ("to", to)), cancellationToken);
+
+    public Task<ApiResult<OpeningBalancesResponse>> GetOpeningBalancesAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances"), cancellationToken);
+
+    /// <summary>What the user owed, or had paid in advance, when the books started.</summary>
+    public Task<ApiResult<OwnOpeningBalances>> GetOwnOpeningBalancesAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<OwnOpeningBalances>(InBuilding("ledger/opening-balances/own"), cancellationToken);
+
+    public Task<ApiResult<OpeningBalancesResponse>> SaveOpeningBalancesAsync(OpeningFigures figures) =>
+        PostAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances/draft"), figures);
+
+    public Task<ApiResult<OpeningBalancesResponse>> ConfirmOpeningBalancesAsync(ConfirmOpeningBalancesRequest request, Guid key) =>
+        PostOnceAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances/confirm"), request, key);
+
+    public Task<ApiResult<OpeningBalancesResponse>> CorrectOpeningBalancesAsync(CorrectOpeningBalancesRequest request, Guid key) =>
+        PostOnceAsync<OpeningBalancesResponse>(InBuilding("ledger/opening-balances/correct"), request, key);
 }

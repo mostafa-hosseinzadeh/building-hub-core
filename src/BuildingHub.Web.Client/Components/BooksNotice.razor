@@ -1,0 +1,20 @@
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* Says, on the pages that record money, that the books have not started, and leads to where they start (R-0032 FR-7,
+   AC-6; prototypes/m3/opening-balances.html). *@
+@if (!Session.BooksStarted)
+{
+  <div class="message-block" role="note">
+    <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+      @L["BooksNotStarted"]
+      @if (Session.HasAny(Role.Manager, Role.Auditor, Role.Administrator))
+      {
+        @(" ")<a href="@Session.Href("opening-balances")">@L["GoToStartOfBooks"]</a>
+      }
+    </FluentMessageBar>
+  </div>
+}

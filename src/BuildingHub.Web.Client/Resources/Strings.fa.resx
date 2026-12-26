@@ -697,8 +697,8 @@
   <data name="Error.ledger.year_not_closed" xml:space="preserve"><value>این سال مالی باز است.</value></data>
   <data name="Error.ledger.start_unchanged" xml:space="preserve"><value>سال‌های مالی همین حالا از این روز آغاز می‌شوند.</value></data>
   <data name="Error.ledger.no_planned_change" xml:space="preserve"><value>تغییری برای لغو نیست یا دورهٔ میانی آن آغاز شده است.</value></data>
-  <data name="Error.ledger.books_not_started" xml:space="preserve"><value>حساب‌ها هنوز آغاز نشده است. نخست مانده‌های آغازین را وارد و تأیید کنید.</value></data>
-  <data name="Error.ledger.books_started" xml:space="preserve"><value>حساب‌ها پیش‌تر آغاز شده است. ماندهٔ آغازین فقط با اصلاح و نوشتن دلیل عوض می‌شود.</value></data>
+  <data name="Error.ledger.books_not_started" xml:space="preserve"><value>دفترها هنوز آغاز نشده است. نخست مانده‌های آغازین را وارد و تأیید کنید.</value></data>
+  <data name="Error.ledger.books_started" xml:space="preserve"><value>دفترها پیش‌تر آغاز شده است. ماندهٔ آغازین فقط با اصلاح و نوشتن دلیل عوض می‌شود.</value></data>
   <data name="Error.ledger.opening_bank_differs" xml:space="preserve"><value>پول صندوق‌ها در بانک با سهم ساختمان از حساب بانکی برابر نیست.</value></data>
   <data name="Error.ledger.opening_balances_changed" xml:space="preserve"><value>مانده‌های آغازین پس از نمایش تغییر کرده است. دوباره آن‌ها را ببینید و سپس ادامه دهید.</value></data>
   <data name="Field.ledger.opening_debt_paid" xml:space="preserve"><value>از این بدهی آغازین بیش از این مبلغ پرداخت شده است.</value></data>
@@ -1688,7 +1688,7 @@
   <data name="OwedByFund" xml:space="preserve"><value>طلب از {1}: {0} ریال</value></data>
   <data name="MoreThanOwed" xml:space="preserve"><value>بیش از {0} ریالِ طلب است.</value></data>
   <data name="ReimbursementRecorded" xml:space="preserve"><value>بازپرداخت {0} ریال ثبت شد.</value></data>
-  <data name="Field.ledger.books_started" xml:space="preserve"><value>دفتر با همین مبلغ آغاز شده است و دیگر عوض نمی‌شود.</value></data>
+  <data name="Field.ledger.books_started" xml:space="preserve"><value>دفترها با همین مبلغ آغاز شده است و دیگر عوض نمی‌شود.</value></data>
   <data name="NavCharges" xml:space="preserve"><value>شارژها</value></data>
   <data name="NavRecurringCharges" xml:space="preserve"><value>شارژهای تکراری</value></data>
   <data name="FromRecurring" xml:space="preserve"><value>از شارژ تکراری</value></data>
@@ -1828,4 +1828,110 @@
   <data name="ChargeDueDaysError" xml:space="preserve"><value>تعداد روز را از 0 تا 365 وارد کنید.</value></data>
   <data name="Error.client.name_first" xml:space="preserve"><value>نخست نام را وارد کنید.</value></data>
   <data name="None" xml:space="preserve"><value>هیچ‌کدام</value></data>
+  <data name="NavStartOfBooks" xml:space="preserve"><value>آغاز دفترها</value></data>
+  <data name="OpenStartOfBooks" xml:space="preserve"><value>آغاز دفترها</value></data>
+  <data name="BooksNotStarted" xml:space="preserve"><value>دفترهای این ساختمان هنوز آغاز نشده است؛ تا مانده‌های آغازین تأیید نشود، شارژ، پرداخت و هزینه ثبت نمی‌شود. پیش‌نویس شارژ را می‌توانید بسازید.</value></data>
+  <data name="GoToStartOfBooks" xml:space="preserve"><value>رفتن به آغاز دفترها</value></data>
+  <data name="OpeningDraftSaved" xml:space="preserve"><value>پیش‌نویس ذخیره شد. می‌توانید بعداً ادامه دهید.</value></data>
+  <data name="BooksStartedOn" xml:space="preserve"><value>دفترها از {0} آغاز شد. اکنون می‌توانید شارژ، پرداخت و هزینه ثبت کنید.</value></data>
+  <data name="OpeningCorrected" xml:space="preserve"><value>اصلاح ثبت شد: سند پیشین صندوق‌هایی که عوض شد برگشت خورد و سند تازه جایش را گرفت. پرداخت‌کننده‌ها آنچه را برایشان عوض شده است می‌بینند.</value></data>
+  <data name="OpeningFiguresChanged" xml:space="preserve"><value>ثبت نشد: پس از باز شدن این صفحه عددها عوض شده است. دوباره آن‌ها را ببینید.</value></data>
+  <data name="ShowNewFigures" xml:space="preserve"><value>نمایش عددهای تازه</value></data>
+  <data name="OpeningClosed" xml:space="preserve"><value>دورهٔ آغازین بسته شده است و این عددها دیگر عوض نمی‌شود. خطایی که اکنون پیدا شود با سند اصلاحی درست می‌شود، یا پس از باز کردن دوبارهٔ سال.</value></data>
+  <data name="OpeningIntro" xml:space="preserve"><value>یک بار بنویسید ساختمان در روز آغاز چه دارد و چه بدهی و طلبی هست. از این عددها ماندهٔ آغازین هر صندوق به دست می‌آید. تا تأیید نکنید چیزی ثبت نمی‌شود؛ می‌توانید پیش‌نویس را ذخیره کنید و روز دیگری ادامه دهید.</value></data>
+  <data name="CorrectOpeningIntro" xml:space="preserve"><value>عددهای نادرست را عوض کنید و به بقیه دست نزنید. سند پیشین صندوق‌هایی که عوض می‌شوند برگشت می‌خورد و سند تازه ثبت می‌شود.</value></data>
+  <data name="StartDay" xml:space="preserve"><value>روز آغاز</value></data>
+  <data name="ChangeInSettings" xml:space="preserve"><value>تغییر در تنظیمات</value></data>
+  <data name="InitialPeriod" xml:space="preserve"><value>دورهٔ آغازین</value></data>
+  <data name="InitialPeriodDays" xml:space="preserve"><value>{0} تا {1}، پایان سال مالی</value></data>
+  <data name="InitialPeriodOf" xml:space="preserve"><value>{0} (دورهٔ آغازین)</value></data>
+  <data name="OpeningStatus.Draft" xml:space="preserve"><value>پیش‌نویس</value></data>
+  <data name="OpeningStatus.Confirmed" xml:space="preserve"><value>تأییدشده</value></data>
+  <data name="OpeningStatus.Closed" xml:space="preserve"><value>بسته</value></data>
+  <data name="ConfirmedBy" xml:space="preserve"><value>تأییدکننده</value></data>
+  <data name="OpeningMoneyTitle" xml:space="preserve"><value>1. پول هر صندوق</value></data>
+  <data name="BuildingPartOnStartDay" xml:space="preserve"><value>سهم ساختمان از حساب بانکی در روز آغاز: {0}.</value></data>
+  <data name="DivideAmongFunds" xml:space="preserve"><value>آن را میان صندوق‌ها تقسیم کنید.</value></data>
+  <data name="NoAccountOnStartDay" xml:space="preserve"><value>ساختمان در روز آغاز اینجا حساب بانکی ندارد. اگر حسابی دارد، نخست آن را با ماندهٔ همان روز بیفزایید؛ اگر ندارد، فقط پول نقد را بنویسید.</value></data>
+  <data name="InBankRials" xml:space="preserve"><value>در بانک (ریال)</value></data>
+  <data name="CashRials" xml:space="preserve"><value>نقد (ریال)</value></data>
+  <data name="FundInBank" xml:space="preserve"><value>{0}، در بانک</value></data>
+  <data name="FundInCash" xml:space="preserve"><value>{0}، نقد</value></data>
+  <data name="FundsHaveLess" xml:space="preserve"><value>صندوق‌ها در بانک {0} دارند: {1} کمتر از سهم ساختمان.</value></data>
+  <data name="FundsHaveMore" xml:space="preserve"><value>صندوق‌ها در بانک {0} دارند: {1} بیشتر از سهم ساختمان.</value></data>
+  <data name="SavedNotConfirmed" xml:space="preserve"><value>پیش‌نویس ذخیره می‌شود ولی تأیید نمی‌شود.</value></data>
+  <data name="FundsHaveAll" xml:space="preserve"><value>پول صندوق‌ها در بانک: {0}، برابر با سهم ساختمان.</value></data>
+  <data name="BuildingPartRials" xml:space="preserve"><value>سهم ساختمان از حساب بانکی (ریال)</value></data>
+  <data name="BuildingPartOfAccount" xml:space="preserve"><value>سهم ساختمان از حساب بانکی</value></data>
+  <data name="BuildingPartHint" xml:space="preserve"><value>فقط اگر ماندهٔ آغازین حساب نادرست بوده آن را عوض کنید.</value></data>
+  <data name="OpeningPayersTitle" xml:space="preserve"><value>2. بدهی و پیش‌پرداخت واحدها</value></data>
+  <data name="OpeningPayersHint" xml:space="preserve"><value>برای هر چه تا پیش از روز آغاز مانده است یک مبلغ بنویسید. اگر چیزی نیست خانه را خالی بگذارید. پرداخت‌کننده بدهی خود را با نشان «بدهی آغازین» می‌بیند.</value></data>
+  <data name="NobodyOnStartDay" xml:space="preserve"><value>هیچ واحدی در روز آغاز مالک یا ساکن ندارد.</value></data>
+  <data name="ApartmentsWithoutPayer" xml:space="preserve"><value>در روز آغاز کسی ثبت نشده است برای:</value></data>
+  <data name="OwesRials" xml:space="preserve"><value>بدهی (ریال)</value></data>
+  <data name="OwedSince" xml:space="preserve"><value>بدهکار از</value></data>
+  <data name="OwedSinceOptional" xml:space="preserve"><value>بدهکار از (اختیاری)</value></data>
+  <data name="OwedSinceHint" xml:space="preserve"><value>اگر ننویسید، روز آغاز.</value></data>
+  <data name="PaidInAdvanceRials" xml:space="preserve"><value>پیش‌پرداخت (ریال)</value></data>
+  <data name="PaidRials" xml:space="preserve"><value>پرداخت‌شده (ریال)</value></data>
+  <data name="FieldOfPayer" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="ApartmentAndPayer" xml:space="preserve"><value>واحد ⁨{0}⁩، {1}</value></data>
+  <data name="UntilDate" xml:space="preserve"><value>{0} تا {1}</value></data>
+  <data name="PaidAlready" xml:space="preserve"><value>{0} آن پرداخت شده است؛ کمتر از آن نمی‌شود.</value></data>
+  <data name="SinceAfterStart" xml:space="preserve"><value>باید روز آغاز یا پیش از آن باشد.</value></data>
+  <data name="SinceWithoutDebt" xml:space="preserve"><value>مبلغ بدهی را بنویسید یا تاریخ را پاک کنید.</value></data>
+  <data name="AddAnotherDebt" xml:space="preserve"><value>افزودن بدهی دیگر</value></data>
+  <data name="AddAnotherDebtHint" xml:space="preserve"><value>برای مالکِ واحدی که ساکن دارد، صندوق دوم، یا کسی که پیش از روز آغاز رفته است.</value></data>
+  <data name="AddOpeningDebt" xml:space="preserve"><value>افزودن بدهی</value></data>
+  <data name="OpeningFundHint" xml:space="preserve"><value>بدهی مالک معمولاً به صندوق مالکان و بدهی ساکن به صندوق جاری است.</value></data>
+  <data name="DebtInTableAlready" xml:space="preserve"><value>جدول برای این پرداخت‌کننده و صندوق ردیف دارد. بدهی را همان‌جا بنویسید.</value></data>
+  <data name="OpeningManagersTitle" xml:space="preserve"><value>3. طلب مدیر از صندوق‌ها</value></data>
+  <data name="OpeningManagersHint" xml:space="preserve"><value>هزینه‌های ساختمان که خودتان داده‌اید و هنوز پس نگرفته‌اید.</value></data>
+  <data name="FundRials" xml:space="preserve"><value>{0} (ریال)</value></data>
+  <data name="OpeningSheetTitle" xml:space="preserve"><value>ترازنامهٔ آغازین</value></data>
+  <data name="OwedByApartments" xml:space="preserve"><value>بدهی واحدها</value></data>
+  <data name="PaidInAdvance" xml:space="preserve"><value>پیش‌پرداخت</value></data>
+  <data name="OwedToTheManager" xml:space="preserve"><value>طلب مدیر</value></data>
+  <data name="OpeningBalanceRials" xml:space="preserve"><value>ماندهٔ آغازین (ریال)</value></data>
+  <data name="EntryOfFund" xml:space="preserve"><value>سند {0}</value></data>
+  <data name="OpeningBalanceFormula" xml:space="preserve"><value>ماندهٔ آغازین = بانک + نقد + بدهی واحدها − پیش‌پرداخت − طلب مدیر.</value></data>
+  <data name="OpeningDebtsAndPrepayments" xml:space="preserve"><value>بدهی‌ها و پیش‌پرداخت‌های آغازین</value></data>
+  <data name="NoOpeningDebts" xml:space="preserve"><value>هیچ واحدی بدهی یا پیش‌پرداخت ندارد.</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>ذخیرهٔ پیش‌نویس</value></data>
+  <data name="ConfirmAndStartBooks" xml:space="preserve"><value>تأیید و آغاز دفترها</value></data>
+  <data name="LookAtTheFields" xml:space="preserve"><value>چیزی ذخیره نشد. نخست خانه‌های نشان‌دار را درست کنید.</value></data>
+  <data name="NothingChanged" xml:space="preserve"><value>هیچ عددی عوض نشده است.</value></data>
+  <data name="StartDayAhead" xml:space="preserve"><value>روز آغاز هنوز نرسیده است. دفترها در آن روز یا پس از آن آغاز می‌شود.</value></data>
+  <data name="StartDayBeforeFigures" xml:space="preserve"><value>بعضی از عددها با روز آغاز نمی‌خواند: پرداخت‌کننده پس از آن آمده یا بدهی از پس از آن است.</value></data>
+  <data name="OpeningCanBeCorrected" xml:space="preserve"><value>تا بسته شدن دورهٔ آغازین می‌توانید عددها را اصلاح کنید.</value></data>
+  <data name="CorrectFigures" xml:space="preserve"><value>اصلاح عددها</value></data>
+  <data name="StartBooksTitle" xml:space="preserve"><value>دفترها آغاز شود؟</value></data>
+  <data name="StartBooksEmpty" xml:space="preserve"><value>دفترها در {0} بدون هیچ مانده‌ای آغاز می‌شود: پول، بدهی یا پیش‌پرداختی نوشته نشده است.</value></data>
+  <data name="StartBooksFunds" xml:space="preserve"><value>برای هر صندوقی که عددی دارد (روی هم {1}) در {0} سند آغازین ثبت می‌شود، با جمع ماندهٔ {2}.</value></data>
+  <data name="StartBooksDebts" xml:space="preserve"><value>بدهی‌ها: {0}، با جمع {1}.</value></data>
+  <data name="StartBooksCredits" xml:space="preserve"><value>پیش‌پرداخت‌ها: {0}، با جمع {1}.</value></data>
+  <data name="PayersSeeThem" xml:space="preserve"><value>پرداخت‌کننده‌ها آن‌ها را می‌بینند.</value></data>
+  <data name="StartBooksNote" xml:space="preserve"><value>روز آغاز پس از این عوض نمی‌شود. عددهای نادرست را تا بسته شدن دورهٔ آغازین می‌توانید اصلاح کنید.</value></data>
+  <data name="ConfirmAndStart" xml:space="preserve"><value>تأیید و آغاز</value></data>
+  <data name="PostCorrectionTitle" xml:space="preserve"><value>عددهای اصلاح‌شده ثبت شود؟</value></data>
+  <data name="PostCorrection" xml:space="preserve"><value>ثبت اصلاح</value></data>
+  <data name="WhatChanges" xml:space="preserve"><value>چه چیزی</value></data>
+  <data name="BeforeRials" xml:space="preserve"><value>پیشین (ریال)</value></data>
+  <data name="AfterRials" xml:space="preserve"><value>تازه (ریال)</value></data>
+  <data name="DebtOf" xml:space="preserve"><value>بدهی {0}</value></data>
+  <data name="DebtSinceOf" xml:space="preserve"><value>تاریخ بدهی {0}</value></data>
+  <data name="PrepaymentOf" xml:space="preserve"><value>پیش‌پرداخت {0}</value></data>
+  <data name="FundOwesManager" xml:space="preserve"><value>طلب مدیر از {0}</value></data>
+  <data name="FundOwesNamed" xml:space="preserve"><value>طلب {1} از {0}</value></data>
+  <data name="OpeningBalanceOf" xml:space="preserve"><value>ماندهٔ آغازین {0}</value></data>
+  <data name="OpeningReasonHint" xml:space="preserve"><value>فقط مدیر و حسابرس می‌بینند.</value></data>
+  <data name="OwnOpening.Debt" xml:space="preserve"><value>بدهی آغازین</value></data>
+  <data name="OwnOpening.Credit" xml:space="preserve"><value>پیش‌پرداخت آغازین</value></data>
+  <data name="OwnOpeningNote.Debt" xml:space="preserve"><value>این مبلغی است که از پیش از {0}، روز آغاز کار ساختمان با BuildingHub، مانده و مدیر ثبت کرده است. مانند هر بدهی دیگر پرداخت می‌شود. اگر درست نیست با مدیر ساختمان گفت‌وگو کنید.</value></data>
+  <data name="OwnOpeningNote.Credit" xml:space="preserve"><value>این مبلغ پیش از {0} پرداخت شده است. از شارژهای بعدی کم می‌شود.</value></data>
+  <data name="PaidUp" xml:space="preserve"><value>پرداخت‌شده</value></data>
+  <data name="PaidSoFar" xml:space="preserve"><value>پرداخت‌شده</value></data>
+  <data name="LeftToPay" xml:space="preserve"><value>مانده</value></data>
+  <data name="OpeningCorrectedOn" xml:space="preserve"><value>مدیر این مبلغ را در {0} اصلاح کرد. پیش از آن {1} بود.</value></data>
+  <data name="OpeningAddedOn" xml:space="preserve"><value>مدیر این را در {0} با اصلاح افزود.</value></data>
 </root>

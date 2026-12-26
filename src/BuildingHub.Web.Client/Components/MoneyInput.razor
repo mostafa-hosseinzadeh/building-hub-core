@@ -5,7 +5,7 @@
 
 @* An amount in whole rials. Accepts Persian, Arabic-Indic and Western digits and common separators; shows the
    value grouped, in Western digits (R-0018, ADR 0019). *@
-<FluentTextInput Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
+<FluentTextInput Disabled="Disabled" Id="@InputId" Width="100%" Label="@Label" Value="@_text" ValueChanged="OnTextChangedAsync"
                  InputMode="TextInputMode.Numeric" AutoComplete="off"
                  Required="Required" Message="@(_invalid ? L["InvalidAmount"].Value : Error ?? Hint)"
                  MessageState="@(_invalid || Error is not null ? MessageState.Error : (MessageState?)null)" />
@@ -28,6 +28,8 @@
     [Parameter] public string? Hint { get; set; }
 
     [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
 
     [Parameter] public string InputId { get; set; } = "amount-" + Guid.NewGuid().ToString("N")[..8];
 

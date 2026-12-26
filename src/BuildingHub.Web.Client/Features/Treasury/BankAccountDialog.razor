@@ -55,7 +55,7 @@
         <p><button type="button" class="link-button" disabled="@_busy" @onclick="() => _draft.Holders.Add(new HolderDraft())">@L["AddHolder"]</button></p>
       }
     </fieldset>
-    <h3>@(Purpose == BankAccountAction.Changed ? L["BalancesOfFirstDay", DateText.Format(Current?.ActiveFrom)] : L["BalancesOfThatDay"])</h3>
+    <h3>@(FirstDay is { } day ? L["BalancesOfFirstDay", DateText.Format(day)] : L["BalancesOfThatDay"])</h3>
     <div class="row">
       <MoneyInput Label="@L["BankBalanceRials"]" @bind-Value="_draft.BankBalance" Required="true" InputId="bank-balance" Hint="@L["BankBalanceHint"]"
                   Error="@(ProblemText.Required(_tried, _draft.BankBalance, L) ?? ProblemText.ForField(_problem, "bankBalance", L))" />
@@ -81,6 +81,14 @@
 </ModalDialog>
 
 @code {
+    /// <summary>The day of the balances: the account's first, which before the books start is the start day (R-0032 FR-4).</summary>
+    private DateOnly? FirstDay => Purpose switch
+    {
+        BankAccountAction.Changed => Current?.ActiveFrom,
+        BankAccountAction.Added when !Session.BooksStarted => Session.Building?.GoLiveDate,
+        _ => null,
+    };
+
     private const long None = 0;
 
     private BankAccountDraft _draft = BankAccountDraft.New();

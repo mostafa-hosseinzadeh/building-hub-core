@@ -20,9 +20,17 @@
     <h1 class="grow">@L["NavJournal"]</h1>
     @if (Session.CanChange(Role.Manager))
     {
-      <FluentAnchorButton Href="@Session.Href("journal/new")" Appearance="ButtonAppearance.Primary">@L["NewAdjustingEntry"]</FluentAnchorButton>
+      @if (Session.BooksStarted)
+      {
+        <FluentAnchorButton Href="@Session.Href("journal/new")" Appearance="ButtonAppearance.Primary">@L["NewAdjustingEntry"]</FluentAnchorButton>
+      }
+      else
+      {
+        <FluentButton Disabled="true">@L["NewAdjustingEntry"]</FluentButton>
+      }
     }
   </div>
+  <BooksNotice />
   @if (_ready)
   {
     <form class="toolbar" role="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>

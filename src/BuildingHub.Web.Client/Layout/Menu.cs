@@ -47,7 +47,7 @@ public static class Menu
                 // A past manager reads only what the building owes them (R-0027 FR-6).
                 spending.InsertRange(0, [new(In("charges"), "NavCharges"), new(In("charges/recurring"), "NavRecurringCharges"), new(In("expenses"), "NavExpenses"), new(In("income"), "NavIncome"), new(In("money"), "NavMoney")]);
                 spending.Add(new(In("providers"), "NavProviders"));
-                accounting.Insert(0, new(In("cost-categories"), "NavCostCategories"));
+                accounting.InsertRange(0, [new(In("opening-balances"), "NavStartOfBooks"), new(In("cost-categories"), "NavCostCategories")]);
             }
 
             groups.Add(new("MenuSpending", spending));

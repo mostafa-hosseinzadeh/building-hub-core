@@ -1,0 +1,196 @@
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Ledger
+@using BuildingHub.Contracts.People
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* The opening figures on one page (R-0032 FR-3, FR-4), from prototypes/m3/opening-balances.html: the money of each fund,
+   the debts and prepayments of the apartments, and what the funds owe the manager. The labels of the fields in the tables
+   are there for screen readers; the column says it to everybody else. *@
+<section class="card" aria-labelledby="opening-money">
+  <h2 id="opening-money" class="dialog-title">@L["OpeningMoneyTitle"]</h2>
+  @if (Draft.Opening.BankBuildingBalance is { } part)
+  {
+    <p>@L["BuildingPartOnStartDay", Rials(part)] @L["DivideAmongFunds"]</p>
+  }
+  else
+  {
+    <div class="message-block" role="note"><FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">@L["NoAccountOnStartDay"] <a href="@Session.Href("money")">@L["NavMoney"]</a></FluentMessageBar></div>
+  }
+  <table class="data responsive inputs" aria-labelledby="opening-money">
+    <thead>
+      <tr>
+        <th scope="col">@L["Fund"]</th>
+        <th scope="col">@L["InBankRials"]</th>
+        <th scope="col">@L["CashRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var money in Draft.Money)
+      {
+        var fund = L["Fund." + money.Fund].Value;
+        <tr @key="money.Fund">
+          <td data-label="@L["Fund"]">@fund</td>
+          <td data-label="@L["InBankRials"]">
+            <MoneyInput Label="@L["FundInBank", fund]" Value="money.Bank" ValueChanged="@(v => Change(() => money.Bank = v))" InputId="@($"opening-bank-{money.Fund}")"
+                        Disabled="@(Draft.BankPart is null && money.Bank is null)" Error="@AmountError(money.Bank, Draft.FieldOf(money) + ".bank")" />
+          </td>
+          <td data-label="@L["CashRials"]">
+            <MoneyInput Label="@L["FundInCash", fund]" Value="money.CashBox" ValueChanged="@(v => Change(() => money.CashBox = v))" InputId="@($"opening-cash-{money.Fund}")"
+                        Error="@AmountError(money.CashBox, Draft.FieldOf(money) + ".cashBox")" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (Draft.IsCorrection && Draft.Opening.BankBuildingBalance is not null)
+  {
+    <div class="narrow">
+      <MoneyInput Label="@L["BuildingPartRials"]" Value="Draft.BankPart" ValueChanged="@(v => Change(() => Draft.BankPart = v ?? 0))" InputId="opening-bank-part" Hint="@L["BuildingPartHint"]"
+                  Error="@AmountError(Draft.BankPart, "bankBuildingBalance")" />
+    </div>
+  }
+  <div role="status">
+    @if (Draft.BankDifference is var difference && difference != 0)
+    {
+      <p class="error-text">
+        @(difference > 0
+            ? L["FundsHaveLess", Rials(Draft.BankTotal), Rials(difference)]
+            : L["FundsHaveMore", Rials(Draft.BankTotal), Rials(-difference)])
+        @if (!Draft.IsCorrection) { @(" ")@L["SavedNotConfirmed"] }
+      </p>
+    }
+    else if (Draft.BankTotal > 0)
+    {
+      <p class="small muted">@L["FundsHaveAll", Rials(Draft.BankTotal)]</p>
+    }
+  </div>
+</section>
+
+<section class="card" aria-labelledby="opening-payers">
+  <h2 id="opening-payers" class="dialog-title">@L["OpeningPayersTitle"]</h2>
+  <p class="muted small">@L["OpeningPayersHint"]</p>
+  @if (Draft.Payers.Count == 0)
+  {
+    <p>@L["NobodyOnStartDay"] <a href="@Session.Href("occupancy")">@L["NavOccupancy"]</a></p>
+  }
+  else
+  {
+    <table class="data responsive inputs" aria-labelledby="opening-payers">
+      <thead>
+        <tr>
+          <th scope="col">@L["Apartment"]</th>
+          <th scope="col">@L["Payer"]</th>
+          <th scope="col">@L["Fund"]</th>
+          <th scope="col">@L["OwesRials"]</th>
+          <th scope="col">@L["OwedSince"]</th>
+          <th scope="col">@L["PaidInAdvanceRials"]</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var payer in Draft.Payers)
+        {
+          var who = Who(payer);
+          var id = $"{payer.TenureId}-{payer.Fund}";
+          <tr @key="payer">
+            <td data-label="@L["Apartment"]"><bdi class="nowrap">@payer.Apartment</bdi></td>
+            <td data-label="@L["Payer"]"><OpeningPayer Payers="payer.Payers" Kind="payer.Kind" /></td>
+            <td data-label="@L["Fund"]">@L["Fund." + payer.Fund]</td>
+            <td data-label="@L["OwesRials"]">
+              <MoneyInput Label="@L["FieldOfPayer", L["OwesRials"].Value, who]" Value="payer.Debt" ValueChanged="@(v => Change(() => payer.Debt = v))" InputId="@($"opening-debt-{id}")" Error="@DebtError(payer)" />
+            </td>
+            <td data-label="@L["OwedSince"]">
+              <DateField Label="@L["FieldOfPayer", L["OwedSince"].Value, who]" Value="payer.Since" ValueChanged="@(d => Change(() => payer.Since = d))" Today="Draft.Opening.StartDate" InputId="@($"opening-since-{id}")" Hint=""
+                         Error="@SinceError(payer)" />
+            </td>
+            <td data-label="@L["PaidInAdvanceRials"]">
+              <MoneyInput Label="@L["FieldOfPayer", L["PaidInAdvanceRials"].Value, who]" Value="payer.Credit" ValueChanged="@(v => Change(() => payer.Credit = v))" InputId="@($"opening-credit-{id}")"
+                          Error="@AmountError(payer.Credit, Draft.CreditField(payer) + ".amount")" />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+  @if (WithoutPayer.Count > 0)
+  {
+    <p class="small muted">@L["ApartmentsWithoutPayer"] <bdi>@string.Join(L["ListSeparator"], WithoutPayer)</bdi></p>
+  }
+  @if (Tenures.Any(t => t.FromDate <= Draft.Opening.StartDate))
+  {
+    <div class="actions start"><FluentButton OnClick="() => _adding = true">@L["AddAnotherDebt"]</FluentButton></div>
+    <p class="muted small">@L["AddAnotherDebtHint"]</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="opening-managers">
+  <h2 id="opening-managers" class="dialog-title">@L["OpeningManagersTitle"]</h2>
+  <p class="muted small">@L["OpeningManagersHint"]</p>
+  @foreach (var manager in Draft.Managers.GroupBy(m => m.Term))
+  {
+    @if (manager.First().Manager is { } name)
+    {
+      <h3><bdi>@name</bdi></h3>
+    }
+    <div class="row">
+      @foreach (var owed in manager)
+      {
+        <MoneyInput @key="owed" Label="@L["FundRials", L["Fund." + owed.Fund].Value]" Value="owed.Amount" ValueChanged="@(v => Change(() => owed.Amount = v))" InputId="@($"opening-owed-{owed.Term}-{owed.Fund}")"
+                    Error="@AmountError(owed.Amount, Draft.FieldOf(owed) + ".amount")" />
+      }
+    </div>
+  }
+</section>
+
+@if (_adding)
+{
+  <AddOpeningDebtDialog Tenures="Tenures" StartDate="Draft.Opening.StartDate" Taken="Draft.Find" OnClose="() => _adding = false" OnAdded="AddAsync" />
+}
+
+@code {
+    private bool _adding;
+
+    [Parameter, EditorRequired] public OpeningDraft Draft { get; set; } = null!;
+
+    /// <summary>Everybody who lived in or owned an apartment, in the order of the apartments.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TenureSummary> Tenures { get; set; } = [];
+
+    /// <summary>The apartments nobody pays for on the start day.</summary>
+    [Parameter] public IReadOnlyList<string> WithoutPayer { get; set; } = [];
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>A figure changed: the errors of the last attempt no longer fit, and the sheet is worked out again.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task Change(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+
+    private Task AddAsync(OpeningPayerRow row)
+    {
+        _adding = false;
+        return Change(() => Draft.Put(row));
+    }
+
+    private string Rials(long amount) => L["AmountInRials", "\u2066" + MoneyText.Format(amount) + "\u2069"];
+
+    private string Who(OpeningPayerRow payer) => L["ApartmentAndPayer", payer.Apartment,
+        payer.Payers.Count > 0 ? string.Join(L["NameSeparator"], payer.Payers) : L["PayerRole." + (payer.Kind == TenureKind.Ownership ? "Owner" : "Resident")].Value];
+
+    private string? AmountError(long? amount, string field) => amount < 0 ? L["Field.validation.out_of_range"].Value : ProblemText.ForField(Problem, field, L);
+
+    private string? DebtError(OpeningPayerRow payer) => OpeningDraft.IsBelowPaid(payer)
+        ? L["PaidAlready", Rials(payer.Paid)].Value
+        : AmountError(payer.Debt, Draft.DebtField(payer) + ".amount") ?? ProblemText.ForField(Problem, Draft.DebtField(payer) + ".tenureId", L);
+
+    private string? SinceError(OpeningPayerRow payer) => Draft.IsLate(payer) ? L["SinceAfterStart"].Value
+        : OpeningDraft.HasOnlyDate(payer) ? L["SinceWithoutDebt"].Value
+        : ProblemText.ForField(Problem, Draft.DebtField(payer) + ".owedSince", L);
+}

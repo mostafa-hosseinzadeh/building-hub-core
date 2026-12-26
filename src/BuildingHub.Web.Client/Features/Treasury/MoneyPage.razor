@@ -16,6 +16,7 @@
 <PageTitle>@L["NavMoney"]</PageTitle>
 <RequireRole Roles="TreasuryText.Readers">
   <h1>@L["NavMoney"]</h1>
+  <BooksNotice />
   @if (_done is not null)
   {
     <div class="message-block" role="status">
@@ -72,9 +73,9 @@
         <div class="actions start">
           @if (money.CashBalance > 0)
           {
-            <FluentButton OnClick="() => Open(Dialog.Deposit)">@L["DepositCash"]</FluentButton>
+            <FluentButton OnClick="() => Open(Dialog.Deposit)" Disabled="@(!Session.BooksStarted)">@L["DepositCash"]</FluentButton>
           }
-          <FluentButton OnClick="OpenMoveAsync" Loading="@(_busy && _dialog is null)" Disabled="_busy">@L["MoveBetweenFunds"]</FluentButton>
+          <FluentButton OnClick="OpenMoveAsync" Loading="@(_busy && _dialog is null)" Disabled="@(_busy || !Session.BooksStarted)">@L["MoveBetweenFunds"]</FluentButton>
         </div>
       }
 
