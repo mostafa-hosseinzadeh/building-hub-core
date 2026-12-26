@@ -11,7 +11,9 @@ using BuildingHub.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using static BuildingHub.Integration.Tests.Charges.ChargeData;
 using static BuildingHub.Integration.Tests.Ledger.LedgerData;
+using static BuildingHub.Integration.Tests.People.PeopleData;
 using static BuildingHub.Integration.Tests.Treasury.TreasuryData;
+using LoginOutcome = BuildingHub.Contracts.Access.LoginOutcome;
 using ObligationKind = BuildingHub.Domain.Charges.ObligationKind;
 
 namespace BuildingHub.Integration.Tests.Ledger;
@@ -301,6 +303,86 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
     }
 
     [Fact]
+    [Trait("AC", "R-0032.AC-5")]
+    public async Task Payers_see_their_own_opening_debt_and_what_a_correction_changed()
+    {
+        // The resident of apartment 5 also owns apartment 6; a co-owner of apartment 6 left apartment 5 before the start.
+        var resident = await PersonAsync(_manager, "Sample Resident", "0912 000 0501");
+        var coOwner = await PersonAsync(_manager, "Sample Co-owner", "0912 000 0502");
+        var five = await HomeAsync(_manager, "5", lived: false);
+        var before = await TenureAsync(_manager, Residency(five.Id, First1403, First1405.AddDays(-1), coOwner));
+        var residency = await TenureAsync(_manager, Residency(five.Id, First1405, null, resident));
+        var six = (await HomeAsync(_manager, "7")).Resident;
+        var ownership = await TenureAsync(_manager, Ownership(await ApartmentAsync(_host, "6"), First1403, new CoOwnerShare(resident, 50), new CoOwnerShare(coOwner, 50)));
+        await AccountForAsync(_host, resident, "09120000501", StaffAccounts.Password);
+        await AccountForAsync(_host, coOwner, "09120000502", StaffAccounts.Password);
+        var first = await SignInAsync("09120000501");
+        var second = await SignInAsync("09120000502");
+
+        var figures = new OpeningFigures(
+            [new(FundCode.ResidentOperating, 0, 100)],
+            [new(residency, 3_000_000, OwedSince: First1405), new(before, 700), new(six, 900)],
+            [new(ownership, 1_000)],
+            null);
+        await SaveAsync(figures);
+        Assert.Empty((await OwnAsync(first)).Items);
+
+        var started = await ConfirmAsync();
+        var own = await OwnAsync(first);
+        Assert.Equal(Mehr15Of1405, own.StartDate);
+        Assert.Equal(
+            [
+                new(residency, five.Id, OwnOpeningKind.Debt, FundCode.ResidentOperating, 3_000_000, 0, First1405, null),
+                own.Items[1] with { TenureId = ownership, Kind = OwnOpeningKind.Credit, Fund = FundCode.Owner, Amount = 1_000, OwedSince = null, Correction = null },
+            ],
+            own.Items);
+        Assert.Equal([(before, 700L), (ownership, 1_000L)], (await OwnAsync(second)).Items.Select(i => (i.TenureId, i.Amount)));
+        Assert.Empty((await OwnAsync(_manager)).Items);
+        await AssertRefusedAsync(await first.GetAsync(Opening), HttpStatusCode.Forbidden, "access.forbidden_role");
+
+        // The debt of the resident is corrected; the debt of the one before, in the same fund, is not.
+        await NextDayAsync();
+        var corrected = figures with { Debts = [new(residency, 2_500_000, OwedSince: First1405), new(before, 700), new(six, 900), new(ownership, 50, FundCode.Reserve)] };
+        var after = await CorrectAsync(started, corrected);
+        own = await OwnAsync(first);
+        Assert.Equal((2_500_000L, new OpeningCorrection(Today.AddDays(1), 3_000_000)), (own.Items[0].Amount, own.Items[0].Correction));
+        Assert.Equal((FundCode.Reserve, 50L, new OpeningCorrection(Today.AddDays(1), 0)), (own.Items[1].Fund, own.Items[1].Amount, own.Items[1].Correction));
+        Assert.Null(own.Items[2].Correction);
+        Assert.Null((await OwnAsync(second)).Items[0].Correction);
+
+        // A later correction of others keeps what is told, and figures taken back are 0.
+        await NextDayAsync();
+        after = await CorrectAsync(after, corrected with { Money = [new(FundCode.ResidentOperating, 0, 200)] });
+        Assert.Equal(new OpeningCorrection(Today.AddDays(1), 3_000_000), (await OwnAsync(first)).Items[0].Correction);
+        await CorrectAsync(after, corrected with { Debts = [new(before, 700)], Credits = null });
+        own = await OwnAsync(first);
+        Assert.Equal([2_500_000L, 50L, 1_000L], own.Items.Select(i => i.Correction!.Before));
+        Assert.All(own.Items, i => Assert.Equal((0L, (DateOnly?)null, Today.AddDays(2)), (i.Amount, i.OwedSince, i.Correction!.Date)));
+
+        first.Dispose();
+        second.Dispose();
+
+        // The sessions do not last that long.
+        async Task NextDayAsync()
+        {
+            _host.Clock.Advance(TimeSpan.FromDays(1));
+            Array.ForEach([_manager, first, second], c => c.Dispose());
+            _manager = await ManagerAsync(_host);
+            first = await SignInAsync("09120000501");
+            second = await SignInAsync("09120000502");
+        }
+
+        async Task<ApiClient> SignInAsync(string phone)
+        {
+            var client = _host.CreateClient();
+            Assert.Equal(LoginOutcome.SignedIn, await client.LoginAsync(phone, StaffAccounts.Password));
+            return client;
+        }
+
+        static Task<OwnOpeningBalances> OwnAsync(ApiClient client) => client.GetOkAsync<OwnOpeningBalances>(Opening + "/own");
+    }
+
+    [Fact]
     public async Task Two_confirmations_at_once_start_the_books_once()
     {
         var draft = await SaveAsync(Money(0, 700));
@@ -329,6 +411,8 @@ public sealed class OpeningBalancesTests(DatabaseFixture database) : IAsyncLifet
         {
             using var response = await client.GetAsync(Opening);
             Assert.Equal(status, response.StatusCode);
+            using var own = await client.GetAsync(Opening + "/own");
+            Assert.Equal(status, own.StatusCode);
         }
 
         var fingerprint = (await GetAsync()).Fingerprint;
