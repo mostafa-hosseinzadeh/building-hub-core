@@ -1,0 +1,16 @@
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+<span class="@Class">@L["ChargeState." + State]</span>
+
+@code {
+    [Parameter, EditorRequired] public ChargeBatchState State { get; set; }
+
+    private string Class => State switch
+    {
+        ChargeBatchState.Issued => "badge ok",
+        ChargeBatchState.Reversed => "badge off",
+        _ => "badge",
+    };
+}

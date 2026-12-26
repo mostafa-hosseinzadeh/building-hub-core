@@ -1,0 +1,139 @@
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* Issues one period of a recurring charge with one action (R-0008 FR-10, AC-8), dated today, or makes a draft of it. It
+   issues what the preview in the dialog shows. *@
+<ModalDialog Open="true" Title="@L["IssueRecurringTitle", Charge.Name]" OnClose="OnClose" Busy="_busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(_problem) || !_problem!.Errors.All(e => e.Field is "from" or "to" or "dueDate"))
+    {
+      <ProblemBar Problem="_problem">
+        @if (_problem?.Code == IssueChargeDialog.PreviewOutdated)
+        {
+          <button type="button" class="link-button" disabled="@_busy" @onclick="PreviewAsync">@L["NewPreview"]</button>
+        }
+      </ProblemBar>
+    }
+    <div class="row">
+      <PeriodField From="_from" To="_to" Changed="ChangePeriodAsync" Today="Today" Tried="true" Problem="_problem" Id="recurring-period" Disabled="_busy" />
+      <DateField Label="@L["DueDate"]" @bind-Value="_due" Required="true" Today="Today" InputId="recurring-due" Hint="@L["IssuedToday"]"
+                 Error="@(ProblemText.Required(true, _due, L) ?? (_due < Today ? L["DueBeforeIssue"].Value : null) ?? ProblemText.ForField(_problem, "dueDate", L))" />
+    </div>
+    @if (AlreadyIssued is { } issued)
+    {
+      <div class="message-block" role="alert">
+        <FluentMessageBar Intent="MessageBarIntent.Error">@L["Error.charges.period_already_issued"] <a href="@Session.Href($"charges/{issued.ChargeId}")">@ChargesText.Period(issued.From, issued.To, L)</a></FluentMessageBar>
+      </div>
+    }
+    <div aria-live="polite">
+      @if (_previewing)
+      {
+        <p class="muted">@L["Loading"]</p>
+      }
+      else if (_preview is { } preview && AlreadyIssued is null)
+      {
+        <ChargeProblems Problems="preview.Problems" Lines="Lines" />
+        @if (preview.Fingerprint is not null)
+        {
+          <p>@L["PayersWillOwe", preview.Totals.PayerCount, MoneyText.Format(preview.Totals.Total)]</p>
+        }
+        @if (_to >= Today)
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Info">@L["PeriodNotOver"]</FluentMessageBar></div>
+        }
+        <details class="history">
+          <summary>@L["SeeShares"]</summary>
+          <ChargeShares Totals="preview.Totals" Lines="preview.Lines" Drafts="Lines" From="_from!.Value" To="_to!.Value" />
+        </details>
+      }
+    </div>
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="_busy">@L["Cancel"]</FluentButton>
+    <FluentButton OnClick="DraftAsync" Disabled="@(_busy || !HasPeriod || AlreadyIssued is not null)">@L["DraftToAddLines"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="IssueAsync" Loading="_busy" Disabled="@(_busy || !CanIssue)">@L["IssueCharge"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private readonly Guid _key = Guid.NewGuid();
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private DateOnly? _due;
+    private ChargePreview? _preview;
+    private int _request;
+    private bool _previewing;
+    private bool _busy;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public RecurringChargeItem Charge { get; set; } = null!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeLineDraft> Lines { get; set; } = [];
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool HasPeriod => _from is { } from && _to is { } to && from <= to;
+
+    /// <summary>The last issued period, when the chosen one has days of it. The server knows the earlier ones too.</summary>
+    private RecurringChargePeriod? AlreadyIssued => Charge.LastIssued is { } last && last.From <= _to && last.To >= _from ? last : null;
+
+    private bool CanIssue => HasPeriod && AlreadyIssued is null && _due >= Today && _preview?.Fingerprint is not null && _problem?.Code != IssueChargeDialog.PreviewOutdated;
+
+    protected override Task OnInitializedAsync()
+    {
+        (_from, _to, _due) = (Charge.NextFrom, Charge.NextTo, Today.AddDays(Session.Building?.ChargeDueDays ?? 0));
+        return PreviewAsync();
+    }
+
+    private Task ChangePeriodAsync((DateOnly? From, DateOnly? To) period)
+    {
+        (_from, _to) = period;
+        return PreviewAsync();
+    }
+
+    private async Task PreviewAsync()
+    {
+        var request = ++_request;
+        (_preview, _problem, _previewing) = (null, null, HasPeriod);
+        if (!HasPeriod)
+        {
+            return;
+        }
+
+        var result = await Api.PreviewRecurringChargeAsync(Charge.Id, _from!.Value, _to!.Value);
+        if (request == _request)
+        {
+            (_previewing, _problem, _preview) = (false, result.Problem, result.Value);
+        }
+    }
+
+    private Task DraftAsync() => SendAsync(() => Api.DraftRecurringChargeAsync(Charge.Id, new DraftRecurringChargeRequest(_from!.Value, _to!.Value)), string.Empty);
+
+    private Task IssueAsync() => SendAsync(
+        () => Api.IssueRecurringChargeAsync(Charge.Id, new IssueRecurringChargeRequest(_from!.Value, _to!.Value, _preview!.Fingerprint!, Today, _due), _key), "?issued=true");
+
+    private async Task SendAsync(Func<Task<ApiResult<ChargeDetails>>> send, string query)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await send();
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { Charge.Id: var id })
+        {
+            Navigation.NavigateTo(Session.Href($"charges/{id}{query}"));
+        }
+    }
+}

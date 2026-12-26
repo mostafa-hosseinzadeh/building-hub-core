@@ -1,0 +1,138 @@
+@page "/{Building}/charges/recurring"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The recurring charges (R-0008 FR-10; R-0028 FR-6), from prototypes/m3/templates.html. None is issued by itself: the
+   manager issues each period with one action. *@
+<PageTitle>@L["NavRecurringCharges"]</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <div class="toolbar">
+    <h1 class="grow">@L["NavRecurringCharges"]</h1>
+    @if (CanChange)
+    {
+      <FluentAnchorButton Href="@Session.Href("charges/recurring/new")" Appearance="ButtonAppearance.Primary">@L["NewRecurringCharge"]</FluentAnchorButton>
+    }
+  </div>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync" IsEmpty="@(_charges.Count == 0)">
+    <Empty>
+      <div class="card">
+        <p><strong>@L["NoRecurringCharges"]</strong></p>
+        <p class="muted">@L["NoRecurringChargesHint"]</p>
+      </div>
+    </Empty>
+    <ChildContent>
+      <ProblemBar Problem="_problem" />
+      @foreach (var charge in _charges)
+      {
+        <div class="card" @key="charge.Id">
+          <h2><bdi>@charge.Name</bdi>@(" ")<span class="@(charge.IsActive ? "badge ok" : "badge off")">@(charge.IsActive ? L["Active"] : L["Stopped"])</span></h2>
+          <table class="data responsive" aria-label="@charge.Name">
+            <thead>
+              <tr>
+                <th scope="col">@L["LineLabel"]</th>
+                @if (HasBlocks) { <th scope="col">@L["ForLabel"]</th> }
+                <th scope="col">@L["Amount"]</th>
+                <th scope="col">@L["HowLabel"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var line in LinesOf(charge))
+              {
+                <tr>
+                  <td data-label="@L["LineLabel"]"><bdi>@line.Name</bdi></td>
+                  @if (HasBlocks) { <td data-label="@L["ForLabel"]">@(line.Block is { } block ? L["BlockN", block.Name] : L["WholeBuilding"])</td> }
+                  <td data-label="@L["Amount"]">@ChargesText.Amount(line, L)</td>
+                  <td data-label="@L["HowLabel"]">@(line.FollowsRule ? L["ByRuleInForce", line.RuleName ?? string.Empty].Value : ChargesText.Settings(line.Own.Settings(), L))</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small">
+            @if (charge.LastIssued is { } last)
+            {
+              <span>@L["LastIssued"] <a href="@Session.Href($"charges/{last.ChargeId}")">@ChargesText.Period(last.From, last.To, L)</a> · </span>
+            }
+            @foreach (var draft in charge.Drafts)
+            {
+              <span>@L["DraftOf"] <a href="@Session.Href($"charges/{draft.ChargeId}")">@ChargesText.Period(draft.From, draft.To, L)</a> · </span>
+            }
+            @L["NextPeriod", ChargesText.Period(charge.NextFrom, charge.NextTo, L)]
+          </p>
+          @if (CanChange)
+          {
+            <div class="actions start">
+              @if (charge.IsActive)
+              {
+                <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _issuing = charge" Disabled="_busy">@L["IssuePeriod", ChargesText.Period(charge.NextFrom, charge.NextTo, L)]</FluentButton>
+                <FluentAnchorButton Href="@Session.Href($"charges/recurring/{charge.Id}")" aria-label="@L["EditN", charge.Name]">@L["Edit"]</FluentAnchorButton>
+                <FluentButton OnClick="() => SetActiveAsync(charge.Id, false)" Disabled="_busy" aria-label="@L["StopN", charge.Name]">@L["Stop"]</FluentButton>
+              }
+              else
+              {
+                <FluentButton OnClick="() => SetActiveAsync(charge.Id, true)" Disabled="_busy" aria-label="@L["ResumeN", charge.Name]">@L["Resume"]</FluentButton>
+              }
+            </div>
+          }
+        </div>
+      }
+    </ChildContent>
+  </LoadView>
+  @if (_issuing is not null)
+  {
+    <IssueRecurringDialog Charge="_issuing" Lines="LinesOf(_issuing)" OnClose="() => _issuing = null" />
+  }
+</RequireRole>
+
+@code {
+    private IReadOnlyList<RecurringChargeItem> _charges = [];
+    private IReadOnlyList<RuleItem> _rules = [];
+    private RecurringChargeItem? _issuing;
+    private bool _loading = true;
+    private bool _busy;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    private bool HasBlocks => Session.Blocks.Count > 0;
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    protected override Task OnInitializedAsync() => Session.HasAny(TreasuryText.Readers) ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var (charges, rules) = (Api.ListRecurringChargesAsync(), Api.ListRulesAsync());
+        await Task.WhenAll(charges, rules);
+        (_loading, _loadProblem) = (false, (await charges).Problem ?? (await rules).Problem);
+        if (_loadProblem is null)
+        {
+            (_charges, _rules) = ((await charges).Value!, (await rules).Value!);
+        }
+    }
+
+    /// <summary>The lines with the rule versions in force today, which say whether an amount is of each apartment.</summary>
+    private IReadOnlyList<ChargeLineDraft> LinesOf(RecurringChargeItem charge) =>
+        [.. charge.Lines.Select(ChargeLineDraft.From).Select(l => l.WithRuleOf(_rules, DateText.Today(Session.Building?.TimeZone)))];
+
+    private async Task SetActiveAsync(long id, bool active)
+    {
+        (_busy, _problem) = (true, null);
+        var result = await Api.SetRecurringChargeActiveAsync(id, active);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } saved)
+        {
+            _charges = [.. _charges.Select(c => c.Id == saved.Id ? saved : c)];
+        }
+    }
+}

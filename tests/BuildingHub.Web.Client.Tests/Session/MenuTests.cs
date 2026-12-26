@@ -17,18 +17,18 @@ public sealed class MenuTests
     [Fact]
     public void The_administrator_reads_the_building_entered_without_its_settings() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "platform/buildings", "platform/tickets", "platform/feedback", "platform/billing", "users", "users/merges", "platform/settings", "account"],
             Links(Route, Role.Administrator));
 
     [Fact]
     public void The_manager_works_with_people_and_configures_the_building_under_its_route() =>
         Assert.Equal(
-            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "sample-tower/settings", "sample-tower/subscription", "sample-tower/support", "account", "account/invitations", "account/feedback"],
+            ["sample-tower/people", "sample-tower/occupancy", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "sample-tower/settings", "sample-tower/subscription", "sample-tower/support", "account", "account/invitations", "account/feedback"],
             Links(Route, Role.Manager));
 
     [Fact]
     public void The_auditor_reads_but_has_no_settings() =>
-        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
+        Assert.Equal(["sample-tower/people", "sample-tower/occupancy", "sample-tower/charges", "sample-tower/charges/recurring", "sample-tower/expenses", "sample-tower/income", "sample-tower/money", "sample-tower/manager-account", "sample-tower/providers", "sample-tower/cost-categories", "sample-tower/journal", "sample-tower/accounts", "sample-tower/fiscal-years", "sample-tower/apartments", "sample-tower/rules-in-force", "sample-tower/rules", "sample-tower/decisions", "account", "account/invitations", "account/feedback"], Links(Route, Role.Auditor));
 
     [Theory]
     [Trait("AC", "R-0028.AC-1")]
@@ -56,6 +56,7 @@ public sealed class MenuTests
         Assert.Single(links, l => l == "sample-tower/rules-in-force");
         Assert.Contains("sample-tower/manager-account", links);
         Assert.DoesNotContain("sample-tower/expenses", links);
+        Assert.DoesNotContain("sample-tower/charges", links);
         Assert.DoesNotContain("sample-tower/providers", links);
     }
 

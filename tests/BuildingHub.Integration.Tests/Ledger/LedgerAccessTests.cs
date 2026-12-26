@@ -121,4 +121,29 @@ public sealed class LedgerAccessTests(DatabaseFixture database) : IAsyncLifetime
         await past.GetOkAsync<FiscalYearsResponse>(Root + "/fiscal-years");
         await AssertRefusedAsync(await past.GetAsync($"{Root}/trial-balance?from=2024-03-20&to=2024-09-21"), HttpStatusCode.Forbidden, "access.forbidden_role");
     }
+
+    [Fact]
+    [Trait("AC", "R-0004.AC-2")]
+    public async Task A_past_manager_with_two_terms_reads_both_and_not_the_time_between()
+    {
+        // The second term is from 1403/08/01 to 1403/09/30.
+        DateOnly secondStart = new(2024, 10, 22), secondEnd = new(2024, 12, 20);
+        await _host.WithDbAsync(db => db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Access"."ManagementTerm" ("TenantId", "UserId", "StartedAt", "EndedAt", "CreatedAt")
+            SELECT "TenantId", "UserId", {new DateTimeOffset(2024, 10, 22, 8, 0, 0, TimeSpan.Zero)}, {new DateTimeOffset(2024, 12, 20, 12, 0, 0, TimeSpan.Zero)}, {DateTimeOffset.UtcNow}
+            FROM "Access"."ManagementTerm" WHERE "EndedAt" IS NOT NULL
+            """));
+        using var manager = await ManagerAsync(_host);
+        var between = (await PostAsync(manager, Expense(secondStart.AddDays(-1), 100))).Id;
+        var second = new[] { (await PostAsync(manager, Expense(secondStart, 100))).Id, (await PostAsync(manager, Expense(secondEnd, 100))).Id };
+        var after = (await PostAsync(manager, Expense(secondEnd.AddDays(1), 100))).Id;
+
+        using var past = await StaffAccounts.SignInAsync(_host, "pastmanager", StaffAccounts.Password);
+
+        Assert.Equal([_inTerm, .. second], (await past.GetOkAsync<PagedList<JournalEntryItem>>(Root + "/entries")).Items.Select(e => e.Id).Order());
+        foreach (var hidden in new[] { _afterTerm, between, after })
+        {
+            await AssertRefusedAsync(await past.GetAsync($"{Root}/entries/{hidden}"), HttpStatusCode.NotFound, "http.not_found");
+        }
+    }
 }

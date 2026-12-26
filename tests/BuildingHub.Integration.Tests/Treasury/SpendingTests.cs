@@ -6,6 +6,7 @@ using BuildingHub.Contracts.Ledger;
 using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Rules;
 using BuildingHub.Contracts.Treasury;
+using BuildingHub.Domain.Access;
 using BuildingHub.Integration.Tests.Access;
 using BuildingHub.Integration.Tests.Infrastructure;
 using BuildingHub.Integration.Tests.People;
@@ -75,6 +76,56 @@ public sealed class SpendingTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal("Wrong", undone.Reversal!.Reason);
         await _manager.PostOkAsync<ExpenseDetails>(expensePath, Wrong, Guid.NewGuid());
         Assert.Equal((5_000_000L, 0L), await BankAndOwedAsync());
+    }
+
+    [Fact]
+    public async Task A_manager_appointed_again_sees_every_term_and_later_all_of_their_own()
+    {
+        await ReceiveAsync(_manager, 5_000_000, MoneyAccountKind.Bank);
+        await OwnDetailsAsync(_host, _manager);
+        await RecordAsync(_manager, await NewExpenseAsync(_manager, 2_000_000, PaidFrom.Manager));
+        var first = Assert.Single(await AccountsAsync(_manager));
+        var managerId = await _host.WithDbAsync(db => db.ManagementTerms.Select(t => t.UserId).SingleAsync());
+        var nextId = await StaffAccounts.CreateAsync(_host, "nextmanager", null);
+        await _host.WithDbAsync(async db =>
+        {
+            await StaffAccounts.ActivateAsync(db, nextId);
+            return 0;
+        });
+
+        await HandOverAsync(nextId);
+        await HandOverAsync(managerId);
+
+        // The manager again: every term, and what the first one is still owed can be paid back. Payment details are of a term.
+        using var again = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
+        var all = await AccountsAsync(again);
+        Assert.Equal([(true, true, false), (false, false, false), (true, false, true)], all.Select(a => (a.IsOwn, a.EndedAt is null, a.HasPaymentDetails)));
+        Assert.Equal((first.ManagementTermId, 2_000_000L), (all[2].ManagementTermId, all[2].Owed));
+        await again.PostOkAsync<ReimbursementDetails>(Reimbursements, Reimburse(500_000) with { ManagementTermId = first.ManagementTermId }, Guid.NewGuid());
+
+        await HandOverAsync(nextId);
+
+        // A past manager with two terms: both of them, and not the two of the other manager.
+        using var past = await StaffAccounts.SignInAsync(_host, "manager", SetupData.ManagerPassword);
+        var own = await AccountsAsync(past);
+        Assert.Equal([(all[0].ManagementTermId, 0L), (first.ManagementTermId, 1_500_000L)], own.Select(a => (a.ManagementTermId, a.Owed)));
+        Assert.All(own, a => Assert.True(a is { IsOwn: true, EndedAt: not null }));
+        var details = await past.GetOkAsync<IReadOnlyList<ManagerPaymentDetails>>(PeopleRoot + "/manager-payment-details");
+        Assert.Equal(own.Select(a => a.ManagementTermId), details.Select(d => d.ManagementTermId));
+        Assert.Null(Assert.Single(details[1].PaymentDetails).Number);
+        using var next = await StaffAccounts.SignInAsync(_host, "nextmanager", StaffAccounts.Password);
+        Assert.Equal(4, (await AccountsAsync(next)).Count);
+
+        static Task<IReadOnlyList<ManagerAccount>> AccountsAsync(ApiClient client) => client.GetOkAsync<IReadOnlyList<ManagerAccount>>(TreasuryRoot + "/manager-accounts");
+
+        // What a handover will do (milestone 6).
+        Task HandOverAsync(long to) => _host.WithDbAsync(async db =>
+        {
+            var now = DateTimeOffset.UtcNow;
+            await db.ManagementTerms.Where(t => t.EndedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.EndedAt, now));
+            db.ManagementTerms.Add(ManagementTerm.StartFirst(to, now));
+            return await db.SaveChangesAsync();
+        });
     }
 
     [Fact]

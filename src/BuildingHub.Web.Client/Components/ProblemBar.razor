@@ -10,6 +10,10 @@
   <div class="problem-bar" role="alert">
     <FluentMessageBar Intent="MessageBarIntent.Error">
       @ProblemText.For(Problem, L)
+      @if (Problem.Apartments is { Count: > 0 } apartments)
+      {
+        <span class="problem-extra">@L["ApartmentsAre"] <bdi>@string.Join(L["ListSeparator"], apartments)</bdi></span>
+      }
       @if (ChildContent is not null)
       {
         <span class="problem-extra">@ChildContent</span>

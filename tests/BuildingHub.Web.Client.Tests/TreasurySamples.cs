@@ -111,4 +111,72 @@ internal static class TreasurySamples
         .Json($"GET {InBuilding}treasury/other-income", new PagedList<OtherIncomeItem>([Antenna with { Block = block }], 1, 50, 1))
         .Json($"GET {InBuilding}treasury/other-income/61", Antenna with { Block = block })
         .Json($"GET {InBuilding}treasury/manager-accounts", new[] { Own, Earlier });
+
+    // Charges: apartment 1 pays half as it is vacant, and the resident of apartment 2 changed on Azar 11.
+    public static readonly DateOnly AzarFirst = new(2026, 11, 22);
+    public static readonly DateOnly AzarLast = new(2026, 12, 21);
+
+    public static readonly RuleSettings FixedByDays = new(SplitMethod.Fixed, VacancyTreatment.Percentage, 50, Proration.DayBased, 0, 0);
+    public static readonly RuleSettings ByResidents = new(SplitMethod.Residents, VacancyTreatment.None, null, Proration.DayBased, 10_000, 5);
+
+    public static readonly RuleItem MonthlyRule = new(5, "شارژ ماهانه", "Monthly charge rule", RuleCategory.Financial,
+        [new(9, 2, RuleVersionState.InForce, new(2026, 3, 21), null, null, "متن", null, FixedByDays, new RuleDecision(1, new(2026, 3, 11), DecisionSource.BuildingMeeting, "Meeting"), null, null)]);
+
+    public static readonly RuleItem BlockRule = MonthlyRule with { Id = 6, NameEn = "Lift rule", Block = new(1, "A") };
+
+    public static readonly CostCategoryItem Monthly = Water with { Id = 3, NameFa = "شارژ ماهانه", NameEn = "Monthly charge" };
+
+    public static readonly ApartmentSummary[] Flats = [new(1, "1", 1, null, true, 80, 1, 0, 1), new(2, "2", 2, null, true, 120, 1, 0, 1)];
+
+    /// <summary>A line as a draft has it: it names its rule, and no version yet.</summary>
+    public static readonly ChargeLineItem MonthlyLine = new(
+        101, new(3, "شارژ ماهانه", "Monthly charge"), PayerRole.Resident, FundCode.ResidentOperating, null, 3_000_000, new ChargeRuleReference(5, "شارژ ماهانه", "Monthly charge rule", null, null), null, null, [], [], null);
+
+    public static readonly ChargeLineItem WaterLine = new(
+        102, new(1, "آب", "Water"), PayerRole.Resident, FundCode.ResidentOperating, null, 7_400_000, null, ByResidents, 41, [1], [], null);
+
+    public static readonly ChargeItem Draft = new(201, "Costs of Azar", AzarFirst, AzarLast, ChargeBatchState.Draft, true, [], null, null, null, null);
+    public static readonly ChargeItem Issued = Draft with { State = ChargeBatchState.Issued, IssueDate = new(2026, 12, 22), DueDate = new(2027, 1, 1), Total = 12_300_000 };
+
+    public static readonly ChargePreview Preview = new(
+        "fingerprint-1",
+        new ChargeTotals(12_300_000, 3, [new(FundCode.ResidentOperating, 11_929_500), new(FundCode.ShortfallCoverage, 370_500)]),
+        [
+            new(0, FixedByDays, new ChargeRuleReference(5, "شارژ ماهانه", "Monthly charge rule", 9, 2), 45, 4_500_000, 0, 0,
+                [
+                    new(1, "1", 301, TenureKind.Ownership, ["Ali Sample"], 15, [new(AzarFirst, AzarLast, 1, true)], 1_500_000, 0, 0),
+                    new(2, "2", 302, TenureKind.Residency, ["Sara Sample"], 10, [new(AzarFirst, new(2026, 12, 1), 1, false)], 1_000_000, 0, 0),
+                    new(2, "2", 303, TenureKind.Residency, ["Reza Sample"], 20, [new(new(2026, 12, 2), AzarLast, 1, false)], 2_000_000, 0, 0),
+                ],
+                []),
+            new(1, ByResidents, null, 100, 7_400_000, 10_000, 370_500,
+                [
+                    new(2, "2", 302, TenureKind.Residency, ["Sara Sample"], 20, [new(AzarFirst, new(2026, 12, 1), 2, false)], 1_480_000, 0, 74_000),
+                    new(2, "2", 303, TenureKind.Residency, ["Reza Sample"], 80, [new(new(2026, 12, 2), AzarLast, 4, false)], 5_920_000, 10_000, 296_500),
+                ],
+                [new ApartmentWithoutShare(1, "1", NoShareReason.Exempt)]),
+        ],
+        []);
+
+    public static readonly RecurringChargeItem Recurring = new(
+        401, "Monthly charge", true, [MonthlyLine], new(200, new(2026, 10, 23), new(2026, 11, 21)), [new(201, AzarFirst, AzarLast)], new(2026, 12, 22), new(2027, 1, 20));
+
+    public static ChargeDetails DraftOf(params ChargeLineItem[] lines) => new(Draft, lines, null);
+
+    public static ChargeDetails IssuedDetails(RecordReversal? reversal = null) => new(
+        reversal is null ? Issued : Issued with { State = ChargeBatchState.Reversed },
+        [MonthlyLine with { Settings = FixedByDays, Rule = new(5, "شارژ ماهانه", "Monthly charge rule", 9, 2) }, WaterLine],
+        new IssuedCharge(231, "Sample User", Preview.Totals, Preview.Lines, reversal));
+
+    /// <summary>Everything the pages of charges read.</summary>
+    public static FakeApi WithCharges(this FakeApi api, BlockReference? block = null) => api.WithTreasury(block)
+        .Json($"GET {InBuilding}charges/cost-categories", new[] { Water, Repairs, Monthly })
+        .Json($"GET {InBuilding}rules", new[] { MonthlyRule, BlockRule })
+        .Json($"GET {InBuilding}apartments", new PagedList<ApartmentSummary>([.. Flats.Select(f => f with { Block = block })], 1, 200, 2))
+        .Json($"GET {InBuilding}charges/batches", new PagedList<ChargeItem>([Issued with { Blocks = block is null ? [] : [block] }, Draft with { Id = 202 }], 1, 50, 2))
+        .Json($"GET {InBuilding}charges/batches/201", DraftOf(MonthlyLine with { Block = block }, WaterLine))
+        .Json($"GET {InBuilding}charges/batches/201/preview", Preview)
+        .Json($"GET {InBuilding}charges/recurring", new[] { Recurring with { Lines = [MonthlyLine with { Block = block }] } })
+        .Json($"GET {InBuilding}charges/recurring/401", Recurring)
+        .Json($"GET {InBuilding}charges/recurring/401/preview", Preview);
 }

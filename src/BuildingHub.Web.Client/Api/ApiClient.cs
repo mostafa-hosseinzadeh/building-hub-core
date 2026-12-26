@@ -144,7 +144,7 @@ public sealed partial class ApiClient(HttpClient http)
         }
 
         var code = string.IsNullOrEmpty(body?.Code) ? ErrorCodes.ForStatus(status == 0 ? (int)HttpStatusCode.InternalServerError : status) : body.Code;
-        return new ApiProblem(status, code, body?.Errors ?? [], body?.CorrelationId ?? correlationId, body?.Reason);
+        return new ApiProblem(status, code, body?.Errors ?? [], body?.CorrelationId ?? correlationId, body?.Reason, body?.Apartments);
     }
 
     private static string Query(params (string Name, object? Value)[] values)
@@ -162,6 +162,7 @@ public sealed partial class ApiClient(HttpClient http)
         return parts.Count == 0 ? string.Empty : "?" + string.Join('&', parts);
     }
 
-    /// <summary><c>Reason</c> is the suspension reason of <c>tenancy.building_suspended</c> (R-0023 FR-10).</summary>
-    private sealed record ProblemBody(string? Code, string? CorrelationId, IReadOnlyList<FieldError>? Errors, string? Reason);
+    /// <summary><c>Reason</c> is the suspension reason of <c>tenancy.building_suspended</c> (R-0023 FR-10), <c>Apartments</c>
+    /// the numbers of the apartments a refusal is about (R-0008 FR-13).</summary>
+    private sealed record ProblemBody(string? Code, string? CorrelationId, IReadOnlyList<FieldError>? Errors, string? Reason, IReadOnlyList<string>? Apartments);
 }

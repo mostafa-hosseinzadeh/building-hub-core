@@ -232,4 +232,18 @@ public sealed class MoneyPagesTests : FormTestContext
         Assert.Empty(page.FindAll("td.row-actions"));
         Assert.DoesNotContain(Api.Requests, r => r.Path.EndsWith("payment-detail-changes", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task A_past_manager_with_several_terms_sees_an_account_for_each()
+    {
+        await SignInAsync(1, Role.PastManager);
+        Api.WithTreasury().Json($"GET {Treasury}/manager-accounts", new[] { Own with { EndedAt = Moment }, Own with { ManagementTermId = 70, EndedAt = Moment, Owed = 700_000 } })
+           .Json($"GET {InBuilding}people/manager-payment-details", new[] { OwnDetails with { EndedAt = Moment } });
+
+        var page = Account();
+
+        Assert.Equal(["term-81", "term-70"], page.FindAll("section h2").Select(h => h.Id));
+        Assert.Contains("700,000", page.FindAll("section")[1].TextContent, StringComparison.Ordinal);
+        Assert.Empty(page.FindAll("td.row-actions"));
+    }
 }

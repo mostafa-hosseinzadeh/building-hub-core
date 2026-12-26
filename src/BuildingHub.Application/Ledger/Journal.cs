@@ -5,6 +5,7 @@ using BuildingHub.Application.Audit;
 using BuildingHub.Application.Buildings;
 using BuildingHub.Application.Common;
 using BuildingHub.Application.Treasury;
+using BuildingHub.Contracts.Building;
 using BuildingHub.Contracts.Common;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
@@ -96,6 +97,7 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
         var funds = await db.Funds.AsNoTracking().ToDictionaryAsync(f => f.Id, f => f.Code, cancellationToken);
         var blocks = await ShownBlocks.ByIdAsync(db, cancellationToken);
         var money = await MoneyAccountReferences.ByIdAsync(db, entry.Lines.Select(l => l.MoneyAccountId), cancellationToken);
+        var apartments = await ApartmentsAsync(entry, blocks, cancellationToken);
         var postedBy = entry.PostedByUserId is { } userId ? (await users.FindAsync(userId, cancellationToken))?.DisplayName : null;
         var reversedBy = await ReferenceAsync(visible.Where(r => r.ReversesEntryId == id), cancellationToken);
         return new JournalEntryDetails(
@@ -125,7 +127,24 @@ public sealed class Journal(IAppDb db, DataScopes scopes, LedgerPostingService p
                     l.Line.CreditRials,
                     l.Line.TenureId,
                     blocks.Find(l.Line.BlockId),
-                    l.Line.MoneyAccountId is { } account ? money[account] : null))]);
+                    l.Line.MoneyAccountId is { } account ? money[account] : null,
+                    l.Line.TenureId is { } tenure ? apartments.GetValueOrDefault(tenure) : null))]);
+    }
+
+    /// <summary>The apartment of each tenure an entry has lines of.</summary>
+    private async Task<Dictionary<long, JournalLineApartment>> ApartmentsAsync(JournalEntry entry, ShownBlocks blocks, CancellationToken cancellationToken)
+    {
+        var ids = entry.Lines.Select(l => l.TenureId).OfType<long>().Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var tenures = await db.Tenures.AsNoTracking().Where(t => ids.Contains(t.Id))
+            .Join(db.Apartments.AsNoTracking(), t => t.ApartmentId, a => a.Id, (t, a) => new { t.Id, t.Kind, ApartmentId = a.Id, a.Number, a.BlockId })
+            .ToListAsync(cancellationToken);
+        return tenures.ToDictionary(
+            t => t.Id, t => new JournalLineApartment(t.ApartmentId, ApartmentLabel.Of(blocks.Find(t.BlockId)?.Name, t.Number), (Contracts.People.TenureKind)(int)t.Kind));
     }
 
     /// <summary>Posts the manager's adjusting entry (FR-9). The accounts that forms of their own keep equal to their

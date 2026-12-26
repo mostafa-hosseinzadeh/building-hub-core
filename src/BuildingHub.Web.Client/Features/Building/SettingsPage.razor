@@ -39,6 +39,8 @@
         <ChoiceField TValue="DigitStyle" Label="@L["DefaultDigits"]" @bind-Value="_digits" Items="Enum.GetValues<DigitStyle>()"
                      Text="@(d => L["DigitStyle." + d])" Hint="@L["DefaultDigitsHint"]" />
       </div>
+      <TextField Label="@L["ChargeDueDays"]" @bind-Value="_dueDays" Required="true" InputMode="TextInputMode.Numeric" Ltr="true" Id="settings-due-days" Hint="@L["ChargeDueDaysHint"]"
+                 Error="@(_tried && DueDays is null ? L["ChargeDueDaysError"].Value : ProblemText.ForField(_problem, "chargeDueDays", L))" />
       <FluentCheckbox @bind-Value="_warnMissingAttachments" Label="@L["WarnMissingAttachments"]" />
       <p class="small muted">@L["FiscalYearNote"]</p>
       <div class="actions">
@@ -61,6 +63,7 @@
     private CurrencyUnit _currency;
     private DigitStyle _digits;
     private bool _warnMissingAttachments;
+    private string? _dueDays;
     private bool _loading = true;
     private bool _busy;
     private bool _tried;
@@ -72,7 +75,10 @@
     private bool IsDirty => _saved is { } s && (
         (_name ?? string.Empty) != s.Name || (_address ?? string.Empty) != (s.Address ?? string.Empty) || _goLive != s.GoLiveDate
         || (_timeZone ?? string.Empty) != s.TimeZone || _currency != s.DefaultCurrencyUnit || _digits != s.DefaultDigits
-        || _warnMissingAttachments != s.WarnMissingAttachments);
+        || _warnMissingAttachments != s.WarnMissingAttachments || DueDays != s.ChargeDueDays);
+
+    /// <summary>Null while the text is not a number of days from 0 to 365, as the server takes it.</summary>
+    private int? DueDays => NumberText.TryParseInt(_dueDays, out var days) && days is >= 0 and <= 365 ? days : null;
 
     protected override Task OnInitializedAsync() => Session.Has(Role.Manager) ? LoadAsync() : Task.CompletedTask;
 
@@ -91,14 +97,14 @@
     private void Show(BuildingResponse building)
     {
         _saved = building;
-        (_name, _address, _goLive, _timeZone, _currency, _digits, _warnMissingAttachments) =
-            (building.Name, building.Address, building.GoLiveDate, building.TimeZone, building.DefaultCurrencyUnit, building.DefaultDigits, building.WarnMissingAttachments);
+        (_name, _address, _goLive, _timeZone, _currency, _digits, _warnMissingAttachments, _dueDays) =
+            (building.Name, building.Address, building.GoLiveDate, building.TimeZone, building.DefaultCurrencyUnit, building.DefaultDigits, building.WarnMissingAttachments, NumberText.Format(building.ChargeDueDays));
     }
 
     private async Task SaveAsync()
     {
         _tried = true;
-        if (string.IsNullOrWhiteSpace(_name) || _goLive is null || _busy)
+        if (string.IsNullOrWhiteSpace(_name) || _goLive is null || DueDays is null || _busy)
         {
             return;
         }
@@ -107,7 +113,7 @@
         _problem = null;
         var result = await Api.SaveBuildingSettingsAsync(new UpdateBuildingSettingsRequest(
             _name.Trim(), string.IsNullOrWhiteSpace(_address) ? null : _address.Trim(), string.IsNullOrWhiteSpace(_timeZone) ? null : _timeZone.Trim(),
-            _goLive.Value, _currency, _digits, _warnMissingAttachments));
+            _goLive.Value, _currency, _digits, _warnMissingAttachments, DueDays));
         _busy = false;
         _problem = result.Problem;
         if (result.Value is not { } building)

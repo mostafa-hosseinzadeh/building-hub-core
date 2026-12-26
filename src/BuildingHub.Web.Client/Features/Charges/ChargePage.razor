@@ -1,0 +1,305 @@
+@page "/{Building}/charges/{Id:long}"
+@using BuildingHub.Contracts.Access
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject SessionState Session
+
+@* One charge (R-0008 FR-1 to FR-9, FR-11 to FR-13, AC-4 to AC-8), from prototypes/m3/charge.html. A draft has a preview,
+   and only what the preview shows is issued: the server refuses when the shares have changed since. *@
+<PageTitle>@(_details?.Charge.Name ?? L["NavCharges"])</PageTitle>
+<RequireRole Roles="TreasuryText.Readers">
+  <p><a href="@Session.Href("charges")">@L["BackToCharges"]</a></p>
+  <LoadView Loading="_loading" Problem="_loadProblem" OnRetry="LoadAsync">
+    @if (_details is { Charge: var charge } && _draft is not null)
+    {
+      <h1>
+        <bdi>@charge.Name</bdi>@(" ")
+        @if (_preview is null) { <ChargeStateBadge State="charge.State" /> } else { <span class="badge brand">@L["Preview"]</span> }
+      </h1>
+      @if (_details.Issued is { } issued)
+      {
+        @if (JustIssued && charge.State == ChargeBatchState.Issued)
+        {
+          <div class="message-block" role="status"><FluentMessageBar Intent="MessageBarIntent.Success">@L["ChargeIssued"]</FluentMessageBar></div>
+        }
+        @if (issued.Reversal is { } reversal)
+        {
+          <ReversalNote Reversal="reversal" />
+        }
+        <div class="card">
+          <dl class="facts">
+            <dt>@L["Period"]</dt><dd>@L["FromTo", DateText.Format(charge.From), DateText.Format(charge.To)]</dd>
+            <dt>@L["IssuedOn"]</dt><dd>@DateText.Format(charge.IssueDate)</dd>
+            <dt>@L["Due"]</dt><dd>@DateText.Format(charge.DueDate)</dd>
+            @if (issued.IssuedBy is not null)
+            {
+              <dt>@L["IssuedBy"]</dt><dd><bdi>@issued.IssuedBy</bdi></dd>
+            }
+            <dt>@L["JournalEntry"]</dt><dd><a href="@Session.Href($"journal/{issued.JournalEntryId}")">@L["OpenEntry"]</a></dd>
+          </dl>
+        </div>
+        <ChargeShares Totals="issued.Totals" Lines="issued.Lines" Drafts="_lines" From="charge.From" To="charge.To" />
+        <ChargeLinesEditor @key="@("issued")" Lines="_lines" Day="charge.To" Save="SaveLinesAsync" />
+        @if (Session.CanChange(Role.Manager))
+        {
+          <ProblemBar Problem="_problem" />
+          @if (charge.State == ChargeBatchState.Issued)
+          {
+            <p class="small muted">@L["IssuedNotEdited"]</p>
+            <FluentButton OnClick="() => _reversing = true">@L["ReverseCharge"]</FluentButton>
+          }
+          else
+          {
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="CopyAsync" Loading="_busy" Disabled="_busy">@L["DraftFromThis"]</FluentButton>
+          }
+        }
+        <ReverseDialog Open="_reversing" Title="@L["ReverseChargeTitle", charge.Name]" RecordDate="@(charge.IssueDate ?? charge.To)" Send="ReverseAsync" OnClose="() => _reversing = false">
+          <p>@L["ReverseChargeText"]</p>
+        </ReverseDialog>
+      }
+      else if (_preview is { } preview)
+      {
+        <p>@L["PreviewIntro", ChargesText.Period(charge.From, charge.To, L)]</p>
+        <ProblemBar Problem="_problem" />
+        @if (_outdated)
+        {
+          <div class="message-block" role="alert">
+            <FluentMessageBar Intent="MessageBarIntent.Warning">
+              @L["Error.charges.preview_outdated"] <button type="button" class="link-button" disabled="@_busy" @onclick="PreviewAsync">@L["NewPreview"]</button>
+            </FluentMessageBar>
+          </div>
+        }
+        <ChargeProblems Problems="preview.Problems" Lines="_lines" />
+        <ChargeShares Totals="preview.Totals" Lines="preview.Lines" Drafts="_lines" From="charge.From" To="charge.To" />
+        <div class="actions">
+          <FluentButton OnClick="BackToDraft" Disabled="_busy">@L["BackToDraft"]</FluentButton>
+          @if (Session.CanChange(Role.Manager))
+          {
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => _issuing = true" Disabled="@(_busy || _outdated || preview.Fingerprint is null)">@L["IssueCharge"]</FluentButton>
+          }
+        </div>
+        @if (_issuing && preview.Fingerprint is { } fingerprint)
+        {
+          <IssueChargeDialog Charge="charge" Totals="preview.Totals" Fingerprint="@fingerprint" HasBlockLines="_lines.Any(l => l.Block is not null)" Send="IssueAsync" OnClose="() => _issuing = false" />
+        }
+      }
+      else
+      {
+        <UnsavedChangesGuard Dirty="@(CanChange && _draft.IsDirty)" />
+        @if (!ProblemText.IsFieldsOnly(_problem))
+        {
+          <ProblemBar Problem="_problem" />
+        }
+        <div class="card">
+          @if (CanChange)
+          {
+            <div class="row">
+              <TextField Label="@L["Name"]" @bind-Value="_draft.Name" Required="true" MaxLength="ChargeDraft.NameMaxLength" Id="charge-name"
+                         Error="@(ProblemText.Required(true, _draft.Name, L) ?? ProblemText.ForField(_problem, "name", L))" />
+              <PeriodField From="_draft.From" To="_draft.To" Changed="@(p => (_draft.From, _draft.To) = p)" Today="Today" Tried="true" Problem="_problem" Id="charge-period" />
+            </div>
+            @if (_draft.IsDirty)
+            {
+              <div class="actions"><FluentButton OnClick="SaveHeaderAsync" Loading="_busy" Disabled="@(_busy || !_draft.IsComplete)">@L["SaveChanges"]</FluentButton></div>
+            }
+          }
+          else
+          {
+            <dl class="facts"><dt>@L["Period"]</dt><dd>@L["FromTo", DateText.Format(charge.From), DateText.Format(charge.To)]</dd></dl>
+          }
+        </div>
+        <ChargeLinesEditor Lines="_lines" Day="charge.To" CanChange="CanChange" Recover="Expense" Save="SaveLinesAsync" />
+        <div class="actions spread">
+          <span>
+            @if (CanChange)
+            {
+              <FluentButton OnClick="() => _deleting = true" Disabled="_busy">@L["DeleteDraft"]</FluentButton>
+            }
+          </span>
+          <FluentButton Appearance="ButtonAppearance.Primary" OnClick="PreviewAsync" Loading="_busy" Disabled="@(_busy || _lines.Count == 0 || !_draft.IsComplete)">@L["Preview"]</FluentButton>
+        </div>
+        <ModalDialog Open="_deleting" Title="@L["DeleteDraftTitle"]" OnClose="() => _deleting = false" Busy="_busy">
+          <ChildContent><p>@L["DeleteDraftText", charge.Name]</p></ChildContent>
+          <Actions>
+            <FluentButton OnClick="() => _deleting = false" Disabled="_busy">@L["Cancel"]</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="DeleteAsync" Loading="_busy" Disabled="_busy">@L["DeleteDraft"]</FluentButton>
+          </Actions>
+        </ModalDialog>
+      }
+    }
+  </LoadView>
+</RequireRole>
+
+@code {
+    private ChargeDetails? _details;
+    private ChargeDraft? _draft;
+    private IReadOnlyList<ChargeLineDraft> _lines = [];
+    private ChargePreview? _preview;
+    private long _loaded;
+    private bool _outdated;
+    private bool _issuing;
+    private bool _reversing;
+    private bool _deleting;
+    private bool _busy;
+    private bool _loading = true;
+    private ApiProblem? _loadProblem;
+    private ApiProblem? _problem;
+
+    [Parameter] public string Building { get; set; } = string.Empty;
+
+    [Parameter] public long Id { get; set; }
+
+    /// <summary>Set after issuing.</summary>
+    [SupplyParameterFromQuery(Name = "issued")] public bool JustIssued { get; set; }
+
+    /// <summary>The expense a new line recovers, from the page of that expense.</summary>
+    [SupplyParameterFromQuery(Name = "expense")] public long? Expense { get; set; }
+
+    private DateOnly Today => DateText.Today(Session.Building?.TimeZone);
+
+    private bool CanChange => Session.CanChange(Role.Manager);
+
+    protected override Task OnParametersSetAsync() => Session.HasAny(TreasuryText.Readers) && _loaded != Id ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        var id = _loaded = Id;
+        (_loading, _details, _preview, _problem, _outdated, _issuing, _reversing, _deleting) = (true, null, null, null, false, false, false, false);
+        var result = await Api.GetChargeAsync(id);
+        if (id == _loaded)
+        {
+            (_loading, _loadProblem) = (false, result.Problem);
+            if (result.Value is { } details)
+            {
+                Show(details);
+            }
+        }
+    }
+
+    private void Show(ChargeDetails details) => (_details, _draft, _lines) = (details, new ChargeDraft(details), [.. details.Lines.Select(ChargeLineDraft.From)]);
+
+    /// <summary>Saves the lines with the name and period as typed, or as they were while those are not complete.</summary>
+    private async Task<ApiProblem?> SaveLinesAsync(IReadOnlyList<ChargeLineDraft> lines)
+    {
+        var typed = _draft!;
+        var header = typed.IsComplete ? typed : new ChargeDraft(_details!);
+        var result = await Api.UpdateChargeAsync(Id, header.ToRequest(lines));
+        if (result.Value is { } details)
+        {
+            Show(details);
+            if (header != typed)
+            {
+                _draft = typed;
+            }
+
+            StateHasChanged();
+            if (Expense is not null)
+            {
+                Navigation.NavigateTo(Session.Href($"charges/{Id}"), replace: true);
+            }
+        }
+
+        return result.Problem;
+    }
+
+    private async Task<bool> SaveHeaderAsync()
+    {
+        if (_busy || !_draft!.IsComplete)
+        {
+            return false;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await SaveLinesAsync(_lines);
+        _busy = false;
+        return _problem is null;
+    }
+
+    private async Task PreviewAsync()
+    {
+        // The preview is of what is saved, so what was typed is saved first.
+        if (_busy || (_draft!.IsDirty && !(CanChange && await SaveHeaderAsync())))
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.PreviewChargeAsync(Id);
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { } preview)
+        {
+            (_preview, _outdated) = (preview, false);
+        }
+    }
+
+    private void BackToDraft() => (_preview, _outdated, _issuing, _problem) = (null, false, false, null);
+
+    private async Task<ApiProblem?> IssueAsync(IssueChargeRequest request, Guid key)
+    {
+        var result = await Api.IssueChargeAsync(Id, request, key);
+        if (result.Value is { } details)
+        {
+            Show(details);
+            BackToDraft();
+            Navigation.NavigateTo(Session.Href($"charges/{Id}?issued=true"), replace: true);
+        }
+        else if (result.Problem?.Code == IssueChargeDialog.PreviewOutdated)
+        {
+            (_issuing, _outdated) = (false, true);
+        }
+
+        StateHasChanged();
+        return result.Problem;
+    }
+
+    private async Task<ApiProblem?> ReverseAsync(ReverseRecordRequest request, Guid key)
+    {
+        var result = await Api.ReverseChargeAsync(Id, request, key);
+        if (result.Value is { } details)
+        {
+            Show(details);
+            _reversing = false;
+        }
+
+        StateHasChanged();
+        return result.Problem;
+    }
+
+    private async Task DeleteAsync()
+    {
+        (_busy, _problem) = (true, null);
+        var result = await Api.DeleteChargeAsync(Id);
+        (_busy, _problem, _deleting) = (false, result.Problem, false);
+        if (result.IsSuccess)
+        {
+            _draft = new ChargeDraft(_details!);
+            StateHasChanged();
+            Navigation.NavigateTo(Session.Href("charges"), replace: true);
+        }
+    }
+
+    /// <summary>A correct charge usually differs in one line from the one that was reversed.</summary>
+    private async Task CopyAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        (_busy, _problem) = (true, null);
+        var result = await Api.AddChargeAsync(new ChargeDraft(_details!).ToRequest(_lines));
+        (_busy, _problem) = (false, result.Problem);
+        if (result.Value is { Charge.Id: var id })
+        {
+            Navigation.NavigateTo(Session.Href($"charges/{id}"));
+        }
+    }
+}

@@ -17,21 +17,7 @@
 </div>
 @if (Financial)
 {
-  <div class="row">
-    <ChoiceField TValue="SplitMethod" Label="@L["Split"]" @bind-Value="Draft.Split" Items="Enum.GetValues<SplitMethod>()" Text="@(s => L["Split." + s].Value)" Id="version-split" Error="@FieldError("settings.splitMethod")" />
-    <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" @bind-Value="Draft.Vacancy" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v].Value)" Id="version-vacancy" Error="@FieldError("settings.vacancy")" />
-    @if (Draft.Vacancy == VacancyTreatment.Percentage)
-    {
-      <TextField Label="@L["VacancyPercentLabel"]" @bind-Value="Draft.VacancyPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-vacancy-percent" Hint="@L["VacancyPercentHint"]"
-                 Error="@(Tried && !Draft.HasVacancyPercent ? L["VacancyPercentHint"].Value : FieldError("settings.vacancyPercent"))" />
-    }
-  </div>
-  <RadioField TValue="Proration" Label="@L["ProrationLabel"]" @bind-Value="Draft.Proration" Items="Enum.GetValues<Proration>()" Text="@(p => L["Proration." + p].Value)" Error="@FieldError("settings.proration")" />
-  <div class="row">
-    <ChoiceField TValue="long" Label="@L["RoundUpTo"]" @bind-Value="Draft.RoundingUnit" Items="RuleVersionDraft.RoundingUnits" Text="@(u => RulesText.Rounding(u, L))" Id="version-rounding" Error="@FieldError("settings.roundingUnit")" />
-    <TextField Label="@L["BufferPercentLabel"]" @bind-Value="Draft.BufferPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-buffer" Hint="@L["BufferPercentHint"]"
-               Error="@(Tried && !Draft.HasBuffer ? L["BufferPercentHint"].Value : FieldError("settings.bufferPercent"))" />
-  </div>
+  <SettingsFields Draft="Draft" Tried="Tried" Problem="Problem" Prefix="@(Prefix + "settings.")" />
 }
 <div class="text-rtl"><TextAreaField Label="@L["RuleTextFa"]" @bind-Value="Draft.TextFa" Required="true" MaxLength="2000" Id="version-text-fa" Error="@(ProblemText.Required(Tried, Draft.TextFa, L) ?? FieldError("textFa"))" /></div>
 <div class="text-ltr"><TextAreaField Label="@L["RuleTextEn"]" @bind-Value="Draft.TextEn" MaxLength="2000" Id="version-text-en" Hint="@L["RuleTextEnHint"]" Error="@FieldError("textEn")" /></div>

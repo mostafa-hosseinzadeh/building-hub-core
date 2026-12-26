@@ -71,6 +71,7 @@ public static class TreasuryText
         var reads = Readers.Any(roles.Contains);
         return (sourceType, sourceId) switch
         {
+            ("ChargeBatch", { } id) when reads => ($"charges/{id}", "OpenCharge"),
             ("Expense", { } id) when reads => ($"expenses/{id}", "OpenExpense"),
             ("OtherIncome", { } id) when reads => ($"income/{id}", "OpenIncome"),
             ("Transfer", not null) when reads => ("money", "OpenMoney"),

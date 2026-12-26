@@ -433,3 +433,20 @@ ul.notices li + li { margin-block-start: 0.35rem; }
   .sum { gap: 0.5rem; }
   .sum > div { flex: 1 1 9rem; padding: 0.5rem 0.75rem; }
 }
+
+/* Charges: the lines of a draft, and what each payer owes with its working. */
+.charge-line { border-block-start: 1px solid var(--colorNeutralStroke2); padding-block: 0.75rem; }
+.charge-line h3 { margin: 0; }
+.charge-line p { margin: 0.25rem 0 0; }
+.charge-line .line-head { display: flex; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; }
+.charge-line .actions { gap: 1rem; margin-block: 0.5rem 0; }
+.tabs { display: flex; gap: 0.25rem; margin-block: 1rem 0.5rem; border-block-end: 1px solid var(--colorNeutralStroke2); }
+.tabs button { background: none; border: 0; border-block-end: 3px solid transparent; color: inherit; cursor: pointer; font: inherit; padding: 0.4rem 0.75rem; }
+.tabs button[aria-pressed="true"] { border-block-end-color: var(--colorCompoundBrandStroke); font-weight: 600; }
+.tabs button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+ul.how { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+ul.how li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; border-block-start: 1px solid var(--colorNeutralStroke2); padding-block-start: 0.3rem; }
+ul.how .why { grid-column: 1 / -1; color: var(--colorNeutralForeground2); font-size: 12px; }
+fieldset.checks > .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.25rem 1rem; inline-size: 100%; }
+fieldset.checks > .manual-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; inline-size: 100%; }
+fieldset.checks > p { inline-size: 100%; }

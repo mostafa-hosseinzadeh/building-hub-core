@@ -2,6 +2,7 @@ using System.Net;
 using BuildingHub.Contracts.Access;
 using BuildingHub.Contracts.Errors;
 using BuildingHub.Contracts.Ledger;
+using BuildingHub.Contracts.People;
 using BuildingHub.Contracts.Treasury;
 using BuildingHub.Web.Client.Components;
 using BuildingHub.Web.Client.Features.Building;
@@ -274,6 +275,7 @@ public sealed class SpendingPagesTests : FormTestContext
 
     [Theory]
     [InlineData("Expense", 41L, Role.Manager, "sample-tower/expenses/41")]
+    [InlineData("ChargeBatch", 201L, Role.Auditor, "sample-tower/charges/201")]
     [InlineData("OtherIncome", 61L, Role.Auditor, "sample-tower/income/61")]
     [InlineData("Transfer", 71L, Role.Manager, "sample-tower/money")]
     [InlineData("ManagerReimbursement", 91L, Role.PastManager, "sample-tower/manager-account")]
@@ -284,7 +286,7 @@ public sealed class SpendingPagesTests : FormTestContext
         Api.Json($"GET {InBuilding}ledger/entries/51", new JournalEntryDetails(
             51, 2, "1405", 9, Day, JournalEntryKind.Expense, "Pump repair", source, id, "Sample User", Moment, null, null, false,
             [
-                new("6200", "تعمیر", "Major repairs", FundCode.Owner, 10, 0, null),
+                new("6200", "تعمیر", "Major repairs", FundCode.Owner, 10, 0, null, null, null, new JournalLineApartment(5, "A-5", TenureKind.Ownership)),
                 new("1100", "بانک", "Bank", FundCode.Owner, 0, 6, null, null, new(21, MoneyAccountKind.Bank, "بانک نمونه", "Sample Bank", "0301")),
                 new("1110", "نقد", "Cash box", FundCode.Owner, 0, 4, null, null, new(22, MoneyAccountKind.CashBox, null, null, null)),
             ]));
@@ -295,6 +297,8 @@ public sealed class SpendingPagesTests : FormTestContext
         Assert.Contains("Sample Bank", page.Markup, StringComparison.Ordinal);
         Assert.Single(page.FindAll(".iban"));
         string?[] links = [.. page.FindAll("a").Select(a => a.GetAttribute("href"))];
+        Assert.Contains("sample-tower/apartments/5", links);
+        Assert.Contains("Owner", page.Find("table.lines tbody td").TextContent, StringComparison.Ordinal);
         if (href is null)
         {
             Assert.DoesNotContain("sample-tower/expenses/41", links);

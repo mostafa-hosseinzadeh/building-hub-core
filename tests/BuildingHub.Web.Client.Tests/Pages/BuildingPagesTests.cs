@@ -121,4 +121,23 @@ public sealed class BuildingPagesTests() : ClientTestContext("en")
         Assert.Contains("Not available to you", page.Markup, StringComparison.Ordinal);
         Assert.Single(Api.Requests, r => r is { Method: "GET", Path: "buildings/sample-tower" }); // the session's own read only
     }
+
+    [Fact]
+    public async Task The_days_to_pay_a_charge_are_a_setting()
+    {
+        await SignInAsync(1, Role.Manager);
+        Api.Json("POST buildings/sample-tower/settings", SampleBuilding with { ChargeDueDays = 15 });
+        var page = Render<SettingsPage>();
+        page.WaitForAssertion(() => Assert.Contains("Days to pay a charge", page.Markup, StringComparison.Ordinal));
+
+        await TypeAsync(page, "Days to pay a charge", "366");
+        await ClickAsync(page, "Save");
+        Assert.Contains("from 0 to 365", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(Api.Posts("buildings/sample-tower/settings"));
+
+        await TypeAsync(page, "Days to pay a charge", "15");
+        await ClickAsync(page, "Save");
+
+        Assert.Contains("\"chargeDueDays\":15", Assert.Single(Api.Posts("buildings/sample-tower/settings")).Body, StringComparison.Ordinal);
+    }
 }

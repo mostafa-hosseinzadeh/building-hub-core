@@ -1689,4 +1689,143 @@
   <data name="MoreThanOwed" xml:space="preserve"><value>More than the {0} rials owed.</value></data>
   <data name="ReimbursementRecorded" xml:space="preserve"><value>The reimbursement of {0} rials was recorded.</value></data>
   <data name="Field.ledger.books_started" xml:space="preserve"><value>The books started with this amount, so it no longer changes.</value></data>
+  <data name="NavCharges" xml:space="preserve"><value>Charges</value></data>
+  <data name="NavRecurringCharges" xml:space="preserve"><value>Recurring charges</value></data>
+  <data name="FromRecurring" xml:space="preserve"><value>From a recurring charge</value></data>
+  <data name="NewCharge" xml:space="preserve"><value>New charge</value></data>
+  <data name="Charge" xml:space="preserve"><value>Charge</value></data>
+  <data name="Due" xml:space="preserve"><value>Due</value></data>
+  <data name="NoCharges" xml:space="preserve"><value>No charges yet.</value></data>
+  <data name="NoChargesHint" xml:space="preserve"><value>A charge splits costs among the apartments. You see each apartment's share before issuing it.</value></data>
+  <data name="NoChargeMatches" xml:space="preserve"><value>No charge matches these filters.</value></data>
+  <data name="ChargeState.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="ChargeState.Issued" xml:space="preserve"><value>Issued</value></data>
+  <data name="ChargeState.Reversed" xml:space="preserve"><value>Reversed</value></data>
+  <data name="BackToCharges" xml:space="preserve"><value>← Charges</value></data>
+  <data name="CostsOf" xml:space="preserve"><value>Costs of {0}</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>Custom dates</value></data>
+  <data name="FromToDays" xml:space="preserve"><value>{0} to {1}, {2} days</value></data>
+  <data name="PeriodBackwards" xml:space="preserve"><value>The end is before the start.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>This makes a draft. Next you add its lines, look at each apartment's share, and issue it.</value></data>
+  <data name="MakeDraft" xml:space="preserve"><value>Make draft</value></data>
+  <data name="ChargeLines" xml:space="preserve"><value>Lines</value></data>
+  <data name="NoChargeLines" xml:space="preserve"><value>No lines yet. A line is one cost, such as water or cleaning.</value></data>
+  <data name="RuleBadge" xml:space="preserve"><value>Rule</value></data>
+  <data name="NoRule" xml:space="preserve"><value>No rule</value></data>
+  <data name="RecoversExpense" xml:space="preserve"><value>Recovers an expense</value></data>
+  <data name="RialsPerApartment" xml:space="preserve"><value>{0} rials per apartment</value></data>
+  <data name="VacantPay.Full" xml:space="preserve"><value>vacant in full</value></data>
+  <data name="VacantPay.Percentage" xml:space="preserve"><value>vacant {0}%</value></data>
+  <data name="VacantPay.None" xml:space="preserve"><value>vacant pays nothing</value></data>
+  <data name="ProrationShort.DayBased" xml:space="preserve"><value>by days</value></data>
+  <data name="ProrationShort.PeriodEnd" xml:space="preserve"><value>all to whoever is there at the end</value></data>
+  <data name="RoundedTo" xml:space="preserve"><value>rounded up to {0}</value></data>
+  <data name="BufferOf" xml:space="preserve"><value>{0}% collection buffer</value></data>
+  <data name="PaidBy.Resident" xml:space="preserve"><value>Residents pay</value></data>
+  <data name="PaidBy.Owner" xml:space="preserve"><value>Owners pay</value></data>
+  <data name="FollowsRuleN" xml:space="preserve"><value>Follows {0}</value></data>
+  <data name="FollowsRuleVersion" xml:space="preserve"><value>Follows {0}, version {1}</value></data>
+  <data name="ListedApartments" xml:space="preserve"><value>{0} apartments listed</value></data>
+  <data name="ExemptN" xml:space="preserve"><value>Exempt: apartments {0}</value></data>
+  <data name="ChargeLine" xml:space="preserve"><value>Charge line</value></data>
+  <data name="LineBlockHint" xml:space="preserve"><value>A block's cost is split among that block's apartments only.</value></data>
+  <data name="RecoversExpenseOptional" xml:space="preserve"><value>Recovers an expense (optional)</value></data>
+  <data name="HowSplit" xml:space="preserve"><value>How it is worked out</value></data>
+  <data name="FollowARule" xml:space="preserve"><value>Follow a rule</value></data>
+  <data name="OwnSettings" xml:space="preserve"><value>Settings of this line</value></data>
+  <data name="RuleSettingsFixed" xml:space="preserve"><value>The settings come from the rule and do not change here.</value></data>
+  <data name="NoVersionInForce" xml:space="preserve"><value>No version of this rule is in force on {0}.</value></data>
+  <data name="VacantShareSpread" xml:space="preserve"><value>What vacant apartments do not pay is spread over the others.</value></data>
+  <data name="AmountOfEach" xml:space="preserve"><value>Amount of each apartment (rials)</value></data>
+  <data name="ListTotal" xml:space="preserve"><value>Total: {0} rials</value></data>
+  <data name="EmptyMeansNoShare" xml:space="preserve"><value>An empty box means no share.</value></data>
+  <data name="ListIsEmpty" xml:space="preserve"><value>Write an amount for at least one apartment.</value></data>
+  <data name="AmountPerApartment" xml:space="preserve"><value>Amount per apartment (rials)</value></data>
+  <data name="TotalAmountRials" xml:space="preserve"><value>Total amount (rials)</value></data>
+  <data name="ExemptApartments" xml:space="preserve"><value>Exempt apartments</value></data>
+  <data name="NobodyLeftToPay" xml:space="preserve"><value>No apartment is left to pay.</value></data>
+  <data name="StatementTextOptional" xml:space="preserve"><value>Text on the statement (optional)</value></data>
+  <data name="SaveLine" xml:space="preserve"><value>Save line</value></data>
+  <data name="PayersN" xml:space="preserve"><value>{0} payers</value></data>
+  <data name="ByApartment" xml:space="preserve"><value>By apartment</value></data>
+  <data name="ByLine" xml:space="preserve"><value>By line</value></data>
+  <data name="Payer" xml:space="preserve"><value>Payer</value></data>
+  <data name="BasedOn" xml:space="preserve"><value>Based on</value></data>
+  <data name="ShareRials" xml:space="preserve"><value>Share (rials)</value></data>
+  <data name="HowWorkedOut" xml:space="preserve"><value>How it was worked out</value></data>
+  <data name="LinesN" xml:space="preserve"><value>{0} lines</value></data>
+  <data name="BufferOfLine" xml:space="preserve"><value>Collection buffer of {0}</value></data>
+  <data name="BufferWhy" xml:space="preserve"><value>{0}% for shortfalls</value></data>
+  <data name="WithoutShare" xml:space="preserve"><value>Without a share:</value></data>
+  <data name="WithoutShare.Exempt" xml:space="preserve"><value>{0} (exempt)</value></data>
+  <data name="WithoutShare.Vacant" xml:space="preserve"><value>{0} (vacant)</value></data>
+  <data name="WithoutShare.NoResidents" xml:space="preserve"><value>{0} (no residents)</value></data>
+  <data name="WithoutShare.NotListed" xml:space="preserve"><value>{0} (not in the list)</value></data>
+  <data name="PartSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="HowListed" xml:space="preserve"><value>amount of the list</value></data>
+  <data name="HowEqual" xml:space="preserve"><value>one of {0} equal shares</value></data>
+  <data name="How.Area" xml:space="preserve"><value>{0} of {1} square metres</value></data>
+  <data name="How.Ratio" xml:space="preserve"><value>ratio {0} of {1}</value></data>
+  <data name="How.Residents" xml:space="preserve"><value>{0} of {1} residents</value></data>
+  <data name="ResidentsTimesDays" xml:space="preserve"><value>{0} residents × {1} days</value></data>
+  <data name="ResidentDaysOf" xml:space="preserve"><value>{0} of {1} resident-days</value></data>
+  <data name="DaysOf" xml:space="preserve"><value>{0} of {1} days</value></data>
+  <data name="HowVacant" xml:space="preserve"><value>vacant: {0}%</value></data>
+  <data name="RoundedUpBy" xml:space="preserve"><value>rounded up by {0}</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="ChargeIssued" xml:space="preserve"><value>The charge was issued and the apartments' debts were recorded.</value></data>
+  <data name="IssuedOn" xml:space="preserve"><value>Issued on</value></data>
+  <data name="IssuedBy" xml:space="preserve"><value>Issued by</value></data>
+  <data name="IssuedNotEdited" xml:space="preserve"><value>An issued charge is not edited. If it is wrong, reverse all of it and issue a correct one.</value></data>
+  <data name="ReverseCharge" xml:space="preserve"><value>Reverse charge</value></data>
+  <data name="ReverseChargeTitle" xml:space="preserve"><value>Reverse {0}</value></data>
+  <data name="ReverseChargeText" xml:space="preserve"><value>Every line and debt of this charge is cancelled at once. Part of it cannot be reversed.</value></data>
+  <data name="DraftFromThis" xml:space="preserve"><value>New draft from this one</value></data>
+  <data name="PreviewIntro" xml:space="preserve"><value>This is what issuing would charge for {0}. Nothing is recorded yet.</value></data>
+  <data name="NewPreview" xml:space="preserve"><value>New preview</value></data>
+  <data name="BackToDraft" xml:space="preserve"><value>Back to the draft</value></data>
+  <data name="IssueCharge" xml:space="preserve"><value>Issue</value></data>
+  <data name="IssueChargeTitle" xml:space="preserve"><value>Issue {0}?</value></data>
+  <data name="DeleteDraft" xml:space="preserve"><value>Delete draft</value></data>
+  <data name="DeleteDraftTitle" xml:space="preserve"><value>Delete this draft?</value></data>
+  <data name="DeleteDraftText" xml:space="preserve"><value>{0} and its lines are deleted. Nothing was issued, so the books do not change.</value></data>
+  <data name="CannotIssueYet" xml:space="preserve"><value>This charge cannot be issued yet:</value></data>
+  <data name="IssueDate" xml:space="preserve"><value>Issue date</value></data>
+  <data name="DueDate" xml:space="preserve"><value>Due date</value></data>
+  <data name="DaysAfterIssue" xml:space="preserve"><value>{0} days after issuing</value></data>
+  <data name="DueBeforeIssue" xml:space="preserve"><value>The due date is before the issue date.</value></data>
+  <data name="PayersWillOwe" xml:space="preserve"><value>{0} payers will owe {1} rials.</value></data>
+  <data name="BlocksWillLock" xml:space="preserve"><value>Some lines are for one block only, so the blocks of the apartments can no longer change after issuing.</value></data>
+  <data name="LinesWillLock" xml:space="preserve"><value>After issuing, the lines cannot be edited and the rule versions they follow are locked.</value></data>
+  <data name="NewRecurringCharge" xml:space="preserve"><value>New recurring charge</value></data>
+  <data name="NoRecurringCharges" xml:space="preserve"><value>No recurring charges yet.</value></data>
+  <data name="NoRecurringChargesHint" xml:space="preserve"><value>Write the lines that are the same each month once, and issue them each month in one action.</value></data>
+  <data name="Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="LineLabel" xml:space="preserve"><value>Line</value></data>
+  <data name="HowLabel" xml:space="preserve"><value>How</value></data>
+  <data name="ByRuleInForce" xml:space="preserve"><value>{0}, the version in force in the period</value></data>
+  <data name="LastIssued" xml:space="preserve"><value>Last issued:</value></data>
+  <data name="DraftOf" xml:space="preserve"><value>Draft:</value></data>
+  <data name="NextPeriod" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="IssuePeriod" xml:space="preserve"><value>Issue {0}</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="StopN" xml:space="preserve"><value>Stop {0}</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="ResumeN" xml:space="preserve"><value>Resume {0}</value></data>
+  <data name="BackToRecurring" xml:space="preserve"><value>← Recurring charges</value></data>
+  <data name="RecurringNameHint" xml:space="preserve"><value>Its charges get this name with the month after it.</value></data>
+  <data name="RecurringChangeNote" xml:space="preserve"><value>Each change is saved at once and affects later periods only.</value></data>
+  <data name="IssueRecurringTitle" xml:space="preserve"><value>Issue {0}</value></data>
+  <data name="IssuedToday" xml:space="preserve"><value>The charge is issued today. For another date, make a draft.</value></data>
+  <data name="PeriodNotOver" xml:space="preserve"><value>This period is not over yet. Shares are worked out with today's residents; if someone moves later in it, this charge does not change.</value></data>
+  <data name="SeeShares" xml:space="preserve"><value>See each apartment's share</value></data>
+  <data name="DraftToAddLines" xml:space="preserve"><value>Draft, to add lines</value></data>
+  <data name="OpenCharge" xml:space="preserve"><value>Open the charge</value></data>
+  <data name="ChargeExpense" xml:space="preserve"><value>Charge this expense</value></data>
+  <data name="ApartmentsAre" xml:space="preserve"><value>Apartments:</value></data>
+  <data name="ChargeDueDays" xml:space="preserve"><value>Days to pay a charge</value></data>
+  <data name="ChargeDueDaysHint" xml:space="preserve"><value>How many days after issuing a charge is due. You can change the date of each charge.</value></data>
+  <data name="ChargeDueDaysError" xml:space="preserve"><value>Enter a number of days from 0 to 365.</value></data>
+  <data name="Error.client.name_first" xml:space="preserve"><value>Enter the name first.</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
 </root>

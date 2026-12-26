@@ -83,7 +83,10 @@
         </dl>
         @if (Session.CanChange(Role.Manager) && !expense.IsReversed)
         {
-          <div class="actions start"><FluentButton OnClick="() => _reversing = true">@L["ReverseExpense"]</FluentButton></div>
+          <div class="actions start">
+            <FluentAnchorButton Href="@Session.Href($"charges/new?expense={expense.Id}")">@L["ChargeExpense"]</FluentAnchorButton>
+            <FluentButton OnClick="() => _reversing = true">@L["ReverseExpense"]</FluentButton>
+          </div>
         }
       </div>
       <RecordFilesCard Files="details.Files" Send="AddFilesAsync" />

@@ -60,6 +60,9 @@ public sealed class ChargeTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(
             [("1200", FundCode.ResidentOperating, 333_334, 0), ("1200", FundCode.ResidentOperating, 333_333, 0), ("1200", FundCode.ResidentOperating, 333_333, 0), ("4210", FundCode.ResidentOperating, 0, 1_000_000)],
             await LinesAsync(_manager, issued.Issued.JournalEntryId));
+        var lines = (await _manager.GetOkAsync<JournalEntryDetails>($"{Root}/entries/{issued.Issued.JournalEntryId}")).Lines;
+        Assert.Equal([("1", TenureKind.Residency), ("2", TenureKind.Residency), ("3", TenureKind.Residency)], lines.Select(l => l.Apartment).OfType<JournalLineApartment>().Select(a => (a.Label, a.TenureKind)));
+        Assert.Null(lines[^1].Apartment);
         Assert.Equal(homes.Select(h => h.Resident), await DebtsAsync(debts => debts.OrderBy(d => d.Id).Select(d => d.TenureId)));
         Assert.True(await AuditedAsync(_host, "charges.draft_added") && await AuditedAsync(_host, "charges.batch_issued"));
         Assert.Equal(0, await FindingsAsync());

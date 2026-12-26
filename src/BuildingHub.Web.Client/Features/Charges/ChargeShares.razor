@@ -1,0 +1,154 @@
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.People
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* What each payer owes and how it was worked out (R-0008 FR-8), by apartment or by line, from
+   prototypes/m3/charge.html. The working is folded, so the list stays short on a phone. *@
+<div class="sum">
+  <div>
+    <span class="muted">@L["Total"]</span>
+    <strong>@L["AmountInRials", MoneyText.Format(Totals.Total)]</strong>
+    <span class="muted">@L["PayersN", Totals.PayerCount]</span>
+  </div>
+  @foreach (var fund in Totals.Funds)
+  {
+    <div>
+      <span class="muted">@L["Fund." + fund.Fund]</span>
+      <strong>@L["AmountInRials", MoneyText.Format(fund.Amount)]</strong>
+    </div>
+  }
+</div>
+<div class="tabs" role="group" aria-label="@L["ShowLabel"]">
+  <button type="button" aria-pressed="@(_byLine ? "false" : "true")" @onclick="() => _byLine = false">@L["ByApartment"]</button>
+  <button type="button" aria-pressed="@(_byLine ? "true" : "false")" @onclick="() => _byLine = true">@L["ByLine"]</button>
+</div>
+@if (_byLine)
+{
+  @foreach (var line in Lines)
+  {
+    var draft = Drafts[line.Line];
+    <details class="history card">
+      <summary><strong><bdi>@draft.Name</bdi></strong> · @L["Split." + line.Settings.SplitMethod] · @L["AmountInRials", MoneyText.Format(line.Share + line.Rounding + line.Buffer)]</summary>
+      <p class="small muted">@ChargesText.Settings(line.Settings, L)@(line.Rule is { VersionNumber: { } version } rule ? " · " + L["FollowsRuleVersion", LocalText.Of(rule.NameFa, rule.NameEn), version].Value : null)</p>
+      <table class="data responsive" aria-label="@draft.Name">
+        <thead>
+          <tr>
+            <th scope="col">@L["Apartment"]</th>
+            <th scope="col">@L["Payer"]</th>
+            <th scope="col">@L["BasedOn"]</th>
+            <th scope="col" class="num">@L["ShareRials"]</th>
+            @if (line.Buffer > 0) { <th scope="col" class="num">@L["Buffer"]</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var share in line.Shares)
+          {
+            <tr @key="(share.TenureId, share.ApartmentId)">
+              <td data-label="@L["Apartment"]"><bdi>@share.Apartment</bdi></td>
+              <td data-label="@L["Payer"]">@Payer(share)</td>
+              <td data-label="@L["BasedOn"]">@How(share, line)</td>
+              <td class="num" data-label="@L["ShareRials"]">@MoneyText.Format(share.Share + share.Rounding)</td>
+              @if (line.Buffer > 0) { <td class="num" data-label="@L["Buffer"]">@MoneyText.Format(share.Buffer)</td> }
+            </tr>
+          }
+          <tr class="total">
+            <td colspan="3">@L["Total"]</td>
+            <td class="num" data-label="@L["ShareRials"]">@MoneyText.Format(line.Share + line.Rounding)</td>
+            @if (line.Buffer > 0) { <td class="num" data-label="@L["Buffer"]">@MoneyText.Format(line.Buffer)</td> }
+          </tr>
+        </tbody>
+      </table>
+      @if (line.WithoutShare.Count > 0)
+      {
+        <p class="small muted">@L["WithoutShare"] @string.Join(L["ListSeparator"], line.WithoutShare.Select(a => L["WithoutShare." + a.Reason, "\u2068" + a.Apartment + "\u2069"].Value))</p>
+      }
+    </details>
+  }
+}
+else
+{
+  <table class="data responsive">
+    <thead>
+      <tr>
+        <th scope="col">@L["Apartment"]</th>
+        <th scope="col">@L["Payer"]</th>
+        <th scope="col">@L["HowWorkedOut"]</th>
+        <th scope="col" class="num">@L["AmountRials"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var payer in Payers())
+      {
+        var first = payer[0].Share;
+        <tr @key="(first.TenureId, first.ApartmentId)">
+          <td data-label="@L["Apartment"]"><bdi>@first.Apartment</bdi></td>
+          <td data-label="@L["Payer"]"><span>@Payer(first) @if (payer.Any(p => p.Share.Days.Any(d => d.IsVacant))) { <span class="badge">@L["Vacant"]</span> } @if (DaysOf(payer) is { } days) { <span class="small muted nowrap">@days</span> }</span></td>
+          <td data-label="@L["HowWorkedOut"]">
+            <details>
+              <summary>@L["LinesN", payer.Count]</summary>
+              <ul class="how">
+                @foreach (var (line, share) in payer)
+                {
+                  <li><span><bdi>@Drafts[line.Line].Name</bdi></span> <span class="nowrap">@MoneyText.Format(share.Share + share.Rounding)</span><span class="why">@How(share, line)</span></li>
+                  @if (share.Buffer > 0)
+                  {
+                    <li><span>@L["BufferOfLine", Drafts[line.Line].Name]</span> <span class="nowrap">@MoneyText.Format(share.Buffer)</span><span class="why">@L["BufferWhy", NumberText.Format(line.Settings.BufferPercent)]</span></li>
+                  }
+                }
+              </ul>
+            </details>
+          </td>
+          <td class="num" data-label="@L["AmountRials"]">@MoneyText.Format(payer.Sum(p => p.Share.Share + p.Share.Rounding + p.Share.Buffer))</td>
+        </tr>
+      }
+      <tr class="total">
+        <td colspan="3">@L["Total"]</td>
+        <td class="num" data-label="@L["AmountRials"]">@MoneyText.Format(Totals.Total)</td>
+      </tr>
+    </tbody>
+  </table>
+}
+
+@code {
+    private bool _byLine;
+
+    [Parameter, EditorRequired] public ChargeTotals Totals { get; set; } = new(0, 0, []);
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeLineShares> Lines { get; set; } = [];
+
+    /// <summary>The lines as they were entered, by their place.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeLineDraft> Drafts { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly From { get; set; }
+
+    [Parameter, EditorRequired] public DateOnly To { get; set; }
+
+    private string How(ChargeShare share, ChargeLineShares line) => ChargesText.How(share, line, Drafts[line.Line].Amount, From, To, L);
+
+    /// <summary>The lines of each payer who owes something, by apartment.</summary>
+    private IEnumerable<List<(ChargeLineShares Line, ChargeShare Share)>> Payers() => Lines
+        .SelectMany(l => l.Shares.Select(s => (Line: l, Share: s)))
+        .Where(p => p.Share.Share + p.Share.Rounding + p.Share.Buffer > 0)
+        .GroupBy(p => (p.Share.ApartmentId, p.Share.TenureId))
+        .OrderBy(g => g.Key.ApartmentId).ThenByDescending(g => g.First().Share.TenureKind).ThenBy(g => g.Min(p => p.Share.Days.Count == 0 ? From : p.Share.Days[0].From))
+        .Select(g => g.ToList());
+
+    /// <summary>The days of a payer who does not pay for all of the period, such as one who moved in it.</summary>
+    private string? DaysOf(List<(ChargeLineShares Line, ChargeShare Share)> payer)
+    {
+        var days = payer.Where(p => p.Line.Settings.Proration == Proration.DayBased).SelectMany(p => p.Share.Days).ToList();
+        if (days.Count == 0)
+        {
+            return null;
+        }
+
+        var (from, to) = (days.Min(d => d.From), days.Max(d => d.To));
+        return from > From || to < To ? L["FromTo", DateText.Format(from), DateText.Format(to)].Value : null;
+    }
+
+    private RenderFragment Payer(ChargeShare share) =>
+        @<span><bdi>@(share.Payers.Count == 0 ? DateText.Missing : string.Join(L["ListSeparator"], share.Payers))</bdi> <span class="@(share.TenureKind == TenureKind.Ownership ? "badge brand" : "badge")">@L["PayerRole." + (share.TenureKind == TenureKind.Ownership ? PayerRole.Owner : PayerRole.Resident)]</span></span>;
+}

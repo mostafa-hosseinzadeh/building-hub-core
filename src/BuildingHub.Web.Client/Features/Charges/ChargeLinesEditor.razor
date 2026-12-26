@@ -1,0 +1,251 @@
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+@* The lines of a draft or a recurring charge (R-0008 FR-2 to FR-5; R-0028 FR-6), from prototypes/m3/charge.html. Each
+   change is saved by the page at once, so an error of the server shows in the form it belongs to. *@
+<div class="card">
+  <div class="toolbar">
+    <h2 class="grow dialog-title">@L["ChargeLines"]</h2>
+    @if (CanChange)
+    {
+      <FluentButton OnClick="() => OpenAsync(null)" Disabled="_busy">@L["AddLine"]</FluentButton>
+    }
+  </div>
+  @if (_dialog is null)
+  {
+    <ProblemBar Problem="_problem" />
+  }
+  @if (Lines.Count == 0)
+  {
+    <p class="muted">@L["NoChargeLines"]</p>
+  }
+  @for (var i = 0; i < Lines.Count; i++)
+  {
+    var index = i;
+    var line = Lines[i];
+    <section class="charge-line" @key="line">
+      <div class="line-head">
+        <h3><bdi>@line.Name</bdi>@(" ")<span class="@(line.FollowsRule ? "badge ok" : "badge")">@(line.FollowsRule ? L["RuleBadge"] : L["NoRule"])</span>@(" ")<BlockBadge Block="line.Block" /></h3>
+        <strong>@ChargesText.Amount(line, L)</strong>
+      </div>
+      @if (line.Settings is { } settings)
+      {
+        <p class="small muted">@ChargesText.Settings(settings, L)</p>
+      }
+      <p class="small">
+        @string.Join(" · ", Facts(line))
+        @if (line.ExpenseId is { } expense)
+        {
+          @(" ")<a href="@Session.Href($"expenses/{expense}")">@L["RecoversExpense"]</a>
+        }
+      </p>
+      @if (CanChange)
+      {
+        <div class="actions start">
+          <button type="button" class="link-button" aria-label="@L["EditN", line.Name]" disabled="@_busy" @onclick="() => OpenAsync(index)">@L["Edit"]</button>
+          @if (!Recurring || Lines.Count > 1)
+          {
+            <button type="button" class="link-button danger" aria-label="@L["RemoveLineN", line.Name]" disabled="@_busy" @onclick="() => RemoveAsync(index)">@L["Remove"]</button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+@if (_dialog is not null)
+{
+  <ChargeLineDialog Draft="_dialog" Categories="_categories" Rules="_rules" Expenses="_expenses" Apartments="_apartments" Day="Day" Recurring="Recurring"
+                    Problem="_problem" Busy="_busy" OnSave="SaveAsync" OnClose="Close" />
+}
+
+@code {
+    private const int PageSize = 200;
+
+    private IReadOnlyList<CostCategoryItem> _categories = [];
+    private IReadOnlyList<RuleItem> _rules = [];
+    private IReadOnlyList<ExpenseItem> _expenses = [];
+    private IReadOnlyList<ApartmentSummary> _apartments = [];
+    private ChargeLineDraft? _dialog;
+    private int _index;
+    private bool _loaded;
+    private bool _looking;
+    private bool _busy;
+    private ApiProblem? _problem;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ChargeLineDraft> Lines { get; set; } = [];
+
+    /// <summary>The day whose version of a rule counts: the last of the period, or today for a recurring charge.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    [Parameter] public bool Recurring { get; set; }
+
+    [Parameter] public bool CanChange { get; set; }
+
+    /// <summary>Opens the form of a new line that recovers this expense.</summary>
+    [Parameter] public long? Recover { get; set; }
+
+    /// <summary>Saves all lines; the form closes when it returns null.</summary>
+    [Parameter, EditorRequired] public Func<IReadOnlyList<ChargeLineDraft>, Task<ApiProblem?>> Save { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Recover is { } expense && CanChange)
+        {
+            await OpenAsync(null, expense);
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // A draft names only the rule of a line; what the rule says and the exempt apartments are read once they show.
+        if (!_loaded && !_looking && (Lines.Any(l => l.FollowsRule && l.RuleSettings is null) || Lines.Any(l => l.Exempt.Count > 0)))
+        {
+            _looking = true;
+            _problem = await LoadAsync();
+            _looking = false;
+        }
+
+        Resolve();
+    }
+
+    private void Resolve()
+    {
+        foreach (var line in Lines)
+        {
+            line.WithRuleOf(_rules, Day);
+        }
+    }
+
+    private IEnumerable<string> Facts(ChargeLineDraft line)
+    {
+        yield return L["PaidBy." + line.Payer];
+        yield return L["Fund." + line.Fund];
+        if (line.RuleName is { } rule)
+        {
+            yield return line.RuleVersion is { } version ? L["FollowsRuleVersion", rule, version] : L["FollowsRuleN", rule];
+        }
+
+        if (line.IsList)
+        {
+            yield return L["ListedApartments", line.Amounts.Count];
+        }
+        else if (line.Exempt.Count > 0)
+        {
+            yield return L["ExemptN", string.Join(L["ListSeparator"], _apartments.Where(a => line.Exempt.Contains(a.Id)).Select(a => a.Label))];
+        }
+
+        if (line.Note is { } note)
+        {
+            yield return note;
+        }
+    }
+
+    private async Task OpenAsync(int? index, long? expense = null)
+    {
+        (_busy, _problem) = (true, null);
+        _problem = _loaded ? null : await LoadAsync();
+        ExpenseItem? recovered = null;
+        if (_problem is null && (expense ?? (index is { } at ? Lines[at].ExpenseId : null)) is { } id && _expenses.All(e => e.Id != id))
+        {
+            var result = await Api.GetExpenseAsync(id);
+            _problem = result.Problem;
+            if (result.Value is { } details)
+            {
+                _expenses = [details.Expense, .. _expenses];
+            }
+        }
+
+        _busy = false;
+        if (_problem is null)
+        {
+            recovered = _expenses.FirstOrDefault(e => e.Id == expense);
+            _index = index ?? Lines.Count;
+            _dialog = index is { } known ? Lines[known].Copy() : recovered is null ? new ChargeLineDraft() : ChargeLineDraft.Recovering(recovered, _categories);
+        }
+    }
+
+    private async Task<ApiProblem?> LoadAsync()
+    {
+        var (categories, rules, apartments) = (Api.ListCostCategoriesAsync(), Api.ListRulesAsync(), LoadApartmentsAsync());
+        var expenses = Recurring ? null : Api.ListExpensesAsync(new ExpenseQuery(), 1, PageSize);
+        await Task.WhenAll(categories, rules, apartments, expenses ?? Task.CompletedTask);
+        var problem = (await categories).Problem ?? (await rules).Problem ?? (await apartments).Problem ?? (expenses is null ? null : (await expenses).Problem);
+        if (problem is null)
+        {
+            // A charge takes only categories with an income account.
+            _categories = [.. (await categories).Value!.Where(c => c.IncomeAccount is not null)];
+            _rules = [.. (await rules).Value!.Where(r => r.Category == RuleCategory.Financial)];
+            _apartments = (await apartments).Value!;
+            _expenses = expenses is null ? [] : [.. (await expenses).Value!.Items.Where(e => !e.IsReversed)];
+            _loaded = true;
+        }
+
+        return problem;
+    }
+
+    private async Task<ApiResult<IReadOnlyList<ApartmentSummary>>> LoadApartmentsAsync()
+    {
+        var all = new List<ApartmentSummary>();
+        for (var page = 1; ; page++)
+        {
+            var result = await Api.ListApartmentsAsync(true, page, PageSize);
+            if (result.Value is not { } found)
+            {
+                return ApiResult.Failure<IReadOnlyList<ApartmentSummary>>(result.Problem!);
+            }
+
+            all.AddRange(found.Items);
+            if (found.Items.Count == 0 || all.Count >= found.Total)
+            {
+                return ApiResult.Success<IReadOnlyList<ApartmentSummary>>(all);
+            }
+        }
+    }
+
+    private void Close() => (_dialog, _problem) = (null, null);
+
+    private async Task SaveAsync(ChargeLineDraft line)
+    {
+        List<ChargeLineDraft> lines = [.. Lines];
+        if (_index < lines.Count)
+        {
+            lines[_index] = line;
+        }
+        else
+        {
+            lines.Add(line);
+        }
+
+        if (await SendAsync(lines))
+        {
+            Close();
+        }
+
+        _problem = _problem?.Within($"lines[{_index}]");
+    }
+
+    private Task RemoveAsync(int index) => SendAsync([.. Lines.Where((_, i) => i != index)]);
+
+    private async Task<bool> SendAsync(IReadOnlyList<ChargeLineDraft> lines)
+    {
+        if (_busy)
+        {
+            return false;
+        }
+
+        (_busy, _problem) = (true, null);
+        _problem = await Save(lines);
+        _busy = false;
+        return _problem is null;
+    }
+}

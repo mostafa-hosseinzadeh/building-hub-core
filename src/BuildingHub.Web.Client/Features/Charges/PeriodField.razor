@@ -1,0 +1,81 @@
+@using BuildingHub.Domain.Calendar
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* The period of a charge (R-0008 FR-1): a Solar Hijri month, or days of its own. *@
+<ChoiceField TValue="DateOnly" Label="@L["Period"]" Value="@(_custom ? Custom : From ?? Custom)" ValueChanged="ChooseAsync" Items="Months()" Text="Name" Id="@Id" Disabled="Disabled"
+             Hint="@(!_custom && From is { } first && To is { } last ? L["FromToDays", DateText.Format(first), DateText.Format(last), last.DayNumber - first.DayNumber + 1].Value : null)"
+             Error="@(_custom ? null : FieldError("from") ?? FieldError("to"))" />
+@if (_custom)
+{
+  <DateField Label="@L["From"]" Value="From" ValueChanged="@(d => Changed.InvokeAsync((d, To)))" Required="true" Today="Today" InputId="@(Id + "-from")" Disabled="Disabled"
+             Error="@(ProblemText.Required(Tried, From, L) ?? FieldError("from"))" />
+  <DateField Label="@L["To"]" Value="To" ValueChanged="@(d => Changed.InvokeAsync((From, d)))" Required="true" Today="Today" InputId="@(Id + "-to")" Disabled="Disabled"
+             Error="@(ProblemText.Required(Tried, To, L) ?? (From > To ? L["PeriodBackwards"].Value : null) ?? FieldError("to"))" />
+}
+
+@code {
+    /// <summary>How many months before this one are offered, and how many after it.</summary>
+    private const int Before = 12;
+    private const int After = 3;
+
+    private static readonly DateOnly Custom = DateOnly.MinValue;
+
+    private bool _custom;
+
+    [Parameter] public DateOnly? From { get; set; }
+
+    [Parameter] public DateOnly? To { get; set; }
+
+    [Parameter] public EventCallback<(DateOnly? From, DateOnly? To)> Changed { get; set; }
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    [Parameter] public string Id { get; set; } = "period";
+
+    protected override void OnInitialized() =>
+        _custom = From is { } from && To is { } to && !(SolarHijriCalendar.IsSupported(from) && SolarHijriCalendar.MonthOf(from) == (from, to));
+
+    private string? FieldError(string field) => ProblemText.ForField(Problem, field, L);
+
+    private string Name(DateOnly first) => first == Custom ? L["CustomDates"] : ChargesText.Period(first, SolarHijriCalendar.MonthOf(first).Last, L);
+
+    private List<DateOnly> Months()
+    {
+        var months = new List<DateOnly>();
+        var month = SolarHijriCalendar.MonthOf(Today).First;
+        for (var i = 0; i < Before; i++)
+        {
+            month = SolarHijriCalendar.MonthOf(month.AddDays(-1)).First;
+        }
+
+        for (var i = 0; i <= Before + After; i++)
+        {
+            months.Add(month);
+            month = SolarHijriCalendar.MonthOf(month).Last.AddDays(1);
+        }
+
+        if (!_custom && From is { } chosen && !months.Contains(chosen))
+        {
+            months.Add(chosen);
+        }
+
+        months.Sort((a, b) => b.CompareTo(a));
+        months.Add(Custom);
+        return months;
+    }
+
+    private Task ChooseAsync(DateOnly first)
+    {
+        _custom = first == Custom;
+        return _custom ? Task.CompletedTask : Changed.InvokeAsync((first, SolarHijriCalendar.MonthOf(first).Last));
+    }
+}

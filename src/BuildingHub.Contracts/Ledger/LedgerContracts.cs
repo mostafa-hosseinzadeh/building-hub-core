@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using BuildingHub.Contracts.Building;
+using BuildingHub.Contracts.People;
 
 namespace BuildingHub.Contracts.Ledger;
 
@@ -129,11 +130,14 @@ public sealed record JournalEntryItem(
     JournalEntryReference? Reverses,
     bool IsReversed);
 
+/// <summary>The apartment whose owner or resident a line is about.</summary>
+public sealed record JournalLineApartment(long Id, string Label, TenureKind TenureKind);
+
 /// <summary>A line of an entry. <c>Block</c> is null for the whole building; <c>MoneyAccount</c> is set on lines of the bank
-/// and the cash box (R-0029 FR-5).</summary>
+/// and the cash box (R-0029 FR-5), <c>Apartment</c> on lines of a tenure.</summary>
 public sealed record JournalLineItem(
     string AccountCode, string NameFa, string NameEn, FundCode Fund, long Debit, long Credit, long? TenureId, BlockReference? Block = null,
-    Treasury.MoneyAccountReference? MoneyAccount = null);
+    Treasury.MoneyAccountReference? MoneyAccount = null, JournalLineApartment? Apartment = null);
 
 /// <summary>An entry with its lines. <c>PostedBy</c> is null when the system posted it. <c>CanReverse</c> is true for an
 /// adjusting entry that was not reversed.</summary>

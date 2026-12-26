@@ -1,0 +1,45 @@
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@inject IStringLocalizer<Strings> L
+
+@* How a cost is split (R-0006 FR-2, R-0008 FR-3 to FR-7): the settings of a financial rule version, and of a charge line
+   without a rule. *@
+<div class="row">
+  <ChoiceField TValue="SplitMethod" Label="@L["Split"]" Value="Draft.Split" ValueChanged="ChooseSplitAsync" Items="Enum.GetValues<SplitMethod>()" Text="@(s => L["Split." + s].Value)" Id="version-split" Error="@FieldError("splitMethod")" />
+  <ChoiceField TValue="VacancyTreatment" Label="@L["VacantApartments"]" @bind-Value="Draft.Vacancy" Items="Enum.GetValues<VacancyTreatment>()" Text="@(v => L["Vacancy." + v].Value)" Id="version-vacancy" Error="@FieldError("vacancy")" />
+  @if (Draft.Vacancy == VacancyTreatment.Percentage)
+  {
+    <TextField Label="@L["VacancyPercentLabel"]" @bind-Value="Draft.VacancyPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-vacancy-percent" Hint="@L["VacancyPercentHint"]"
+               Error="@(Tried && !Draft.HasVacancyPercent ? L["VacancyPercentHint"].Value : FieldError("vacancyPercent"))" />
+  }
+</div>
+<RadioField TValue="Proration" Label="@L["ProrationLabel"]" @bind-Value="Draft.Proration" Items="Enum.GetValues<Proration>()" Text="@(p => L["Proration." + p].Value)" Error="@FieldError("proration")" />
+<div class="row">
+  <ChoiceField TValue="long" Label="@L["RoundUpTo"]" @bind-Value="Draft.RoundingUnit" Items="RuleVersionDraft.RoundingUnits" Text="@(u => RulesText.Rounding(u, L))" Id="version-rounding" Error="@FieldError("roundingUnit")" />
+  <TextField Label="@L["BufferPercentLabel"]" @bind-Value="Draft.BufferPercent" Required="true" InputMode="TextInputMode.Decimal" Ltr="true" Id="version-buffer" Hint="@L["BufferPercentHint"]"
+             Error="@(Tried && !Draft.HasBuffer ? L["BufferPercentHint"].Value : FieldError("bufferPercent"))" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RuleVersionDraft Draft { get; set; } = new();
+
+    [Parameter] public bool Tried { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    /// <summary>Where the settings are in the request.</summary>
+    [Parameter] public string Prefix { get; set; } = "settings.";
+
+    /// <summary>The way of splitting changed, which the fields of the form follow.</summary>
+    [Parameter] public EventCallback SplitChanged { get; set; }
+
+    private string? FieldError(string field) => ProblemText.ForField(Problem, Prefix + field, L);
+
+    private Task ChooseSplitAsync(SplitMethod split)
+    {
+        Draft.Split = split;
+        return SplitChanged.InvokeAsync();
+    }
+}

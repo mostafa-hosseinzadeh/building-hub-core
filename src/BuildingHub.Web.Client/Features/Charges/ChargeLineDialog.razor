@@ -1,0 +1,209 @@
+@using BuildingHub.Contracts.Building
+@using BuildingHub.Contracts.Charges
+@using BuildingHub.Contracts.Rules
+@using BuildingHub.Contracts.Treasury
+@using BuildingHub.Web.Client.Api
+@using BuildingHub.Web.Client.Features.Rules
+@using BuildingHub.Web.Client.Features.Treasury
+@using BuildingHub.Web.Client.Formatting
+@using BuildingHub.Web.Client.Resources
+@using BuildingHub.Web.Client.Session
+@inject IStringLocalizer<Strings> L
+@inject SessionState Session
+
+@* One line of a charge (R-0008 FR-2 to FR-7). A rule fixes the settings; without one the line has its own. The amounts
+   follow the way of splitting: a total, an amount per apartment, or a list. *@
+<ModalDialog Open="true" Title="@L["ChargeLine"]" OnClose="OnClose" Busy="Busy" Wide="true">
+  <ChildContent>
+    @if (!ProblemText.IsFieldsOnly(Problem))
+    {
+      <ProblemBar Problem="Problem" />
+    }
+    <ChoiceField TValue="long" Label="@L["Category"]" Value="@(Draft.CategoryId ?? None)" ValueChanged="ChooseCategory" Items="@Offered.Select(c => c.Id).Prepend(None)" Text="CategoryName" Required="true" Id="line-category"
+                 Hint="@(Draft.CategoryId is null ? null : L["PaidBy." + Draft.Payer].Value + " · " + L["Fund." + Draft.Fund].Value)"
+                 Error="@(ProblemText.Required(_tried, Draft.CategoryId, L) ?? FieldError("categoryId"))" />
+    <BlockField Value="@Draft.Block?.Id" ValueChanged="ChooseBlock" Hint="@L["LineBlockHint"]" Error="@FieldError("blockId")" Id="line-block" />
+    @if (!Recurring)
+    {
+      <ChoiceField TValue="long" Label="@L["RecoversExpenseOptional"]" Value="@(Draft.ExpenseId ?? None)" ValueChanged="ChooseExpense" Items="@Expenses.Select(e => e.Id).Prepend(None)" Text="ExpenseName" Id="line-expense"
+                   Error="@FieldError("expenseId")" />
+    }
+    <RadioField TValue="bool" Label="@L["HowSplit"]" Value="Draft.FollowsRule" ValueChanged="ChooseRuleOrOwn" Items="RuleOrOwn" Text="@(rule => rule ? L["FollowARule"] : L["OwnSettings"])" />
+    @if (Draft.FollowsRule)
+    {
+      <ChoiceField TValue="long" Label="@L["Rule"]" Value="@(Draft.RuleId ?? None)" ValueChanged="ChooseRule" Items="@RulesFor.Select(r => r.Id).Prepend(None)" Text="RuleName" Required="true" Id="line-rule"
+                   Hint="@L["RuleSettingsFixed"]" Error="@(ProblemText.Required(_tried, Draft.RuleId, L) ?? FieldError("ruleId"))" />
+      @if (Draft.RuleId is not null)
+      {
+        @if (Draft.RuleSettings is { } settings)
+        {
+          <p class="small">@ChargesText.Settings(settings, L)</p>
+        }
+        else
+        {
+          <div class="message-block"><FluentMessageBar Intent="MessageBarIntent.Warning">@L["NoVersionInForce", DateText.Format(Day)]</FluentMessageBar></div>
+        }
+      }
+    }
+    else
+    {
+      <SettingsFields Draft="Draft.Own" Tried="_tried" Problem="Problem" />
+      @if (Draft.Own.Split is not (SplitMethod.Fixed or SplitMethod.ManualList) && Draft.Own.Vacancy != VacancyTreatment.Full)
+      {
+        <p class="small muted">@L["VacantShareSpread"]</p>
+      }
+    }
+    @if (Draft.IsList)
+    {
+      <fieldset class="checks">
+        <legend>@L["AmountOfEach"]</legend>
+        <div class="manual-list">
+          @foreach (var apartment in ApartmentsOfLine)
+          {
+            <MoneyInput @key="apartment.Id" Label="@L["ApartmentTitle", apartment.Label]" Value="@(Draft.Amounts.TryGetValue(apartment.Id, out var amount) ? amount : null)" ValueChanged="@(v => List(apartment.Id, v))" InputId="@($"line-amount-{apartment.Id}")" />
+          }
+        </div>
+        <p class="small">@L["ListTotal", MoneyText.Format(Draft.Total)] · @L["EmptyMeansNoShare"]</p>
+        @if (_tried && Draft.Amounts.Count == 0 || FieldError("apartmentAmounts") is not null)
+        {
+          <p class="error-text" role="alert">@L["ListIsEmpty"]</p>
+        }
+      </fieldset>
+    }
+    else
+    {
+      <MoneyInput Label="@(Draft.Split == SplitMethod.Fixed ? L["AmountPerApartment"] : L["TotalAmountRials"])" @bind-Value="Draft.Amount" Required="true" InputId="line-amount"
+                  Error="@(ProblemText.Required(_tried, Draft.Amount, L) ?? FieldError("amount"))" />
+      <fieldset class="checks">
+        <legend>@L["ExemptApartments"]</legend>
+        <div class="check-list">
+          @foreach (var apartment in ApartmentsOfLine)
+          {
+            <FluentCheckbox @key="apartment.Id" Value="Draft.Exempt.Contains(apartment.Id)" ValueChanged="@(on => Exempt(apartment.Id, on))" Label="@apartment.Label" />
+          }
+        </div>
+        @if (NobodyPays)
+        {
+          <p class="error-text" role="alert">@L["NobodyLeftToPay"]</p>
+        }
+      </fieldset>
+    }
+    <TextField Label="@L["StatementTextOptional"]" @bind-Value="Draft.Note" MaxLength="ChargeLineDraft.NoteMaxLength" Id="line-note" Error="@FieldError("note")" />
+  </ChildContent>
+  <Actions>
+    <FluentButton OnClick="OnClose" Disabled="Busy">@L["Cancel"]</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync" Loading="Busy" Disabled="Busy">@L["SaveLine"]</FluentButton>
+  </Actions>
+</ModalDialog>
+
+@code {
+    private const long None = 0;
+
+    private static readonly bool[] RuleOrOwn = [true, false];
+
+    private bool _tried;
+
+    [Parameter, EditorRequired] public ChargeLineDraft Draft { get; set; } = new();
+
+    [Parameter, EditorRequired] public IReadOnlyList<CostCategoryItem> Categories { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<RuleItem> Rules { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<ExpenseItem> Expenses { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<ApartmentSummary> Apartments { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    [Parameter] public bool Recurring { get; set; }
+
+    [Parameter] public ApiProblem? Problem { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public EventCallback<ChargeLineDraft> OnSave { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>An inactive category stays in the list only for the line that has it.</summary>
+    private IEnumerable<CostCategoryItem> Offered => Categories.Where(c => c.IsActive || c.Id == Draft.CategoryId);
+
+    /// <summary>A line for the whole building follows building rules only, one for a block also that block's (R-0028 FR-6).</summary>
+    private IEnumerable<RuleItem> RulesFor => Rules.Where(r => r.Block is null || r.Block.Id == Draft.Block?.Id);
+
+    private IEnumerable<ApartmentSummary> ApartmentsOfLine => Apartments.Where(a => Draft.Block is null || a.Block?.Id == Draft.Block.Id);
+
+    private bool NobodyPays => ApartmentsOfLine.Any() && ApartmentsOfLine.All(a => Draft.Exempt.Contains(a.Id));
+
+    private string? FieldError(string field) => ProblemText.ForField(Problem, field, L);
+
+    private string? CategoryName(long id) => id == None ? L["ChooseOne"].Value : Categories.Where(c => c.Id == id).Select(TreasuryText.Category).FirstOrDefault();
+
+    private string? RuleName(long id) => id == None ? L["ChooseOne"].Value : Rules.Where(r => r.Id == id).Select(r => LocalText.Of(r.NameFa, r.NameEn)).FirstOrDefault();
+
+    private string? ExpenseName(long id) => id == None
+        ? L["None"].Value
+        : Expenses.Where(e => e.Id == id).Select(e => string.Join(L["ListSeparator"], DateText.Format(e.Date), e.Description, L["AmountInRials", MoneyText.Format(e.Amount)].Value)).FirstOrDefault();
+
+    private void ChooseCategory(long id)
+    {
+        if (Categories.FirstOrDefault(c => c.Id == id) is { } category)
+        {
+            Draft.Choose(category);
+        }
+    }
+
+    private void ChooseBlock(long? id)
+    {
+        Draft.Block = Session.Blocks.FirstOrDefault(b => b.Id == id);
+        Draft.KeepOnly([.. ApartmentsOfLine.Select(a => a.Id)]);
+        if (RulesFor.All(r => r.Id != Draft.RuleId))
+        {
+            Draft.Follow(null, Day);
+        }
+    }
+
+    private void ChooseExpense(long id)
+    {
+        Draft.ExpenseId = id == None ? null : id;
+        // The bill is usually charged as it was paid; the amount stays free (R-0008, choices of step 3.5).
+        Draft.Amount ??= Expenses.FirstOrDefault(e => e.Id == id)?.Amount;
+    }
+
+    private void ChooseRuleOrOwn(bool rule) => Draft.FollowsRule = rule;
+
+    private void ChooseRule(long id) => Draft.Follow(Rules.FirstOrDefault(r => r.Id == id), Day);
+
+    private void Exempt(long apartment, bool on)
+    {
+        if (on)
+        {
+            Draft.Exempt.Add(apartment);
+        }
+        else
+        {
+            Draft.Exempt.Remove(apartment);
+        }
+    }
+
+    private void List(long apartment, long? amount)
+    {
+        if (amount is > 0 and var value)
+        {
+            Draft.Amounts[apartment] = value;
+        }
+        else
+        {
+            Draft.Amounts.Remove(apartment);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _tried = true;
+        if (Draft.IsComplete && (Draft.IsList || !NobodyPays))
+        {
+            await OnSave.InvokeAsync(Draft);
+        }
+    }
+}
